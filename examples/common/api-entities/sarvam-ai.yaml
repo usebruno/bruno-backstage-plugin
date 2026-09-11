@@ -1,0 +1,419 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: sarvam-ai
+  title: Sarvam AI
+  description: >-
+    Sarvam AI API for managing AI models and services.
+  tags:
+    - bruno
+    - rest
+    - sarvam
+    - ai
+  links:
+    - url: https://github.com/bruno-collections/bruno-sarvamai
+      title: Bruno collection (source)
+      icon: github
+spec:
+  type: openapi
+  lifecycle: production
+  owner: guests
+  system: demo-system
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: Sarvam AI
+      version: 1.0.0
+      description: >-
+        Speech-to-text, text-to-speech and translation endpoints of the Sarvam AI API, generated from
+        the Bruno collection at github.com/bruno-collections/bruno-sarvamai.
+    servers:
+      - url: https://api.sarvam.ai
+    security:
+      - apiSubscriptionKey: []
+    paths:
+      /speech-to-text:
+        post:
+          tags:
+            - speech-to-text
+          summary: Transcribe speech to text
+          operationId: post-speech-to-text
+          description: >-
+            Merged from 24 Bruno requests: speech-to-text, stt-assamese, stt-bengali, stt-bodo,
+            stt-dogri, stt-english, stt-gujarati, stt-hindi, stt-kannada, stt-kashmiri, stt-konkani,
+            stt-maithili, stt-malayalam, stt-manipuri, stt-marathi, stt-nepali, stt-odia, stt-punjabi,
+            stt-sanskrit, stt-santali, stt-sindhi, stt-tamil, stt-telugu, stt-urdu.
+          requestBody:
+            required: true
+            content:
+              multipart/form-data:
+                schema:
+                  type: object
+                  properties:
+                    model:
+                      type: string
+                      example: saaras:v3
+                    mode:
+                      type: string
+                      example: transcribe
+                    file:
+                      type: string
+                      format: binary
+                  required:
+                    - model
+                    - mode
+                    - file
+                examples:
+                  speech-to-text:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: /Users/ganeshpatil/Downloads/workspace/recordings/audio/Sahana-kannada.m4a
+                  stt-assamese:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: assamese.wav
+                  stt-bengali:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: bengali.wav
+                  stt-bodo:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: bodo.wav
+                  stt-dogri:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: dogri.wav
+                  stt-english:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: english.wav
+                  stt-gujarati:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: gujarati.wav
+                  stt-hindi:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: hindi.wav
+                  stt-kannada:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: kannada.wav
+                  stt-kashmiri:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: kashmiri.wav
+                  stt-konkani:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: konkani.wav
+                  stt-maithili:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: maithili.wav
+                  stt-malayalam:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: malayalam.wav
+                  stt-manipuri:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: manipuri.wav
+                  stt-marathi:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: marathi.wav
+                  stt-nepali:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: nepali.wav
+                  stt-odia:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: odia.wav
+                  stt-punjabi:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: punjabi.wav
+                  stt-sanskrit:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: sanskrit.wav
+                  stt-santali:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: santali.wav
+                  stt-sindhi:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: sindhi.wav
+                  stt-tamil:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: tamil.wav
+                  stt-telugu:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: telugu.wav
+                  stt-urdu:
+                    value:
+                      model: saaras:v3
+                      mode: transcribe
+                      file: urdu.wav
+          responses:
+            '200':
+              description: Successful response.
+      /text-to-speech:
+        post:
+          tags:
+            - text-to-speech
+          summary: Synthesise text to speech
+          operationId: post-text-to-speech
+          description: >-
+            Merged from 24 Bruno requests: text-to-speech, tts-assamese, tts-bengali, tts-bodo,
+            tts-dogri, tts-english, tts-gujarati, tts-hindi, tts-kannada, tts-kashmiri, tts-konkani,
+            tts-maithili, tts-malayalam, tts-manipuri, tts-marathi, tts-nepali, tts-odia, tts-punjabi,
+            tts-sanskrit, tts-santali, tts-sindhi, tts-tamil, tts-telugu, tts-urdu.
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    text:
+                      type: string
+                      example: >-
+                        यह कानून की दुनिया में इस्तेमाल किया जाने वाला एक शब्द है। यहाँ इसके मुख्य अर्थ
+                        और संदर्भ दिए गए हैं:
+                    target_language_code:
+                      type: string
+                      description: >-
+                        Observed values: hi-IN, as-IN, bn-IN, brx-IN, doi-IN, en-IN, gu-IN, kn-IN,
+                        ks-IN, kok-IN, mai-IN, ml-IN, mni-IN, mr-IN, ne-IN, od-IN, pa-IN, sa-IN, sat-IN,
+                        sd-IN, ta-IN, te-IN, ur-IN.
+                      example: hi-IN
+                    speaker:
+                      type: string
+                      example: neha
+                    model:
+                      type: string
+                      example: bulbul:v3
+                  required:
+                    - text
+                    - target_language_code
+                    - speaker
+                    - model
+                examples:
+                  text-to-speech:
+                    value:
+                      text: >-
+                        यह कानून की दुनिया में इस्तेमाल किया जाने वाला एक शब्द है। यहाँ इसके मुख्य अर्थ
+                        और संदर्भ दिए गए हैं:
+                      target_language_code: hi-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-assamese:
+                    value:
+                      text: নমস্কাৰ, মোৰ নাম সৰ্বম এআই।
+                      target_language_code: as-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-bengali:
+                    value:
+                      text: হ্যালো, আমার নাম সর্বম এআই।
+                      target_language_code: bn-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-bodo:
+                    value:
+                      text: Hello, ang mung Sarvam AI.
+                      target_language_code: brx-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-dogri:
+                    value:
+                      text: नमस्कार, मेरा नां सर्वम एआई ऐ।
+                      target_language_code: doi-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-english:
+                    value:
+                      text: Hello, my name is Sarvam AI.
+                      target_language_code: en-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-gujarati:
+                    value:
+                      text: હેલો, મારું નામ સર્વમ એઆઈ છે.
+                      target_language_code: gu-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-hindi:
+                    value:
+                      text: नमस्ते, मेरा नाम सर्वम एआई है।
+                      target_language_code: hi-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-kannada:
+                    value:
+                      text: ಹಲೋ, ನನ್ನ ಹೆಸರು ಸರ್ವಂ ಎಐ.
+                      target_language_code: kn-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-kashmiri:
+                    value:
+                      text: السلام علیکم، میٖر ناو سروم اے آئی ہے۔
+                      target_language_code: ks-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-konkani:
+                    value:
+                      text: नमस्कार, म्हजें नांव सर्वम एआय.
+                      target_language_code: kok-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-maithili:
+                    value:
+                      text: प्रणाम, हमर नाम सर्वम एआई अछि।
+                      target_language_code: mai-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-malayalam:
+                    value:
+                      text: ഹലോ, എന്റെ പേര് സർവം എഐ ആണ്.
+                      target_language_code: ml-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-manipuri:
+                    value:
+                      text: খুরুমজরি, ঐগী মিং সর্বম এআই।
+                      target_language_code: mni-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-marathi:
+                    value:
+                      text: नमस्कार, माझे नाव सर्वम एआय आहे.
+                      target_language_code: mr-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-nepali:
+                    value:
+                      text: नमस्कार, मेरो नाम सर्वम एआई हो।
+                      target_language_code: ne-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-odia:
+                    value:
+                      text: ନମସ୍କାର, ମୋ ନାମ ସର୍ଭମ ଏଆଇ।
+                      target_language_code: od-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-punjabi:
+                    value:
+                      text: ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੇਰਾ ਨਾਮ ਸਰਵਮ ਏਆਈ ਹੈ।
+                      target_language_code: pa-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-sanskrit:
+                    value:
+                      text: नमस्कारः, मम नाम सर्वम एआई अस्ति।
+                      target_language_code: sa-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-santali:
+                    value:
+                      text: Hello, ing ren Sarvam AI.
+                      target_language_code: sat-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-sindhi:
+                    value:
+                      text: هيلو، منهنجو نالو سروم اي آئي آهي.
+                      target_language_code: sd-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-tamil:
+                    value:
+                      text: வணக்கம், என் பெயர் சர்வம் ஏஐ.
+                      target_language_code: ta-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-telugu:
+                    value:
+                      text: హలో, నా పేరు సర్వం ఏఐ.
+                      target_language_code: te-IN
+                      speaker: neha
+                      model: bulbul:v3
+                  tts-urdu:
+                    value:
+                      text: السلام علیکم، میرا نام سروم اے آئی ہے۔
+                      target_language_code: ur-IN
+                      speaker: neha
+                      model: bulbul:v3
+          responses:
+            '200':
+              description: Successful response.
+      /translate:
+        post:
+          tags:
+            - speech-to-text
+          summary: Translate text
+          operationId: post-translate
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    input:
+                      type: string
+                      example: input
+                    source_language_code:
+                      type: string
+                      example: auto
+                    target_language_code:
+                      type: string
+                      example: gu-IN
+                  required:
+                    - input
+                    - source_language_code
+                    - target_language_code
+                example:
+                  input: input
+                  source_language_code: auto
+                  target_language_code: gu-IN
+          responses:
+            '200':
+              description: Successful response.
+    components:
+      securitySchemes:
+        apiSubscriptionKey:
+          type: apiKey
+          in: header
+          name: api-subscription-key

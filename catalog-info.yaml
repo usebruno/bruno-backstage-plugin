@@ -1,0 +1,11 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: bruno-backstage-plugin
+  description: A Backstage instance integrated with Bruno Plugin.
+  annotations:
+    github.com/project-slug: usebruno/bruno-backstage-plugin
+spec:
+  type: website
+  owner: anoop@usebruno.com
+  lifecycle: experimental

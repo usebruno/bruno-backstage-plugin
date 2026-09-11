@@ -1,0 +1,165 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: github-rest-api
+  title: GitHub REST API
+  description: >-
+    Repository, user and search endpoints of the GitHub REST API, converted from the upstream Bruno
+    collection. 13 Bruno requests -> 6 OpenAPI operations across 6 paths.
+  tags:
+    - bruno
+    - rest
+    - github
+  links:
+    - url: https://github.com/bruno-collections/github-rest-api-collection
+      title: Bruno collection (source)
+      icon: github
+spec:
+  type: openapi
+  lifecycle: production
+  owner: guests
+  system: demo-system
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: GitHub REST API
+      version: 1.0.0
+      description: >-
+        Repository, user and search endpoints of the GitHub REST API, generated from the Bruno
+        collection at github.com/bruno-collections/github-rest-api-collection.
+    servers:
+      - url: https://api.github.com
+    security:
+      - bearerAuth: []
+    paths:
+      /repos/{owner}/{repo}:
+        get:
+          tags:
+            - Repository
+          summary: Repository Info
+          operationId: get-repos-owner-repo
+          parameters:
+            - name: owner
+              in: path
+              required: true
+              schema:
+                type: string
+              description: Owner path parameter.
+            - name: repo
+              in: path
+              required: true
+              schema:
+                type: string
+              description: Repo path parameter.
+          responses:
+            '200':
+              description: Successful response.
+      /repos/{owner}/{repo}/tags:
+        get:
+          tags:
+            - Repository
+          summary: Repository Tags
+          operationId: get-repos-owner-repo-tags
+          parameters:
+            - name: owner
+              in: path
+              required: true
+              schema:
+                type: string
+              description: Owner path parameter.
+            - name: repo
+              in: path
+              required: true
+              schema:
+                type: string
+              description: Repo path parameter.
+          responses:
+            '200':
+              description: Successful response.
+      /search/issues:
+        get:
+          tags:
+            - Repository
+          summary: Search Issues
+          operationId: get-search-issues
+          parameters:
+            - name: q
+              in: query
+              required: false
+              schema:
+                type: string
+              example: is:issue repo:usebruno/bruno
+          responses:
+            '200':
+              description: Successful response.
+      /search/repositories:
+        get:
+          tags:
+            - Repository
+          summary: Search repositories
+          operationId: get-search-repositories
+          description: >-
+            Merged from 8 Bruno requests: Search Golang Repos, Search Java Repos, Search JavaScript
+            Repos, Search NextJS Repos, Search React Repos, Search Repos, Search Rust Repos, Search
+            Typescript Repos.
+          parameters:
+            - name: q
+              in: query
+              required: false
+              schema:
+                type: string
+              example: golang
+              description: 'Observed values: golang, java, javascript, NextJS, react, bruno, rust, typescript.'
+            - name: order
+              in: query
+              required: false
+              schema:
+                type: string
+              example: desc
+            - name: per_page
+              in: query
+              required: false
+              schema:
+                type: integer
+              example: 10
+              description: 'Observed values: 10, 15.'
+          responses:
+            '200':
+              description: Successful response.
+      /users/{username}:
+        get:
+          tags:
+            - User
+          summary: User Info
+          operationId: get-users-username
+          parameters:
+            - name: username
+              in: path
+              required: true
+              schema:
+                type: string
+              description: Username path parameter.
+          responses:
+            '200':
+              description: Successful response.
+      /users/{username}/repos:
+        get:
+          tags:
+            - User
+          summary: User Repos
+          operationId: get-users-username-repos
+          parameters:
+            - name: username
+              in: path
+              required: true
+              schema:
+                type: string
+              description: Username path parameter.
+          responses:
+            '200':
+              description: Successful response.
+    components:
+      securitySchemes:
+        bearerAuth:
+          type: http
+          scheme: bearer

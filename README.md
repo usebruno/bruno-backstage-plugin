@@ -1,0 +1,152 @@
+# bruno-backstage-plugin
+
+A [Backstage](https://backstage.io) demo instance, owned by [Bruno](https://www.usebruno.com),
+for showcasing Bruno's Backstage plugins.
+
+The repository serves two distinct purposes, and the top-level directories split along that line:
+
+| Directory   | Published? | Purpose                                                                |
+| ----------- | ---------- | ---------------------------------------------------------------------- |
+| `packages/` | No         | The demo Backstage instance. Private, exists only to run the showcase. |
+| `plugins/`  | Yes        | The Bruno plugins, published to npm under the `@usebruno/` scope.      |
+
+If you are here to **use a Bruno plugin in your own Backstage app**, you do not need this
+repository — install the package from npm and follow its README:
+
+- [`@usebruno/backstage-plugin-bruno`](./plugins/bruno/README.md) — frontend plugin
+- [`@usebruno/backstage-plugin-bruno-backend`](./plugins/bruno-backend/README.md) — backend plugin
+
+If you are here to **develop the plugins or run the demo**, read on.
+
+## Requirements
+
+| Requirement | Version  | Notes                                                                |
+| ----------- | -------- | -------------------------------------------------------------------- |
+| Node.js     | 22 or 24 | Enforced by `engines` in the root `package.json`.                    |
+| Yarn        | 4.13.0   | Pinned via `packageManager`. Enable with `corepack enable`.          |
+| Backstage   | 1.54.0   | Tracked in `backstage.json`; managed by `yarn backstage-cli`.        |
+| Docker      | Optional | Only needed for TechDocs, which is configured to generate in Docker. |
+| PostgreSQL  | Optional | Only for production config. Local dev uses in-memory SQLite.         |
+
+A GitHub token is optional for a first run. It is only needed for the GitHub integration
+(scaffolder publishing, reading catalog files from GitHub URLs).
+
+## Quick start
+
+```sh
+corepack enable          # once per machine, to get the pinned Yarn
+yarn install
+yarn start
+```
+
+`yarn start` runs the frontend and backend together:
+
+- Frontend — http://localhost:3000
+- Backend — http://localhost:7007
+
+The app is configured with the guest auth provider, so no login setup is required. The catalog is
+mounted at `/` rather than `/catalog` (see `app.extensions` in `app-config.yaml`).
+
+## Repository layout
+
+```
+packages/
+  app/              Demo frontend  (private, not published)
+  backend/          Demo backend   (private, not published)
+plugins/
+  bruno/            @usebruno/backstage-plugin-bruno           (frontend, published)
+  bruno-backend/    @usebruno/backstage-plugin-bruno-backend   (backend, published)
+examples/
+  common/           Catalog entities served by the demo
+app-config.yaml     Main config for local development
+```
+
+Each package has its own README covering its specifics:
+[app](./packages/app/README.md) · [backend](./packages/backend/README.md) ·
+[bruno](./plugins/bruno/README.md) · [bruno-backend](./plugins/bruno-backend/README.md)
+
+## How the plugins reach the demo
+
+The two plugins arrive by different routes, because only the frontend has automatic discovery.
+
+**Frontend — auto-discovered at build time.** Nothing imports the plugin. The Backstage CLI bundler
+reads `dependencies` in `packages/app/package.json`, keeps each package whose `backstage.role` is
+`frontend-plugin` or `frontend-plugin-module`, and generates
+`packages/app/node_modules/__backstage-autodetected-plugins__.js`, which assigns the resolved default
+exports to `window['__@backstage/discovered__']`. `createApp` then prepends those to whatever is
+listed in `features`. The whole step is gated on `app.packages` being set in `app-config.yaml` —
+this demo uses `all`:
+
+```yaml
+app:
+  packages: all
+```
+
+`@usebruno/backstage-plugin-bruno` declares `"role": "frontend-plugin"`, so it qualifies and lands in
+that generated file alongside the 17 `@backstage/*` frontend plugins. Adding a frontend plugin to
+`packages/app/package.json` is therefore the entire installation step.
+
+The `features` array in `src/App.tsx` is only needed for features the bundler cannot discover —
+in practice, modules defined inside the app package itself, which here are `navModule` and
+`homeModule` from `packages/app/src/modules/`.
+
+**Backend — always explicit.** The backend system has no equivalent discovery, so every plugin is
+listed by hand in `packages/backend/src/index.ts`:
+
+```ts
+backend.add(import('@usebruno/backstage-plugin-bruno-backend'));
+```
+
+Both plugins resolve through Yarn workspaces (`"workspace:^"`), so the demo always runs the local
+source, never a published version.
+
+## The demo catalog
+
+`app-config.yaml` registers entity files from `examples/common/`. File targets are resolved relative
+to the backend process, which is why they are written as `../../examples/...`.
+
+| Entity                                                                                                       | Kind         |
+| ------------------------------------------------------------------------------------------------------------ | ------------ |
+| `github-rest-api`, `scim-provisioning-api`, `sarvam-ai`, `aws-secret-manager`, `google-cloud-secret-manager` | API          |
+| `demo-system`                                                                                                | System       |
+| `example-nodejs-template`                                                                                    | Template     |
+| `guest` / `guests`                                                                                           | User / Group |
+
+Each API entity carries an inline OpenAPI definition in `spec.definition`, rendered by the API Docs
+plugin. The definitions are generated from the public Bruno collections at
+[github.com/bruno-collections](https://github.com/bruno-collections).
+
+Catalog edits are picked up on the processing interval rather than instantly. To apply one
+immediately, force a refresh:
+
+```sh
+TOKEN=$(curl -s -X POST http://localhost:7007/api/auth/guest/refresh | jq -r .backstageIdentity.token)
+curl -s "http://localhost:7007/api/catalog/entities?filter=kind=location" -H "Authorization: Bearer $TOKEN" \
+  | jq -r '.[] | select(.spec.target | test("api-entities")) | "location:default/\(.metadata.name)"' \
+  | xargs -I{} curl -s -X POST http://localhost:7007/api/catalog/refresh \
+      -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"entityRef":"{}"}'
+```
+
+## Common tasks
+
+| Command            | Purpose                                      |
+| ------------------ | -------------------------------------------- |
+| `yarn start`       | Run frontend and backend together            |
+| `yarn test`        | Run tests for changed packages               |
+| `yarn test:all`    | Run all tests with coverage                  |
+| `yarn test:e2e`    | Run Playwright end-to-end tests              |
+| `yarn lint:all`    | Lint every package                           |
+| `yarn tsc`         | Type-check the repository                    |
+| `yarn fix`         | Apply Backstage CLI fixes and formatting     |
+| `yarn build:all`   | Build every package                          |
+| `yarn build-image` | Build the backend Docker image               |
+| `yarn new`         | Scaffold a new package via the Backstage CLI |
+
+To work on a single plugin in isolation with faster reloads, run `yarn start` inside that plugin's
+directory. See the plugin READMEs for what that standalone harness does and does not include.
+
+## Publishing
+
+Only `plugins/*` are published, under the `@usebruno/` scope, as MIT-licensed packages. The
+`packages/*` workspaces are marked private and are never released. Release steps are documented in
+each plugin's README.

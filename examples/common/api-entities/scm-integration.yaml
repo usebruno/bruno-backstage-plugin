@@ -1,0 +1,648 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: scim-provisioning-api
+  title: SCIM 2.0 Provisioning API
+  description: >-
+    SCIM 2.0 user and group lifecycle management (create, patch, deactivate, delete) plus Service
+    Provider Config. 15 Bruno requests -> 13 OpenAPI operations across 5 paths.
+  tags:
+    - bruno
+    - rest
+    - scim
+    - identity
+    - provisioning
+  links:
+    - url: https://github.com/bruno-collections/bruno-scim-api-collection/tree/main/scim-collection
+      title: Bruno collection (source)
+      icon: github
+spec:
+  type: openapi
+  lifecycle: production
+  owner: guests
+  system: demo-system
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: SCIM 2.0 Provisioning API
+      version: 1.0.0
+      description: >-
+        SCIM 2.0 user and group lifecycle management plus Service Provider Config, generated from the
+        Bruno collection at github.com/bruno-collections/bruno-scim-api-collection.
+    servers:
+      - url: https://license.usebruno.com
+    security:
+      - bearerAuth: []
+    paths:
+      /scim/v2/Groups:
+        post:
+          tags:
+            - Groups
+          summary: Create Group
+          operationId: post-scim-v2-Groups
+          description: |-
+            Create a new group via SCIM
+
+            Creates a new group in the system. Members can be added during creation
+            or later via PATCH operations.
+
+            Required fields:
+            - displayName: The name of the group
+
+            Optional fields:
+            - members: Array of member objects with value (user ID)
+            - description: Group description
+
+            Requires SCIM API key authentication.
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    schemas:
+                      type: array
+                      items:
+                        type: string
+                        example: urn:ietf:params:scim:schemas:core:2.0:Group
+                    displayName:
+                      type: string
+                      example: Developers
+                    members:
+                      type: array
+                      items: {}
+                  required:
+                    - schemas
+                    - displayName
+                    - members
+                example:
+                  schemas:
+                    - urn:ietf:params:scim:schemas:core:2.0:Group
+                  displayName: Developers
+                  members: []
+          responses:
+            '201':
+              description: Successful response.
+        get:
+          tags:
+            - Groups
+          summary: List Groups
+          operationId: get-scim-v2-Groups
+          description: |-
+            List all groups via SCIM
+
+            Returns a paginated list of groups with their members.
+
+            Query Parameters:
+            - startIndex: Starting index for pagination (default: 1)
+            - count: Number of results per page (default: 100)
+            - filter: SCIM filter expression (e.g., displayName eq "Developers")
+            - sortBy: Attribute to sort by
+            - sortOrder: ascending or descending
+
+            Requires SCIM API key authentication.
+          parameters:
+            - name: startIndex
+              in: query
+              required: false
+              schema:
+                type: integer
+              example: 1
+            - name: count
+              in: query
+              required: false
+              schema:
+                type: integer
+              example: 100
+          responses:
+            '200':
+              description: Successful response.
+      /scim/v2/Groups/{groupId}:
+        patch:
+          tags:
+            - Groups
+          summary: Modify group members
+          operationId: patch-scim-v2-Groups-groupId
+          description: |-
+            Add members to a group via PATCH
+
+            Adds one or more users to the group without affecting existing members.
+
+            The value field should contain the user's ID.
+            Multiple users can be added in a single operation.
+
+            Requires SCIM API key authentication.
+
+            Merged from 2 Bruno requests: Add Members to Group, Remove Members from Group.
+          parameters:
+            - name: groupId
+              in: path
+              required: true
+              schema:
+                type: string
+              description: GroupId path parameter.
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    schemas:
+                      type: array
+                      items:
+                        type: string
+                        example: urn:ietf:params:scim:api:messages:2.0:PatchOp
+                    Operations:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          op:
+                            type: string
+                            description: 'Observed values: add, remove.'
+                            example: add
+                          path:
+                            type: string
+                            example: members
+                          value:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                value:
+                                  type: string
+                                  example: '{{userId}}'
+                              required:
+                                - value
+                        required:
+                          - op
+                          - path
+                  required:
+                    - schemas
+                    - Operations
+                examples:
+                  Add Members to Group:
+                    value:
+                      schemas:
+                        - urn:ietf:params:scim:api:messages:2.0:PatchOp
+                      Operations:
+                        - op: add
+                          path: members
+                          value:
+                            - value: '{{userId}}'
+                  Remove Members from Group:
+                    value:
+                      schemas:
+                        - urn:ietf:params:scim:api:messages:2.0:PatchOp
+                      Operations:
+                        - op: remove
+                          path: members[value eq "{{userId}}"]
+          responses:
+            '200':
+              description: Successful response.
+        delete:
+          tags:
+            - Groups
+          summary: Delete Group
+          operationId: delete-scim-v2-Groups-groupId
+          description: |-
+            Delete a group
+
+            Permanently removes the group and all its member associations.
+            This does not delete the users, only the group membership.
+
+            Requires SCIM API key authentication.
+          parameters:
+            - name: groupId
+              in: path
+              required: true
+              schema:
+                type: string
+              description: GroupId path parameter.
+          responses:
+            '200':
+              description: Successful response.
+        get:
+          tags:
+            - Groups
+          summary: Get Group
+          operationId: get-scim-v2-Groups-groupId
+          description: |-
+            Get a specific group by ID
+
+            Returns the complete group resource including all members.
+            Requires SCIM API key authentication.
+          parameters:
+            - name: groupId
+              in: path
+              required: true
+              schema:
+                type: string
+              description: GroupId path parameter.
+          responses:
+            '200':
+              description: Successful response.
+        put:
+          tags:
+            - Groups
+          summary: Update Group (PUT)
+          operationId: put-scim-v2-Groups-groupId
+          description: |-
+            Update group via PUT (full replacement)
+
+            Replaces the entire group resource with the provided data.
+            All fields should be included, even if unchanged.
+
+            Requires SCIM API key authentication.
+          parameters:
+            - name: groupId
+              in: path
+              required: true
+              schema:
+                type: string
+              description: GroupId path parameter.
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    schemas:
+                      type: array
+                      items:
+                        type: string
+                        example: urn:ietf:params:scim:schemas:core:2.0:Group
+                    id:
+                      type: string
+                      example: '{{groupId}}'
+                    displayName:
+                      type: string
+                      example: Developers
+                    members:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          value:
+                            type: string
+                            example: '{{userId}}'
+                        required:
+                          - value
+                  required:
+                    - schemas
+                    - id
+                    - displayName
+                    - members
+                example:
+                  schemas:
+                    - urn:ietf:params:scim:schemas:core:2.0:Group
+                  id: '{{groupId}}'
+                  displayName: Developers
+                  members:
+                    - value: '{{userId}}'
+          responses:
+            '200':
+              description: Successful response.
+      /scim/v2/ServiceProviderConfig:
+        get:
+          summary: Service Provider Config
+          operationId: get-scim-v2-ServiceProviderConfig
+          description: >-
+            Get SCIM Service Provider Configuration
+
+
+            This is a public endpoint that returns the SCIM capabilities supported by the Bruno license
+            server.
+
+            No authentication required.
+          responses:
+            '200':
+              description: Successful response.
+      /scim/v2/Users:
+        post:
+          tags:
+            - Users
+          summary: Create User
+          operationId: post-scim-v2-Users
+          description: |-
+            Create a new user via SCIM
+
+            Creates a new user in the Bruno license system. The user will receive an email
+            with their license key automatically.
+
+            Required fields:
+            - userName: Usually the user's email
+            - emails: Array with at least one email object
+
+            Optional fields:
+            - name: Given name and family name
+            - active: User status (default: true)
+
+            Requires SCIM API key authentication.
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    schemas:
+                      type: array
+                      items:
+                        type: string
+                        example: urn:ietf:params:scim:schemas:core:2.0:User
+                    userName:
+                      type: string
+                      example: john.doe@example.com
+                    name:
+                      type: object
+                      properties:
+                        givenName:
+                          type: string
+                          example: John
+                        familyName:
+                          type: string
+                          example: Doe
+                      required:
+                        - givenName
+                        - familyName
+                    emails:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          value:
+                            type: string
+                            example: john.doe@example.com
+                          primary:
+                            type: boolean
+                            example: true
+                        required:
+                          - value
+                          - primary
+                    active:
+                      type: boolean
+                      example: true
+                  required:
+                    - schemas
+                    - userName
+                    - name
+                    - emails
+                    - active
+                example:
+                  schemas:
+                    - urn:ietf:params:scim:schemas:core:2.0:User
+                  userName: john.doe@example.com
+                  name:
+                    givenName: John
+                    familyName: Doe
+                  emails:
+                    - value: john.doe@example.com
+                      primary: true
+                  active: true
+          responses:
+            '201':
+              description: Successful response.
+        get:
+          tags:
+            - Users
+          summary: List Users
+          operationId: get-scim-v2-Users
+          description: |-
+            List all users via SCIM
+
+            Returns a paginated list of users. Supports filtering, sorting, and pagination.
+
+            Query Parameters:
+            - startIndex: Starting index for pagination (default: 1)
+            - count: Number of results per page (default: 100)
+            - filter: SCIM filter expression (e.g., userName eq "user@example.com")
+            - sortBy: Attribute to sort by (e.g., userName)
+            - sortOrder: ascending or descending
+
+            Requires SCIM API key authentication.
+          parameters:
+            - name: startIndex
+              in: query
+              required: false
+              schema:
+                type: integer
+              example: 1
+            - name: count
+              in: query
+              required: false
+              schema:
+                type: integer
+              example: 100
+          responses:
+            '200':
+              description: Successful response.
+      /scim/v2/Users/{userId}:
+        patch:
+          tags:
+            - Users
+          summary: Update or deactivate user
+          operationId: patch-scim-v2-Users-userId
+          description: |-
+            Deactivate a user (soft delete)
+
+            Sets the user's active status to false. This is a soft delete operation.
+            The user will be excluded from user counts and lists.
+
+            An email notification will be sent to the user about the deactivation.
+
+            Requires SCIM API key authentication.
+
+            Merged from 2 Bruno requests: Deactivate User, Update User (PATCH).
+          parameters:
+            - name: userId
+              in: path
+              required: true
+              schema:
+                type: string
+              description: UserId path parameter.
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    schemas:
+                      type: array
+                      items:
+                        type: string
+                        example: urn:ietf:params:scim:api:messages:2.0:PatchOp
+                    Operations:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          op:
+                            type: string
+                            example: replace
+                          path:
+                            type: string
+                            example: active
+                          value:
+                            type: boolean
+                            example: false
+                        required:
+                          - op
+                          - path
+                          - value
+                  required:
+                    - schemas
+                    - Operations
+                example:
+                  schemas:
+                    - urn:ietf:params:scim:api:messages:2.0:PatchOp
+                  Operations:
+                    - op: replace
+                      path: active
+                      value: false
+          responses:
+            '200':
+              description: Successful response.
+        delete:
+          tags:
+            - Users
+          summary: Delete User
+          operationId: delete-scim-v2-Users-userId
+          description: |-
+            Delete a user
+
+            deletes the user by setting active to false.
+            The user record is retained but marked as inactive.
+
+            An email notification will be sent to the user about the deactivation.
+
+            Requires SCIM API key authentication.
+          parameters:
+            - name: userId
+              in: path
+              required: true
+              schema:
+                type: string
+              description: UserId path parameter.
+          responses:
+            '200':
+              description: Successful response.
+        get:
+          tags:
+            - Users
+          summary: Get User
+          operationId: get-scim-v2-Users-userId
+          description: |-
+            Get a specific user by ID
+
+            Returns the complete user resource including all attributes.
+            Requires SCIM API key authentication.
+          parameters:
+            - name: userId
+              in: path
+              required: true
+              schema:
+                type: string
+              description: UserId path parameter.
+          responses:
+            '200':
+              description: Successful response.
+        put:
+          tags:
+            - Users
+          summary: Update User (PUT)
+          operationId: put-scim-v2-Users-userId
+          description: |-
+            Update user via PUT (full replacement)
+
+            Replaces the entire user resource with the provided data.
+            All fields should be included, even if unchanged.
+
+            Setting active to false will deactivate the user and send a deactivation email.
+
+            Requires SCIM API key authentication.
+          parameters:
+            - name: userId
+              in: path
+              required: true
+              schema:
+                type: string
+              description: UserId path parameter.
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    schemas:
+                      type: array
+                      items:
+                        type: string
+                        example: urn:ietf:params:scim:schemas:core:2.0:User
+                    id:
+                      type: string
+                      example: '{{userId}}'
+                    userName:
+                      type: string
+                      example: john.doe@example.com
+                    name:
+                      type: object
+                      properties:
+                        givenName:
+                          type: string
+                          example: Johnn
+                        familyName:
+                          type: string
+                          example: Doe
+                      required:
+                        - givenName
+                        - familyName
+                    emails:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          value:
+                            type: string
+                            example: john.doe@example.com
+                          primary:
+                            type: boolean
+                            example: true
+                        required:
+                          - value
+                          - primary
+                    active:
+                      type: boolean
+                      example: true
+                  required:
+                    - schemas
+                    - id
+                    - userName
+                    - name
+                    - emails
+                    - active
+                example:
+                  schemas:
+                    - urn:ietf:params:scim:schemas:core:2.0:User
+                  id: '{{userId}}'
+                  userName: john.doe@example.com
+                  name:
+                    givenName: Johnn
+                    familyName: Doe
+                  emails:
+                    - value: john.doe@example.com
+                      primary: true
+                  active: true
+          responses:
+            '200':
+              description: Successful response.
+    components:
+      securitySchemes:
+        bearerAuth:
+          type: http
+          scheme: bearer
