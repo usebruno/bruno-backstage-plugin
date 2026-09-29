@@ -17,3 +17,12 @@ export interface TreeIdentity {
   httpEtag: string | null;
   commit: string | null;
 }
+
+export interface BrunoCollectionConfig {
+  name: string;
+  title?: string;
+  type: 'url';
+  url: string;
+  partOf: string[];
+  owner?: string;
+}
