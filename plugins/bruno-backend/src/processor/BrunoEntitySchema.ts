@@ -35,7 +35,7 @@ export const brunoEntityV1alpha1Schema = {
         kind: { enum: ['Bruno'] },
         spec: {
           type: 'object',
-          required: ['type', 'url'],
+          required: ['type'],
           properties: {
             type: {
               type: 'string',
