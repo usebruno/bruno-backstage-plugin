@@ -1,6 +1,6 @@
 import { LoggerService, UrlReaderService } from '@backstage/backend-plugin-api';
 import { Config } from '@backstage/config';
-import { getCacheTimeLimits } from '../service/brunoConfig';
+import { getCacheConfig } from '../service/brunoConfig';
 import LRUCache from '../utils/lruCache';
 import { TreeIdentity } from '../types';
 import { createScmProviderRegistry } from '../scm';
@@ -8,14 +8,14 @@ import { ScmIntegrations } from '@backstage/integration';
 import { ScmProvider, TreeIdentityCheck } from '../scm/types';
 import { CacheEntry, CollectionSnapshot } from './types';
 import { readTreeWithEtag } from '../scm/readTree';
-import { detectManifest } from './utils';
+import { detectManifest, isNotModified } from './utils';
 
 export function createManifestProbe(
   config: Config,
   reader: UrlReaderService,
   logger: LoggerService,
 ) {
-  const { ttlMs, failureTtlMs, maxSize } = getCacheTimeLimits(config, logger);
+  const { ttlMs, failureTtlMs, maxSize } = getCacheConfig(config, logger);
   const lruCache = new LRUCache<CacheEntry>(maxSize);
   const integrations = ScmIntegrations.fromConfig(config);
   const providers = createScmProviderRegistry(integrations);
@@ -98,12 +98,13 @@ export function createManifestProbe(
         logger,
         reusable?.etag,
       );
-      const manifest = detectManifest((await read).files, normalized, logger);
+      const manifest = detectManifest(read.files, normalized, logger);
 
       entry = manifest
         ? {
             kind: 'found',
-            // value: toSnapshot(manifest, read.files, normalized),
+            // TODO: Bring the definition builder here
+            value: null,
             etag: read.etag,
             identity: nextIdentity,
             fetchedAt: Date.now(),
@@ -145,4 +146,14 @@ export function createManifestProbe(
     lruCache.lruSet(normalized, entry);
     return unwrap(entry);
   }
+
+  function evict(url: string) {
+    lruCache.lruDelete(normalize(url));
+  }
+
+  return {
+    probe,
+    normalize,
+    evict,
+  };
 }
