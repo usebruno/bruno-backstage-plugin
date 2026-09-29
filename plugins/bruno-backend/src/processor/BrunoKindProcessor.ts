@@ -1,12 +1,22 @@
 import {
   CatalogProcessor,
-  CatalogProcessorCache,
   CatalogProcessorEmit,
+  processingResult,
 } from '@backstage/plugin-catalog-node';
 import { LocationSpec } from '@backstage/plugin-catalog-common';
 import { ScmIntegrations } from '@backstage/integration';
 import { LoggerService } from '@backstage/backend-plugin-api';
-import { Entity, stringifyEntityRef } from '@backstage/catalog-model';
+import {
+  CompoundEntityRef,
+  Entity,
+  getCompoundEntityRef,
+  parseEntityRef,
+  RELATION_HAS_PART,
+  RELATION_OWNED_BY,
+  RELATION_OWNER_OF,
+  RELATION_PART_OF,
+  stringifyEntityRef,
+} from '@backstage/catalog-model';
 import { BrunoManifestProbe } from '../manifest/manifestProbe';
 import { BRUNO_API_VERSION, brunoEntityValidator } from './BrunoEntitySchema';
 import {
@@ -152,21 +162,90 @@ export class BrunoKindProcessor implements CatalogProcessor {
     };
   }
 
-  /**
-   * Post-processes an emitted entity, after it has been validated.
-   *
-   * @param entity - The entity to process
-   * @param location - The location that the entity came from
-   * @param emit - A sink for auxiliary items resulting from the processing
-   * @param cache - A cache for storing values local to this processor and the current entity.
-   * @returns The same entity or a modified version of it
-   */
-  postProcessEntity?(
+  async postProcessEntity?(
     entity: Entity,
-    location: LocationSpec,
+    _location: LocationSpec,
     emit: CatalogProcessorEmit,
-    cache: CatalogProcessorCache,
-  ): Promise<Entity>;
+  ): Promise<Entity> {
+    if (entity.apiVersion !== BRUNO_API_VERSION || entity.kind !== 'Bruno') {
+      return entity;
+    }
+
+    const self = getCompoundEntityRef(entity);
+    const spec = (entity as BrunoEntity).spec;
+
+    if (spec.owner) {
+      let owner: CompoundEntityRef | undefined;
+      try {
+        owner = parseEntityRef(spec.owner, {
+          defaultKind: 'Group',
+          defaultNamespace: self.namespace,
+        });
+      } catch (e) {
+        this.logger.warn(
+          `Bruno collection ${stringifyEntityRef(entity)}: ignoring ` +
+            `unparseable spec.owner "${spec.owner}": ${String(
+              (e as Error)?.message ?? e,
+            )}`,
+        );
+      }
+
+      if (owner) {
+        emit(
+          processingResult.relation({
+            source: self,
+            type: RELATION_OWNED_BY,
+            target: owner,
+          }),
+        );
+        emit(
+          processingResult.relation({
+            source: owner,
+            type: RELATION_OWNER_OF,
+            target: self,
+          }),
+        );
+      }
+    }
+
+    const linkedRefs = spec.partOf ?? [];
+
+    for (const ref of linkedRefs) {
+      let target: CompoundEntityRef;
+      try {
+        target = parseEntityRef(ref, {
+          defaultKind: 'API',
+          defaultNamespace: self.namespace,
+        });
+      } catch (e) {
+        this.logger.warn(
+          `Bruno collection ${stringifyEntityRef(entity)}: ignoring ` +
+            `unparseable spec.partOf entry "${ref}": ${String(
+              (e as Error)?.message ?? e,
+            )}`,
+        );
+        continue;
+      }
+      // Both directions are emitted explicitly; the catalog does not derive the
+      // reverse edge.
+      emit(
+        processingResult.relation({
+          source: self,
+          type: RELATION_PART_OF,
+          target,
+        }),
+      );
+      emit(
+        processingResult.relation({
+          source: target,
+          type: RELATION_HAS_PART,
+          target: self,
+        }),
+      );
+    }
+
+    return entity;
+  }
   /**
    * Returns a processor priority, which is used to determine the order in which
    * processors are run. The default priority is 20, and lower value means
