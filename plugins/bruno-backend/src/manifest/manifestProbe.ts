@@ -25,11 +25,18 @@ function errorMessage(err: unknown): string {
   return String((err as Error)?.message ?? err);
 }
 
+export interface BrunoManifestProbe {
+  // TODO: Remove `null` from here
+  probe(url: string): Promise<CollectionSnapshot | null>;
+  evict(url: string): void;
+  normalize(url: string): string;
+}
+
 export function createManifestProbe(
   config: Config,
   reader: UrlReaderService,
   logger: LoggerService,
-) {
+): BrunoManifestProbe {
   const { ttlMs, failureTtlMs, maxSize } = getCacheConfig(config, logger);
   const lruCache = new LRUCache<CacheEntry>(maxSize);
   const defaultBranches = new LRUCache<DefaultBranchEntry>(maxSize);

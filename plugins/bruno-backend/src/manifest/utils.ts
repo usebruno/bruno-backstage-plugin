@@ -140,3 +140,17 @@ export function isNotModified(e: unknown): boolean {
 export function isNotFound(e: unknown): boolean {
   return e instanceof NotFoundError || (e as Error)?.name === 'NotFoundError';
 }
+
+export function keep(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value : undefined;
+}
+
+export function sameAnnotations(
+  a: Record<string, string>,
+  b: Record<string, string>,
+): boolean {
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length && keys.every(k => a[k] === b[k])
+  );
+}
