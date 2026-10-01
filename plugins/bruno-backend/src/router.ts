@@ -21,6 +21,12 @@ import { describeRefs } from './utils/describeRefs';
 import { normaliseApiRef, normaliseCollectionRef } from './utils/entityRefs';
 import { Entity } from '@backstage/catalog-model';
 import { MiddlewareFactory } from '@backstage/backend-defaults/rootHttpRouter';
+import {
+  applyDocsEmbeddingHeaders,
+  generateOcDocsHtml,
+  missingDefinitionMessage,
+  sendDocsErrorPage,
+} from './utils/brunoApiDocs';
 
 const ENTITY_NAME_PATTERN = /^[a-zA-Z0-9]([-_.a-zA-Z0-9]*[a-zA-Z0-9])?$/;
 const MAX_ENTITY_NAME_LENGTH = 63;
@@ -388,6 +394,49 @@ export async function createRouter(
       apiRefs: [apiRef],
       refreshRequested,
     });
+  });
+
+  router.get('/entities/:namespace/:name/docs', async (req, res) => {
+    applyDocsEmbeddingHeaders(res, config);
+    const credentials = await httpAuth.credentials(req, {
+      allow: ['user', 'service'],
+      allowLimitedAccess: true,
+    });
+    const { namespace, name } = req.params;
+    const entity = await catalog.getEntityByRef(
+      { kind: 'Bruno', namespace, name },
+      { credentials },
+    );
+    if (!entity) {
+      sendDocsErrorPage(
+        res,
+        404,
+        `No Bruno collection named ${namespace}/${name}.`,
+      );
+      return;
+    }
+
+    if (entity.kind.toLocaleLowerCase('en-US') !== 'bruno') {
+      sendDocsErrorPage(
+        res,
+        400,
+        `${namespace}/${name} is a ${entity.kind} entity, not a Bruno ` +
+          'collection, so it has no OpenCollection document.',
+      );
+      return;
+    }
+
+    const yaml = (entity.spec as { definition?: unknown } | undefined)
+      ?.definition;
+
+    if (typeof yaml !== 'string' || !yaml) {
+      sendDocsErrorPage(res, 404, missingDefinitionMessage(entity));
+      return;
+    }
+    const theme = req.query.theme === 'dark' ? 'dark' : 'light';
+    const title = entity.metadata.title ?? entity.metadata.name;
+
+    res.type('text/html').send(generateOcDocsHtml(yaml, title, theme));
   });
 
   // Error handling per current Backstage conventions.
