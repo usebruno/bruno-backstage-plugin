@@ -1,6 +1,5 @@
 import { BRUNO_API_VERSION } from '../processor/BrunoEntitySchema';
 import { BrunoOrigin, ORIGIN_ANNOTATION } from '../processor/utils';
-import { sanitizeName } from '../utils/sanitizeName';
 import { BrunoEntity } from '../types';
 import { SourceOrigin } from './types';
 
@@ -64,17 +63,4 @@ export function buildEntity(input: {
       ...(partOf.length > 0 && { partOf }),
     },
   };
-}
-
-export function collectionNameFromUrl(normalizedUrl: string): string {
-  return sanitizeName(lastPathSegment(normalizedUrl));
-}
-
-/** The last non-empty path segment of a URL — the collection folder name. */
-function lastPathSegment(url: string): string {
-  const segments = url
-    .split(/[?#]/)[0]
-    .split('/')
-    .filter(segment => segment !== '');
-  return segments[segments.length - 1] ?? '';
 }
