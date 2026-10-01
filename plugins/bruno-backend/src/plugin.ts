@@ -56,7 +56,6 @@ export const brunoPlugin = createBackendPlugin({
             httpAuth,
             logger,
             config,
-            database,
             catalog,
             probe,
             uiCollectionStore,
