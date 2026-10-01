@@ -3,6 +3,14 @@ import {
   createBackendPlugin,
 } from '@backstage/backend-plugin-api';
 import { createRouter } from './router';
+import { catalogServiceRef } from '@backstage/plugin-catalog-node';
+import { createUiCollectionStore } from './store/uiCollectionStore';
+import {
+  isRuntimeWritesAllowed,
+  readRefreshSeconds,
+} from './service/brunoConfig';
+import { createManifestProbe } from './manifest/manifestProbe';
+import { createRuntimeLinkStore } from './store/runtimeLinksStore';
 
 /**
  * brunoPlugin backend plugin
@@ -16,9 +24,46 @@ export const brunoPlugin = createBackendPlugin({
       deps: {
         httpAuth: coreServices.httpAuth,
         httpRouter: coreServices.httpRouter,
+        logger: coreServices.logger,
+        config: coreServices.rootConfig,
+        database: coreServices.database,
+        catalog: catalogServiceRef,
+        reader: coreServices.urlReader,
       },
-      async init({ httpRouter }) {
-        httpRouter.use(await createRouter());
+      async init({
+        httpAuth,
+        httpRouter,
+        logger,
+        config,
+        database,
+        catalog,
+        reader,
+      }) {
+        const probe = createManifestProbe(config, reader, logger);
+
+        const uiCollectionStore = await createUiCollectionStore(
+          database,
+          isRuntimeWritesAllowed(config),
+        );
+
+        const runtimeLinksStore = await createRuntimeLinkStore(
+          database,
+          isRuntimeWritesAllowed(config),
+        );
+
+        httpRouter.use(
+          await createRouter(
+            httpAuth,
+            logger,
+            config,
+            database,
+            catalog,
+            probe,
+            uiCollectionStore,
+            runtimeLinksStore,
+            readRefreshSeconds(config),
+          ),
+        );
       },
     });
   },
