@@ -34,9 +34,8 @@ export const brunoCatalogModule = createBackendModule({
         auth,
       }) {
         const schedule = readSchedule(config);
-
+        const integrations = ScmIntegrations.fromConfig(config);
         const probe = createManifestProbe(config, reader, logger);
-
         const storedCollections = createStoreCollectionReader(discovery, auth);
 
         catalog.addEntityProvider(
@@ -48,8 +47,6 @@ export const brunoCatalogModule = createBackendModule({
             storedCollections,
           ),
         );
-
-        const integrations = ScmIntegrations.fromConfig(config);
 
         catalog.addProcessor(
           new BrunoKindProcessor(logger, probe, integrations),
