@@ -2,7 +2,8 @@ import { LoggerService } from '@backstage/backend-plugin-api';
 import { Config } from '@backstage/config';
 import { assertError } from '@backstage/errors';
 import { CacheConfig } from './types';
-import { BrunoCollectionConfig } from '../types';
+import { BrunoCollectionConfig } from '../provider/types';
+import { errorMessage } from '../processor/utils';
 
 const DEFAULT_TTL_SECONDS = 60;
 const DEFAULT_FAILURE_TTL_SECONDS = 60;
@@ -85,13 +86,6 @@ export function readBrunoCollections(
         );
         continue;
       }
-      const name = c.getString('name');
-
-      if (!name) {
-        logger?.error(
-          `bruno.collections[${index}]: name property missing: skipping.`,
-        );
-      }
       collections.push({
         type: 'url',
         name: c.getString('name'),
@@ -101,8 +95,7 @@ export function readBrunoCollections(
       });
     } catch (e) {
       logger?.error(
-        `bruno.collections[${index}]: ${String((e as Error)?.message ?? e)}; ` +
-          'skipping.',
+        `bruno.collections[${index}]: ${errorMessage(e)}; skipping.`,
       );
     }
   }

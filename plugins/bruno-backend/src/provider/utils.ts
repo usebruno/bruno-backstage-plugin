@@ -1,6 +1,7 @@
 import { BRUNO_API_VERSION } from '../processor/BrunoEntitySchema';
 import { BrunoOrigin, ORIGIN_ANNOTATION } from '../processor/utils';
 import { BrunoEntity } from '../types';
+import { SourceOrigin } from './types';
 
 export const LOCATION_TYPE = 'bruno-collection';
 
@@ -8,9 +9,7 @@ export function describeOrigin(origin: SourceOrigin): string {
   if (origin === 'config') {
     return 'app-config.yaml';
   }
-  return origin === 'ui'
-    ? 'added from the Bruno UI'
-    : 'discovered by bruno.discovery';
+  return 'added from the Bruno UI';
 }
 
 export function disambiguationAdvice(

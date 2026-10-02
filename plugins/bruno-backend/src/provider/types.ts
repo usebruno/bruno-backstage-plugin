@@ -1,12 +1,19 @@
-type SourceOrigin = 'config' | 'ui';
+export type SourceOrigin = 'config' | 'ui';
 
-/** One collection to emit, from any of the sources, before any guard has run. */
-type SourceEntry = {
+export type SourceEntry = {
   url: string;
   name: string;
-  /** An authored `metadata.title`. Only a UI-created row has one. */
   title?: string;
   partOf: string[];
   owner?: string;
   origin: SourceOrigin;
 };
+
+export interface BrunoCollectionConfig {
+  name: string;
+  title?: string;
+  type: 'url';
+  url: string;
+  partOf: string[];
+  owner?: string;
+}

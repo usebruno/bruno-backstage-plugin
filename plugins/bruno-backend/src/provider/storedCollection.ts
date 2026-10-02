@@ -15,13 +15,14 @@ export interface StoredCollectionReader {
   list(): Promise<StoredCollection[]>;
 }
 
-export function createStoreCollectionReader(
-  discovery: DiscoveryService,
-  auth: AuthService,
-): StoredCollectionReader {
+export function createStoreCollectionReader(options: {
+  discovery: DiscoveryService;
+  auth: AuthService;
+}): StoredCollectionReader {
+  const { discovery, auth } = options;
   return {
     async list(): Promise<StoredCollection[]> {
-      const baseUrl = await discovery.getBaseUrl('bruno');
+      const baseUrl = await discovery.getBaseUrl(BRUNO_PLUGIN_ID);
 
       const { token } = await auth.getPluginRequestToken({
         onBehalfOf: await auth.getOwnServiceCredentials(),
@@ -39,7 +40,7 @@ export function createStoreCollectionReader(
         );
       }
 
-      // TODO: Update the type here with correct type
+      // TODO: Type the GET /collections response
       const body = (await res.json()) as { collections?: unknown } | null;
       const collections =
         typeof body === 'object' && body !== null ? body.collections : null;
@@ -55,7 +56,6 @@ export function createStoreCollectionReader(
         if (typeof rawCollection !== 'object' || rawCollection === null)
           continue;
 
-        // TODO: Update the type of the response of collection here as well.
         const row = rawCollection as Record<string, unknown>;
         if (
           typeof row.name !== 'string' ||
