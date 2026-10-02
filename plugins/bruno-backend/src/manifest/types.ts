@@ -19,10 +19,17 @@ export interface CollectionSnapshot extends CollectionManifest {
 
 export type ProbeDepth = 'manifest' | 'definition';
 
+export type ProbeResult = CollectionManifest | CollectionSnapshot;
+
+export interface DefaultBranchEntry {
+  branch: string;
+  fetchedAt: number;
+}
+
 interface CacheEntryFound {
   kind: 'found';
   depth: ProbeDepth;
-  value: CollectionManifest | CollectionSnapshot;
+  value: ProbeResult;
   etag: string | null;
   identity: TreeIdentity | null;
   fetchedAt: number;

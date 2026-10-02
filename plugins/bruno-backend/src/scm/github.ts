@@ -4,11 +4,19 @@ import type {
   ScmIntegrationRegistry,
 } from '@backstage/integration';
 import {
+  assertSingleSegmentRef,
   composePathStyleCollectionUrl,
   normalizePathStyleUrl,
   originPlusSegments,
 } from './normalize';
-import { ParsedRepoUrl, ScmProvider, TreeIdentityCheck } from './types';
+import {
+  Commit,
+  ConditionalGetResult,
+  ParsedRepoUrl,
+  Repository,
+  ScmProvider,
+  TreeIdentityCheck,
+} from './types';
 import { TreeIdentity } from '../types';
 import { joinPosix } from '../posixPath';
 
@@ -24,8 +32,6 @@ async function githubApiHeaders(
   };
   try {
     const credentials = await githubCredentials.getCredentials({ url });
-    // `headers` is preferred over `token`: it is what the provider fills in for
-    // a GitHub App, and it already carries the right scheme for each type.
     if (credentials.headers) {
       return { ...base, ...credentials.headers };
     }
@@ -33,7 +39,7 @@ async function githubApiHeaders(
       return { ...base, authorization: `Bearer ${credentials.token}` };
     }
   } catch {
-    // No host credential for this repo (e.g. a GitHub App not installed there).
+    return base;
   }
   return base;
 }
@@ -127,12 +133,45 @@ export function createGithubScmProvider(
     ref: string,
     filePath: string,
   ): string {
+    assertSingleSegmentRef(ref, 'GitHub');
     const u = new URL(normalizedUrl);
     const { owner, repo, subpath } = parseRepoUrl(normalizedUrl);
     return `${u.protocol}//${u.host}/${owner}/${repo}/blob/${ref}/${joinPosix(
       subpath,
       filePath,
     )}`;
+  }
+
+  async function treeExists(
+    normalizedUrl: string,
+    ref: string,
+  ): Promise<boolean> {
+    const { owner, repo, subpath } = parseRepoUrl(normalizedUrl);
+
+    const endpoint = new URL(
+      `${apiBaseUrlFor(normalizedUrl)}/repos/${owner}/${repo}/contents${
+        subpath ? `/${subpath}` : ''
+      }`,
+    );
+    endpoint.searchParams.set('ref', ref);
+
+    const result = await conditionalGetJson<unknown>({
+      url: endpoint.toString(),
+      headers: await githubApiHeaders(credentials, normalizedUrl),
+      ifNoneMatch: null,
+    });
+
+    if (result.kind === 'ok') {
+      return true;
+    }
+    if (result.kind === 'failed' && result.status === 404) {
+      return false;
+    }
+    throw new Error(
+      `Could not check ${owner}/${repo}@${ref}/${subpath}: ${
+        result.kind === 'failed' ? result.message : result.kind
+      }`,
+    );
   }
 
   return {
@@ -144,9 +183,10 @@ export function createGithubScmProvider(
     repoRootFromUrl,
     resolveDefaultBranch,
     composeFileUrl,
+    treeExists,
     async checkTreeIdentity(
       url: string,
-      cached: TreeIdentity,
+      cached: TreeIdentity | null,
     ): Promise<TreeIdentityCheck> {
       const { owner, repo, ref, subpath } = parseRepoUrl(url);
 
@@ -166,7 +206,7 @@ export function createGithubScmProvider(
       const result = await conditionalGetJson({
         url: endpoint.toString(),
         headers: await githubApiHeaders(credentials, url),
-        ifNoneMatch: cached?.httpEtag,
+        ifNoneMatch: cached?.httpEtag ?? null,
       });
 
       if (result.kind === 'not-modified') {
@@ -182,33 +222,16 @@ export function createGithubScmProvider(
         return { status: 'unknown' };
       }
 
+      const identity: TreeIdentity = { httpEtag: result.httpEtag, commit };
+
       if (cached?.commit === commit) {
-        return { status: 'unchanged' };
+        return { status: 'unchanged', identity };
       }
 
-      return {
-        status: 'changed',
-        identity: {
-          httpEtag: result.httpEtag,
-          commit,
-        },
-      };
+      return { status: 'changed', identity };
     },
   };
 }
-
-interface Commit {
-  sha: string;
-}
-
-interface Repository {
-  default_branch?: unknown;
-}
-
-export type ConditionalGetResult<T = Commit[]> =
-  | { kind: 'not-modified' }
-  | { kind: 'ok'; httpEtag: string | null; body: T }
-  | { kind: 'failed'; message: string };
 
 export async function conditionalGetJson<T = Commit[]>(args: {
   url: string;
@@ -234,6 +257,7 @@ export async function conditionalGetJson<T = Commit[]>(args: {
       return {
         kind: 'failed',
         message: `${response.status} ${response.statusText}`,
+        status: response.status,
       };
     }
     return {

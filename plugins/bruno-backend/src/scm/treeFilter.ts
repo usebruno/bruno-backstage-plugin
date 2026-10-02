@@ -1,5 +1,3 @@
-export const OPEN_COLLECTION_YAML = 'opencollection.yaml';
-
 export const OPEN_COLLECTION_YML = 'opencollection.yml';
 export const BRUNO_JSON = 'bruno.json';
 
@@ -18,10 +16,9 @@ export function isBrunoManifest(relPath: string): boolean {
 function isCollectionFile(relPath: string): boolean {
   return (
     relPath.endsWith('.bru') ||
-    relPath.endsWith('bruno.json') ||
     relPath.endsWith('.yml') ||
     relPath.endsWith('.yaml') ||
-    isOpenCollectionManifest(relPath) ||
+    isBrunoManifest(relPath) ||
     /(^|\/)readme\.md$/i.test(relPath)
   );
 }
@@ -29,27 +26,16 @@ function isCollectionFile(relPath: string): boolean {
 export function selectCollectionFiles(paths: Iterable<string>): string[] {
   const all = Array.from(paths);
 
-  const yamlManifestDirs: string[] = [];
-  for (const relPath of all) {
-    if (
-      relPath === OPEN_COLLECTION_YAML ||
-      relPath.endsWith(`/${OPEN_COLLECTION_YAML}`)
-    ) {
-      yamlManifestDirs.push(dirOf(relPath));
-    }
-  }
+  const openCollectionDirs = all.filter(isOpenCollectionManifest).map(dirOf);
 
-  const selected: string[] = [];
-  for (const relPath of all) {
-    if (
-      isCollectionFile(relPath) ||
-      (relPath.endsWith('.yaml') &&
-        yamlManifestDirs.some(dir => isAtOrBelow(relPath, dir)))
-    ) {
-      selected.push(relPath);
-    }
-  }
-  return selected.sort();
+  return all
+    .filter(
+      relPath =>
+        isCollectionFile(relPath) ||
+        (relPath.endsWith('.yaml') &&
+          openCollectionDirs.some(dir => isAtOrBelow(relPath, dir))),
+    )
+    .sort();
 }
 
 function dirOf(relPath: string): string {

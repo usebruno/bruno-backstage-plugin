@@ -1,7 +1,6 @@
 import { LoggerService } from '@backstage/backend-plugin-api';
 import { CollectionManifest, ManifestMetadata } from './types';
-import { isBrunoManifest, isOpenCollectionManifest } from '../scm/treeFilter';
-import { posixDirname } from '../posixPath';
+import { BRUNO_JSON, OPEN_COLLECTION_YML } from '../scm/treeFilter';
 import yaml from 'js-yaml';
 import { NotFoundError, NotModifiedError } from '@backstage/errors';
 
@@ -13,47 +12,27 @@ export function detectManifest(
   url: string,
   logger: LoggerService,
 ): CollectionManifest | null {
-  const openCollectionPath = findShallowest(tree, isOpenCollectionManifest);
-  if (openCollectionPath) {
+  const openCollection = tree.get(OPEN_COLLECTION_YML);
+  if (openCollection !== undefined) {
     return {
       format: 'opencollection',
-      manifestPath: openCollectionPath,
-      rootPrefix: posixDirname(openCollectionPath),
-      ...extractOpenCollection(tree.get(openCollectionPath)!, url, logger),
+      manifestPath: OPEN_COLLECTION_YML,
+      rootPrefix: '',
+      ...extractOpenCollection(openCollection, url, logger),
     };
   }
 
-  const brunoJsonPath = findShallowest(tree, isBrunoManifest);
-  if (brunoJsonPath) {
+  const brunoJson = tree.get(BRUNO_JSON);
+  if (brunoJson !== undefined) {
     return {
       format: 'bru',
-      manifestPath: brunoJsonPath,
-      rootPrefix: posixDirname(brunoJsonPath),
-      ...extractBrunoJson(tree.get(brunoJsonPath)!, url, logger),
+      manifestPath: BRUNO_JSON,
+      rootPrefix: '',
+      ...extractBrunoJson(brunoJson, url, logger),
     };
   }
 
   return null;
-}
-
-function findShallowest(
-  tree: Map<string, string>,
-  matches: (relPath: string) => boolean,
-): string | undefined {
-  let best: string | undefined;
-  for (const key of tree.keys()) {
-    if (!matches(key)) {
-      continue;
-    }
-    if (
-      best === undefined ||
-      key.length < best.length ||
-      (key.length === best.length && key < best)
-    ) {
-      best = key;
-    }
-  }
-  return best;
 }
 
 function extractOpenCollection(
@@ -99,9 +78,6 @@ function extractBrunoJson(
     );
     return {};
   }
-  // `JSON.parse('null')` and `JSON.parse('"x"')` return without throwing, so
-  // the catch above does not cover them; reading a property off the result
-  // would throw out of the extractor and be misreported as a read failure.
   if (!parsed || typeof parsed !== 'object') {
     logger.warn(`Ignoring non-object bruno.json at ${url}`);
     return {};
