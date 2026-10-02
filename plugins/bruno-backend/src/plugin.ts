@@ -18,11 +18,8 @@ export const brunoPlugin = createBackendPlugin({
         httpRouter: coreServices.httpRouter,
       },
       async init({ httpRouter }) {
-        httpRouter.use(
-          await createRouter(),
-        );
+        httpRouter.use(await createRouter());
       },
     });
   },
 });
-  
