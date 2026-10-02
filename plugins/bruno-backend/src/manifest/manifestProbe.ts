@@ -8,6 +8,7 @@ import { createScmProviderRegistry } from '../scm';
 import { ScmIntegrations } from '@backstage/integration';
 import { ScmProvider, TreeIdentityCheck } from '../scm/types';
 import type {
+  BrunoManifestProbe,
   CacheEntry,
   CollectionManifest,
   CollectionSnapshot,
@@ -23,13 +24,6 @@ const ROOT_MANIFEST_FILES = [OPEN_COLLECTION_YML, BRUNO_JSON];
 
 function errorMessage(err: unknown): string {
   return String((err as Error)?.message ?? err);
-}
-
-export interface BrunoManifestProbe {
-  // TODO: Remove `null` from here
-  probe(url: string): Promise<CollectionSnapshot | null>;
-  evict(url: string): void;
-  normalize(url: string): string;
 }
 
 export function createManifestProbe(

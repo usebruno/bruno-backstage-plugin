@@ -21,6 +21,23 @@ export type ProbeDepth = 'manifest' | 'definition';
 
 export type ProbeResult = CollectionManifest | CollectionSnapshot;
 
+export interface BrunoManifestProbe {
+  probe(
+    url: string,
+    buildBrunoDefinition?: false,
+  ): Promise<CollectionManifest | null>;
+  probe(
+    url: string,
+    buildBrunoDefinition: true,
+  ): Promise<CollectionSnapshot | null>;
+  probe(
+    url: string,
+    buildBrunoDefinition?: boolean,
+  ): Promise<ProbeResult | null>;
+  evict(url: string): void;
+  normalize(url: string): string;
+}
+
 export interface DefaultBranchEntry {
   branch: string;
   fetchedAt: number;
