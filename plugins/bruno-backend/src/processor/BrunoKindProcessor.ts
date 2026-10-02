@@ -6,6 +6,7 @@ import {
 import { LocationSpec } from '@backstage/plugin-catalog-common';
 import { ScmIntegrations } from '@backstage/integration';
 import { LoggerService } from '@backstage/backend-plugin-api';
+import { InputError } from '@backstage/errors';
 import {
   CompoundEntityRef,
   Entity,
@@ -17,18 +18,19 @@ import {
   RELATION_PART_OF,
   stringifyEntityRef,
 } from '@backstage/catalog-model';
-import { BrunoManifestProbe } from '../manifest/manifestProbe';
 import { BRUNO_API_VERSION, brunoEntityValidator } from './BrunoEntitySchema';
 import {
   BrunoOrigin,
   DEFINITION_BYTES_ANNOTATION,
   DEFINITION_OMITTED_ANNOTATION,
   deriveOrigin,
+  errorMessage,
+  keep,
   ORIGIN_ANNOTATION,
+  sameAnnotations,
 } from './utils';
-import { CollectionSnapshot } from '../manifest/types';
+import { BrunoManifestProbe, CollectionSnapshot } from '../manifest/types';
 import { BrunoEntity } from '../types';
-import { keep, sameAnnotations } from '../manifest/utils';
 
 const SOURCE_LOCATION_ANNOTATION = 'backstage.io/source-location';
 
@@ -55,44 +57,41 @@ export class BrunoKindProcessor implements CatalogProcessor {
     return brunoEntityValidator(entity) !== false;
   }
 
-  async preProcessEntity?(
+  async preProcessEntity(
     entity: Entity,
     location: LocationSpec,
   ): Promise<Entity> {
     if (entity.kind !== 'Bruno' || entity.apiVersion !== BRUNO_API_VERSION) {
       return entity;
     }
-    const url =
-      (entity as BrunoEntity).spec?.url ??
-      (location.type === 'url'
-        ? this.integrations.resolveUrl({ url: './', base: location.target })
-        : undefined);
+
+    const url = this.resolveCollectionUrl(entity as BrunoEntity, location);
     if (!url) {
       return entity;
     }
 
     const origin = deriveOrigin(entity, location);
-    // TODO: Remove `null`
-    let manifest: CollectionSnapshot | null | undefined;
+    let manifest: CollectionSnapshot | null;
     try {
-      manifest = await this.probe.probe(url);
+      manifest = await this.probe.probe(url, true);
     } catch (e) {
       this.logger.error(
         `Bruno collection ${stringifyEntityRef(
           entity,
-        )}: could not read ${url}: ${String((e as Error)?.message ?? e)}`,
+        )}: could not read ${url}: ${errorMessage(e)}`,
       );
       return this.withDerivedAnnotations(entity, url, origin);
     }
     if (!manifest) {
       this.logger.error(
         `Bruno collection ${stringifyEntityRef(entity)}: no bruno.json or ` +
-          `opencollection.yml/.yaml found at ${url}; entity ingested without ` +
+          `opencollection.yml found at ${url}; entity ingested without ` +
           `collection metadata.`,
       );
       return this.withDerivedAnnotations(entity, url, origin);
     }
 
+    const spec = (entity as BrunoEntity).spec;
     const definition = manifest.definition;
     const omitted = manifest.definitionOmitted;
     const requestCount = manifest.requestCount;
@@ -124,19 +123,13 @@ export class BrunoKindProcessor implements CatalogProcessor {
       delete nextAnnotations[DEFINITION_BYTES_ANNOTATION];
     }
 
-    // Nothing to enrich: hand back the input untouched rather than allocating
-    // an identical copy. Note this is an allocation guard, not a correctness
-    // one — the engine's no-change detection hashes the serialized result, not
-    // object identity, so the outcome is the same either way. Processing always
-    // restarts from the unprocessed entity, so for an authored descriptor that
-    // omits title/description/version this branch is never taken.
     if (
       title === meta.title &&
       description === meta.description &&
       version === meta.version &&
       sourceLocation === existingSourceLocation &&
-      definition === (entity as BrunoEntity).spec.definition &&
-      requestCount === (entity as BrunoEntity).spec.requestCount &&
+      definition === spec.definition &&
+      requestCount === spec.requestCount &&
       sameAnnotations(annotations, nextAnnotations)
     ) {
       return entity;
@@ -152,17 +145,14 @@ export class BrunoKindProcessor implements CatalogProcessor {
         annotations: nextAnnotations,
       },
       spec: {
-        ...(entity as BrunoEntity).spec,
-        // Only written when generation succeeded. A transient failure — an
-        // unreachable host, a parse error on one bad push — must not blank a
-        // definition that was good a cycle ago. Same for the two counts.
+        ...spec,
         ...(definition !== undefined && { definition }),
         ...(requestCount !== undefined && { requestCount }),
       },
     };
   }
 
-  async postProcessEntity?(
+  async postProcessEntity(
     entity: Entity,
     _location: LocationSpec,
     emit: CatalogProcessorEmit,
@@ -184,9 +174,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
       } catch (e) {
         this.logger.warn(
           `Bruno collection ${stringifyEntityRef(entity)}: ignoring ` +
-            `unparseable spec.owner "${spec.owner}": ${String(
-              (e as Error)?.message ?? e,
-            )}`,
+            `unparseable spec.owner "${spec.owner}": ${errorMessage(e)}`,
         );
       }
 
@@ -208,9 +196,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
       }
     }
 
-    const linkedRefs = spec.partOf ?? [];
-
-    for (const ref of linkedRefs) {
+    for (const ref of spec.partOf ?? []) {
       let target: CompoundEntityRef;
       try {
         target = parseEntityRef(ref, {
@@ -220,14 +206,10 @@ export class BrunoKindProcessor implements CatalogProcessor {
       } catch (e) {
         this.logger.warn(
           `Bruno collection ${stringifyEntityRef(entity)}: ignoring ` +
-            `unparseable spec.partOf entry "${ref}": ${String(
-              (e as Error)?.message ?? e,
-            )}`,
+            `unparseable spec.partOf entry "${ref}": ${errorMessage(e)}`,
         );
         continue;
       }
-      // Both directions are emitted explicitly; the catalog does not derive the
-      // reverse edge.
       emit(
         processingResult.relation({
           source: self,
@@ -246,13 +228,29 @@ export class BrunoKindProcessor implements CatalogProcessor {
 
     return entity;
   }
-  /**
-   * Returns a processor priority, which is used to determine the order in which
-   * processors are run. The default priority is 20, and lower value means
-   * that the processor runs earlier.
-   * @returns A number representing the priority of the processor.
-   */
-  getPriority?(): number;
+
+  private resolveCollectionUrl(
+    entity: BrunoEntity,
+    location: LocationSpec,
+  ): string | undefined {
+    if (entity.spec?.url) {
+      return entity.spec.url;
+    }
+    if (location.type === 'file') {
+      throw new InputError(
+        `Bruno collection ${stringifyEntityRef(entity)}: spec.url is ` +
+          `required when the entity is loaded from a file location ` +
+          `(${location.target}).`,
+      );
+    }
+    if (location.type === 'url') {
+      return this.integrations.resolveUrl({
+        url: './',
+        base: location.target,
+      });
+    }
+    return undefined;
+  }
 
   private withDerivedAnnotations(
     entity: Entity,
@@ -278,19 +276,17 @@ export class BrunoKindProcessor implements CatalogProcessor {
       return entity;
     }
 
-    const nextAnnotations: Record<string, string> = {
-      ...annotations,
-      ...(sourceLocation && {
-        [SOURCE_LOCATION_ANNOTATION]: sourceLocation,
-      }),
-      [ORIGIN_ANNOTATION]: origin,
-    };
-
     return {
       ...entity,
       metadata: {
         ...entity.metadata,
-        annotations: nextAnnotations,
+        annotations: {
+          ...annotations,
+          ...(sourceLocation && {
+            [SOURCE_LOCATION_ANNOTATION]: sourceLocation,
+          }),
+          [ORIGIN_ANNOTATION]: origin,
+        },
       },
     };
   }

@@ -6,9 +6,8 @@ export interface BrunoEntity extends Entity {
   spec: {
     type: string;
     owner?: string;
-    url: string;
+    url?: string;
     partOf?: string[];
-    /** Generated OpenCollection for the whole collection */
     definition?: string;
     requestCount?: number;
   };

@@ -1,5 +1,5 @@
 import { entityKindSchemaValidator } from '@backstage/catalog-model';
-import { BrunoEntity } from '../types';
+import type { BrunoEntity } from '../types';
 
 export const BRUNO_API_VERSION = 'usebruno.com/v1alpha1';
 
@@ -7,7 +7,7 @@ export const brunoEntityV1alpha1Schema = {
   $schema: 'http://json-schema.org/draft-07/schema',
   $id: 'BrunoV1alpha1',
   description:
-    'A Bruno API collection: a set of .bru requests, environments and docs stored in source control.',
+    'A Bruno API collection: a set of requests and docs stored in source control.',
   examples: [
     {
       apiVersion: BRUNO_API_VERSION,
@@ -77,8 +77,6 @@ export const brunoEntityV1alpha1Schema = {
                 'opencollection: 1.0.0\ninfo:\n  name: My Collection\n',
               ],
             },
-            // Same reasoning as `definition`: derived, optional, and never
-            // required — a degraded entity has neither and must still validate.
             requestCount: {
               type: 'integer',
               description:
