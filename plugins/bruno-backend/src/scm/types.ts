@@ -30,6 +30,8 @@ export interface ScmProvider {
   ): string;
 
   repoRootFromUrl(url: string): string;
+  resolveDefaultBranch(url: string): Promise<string>;
+  composeFileUrl(normalizedUrl: string, ref: string, filePath: string): string;
   checkTreeIdentity?(
     url: string,
     cached: TreeIdentity | null,

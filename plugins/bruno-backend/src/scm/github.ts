@@ -10,6 +10,7 @@ import {
 } from './normalize';
 import { ParsedRepoUrl, ScmProvider, TreeIdentityCheck } from './types';
 import { TreeIdentity } from '../types';
+import { joinPosix } from '../posixPath';
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 
@@ -93,6 +94,47 @@ export function createGithubScmProvider(
 
   const repoRootFromUrl = (url: string) => originPlusSegments(url, 2);
 
+  async function resolveDefaultBranch(url: string): Promise<string> {
+    const { owner, repo } = parseRepoUrl(url);
+
+    const endpoint = new URL(`${apiBaseUrlFor(url)}/repos/${owner}/${repo}`);
+
+    const result = await conditionalGetJson<Repository>({
+      url: endpoint.toString(),
+      headers: await githubApiHeaders(credentials, url),
+      ifNoneMatch: null,
+    });
+
+    if (result.kind !== 'ok') {
+      throw new Error(
+        `Could not resolve the default branch of ${owner}/${repo}: ${
+          result.kind === 'failed' ? result.message : result.kind
+        }`,
+      );
+    }
+
+    const branch = result.body.default_branch;
+
+    if (typeof branch !== 'string' || !branch) {
+      throw new Error(`GitHub reported no default branch for ${owner}/${repo}`);
+    }
+
+    return branch;
+  }
+
+  function composeFileUrl(
+    normalizedUrl: string,
+    ref: string,
+    filePath: string,
+  ): string {
+    const u = new URL(normalizedUrl);
+    const { owner, repo, subpath } = parseRepoUrl(normalizedUrl);
+    return `${u.protocol}//${u.host}/${owner}/${repo}/blob/${ref}/${joinPosix(
+      subpath,
+      filePath,
+    )}`;
+  }
+
   return {
     type: 'github',
     label: 'GitHub',
@@ -100,6 +142,8 @@ export function createGithubScmProvider(
     parseRepoUrl,
     composeCollectionUrl,
     repoRootFromUrl,
+    resolveDefaultBranch,
+    composeFileUrl,
     async checkTreeIdentity(
       url: string,
       cached: TreeIdentity,
@@ -157,17 +201,21 @@ interface Commit {
   sha: string;
 }
 
-export type ConditionalGetResult =
+interface Repository {
+  default_branch?: unknown;
+}
+
+export type ConditionalGetResult<T = Commit[]> =
   | { kind: 'not-modified' }
-  | { kind: 'ok'; httpEtag: string | null; body: Commit[] }
+  | { kind: 'ok'; httpEtag: string | null; body: T }
   | { kind: 'failed'; message: string };
 
-export async function conditionalGetJson(args: {
+export async function conditionalGetJson<T = Commit[]>(args: {
   url: string;
   headers: Record<string, string>;
   ifNoneMatch: string | null;
   timeoutMs?: number;
-}): Promise<ConditionalGetResult> {
+}): Promise<ConditionalGetResult<T>> {
   const { url, headers, ifNoneMatch, timeoutMs = DEFAULT_TIMEOUT_MS } = args;
   try {
     const response = await fetch(url, {

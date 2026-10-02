@@ -17,9 +17,12 @@ export interface CollectionSnapshot extends CollectionManifest {
   requestCount?: number;
 }
 
+export type ProbeDepth = 'manifest' | 'definition';
+
 interface CacheEntryFound {
   kind: 'found';
-  // value: CollectionSnapshot;
+  depth: ProbeDepth;
+  value: CollectionManifest | CollectionSnapshot;
   etag: string | null;
   identity: TreeIdentity | null;
   fetchedAt: number;
@@ -27,6 +30,7 @@ interface CacheEntryFound {
 
 interface CacheEntryAbsent {
   kind: 'absent';
+  depth: ProbeDepth;
   etag: string | null;
   identity: TreeIdentity | null;
   fetchedAt: number;

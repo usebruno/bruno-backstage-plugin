@@ -3,7 +3,7 @@ import { CollectionManifest, ManifestMetadata } from './types';
 import { isBrunoManifest, isOpenCollectionManifest } from '../scm/treeFilter';
 import { posixDirname } from '../posixPath';
 import yaml from 'js-yaml';
-import { NotModifiedError } from '@backstage/errors';
+import { NotFoundError, NotModifiedError } from '@backstage/errors';
 
 const MAX_DESCRIPTION_LENGTH = 1000;
 const MAX_LABEL_LENGTH = 255;
@@ -159,4 +159,8 @@ export function isNotModified(e: unknown): boolean {
   return (
     e instanceof NotModifiedError || (e as Error)?.name === 'NotModifiedError'
   );
+}
+
+export function isNotFound(e: unknown): boolean {
+  return e instanceof NotFoundError || (e as Error)?.name === 'NotFoundError';
 }
