@@ -50,7 +50,3 @@ export function sameAnnotations(
     keys.length === Object.keys(b).length && keys.every(k => a[k] === b[k])
   );
 }
-
-export function errorMessage(err: unknown): string {
-  return String((err as Error)?.message ?? err);
-}

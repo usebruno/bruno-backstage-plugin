@@ -4,7 +4,7 @@ import { JsonObject } from '@backstage/types';
 import { SchedulerServiceTaskRunner } from '@backstage/backend-plugin-api';
 import { EntityProviderConnection } from '@backstage/plugin-catalog-node';
 import { BrunoCollectionEntityProvider } from './BrunoEntityProvider';
-import { StoredCollection, StoredCollectionReader } from './storedCollection';
+import { StoredCollection, StoredCollectionReader } from './types';
 import { buildEntity } from './utils';
 
 const LOCATION_KEY = 'bruno-collection:BrunoCollectionEntityProvider';
@@ -100,6 +100,7 @@ describe('BrunoCollectionEntityProvider', () => {
         {
           type: 'url',
           name: 'pets',
+          title: 'Configured Pets',
           url: 'https://github.com/o/r/tree/main/pets/',
           partOf: 'api:pets',
           owner: 'group:team',
@@ -115,6 +116,7 @@ describe('BrunoCollectionEntityProvider', () => {
     expect(emitted(connection)).toEqual([
       buildEntity({
         name: 'pets',
+        title: 'Configured Pets',
         url: 'https://github.com/o/r/tree/main/pets',
         partOf: ['api:pets'],
         owner: 'group:team',

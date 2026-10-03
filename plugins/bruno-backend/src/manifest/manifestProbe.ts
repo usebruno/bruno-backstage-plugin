@@ -3,6 +3,7 @@ import { Config } from '@backstage/config';
 import { NotFoundError } from '@backstage/errors';
 import { getCacheConfig } from '../service/brunoConfig';
 import LRUCache from '../utils/lruCache';
+import { errorMessage } from '../utils/errors';
 import { TreeIdentity } from '../types';
 import { createScmProviderRegistry } from '../scm';
 import { ScmIntegrations } from '@backstage/integration';
@@ -21,10 +22,6 @@ import { detectManifest, isNotFound, isNotModified } from './utils';
 import { BRUNO_JSON, OPEN_COLLECTION_YML } from '../scm/treeFilter';
 
 const ROOT_MANIFEST_FILES = [OPEN_COLLECTION_YML, BRUNO_JSON];
-
-function errorMessage(err: unknown): string {
-  return String((err as Error)?.message ?? err);
-}
 
 export function createManifestProbe(
   config: Config,

@@ -9,17 +9,21 @@ import {
 } from '@backstage/backend-plugin-api';
 import { makeValidator } from '@backstage/catalog-model';
 import { BrunoManifestProbe } from '../manifest/types';
-import { StoredCollection, StoredCollectionReader } from './storedCollection';
 import { BrunoEntity } from '../types';
 import { readBrunoCollections } from '../service/brunoConfig';
-import { errorMessage } from '../processor/utils';
+import { errorMessage } from '../utils/errors';
 import {
   buildEntity,
   describeOrigin,
   disambiguationAdvice,
   LOCATION_TYPE,
 } from './utils';
-import { SourceEntry, SourceOrigin } from './types';
+import {
+  SourceEntry,
+  SourceOrigin,
+  StoredCollection,
+  StoredCollectionReader,
+} from './types';
 
 const validators = makeValidator();
 

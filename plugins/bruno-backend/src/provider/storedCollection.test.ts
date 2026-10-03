@@ -37,7 +37,10 @@ describe('createStoreCollectionReader', () => {
     });
     expect(fetchMock).toHaveBeenCalledWith(
       'http://backend/api/bruno/collections',
-      { headers: { Authorization: 'Bearer secret' } },
+      {
+        headers: { Authorization: 'Bearer secret' },
+        signal: expect.any(AbortSignal),
+      },
     );
   });
 

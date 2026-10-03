@@ -1,19 +1,8 @@
 import { AuthService, DiscoveryService } from '@backstage/backend-plugin-api';
 import { BRUNO_PLUGIN_ID } from '../constants';
+import { StoredCollection, StoredCollectionReader } from './types';
 
-export interface StoredCollection {
-  name: string;
-  title?: string;
-  url: string;
-  owner?: string;
-  partOf: string[];
-  createdBy: string;
-  createdAt: string;
-}
-
-export interface StoredCollectionReader {
-  list(): Promise<StoredCollection[]>;
-}
+const FETCH_TIMEOUT_MS = 10_000;
 
 export function createStoreCollectionReader(options: {
   discovery: DiscoveryService;
@@ -33,6 +22,7 @@ export function createStoreCollectionReader(options: {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       });
       if (!res.ok) {
         throw new Error(
