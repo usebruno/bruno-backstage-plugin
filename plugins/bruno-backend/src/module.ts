@@ -10,9 +10,9 @@ import { BrunoCollectionEntityProvider } from './provider/BrunoEntityProvider';
 import { BrunoKindProcessor } from './processor/BrunoKindProcessor';
 import { ScmIntegrations } from '@backstage/integration';
 
-export const brunoCatalogModule = createBackendModule({
-  pluginId: 'bruno',
-  moduleId: 'bruno-entity-provider',
+export const catalogModuleBruno = createBackendModule({
+  pluginId: 'catalog',
+  moduleId: 'bruno',
   register(env) {
     env.registerInit({
       deps: {
@@ -36,16 +36,19 @@ export const brunoCatalogModule = createBackendModule({
         const schedule = readSchedule(config);
         const integrations = ScmIntegrations.fromConfig(config);
         const probe = createManifestProbe(config, reader, logger);
-        const storedCollections = createStoreCollectionReader(discovery, auth);
+        const storedCollections = createStoreCollectionReader({
+          discovery,
+          auth,
+        });
 
         catalog.addEntityProvider(
-          new BrunoCollectionEntityProvider(
+          new BrunoCollectionEntityProvider({
             config,
             logger,
             probe,
-            scheduler.createScheduledTaskRunner(schedule),
+            taskRunnner: scheduler.createScheduledTaskRunner(schedule),
             storedCollections,
-          ),
+          }),
         );
 
         catalog.addProcessor(
