@@ -3,7 +3,7 @@ import { Config } from '@backstage/config';
 import { assertError } from '@backstage/errors';
 import { CacheConfig } from './types';
 import { BrunoCollectionConfig } from '../provider/types';
-import { errorMessage } from '../processor/utils';
+import { errorMessage } from '../utils/errors';
 
 const DEFAULT_TTL_SECONDS = 60;
 const DEFAULT_FAILURE_TTL_SECONDS = 60;
@@ -89,6 +89,7 @@ export function readBrunoCollections(
       collections.push({
         type: 'url',
         name: c.getString('name'),
+        title: c.getOptionalString('title'),
         url: c.getString('url'),
         partOf: readPartOf(c.getOptional('partOf')),
         owner: c.getOptionalString('owner'),

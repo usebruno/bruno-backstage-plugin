@@ -76,6 +76,7 @@ describe('readBrunoCollections', () => {
             url: 'https://x/a',
             partOf: 'api:a',
             owner: 'group:team',
+            title: 'Pets A',
           },
           { type: 'url', name: 'b', url: 'https://x/b', partOf: ['api:b'] },
           { type: 'url', name: 'c', url: 'https://x/c', partOf: ['api:c', 1] },
@@ -89,6 +90,7 @@ describe('readBrunoCollections', () => {
         url: 'https://x/a',
         partOf: ['api:a'],
         owner: 'group:team',
+        title: 'Pets A',
       },
       {
         type: 'url',
@@ -96,6 +98,7 @@ describe('readBrunoCollections', () => {
         url: 'https://x/b',
         partOf: ['api:b'],
         owner: undefined,
+        title: undefined,
       },
       {
         type: 'url',
@@ -103,6 +106,7 @@ describe('readBrunoCollections', () => {
         url: 'https://x/c',
         partOf: [],
         owner: undefined,
+        title: undefined,
       },
       {
         type: 'url',
@@ -110,6 +114,7 @@ describe('readBrunoCollections', () => {
         url: 'https://x/d',
         partOf: [],
         owner: undefined,
+        title: undefined,
       },
     ]);
   });
