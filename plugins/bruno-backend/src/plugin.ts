@@ -51,6 +51,16 @@ export const brunoPlugin = createBackendPlugin({
           isRuntimeWritesAllowed(config),
         );
 
+        httpRouter.addAuthPolicy({
+          path: '/health',
+          allow: 'unauthenticated',
+        });
+
+        httpRouter.addAuthPolicy({
+          path: '/entities/:namespace/:name/docs',
+          allow: 'user-cookie',
+        });
+
         httpRouter.use(
           await createRouter(
             httpAuth,
