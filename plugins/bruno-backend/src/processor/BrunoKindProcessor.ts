@@ -26,28 +26,29 @@ import {
   deriveOrigin,
   keep,
   ORIGIN_ANNOTATION,
+  readRuntimePartOf,
+  RUNTIME_PART_OF_ANNOTATION,
   sameAnnotations,
 } from './utils';
+import { RuntimeLinkReader } from './types';
 import { BrunoManifestProbe, CollectionSnapshot } from '../manifest/types';
 import { BrunoEntity } from '../types';
 import { errorMessage } from '../utils/errors';
 
 const SOURCE_LOCATION_ANNOTATION = 'backstage.io/source-location';
 
-export class BrunoKindProcessor implements CatalogProcessor {
-  private logger: LoggerService;
-  private probe: BrunoManifestProbe;
-  private integrations: ScmIntegrations;
+export interface BrunoKindProcessorOptions {
+  logger: LoggerService;
+  probe: BrunoManifestProbe;
+  integrations: ScmIntegrations;
+  runtimeLinks?: RuntimeLinkReader;
+}
 
-  constructor(
-    logger: LoggerService,
-    probe: BrunoManifestProbe,
-    integrations: ScmIntegrations,
-  ) {
-    this.logger = logger;
-    this.probe = probe;
-    this.integrations = integrations;
-  }
+export class BrunoKindProcessor implements CatalogProcessor {
+  private readonly lastKnownRefs = new Map<string, string[]>();
+  private degraded = false;
+
+  constructor(private readonly options: BrunoKindProcessorOptions) {}
 
   getProcessorName() {
     return 'BrunoKindProcessor';
@@ -71,24 +72,25 @@ export class BrunoKindProcessor implements CatalogProcessor {
     }
 
     const origin = deriveOrigin(entity, location);
+    const runtimeRefs = await this.runtimeRefsFor(stringifyEntityRef(entity));
     let manifest: CollectionSnapshot | null;
     try {
-      manifest = await this.probe.probe(url, true);
+      manifest = await this.options.probe.probe(url, true);
     } catch (e) {
-      this.logger.error(
+      this.options.logger.error(
         `Bruno collection ${stringifyEntityRef(
           entity,
         )}: could not read ${url}: ${errorMessage(e)}`,
       );
-      return this.withDerivedAnnotations(entity, url, origin);
+      return this.withDerivedAnnotations(entity, url, origin, runtimeRefs);
     }
     if (!manifest) {
-      this.logger.error(
+      this.options.logger.error(
         `Bruno collection ${stringifyEntityRef(entity)}: no bruno.json or ` +
           `opencollection.yml found at ${url}; entity ingested without ` +
           `collection metadata.`,
       );
-      return this.withDerivedAnnotations(entity, url, origin);
+      return this.withDerivedAnnotations(entity, url, origin, runtimeRefs);
     }
 
     const spec = (entity as BrunoEntity).spec;
@@ -105,7 +107,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
 
     const existingSourceLocation = annotations[SOURCE_LOCATION_ANNOTATION];
     const sourceLocation =
-      existingSourceLocation ?? `url:${this.probe.normalize(url)}/`;
+      existingSourceLocation ?? `url:${this.options.probe.normalize(url)}/`;
 
     const nextAnnotations: Record<string, string> = {
       ...annotations,
@@ -121,6 +123,11 @@ export class BrunoKindProcessor implements CatalogProcessor {
     } else {
       delete nextAnnotations[DEFINITION_OMITTED_ANNOTATION];
       delete nextAnnotations[DEFINITION_BYTES_ANNOTATION];
+    }
+    if (runtimeRefs.length > 0) {
+      nextAnnotations[RUNTIME_PART_OF_ANNOTATION] = runtimeRefs.join(',');
+    } else {
+      delete nextAnnotations[RUNTIME_PART_OF_ANNOTATION];
     }
 
     if (
@@ -172,7 +179,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
           defaultNamespace: self.namespace,
         });
       } catch (e) {
-        this.logger.warn(
+        this.options.logger.warn(
           `Bruno collection ${stringifyEntityRef(entity)}: ignoring ` +
             `unparseable spec.owner "${spec.owner}": ${errorMessage(e)}`,
         );
@@ -196,7 +203,11 @@ export class BrunoKindProcessor implements CatalogProcessor {
       }
     }
 
-    for (const ref of spec.partOf ?? []) {
+    const linkedRefs = new Set([
+      ...(spec.partOf ?? []),
+      ...readRuntimePartOf(entity),
+    ]);
+    for (const ref of linkedRefs) {
       let target: CompoundEntityRef;
       try {
         target = parseEntityRef(ref, {
@@ -204,7 +215,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
           defaultNamespace: self.namespace,
         });
       } catch (e) {
-        this.logger.warn(
+        this.options.logger.warn(
           `Bruno collection ${stringifyEntityRef(entity)}: ignoring ` +
             `unparseable spec.partOf entry "${ref}": ${errorMessage(e)}`,
         );
@@ -229,6 +240,36 @@ export class BrunoKindProcessor implements CatalogProcessor {
     return entity;
   }
 
+  private async runtimeRefsFor(entityRef: string): Promise<string[]> {
+    if (!this.options.runtimeLinks) {
+      return [];
+    }
+
+    try {
+      const refs = await this.options.runtimeLinks.refsFor(entityRef);
+      this.lastKnownRefs.set(entityRef, refs);
+      if (this.degraded) {
+        this.degraded = false;
+        this.options.logger.info(
+          'Runtime Bruno links are readable again; relations are being ' +
+            'emitted from the current link table.',
+        );
+      }
+      return refs;
+    } catch (error) {
+      if (!this.degraded) {
+        this.degraded = true;
+        this.options.logger.warn(
+          'Could not read the runtime Bruno links; each collection keeps the ' +
+            'links last read for it in this process, and collections not read ' +
+            'yet carry only the links their descriptors declare.',
+          error instanceof Error ? error : new Error(String(error)),
+        );
+      }
+      return this.lastKnownRefs.get(entityRef) ?? [];
+    }
+  }
+
   private resolveCollectionUrl(
     entity: BrunoEntity,
     location: LocationSpec,
@@ -244,7 +285,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
       );
     }
     if (location.type === 'url') {
-      return this.integrations.resolveUrl({
+      return this.options.integrations.resolveUrl({
         url: './',
         base: location.target,
       });
@@ -256,6 +297,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
     entity: Entity,
     url: string,
     origin: BrunoOrigin,
+    runtimeRefs: string[],
   ): Entity {
     const annotations = entity.metadata.annotations ?? {};
 
@@ -263,30 +305,41 @@ export class BrunoKindProcessor implements CatalogProcessor {
       annotations[SOURCE_LOCATION_ANNOTATION];
     if (!sourceLocation) {
       try {
-        sourceLocation = `url:${this.probe.normalize(url)}/`;
+        sourceLocation = `url:${this.options.probe.normalize(url)}/`;
       } catch {
         sourceLocation = undefined;
       }
     }
 
+    const runtimeValue =
+      runtimeRefs.length > 0 ? runtimeRefs.join(',') : undefined;
+
     if (
       annotations[ORIGIN_ANNOTATION] === origin &&
-      sourceLocation === annotations[SOURCE_LOCATION_ANNOTATION]
+      sourceLocation === annotations[SOURCE_LOCATION_ANNOTATION] &&
+      runtimeValue === annotations[RUNTIME_PART_OF_ANNOTATION]
     ) {
       return entity;
+    }
+
+    const nextAnnotations: Record<string, string> = {
+      ...annotations,
+      ...(sourceLocation && {
+        [SOURCE_LOCATION_ANNOTATION]: sourceLocation,
+      }),
+      [ORIGIN_ANNOTATION]: origin,
+    };
+    if (runtimeValue) {
+      nextAnnotations[RUNTIME_PART_OF_ANNOTATION] = runtimeValue;
+    } else {
+      delete nextAnnotations[RUNTIME_PART_OF_ANNOTATION];
     }
 
     return {
       ...entity,
       metadata: {
         ...entity.metadata,
-        annotations: {
-          ...annotations,
-          ...(sourceLocation && {
-            [SOURCE_LOCATION_ANNOTATION]: sourceLocation,
-          }),
-          [ORIGIN_ANNOTATION]: origin,
-        },
+        annotations: nextAnnotations,
       },
     };
   }
