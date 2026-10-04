@@ -67,7 +67,7 @@ export async function createRuntimeLinkStore(
 
       await lazyTable.ensure();
       try {
-        client(TABLE_NAME).insert(
+        await client(TABLE_NAME).insert(
           rows.map(row => ({
             collection_ref: row.collectionRef,
             api_ref: row.apiRef,
@@ -105,7 +105,7 @@ export async function createRuntimeLinkStore(
         .delete();
     },
     async listForCollection(collectionRef): Promise<string[]> {
-      if (!isRuntimeWritesAllowed || !(await lazyTable.exists())) {
+      if (!(await lazyTable.exists())) {
         return [];
       }
       const rows = await client(TABLE_NAME)
@@ -116,11 +116,11 @@ export async function createRuntimeLinkStore(
       );
     },
     async listAll(): Promise<RuntimeLinkData[]> {
-      if (!isRuntimeWritesAllowed || !(await lazyTable.exists())) {
+      if (!(await lazyTable.exists())) {
         return [];
       }
       const rows = await client(TABLE_NAME).select('*');
-      return (rows as []).map(rawToModel);
+      return (rows as RuntimeLinkRow[]).map(rawToModel);
     },
   };
 }

@@ -117,7 +117,7 @@ function readPartOf(value: unknown): string[] {
 
 export function isRuntimeWritesAllowed(config: Config) {
   const value = config.getOptionalBoolean('bruno.allowRuntimeWrites');
-  return value == null ? false : value;
+  return value ?? false;
 }
 
 export function readRefreshSeconds(config: Config): number {

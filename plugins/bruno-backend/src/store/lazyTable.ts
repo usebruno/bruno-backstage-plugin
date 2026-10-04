@@ -12,18 +12,18 @@ export function createLazyTable(
   tableName: string,
   create: () => Promise<void>,
 ) {
-  let ready: Promise<void> | undefined;
+  let ready: Promise<void> | null = null;
   let known = false;
 
   return {
     ensure() {
-      if (ready == null) {
+      if (ready === null) {
         ready = create().then(
           () => {
             known = true;
           },
           err => {
-            ready = undefined;
+            ready = null;
             throw err;
           },
         );

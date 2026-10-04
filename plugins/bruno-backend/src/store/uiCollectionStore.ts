@@ -12,7 +12,6 @@ export interface UiCollectionRow {
   title: string;
   url: string;
   owner?: string | null;
-  /** The array is stored as a join, by comma, of api references */
   partOf: string[];
   createdBy: string;
   createdAt: string;
@@ -39,7 +38,10 @@ function rowToModel(row: RawUiCollectionRow): UiCollectionRow {
     title: row.title,
     url: row.url,
     ...(row.owner ? { owner: row.owner } : {}),
-    partOf: row.part_of.split(',').map(apiRef => apiRef.trim()),
+    partOf: row.part_of
+      .split(',')
+      .map(apiRef => apiRef.trim())
+      .filter(Boolean),
     createdBy: row.created_by,
     createdAt: row.created_at,
   };
@@ -54,13 +56,13 @@ export async function createUiCollectionStore(
     if (!(await client.schema.hasTable(TABLE_NAME))) {
       try {
         await client.schema.createTable(TABLE_NAME, table => {
-          table.text('name').primary(),
-            table.text('title').notNullable(),
-            table.text('url'),
-            table.text('owner'),
-            table.text('part_of').notNullable(),
-            table.text('created_by').notNullable(),
-            table.text('created_at').notNullable();
+          table.text('name').primary();
+          table.text('title').notNullable();
+          table.text('url').notNullable();
+          table.text('owner');
+          table.text('part_of').notNullable();
+          table.text('created_by').notNullable();
+          table.text('created_at').notNullable();
         });
       } catch (error) {
         if (!(await client.schema.hasTable(TABLE_NAME))) {
@@ -93,11 +95,12 @@ export async function createUiCollectionStore(
               'Bruno UI. Pick a different name.',
           );
         }
+        throw error;
       }
     },
 
     async getByName(name) {
-      if (!isRuntimeWritesAllowed || !(await lazyTable.exists())) {
+      if (!(await lazyTable.exists())) {
         return null;
       }
       const row = await client(TABLE_NAME)
@@ -108,7 +111,7 @@ export async function createUiCollectionStore(
     },
 
     async listAll(): Promise<UiCollectionRow[]> {
-      if (!isRuntimeWritesAllowed || !(await lazyTable.exists())) {
+      if (!(await lazyTable.exists())) {
         return [];
       }
       const rows = await client(TABLE_NAME).select('*');
@@ -119,7 +122,9 @@ export async function createUiCollectionStore(
       if (!isRuntimeWritesAllowed || !(await lazyTable.exists())) {
         return false;
       }
-      const removed = await client(TABLE_NAME).where({ name }).delete();
+      const removed = await client(TABLE_NAME)
+        .whereRaw('lower(name) = ?', [name.toLocaleLowerCase('en-US')])
+        .delete();
       return removed > 0;
     },
   };
