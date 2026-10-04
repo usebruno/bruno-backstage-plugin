@@ -30,7 +30,8 @@
     "pluginId": "bruno",
     "pluginPackages": [
       "@usebruno/backstage-plugin-bruno",
-      "@usebruno/backstage-plugin-bruno-backend"
+      "@usebruno/backstage-plugin-bruno-backend",
+      "@usebruno/backstage-plugin-bruno-common"
     ]
   },
   "sideEffects": false,

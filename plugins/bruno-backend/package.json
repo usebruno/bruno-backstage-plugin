@@ -31,7 +31,8 @@
     "pluginId": "bruno",
     "pluginPackages": [
       "@usebruno/backstage-plugin-bruno",
-      "@usebruno/backstage-plugin-bruno-backend"
+      "@usebruno/backstage-plugin-bruno-backend",
+      "@usebruno/backstage-plugin-bruno-common"
     ]
   },
   "scripts": {
@@ -53,7 +54,9 @@
     "@backstage/integration": "^2.1.2",
     "@backstage/plugin-catalog-common": "^1.2.0",
     "@backstage/plugin-catalog-node": "^2.2.4",
+    "@backstage/plugin-permission-common": "^0.9.10",
     "@backstage/types": "^1.2.2",
+    "@usebruno/backstage-plugin-bruno-common": "workspace:^",
     "express": "^4.14.0",
     "express-promise-router": "^4.1.0",
     "js-yaml": "^4.1.0",

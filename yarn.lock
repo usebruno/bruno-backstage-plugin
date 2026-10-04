@@ -12374,15 +12374,27 @@ __metadata:
     "@backstage/integration": "npm:^2.1.2"
     "@backstage/plugin-catalog-common": "npm:^1.2.0"
     "@backstage/plugin-catalog-node": "npm:^2.2.4"
+    "@backstage/plugin-permission-common": "npm:^0.9.10"
     "@backstage/types": "npm:^1.2.2"
     "@types/express": "npm:^4.17.6"
     "@types/js-yaml": "npm:^4.0.9"
     "@types/supertest": "npm:^2.0.12"
+    "@usebruno/backstage-plugin-bruno-common": "workspace:^"
     express: "npm:^4.14.0"
     express-promise-router: "npm:^4.1.0"
     js-yaml: "npm:^4.1.0"
     supertest: "npm:^6.2.4"
     zod: "npm:^3.25.76 || ^4.0.0"
+  languageName: unknown
+  linkType: soft
+
+"@usebruno/backstage-plugin-bruno-common@workspace:^, @usebruno/backstage-plugin-bruno-common@workspace:plugins/bruno-common":
+  version: 0.0.0-use.local
+  resolution: "@usebruno/backstage-plugin-bruno-common@workspace:plugins/bruno-common"
+  dependencies:
+    "@backstage/cli": "npm:^0.36.5"
+    "@backstage/plugin-catalog-common": "npm:^1.2.0"
+    "@backstage/plugin-permission-common": "npm:^0.9.10"
   languageName: unknown
   linkType: soft
 

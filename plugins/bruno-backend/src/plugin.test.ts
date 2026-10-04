@@ -5,14 +5,16 @@ import {
   startTestBackend,
 } from '@backstage/backend-test-utils';
 import { catalogServiceMock } from '@backstage/plugin-catalog-node/testUtils';
+import { AuthorizeResult } from '@backstage/plugin-permission-common';
 import { brunoPlugin } from './plugin';
 
 jest.setTimeout(60_000);
 
-async function start() {
+async function start(result?: AuthorizeResult.ALLOW | AuthorizeResult.DENY) {
   const { server } = await startTestBackend({
     features: [
       brunoPlugin,
+      ...(result ? [mockServices.permissions.factory({ result })] : []),
       catalogServiceMock.factory(),
       mockServices.rootConfig.factory({
         data: {
@@ -67,5 +69,31 @@ describe('brunoPlugin', () => {
       .set('Cookie', `backstage-auth=${mockCredentials.limitedUser.token()}`);
     expect(res.status).toBe(404);
     expect(res.text).toContain('No Bruno collection named default/pets.');
+  });
+
+  it('registers the bruno permissions', async () => {
+    const server = await start();
+    const res = await request(server)
+      .get('/api/bruno/.well-known/backstage/permissions/metadata')
+      .set('Authorization', mockCredentials.service.header());
+    expect(res.status).toBe(200);
+    expect(res.body.permissions.map((p: { name: string }) => p.name)).toEqual([
+      'bruno.collection.create',
+      'bruno.collection.delete',
+      'bruno.link.create',
+      'bruno.link.delete',
+    ]);
+  });
+
+  it('enforces the permission policy', async () => {
+    const server = await start(AuthorizeResult.DENY);
+    const res = await request(server)
+      .post('/api/bruno/collections/probe')
+      .set('Authorization', mockCredentials.user.header())
+      .send({ url: 'https://x/p' });
+    expect(res.status).toBe(403);
+    expect(res.body.error.message).toBe(
+      'You are not allowed to add Bruno collections.',
+    );
   });
 });

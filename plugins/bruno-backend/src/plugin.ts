@@ -11,6 +11,7 @@ import {
 } from './service/brunoConfig';
 import { createManifestProbe } from './manifest/manifestProbe';
 import { createRuntimeLinkStore } from './store/runtimeLinksStore';
+import { brunoPermissions } from '@usebruno/backstage-plugin-bruno-common';
 
 /**
  * brunoPlugin backend plugin
@@ -23,6 +24,8 @@ export const brunoPlugin = createBackendPlugin({
     env.registerInit({
       deps: {
         httpAuth: coreServices.httpAuth,
+        permissions: coreServices.permissions,
+        permissionsRegistry: coreServices.permissionsRegistry,
         httpRouter: coreServices.httpRouter,
         logger: coreServices.logger,
         config: coreServices.rootConfig,
@@ -32,6 +35,8 @@ export const brunoPlugin = createBackendPlugin({
       },
       async init({
         httpAuth,
+        permissions,
+        permissionsRegistry,
         httpRouter,
         logger,
         config,
@@ -39,6 +44,8 @@ export const brunoPlugin = createBackendPlugin({
         catalog,
         reader,
       }) {
+        permissionsRegistry.addPermissions(brunoPermissions);
+
         const probe = createManifestProbe(config, reader, logger);
 
         const uiCollectionStore = await createUiCollectionStore(
@@ -64,6 +71,7 @@ export const brunoPlugin = createBackendPlugin({
         httpRouter.use(
           await createRouter(
             httpAuth,
+            permissions,
             logger,
             config,
             catalog,
