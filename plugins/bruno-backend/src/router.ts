@@ -15,11 +15,19 @@ import {
   isRuntimeWritesAllowed,
   readBrunoCollections,
 } from './service/brunoConfig';
-import { readOptionalApiRefs } from './utils/readOptionalApiRefs';
-import { BrunoManifestProbe } from './manifest/manifestProbe';
+import { BrunoManifestProbe } from './manifest/types';
 import { describeRefs } from './utils/describeRefs';
-import { normaliseApiRef, normaliseCollectionRef } from './utils/entityRefs';
-import { Entity } from '@backstage/catalog-model';
+import {
+  normaliseApiRef,
+  normaliseCollectionRef,
+  readApiRef,
+  readApiRefs,
+  readCollectionRef,
+  readOptionalApiRefs,
+  readOwnerRef,
+} from './utils/entityRefs';
+import { errorMessage } from './utils/errors';
+import { Entity, makeValidator } from '@backstage/catalog-model';
 import { MiddlewareFactory } from '@backstage/backend-defaults/rootHttpRouter';
 import {
   applyDocsEmbeddingHeaders,
@@ -28,7 +36,7 @@ import {
   sendDocsErrorPage,
 } from './utils/brunoApiDocs';
 
-const ENTITY_NAME_PATTERN = /^[a-zA-Z0-9]([-_.a-zA-Z0-9]*[a-zA-Z0-9])?$/;
+const validators = makeValidator();
 const MAX_ENTITY_NAME_LENGTH = 63;
 const MAX_TITLE_LENGTH = 255;
 
@@ -76,7 +84,7 @@ export async function createRouter(
   });
 
   router.get('/collections', async (_req, res) => {
-    const uiCollections = uiCollectionStore.listAll();
+    const uiCollections = await uiCollectionStore.listAll();
     res.json({
       collections: uiCollections,
       refreshSeconds,
@@ -93,8 +101,6 @@ export async function createRouter(
       url: unknown;
       owner?: unknown;
       partOf: unknown;
-      createdBy: unknown;
-      createdAt: unknown;
     };
 
     const url = body.url;
@@ -107,10 +113,7 @@ export async function createRouter(
     if (typeof name !== 'string' || !name.trim()) {
       throw new InputError('An entity name is required.');
     }
-    if (
-      name.length > MAX_ENTITY_NAME_LENGTH ||
-      !ENTITY_NAME_PATTERN.test(name)
-    ) {
+    if (!validators.isValidEntityName(name)) {
       throw new InputError(
         `"${name}" is not a valid entity name. Use up to ` +
           `${MAX_ENTITY_NAME_LENGTH} letters, digits, dashes, underscores and ` +
@@ -129,8 +132,7 @@ export async function createRouter(
       );
     }
 
-    const owner =
-      typeof body.owner === 'string' && body.owner ? body.owner : undefined;
+    const owner = readOwnerRef(body.owner);
 
     const partOf = readOptionalApiRefs(body.partOf);
     let normalizedUrl;
@@ -138,9 +140,7 @@ export async function createRouter(
       normalizedUrl = probe.normalize(url);
     } catch (e) {
       throw new InputError(
-        `Backstage could not use this URL: ${String(
-          (e as Error)?.message ?? e,
-        )}`,
+        `Backstage could not use this URL: ${errorMessage(e)}`,
       );
     }
 
@@ -149,14 +149,12 @@ export async function createRouter(
       snapshot = await probe.probe(url);
     } catch (e) {
       throw new InputError(
-        `Backstage could not read this URL: ${String(
-          (e as Error)?.message ?? e,
-        )}`,
+        `Backstage could not read this URL: ${errorMessage(e)}`,
       );
     }
     if (!snapshot) {
       throw new InputError(
-        `No bruno.json or opencollection.yml/.yaml found at ${normalizedUrl}. ` +
+        `No bruno.json or opencollection.yml found at ${normalizedUrl}. ` +
           'Point at the folder that holds the collection.',
       );
     }
@@ -221,7 +219,7 @@ export async function createRouter(
   router.post('/collections/probe', async (req, res) => {
     await httpAuth.credentials(req, { allow: ['user'] });
 
-    const url = (req.body as { url?: unknown })?.url;
+    const url = (req.body as { url?: unknown }).url;
     if (typeof url !== 'string' || !url.trim()) {
       throw new InputError('A collection url is required.');
     }
@@ -230,7 +228,7 @@ export async function createRouter(
     try {
       snapshot = await probe.probe(url);
     } catch (e) {
-      const message = String((e as Error)?.message ?? e);
+      const message = errorMessage(e);
       logger.info(`Bruno collection probe failed for ${url}: ${message}`);
       res.status(400).json({ found: false, reason: 'unreadable', message });
       return;
@@ -295,7 +293,7 @@ export async function createRouter(
     const credentials = await httpAuth.credentials(req, { allow: ['user'] });
     const createdBy = credentials.principal.userEntityRef;
 
-    const body = (req.body ?? {}) as {
+    const body = req.body as {
       collectionRef?: unknown;
       apiRefs?: unknown;
     };
@@ -439,55 +437,10 @@ export async function createRouter(
     res.type('text/html').send(generateOcDocsHtml(yaml, title, theme));
   });
 
-  // Error handling per current Backstage conventions.
   const middleware = MiddlewareFactory.create({ logger, config });
   router.use(middleware.error());
 
   return router;
-}
-
-function readCollectionRef(raw: unknown): string {
-  if (typeof raw !== 'string' || !raw.trim()) {
-    throw new InputError('A Bruno collection entity reference is required.');
-  }
-  try {
-    return normaliseCollectionRef(raw);
-  } catch (e) {
-    throw new InputError(
-      `"${raw}" is not a usable entity reference: ${String(
-        (e as Error)?.message ?? e,
-      )}`,
-    );
-  }
-}
-
-function readApiRef(raw: unknown): string {
-  if (typeof raw !== 'string' || !raw.trim()) {
-    throw new InputError('An API entity reference is required.');
-  }
-  try {
-    return normaliseApiRef(raw);
-  } catch (e) {
-    throw new InputError(
-      `"${raw}" is not a usable entity reference: ${String(
-        (e as Error)?.message ?? e,
-      )}`,
-    );
-  }
-}
-
-/**
- * The API refs of a `POST /links` body: at least one, deduped, normalised.
- *
- * Deduped AFTER normalising, so a body naming the same API twice under two
- * spellings — which is what a hand-edited `spec.partOf` looks like — is one
- * link rather than a unique violation against itself.
- */
-function readApiRefs(raw: unknown): string[] {
-  if (!Array.isArray(raw) || raw.length === 0) {
-    throw new InputError('At least one API entity reference is required.');
-  }
-  return [...new Set(raw.map(readApiRef))];
 }
 
 function declaredPartOf(collection: Entity): string[] {
