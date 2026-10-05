@@ -36,6 +36,10 @@ export function assertSingleSegmentRef(ref: string, provider: string): void {
   }
 }
 
+export function decodeSubpath(subpath: string) {
+  return subpath.split('/').map(decodeURIComponent).join('/');
+}
+
 export function safeHost(url: string): string {
   try {
     return new URL(url).host;

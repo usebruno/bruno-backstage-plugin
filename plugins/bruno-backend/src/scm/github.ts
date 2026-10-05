@@ -6,6 +6,7 @@ import type {
 import {
   assertSingleSegmentRef,
   composePathStyleCollectionUrl,
+  decodeSubpath,
   normalizePathStyleUrl,
   originPlusSegments,
 } from './normalize';
@@ -60,10 +61,6 @@ function parseRepoUrl(url: string): ParsedRepoUrl {
     };
   }
   return { owner, repo, subpath: '' };
-}
-
-export function decodeSubpath(subpath: string) {
-  return subpath.split('/').map(decodeURIComponent).join('/');
 }
 
 export function firstCommitSha(commits: Commit[]): string | null {
