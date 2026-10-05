@@ -40,12 +40,12 @@ import {
   AuthorizePermissionRequest,
   AuthorizeResult,
 } from '@backstage/plugin-permission-common';
-import { catalogEntityReadPermission } from '@backstage/plugin-catalog-common/alpha';
 import {
   brunoCollectionCreatePermission,
   brunoCollectionDeletePermission,
   brunoLinkCreatePermission,
   brunoLinkDeletePermission,
+  catalogEntityReadPermission,
 } from '@usebruno/backstage-plugin-bruno-common';
 import { MiddlewareFactory } from '@backstage/backend-defaults/rootHttpRouter';
 import {

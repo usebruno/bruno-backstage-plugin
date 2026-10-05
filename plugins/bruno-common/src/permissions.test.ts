@@ -4,6 +4,7 @@ import {
   brunoLinkCreatePermission,
   brunoLinkDeletePermission,
   brunoPermissions,
+  catalogEntityReadPermission,
 } from './permissions';
 
 describe('bruno permissions', () => {
@@ -24,6 +25,15 @@ describe('bruno permissions', () => {
       type: 'resource',
       name,
       attributes: { action },
+      resourceType: 'catalog-entity',
+    });
+  });
+
+  it('mirrors the catalog entity read permission', () => {
+    expect(catalogEntityReadPermission).toEqual({
+      type: 'resource',
+      name: 'catalog.entity.read',
+      attributes: { action: 'read' },
       resourceType: 'catalog-entity',
     });
   });

@@ -12393,7 +12393,6 @@ __metadata:
   resolution: "@usebruno/backstage-plugin-bruno-common@workspace:plugins/bruno-common"
   dependencies:
     "@backstage/cli": "npm:^0.36.5"
-    "@backstage/plugin-catalog-common": "npm:^1.2.0"
     "@backstage/plugin-permission-common": "npm:^0.9.10"
   languageName: unknown
   linkType: soft

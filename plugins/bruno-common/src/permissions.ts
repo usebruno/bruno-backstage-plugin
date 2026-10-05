@@ -1,5 +1,12 @@
 import { createPermission } from '@backstage/plugin-permission-common';
-import { RESOURCE_TYPE_CATALOG_ENTITY } from '@backstage/plugin-catalog-common/alpha';
+
+export const RESOURCE_TYPE_CATALOG_ENTITY = 'catalog-entity';
+
+export const catalogEntityReadPermission = createPermission({
+  name: 'catalog.entity.read',
+  attributes: { action: 'read' },
+  resourceType: RESOURCE_TYPE_CATALOG_ENTITY,
+});
 
 export const brunoCollectionCreatePermission = createPermission({
   name: 'bruno.collection.create',
