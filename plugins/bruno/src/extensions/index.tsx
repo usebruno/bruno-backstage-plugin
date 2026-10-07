@@ -33,7 +33,7 @@ export const brunoCollectionsPage: ExtensionDefinition = PageBlueprint.make({
   params: {
     path: '/bruno',
     routeRef: rootRouteRef,
-    title: 'Bruno Collections',
+    title: 'Bruno',
     icon: <BrunoIcon fontSize="inherit" />,
     loader: () =>
       import('../components/BrunoCollectionsPage').then(m => <m.default />),
