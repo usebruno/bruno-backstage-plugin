@@ -6,7 +6,7 @@ import { useEntityRefLink } from '@backstage/plugin-catalog-react';
 import { BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
 import { sourceUrl } from '../../lib/brunoEntity';
 import useOpenInBruno from '../../hooks/useOpenInBruno';
-import { BrunoIcon } from '../BrunoLogo';
+import { BrunoIconColor } from '../BrunoLogo';
 
 interface CollectionActionsProps {
   collection: BrunoEntity;
@@ -30,7 +30,7 @@ const CollectionActions: React.FC<CollectionActionsProps> = ({
             disabled={!url}
             onClick={() => openInBruno.openDeepLink()}
           >
-            <BrunoIcon fontSize="small" />
+            <BrunoIconColor fontSize="small" />
           </IconButton>
         </span>
       </Tooltip>

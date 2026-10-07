@@ -4,7 +4,7 @@ import {
   ExtensionDefinition,
   PageBlueprint,
 } from '@backstage/frontend-plugin-api';
-import { BrunoIcon } from '../components/BrunoLogo';
+import { BrunoIconMono } from '../components/BrunoLogo';
 import { rootRouteRef } from '../routes';
 
 export const brunoCardExtension: ExtensionDefinition = EntityCardBlueprint.make(
@@ -34,7 +34,7 @@ export const brunoCollectionsPage: ExtensionDefinition = PageBlueprint.make({
     path: '/bruno',
     routeRef: rootRouteRef,
     title: 'Bruno',
-    icon: <BrunoIcon fontSize="inherit" />,
+    icon: <BrunoIconMono fontSize="inherit" />,
     loader: () =>
       import('../components/BrunoCollectionsPage').then(m => <m.default />),
   },
