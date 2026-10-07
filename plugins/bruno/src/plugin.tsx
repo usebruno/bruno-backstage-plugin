@@ -1,7 +1,10 @@
 import { createFrontendPlugin } from '@backstage/frontend-plugin-api';
+import pluralize from 'pluralize';
 
 import { registerCollectionRouteRef, rootRouteRef } from './routes';
 import { brunoCardExtension, relatedApisCardExtension } from './extensions';
+
+pluralize.addIrregularRule('bruno', 'bruno collections');
 
 export const brunoPlugin = createFrontendPlugin({
   pluginId: 'bruno',
