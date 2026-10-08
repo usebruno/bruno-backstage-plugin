@@ -1,7 +1,6 @@
 import { Entity } from '@backstage/catalog-model';
 import {
   deriveOrigin,
-  errorMessage,
   keep,
   ORIGIN_ANNOTATION,
   ORIGINS,
@@ -70,14 +69,6 @@ describe('sameAnnotations', () => {
     expect(sameAnnotations({ a: '1' }, { a: '2' })).toBe(false);
     expect(sameAnnotations({ a: '1' }, { a: '1', b: '2' })).toBe(false);
     expect(sameAnnotations({}, {})).toBe(true);
-  });
-});
-
-describe('errorMessage', () => {
-  it('prefers the error message and stringifies anything else', () => {
-    expect(errorMessage(new Error('boom'))).toBe('boom');
-    expect(errorMessage('plain')).toBe('plain');
-    expect(errorMessage(undefined)).toBe('undefined');
   });
 });
 

@@ -24,13 +24,13 @@ import {
   DEFINITION_BYTES_ANNOTATION,
   DEFINITION_OMITTED_ANNOTATION,
   deriveOrigin,
-  errorMessage,
   keep,
   ORIGIN_ANNOTATION,
   sameAnnotations,
 } from './utils';
 import { BrunoManifestProbe, CollectionSnapshot } from '../manifest/types';
 import { BrunoEntity } from '../types';
+import { errorMessage } from '../utils/errors';
 
 const SOURCE_LOCATION_ANNOTATION = 'backstage.io/source-location';
 
