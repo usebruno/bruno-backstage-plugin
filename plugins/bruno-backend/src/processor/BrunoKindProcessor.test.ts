@@ -11,6 +11,7 @@ import {
   DEFINITION_BYTES_ANNOTATION,
   DEFINITION_OMITTED_ANNOTATION,
   ORIGIN_ANNOTATION,
+  RUNTIME_PART_OF_ANNOTATION,
 } from './utils';
 import { BrunoManifestProbe, CollectionSnapshot } from '../manifest/types';
 
@@ -85,11 +86,11 @@ beforeEach(() => {
     normalize: jest.fn((url: string) => url.replace(/\/+$/, '')),
   } as unknown as jest.Mocked<BrunoManifestProbe>;
   logger = mockServices.logger.mock();
-  processor = new BrunoKindProcessor(
+  processor = new BrunoKindProcessor({
     logger,
     probe,
-    ScmIntegrations.fromConfig(new ConfigReader({})),
-  );
+    integrations: ScmIntegrations.fromConfig(new ConfigReader({})),
+  });
 });
 
 describe('BrunoKindProcessor', () => {
@@ -476,6 +477,175 @@ describe('BrunoKindProcessor', () => {
           'ignoring unparseable spec.partOf entry "api:default/"',
         ),
       );
+    });
+  });
+
+  describe('runtime links', () => {
+    const SELF = 'bruno:default/payments';
+    let refsFor: jest.Mock<Promise<string[]>, [string]>;
+
+    beforeEach(() => {
+      refsFor = jest.fn();
+      processor = new BrunoKindProcessor({
+        logger,
+        probe,
+        integrations: ScmIntegrations.fromConfig(new ConfigReader({})),
+        runtimeLinks: { refsFor },
+      });
+    });
+
+    function linked(...apiRefs: string[]) {
+      refsFor.mockResolvedValue(apiRefs);
+    }
+
+    it('stamps the links read for this collection', async () => {
+      linked('api:default/a', 'api:default/b');
+      const result = await processor.preProcessEntity(
+        collection(),
+        urlLocation,
+      );
+      expect(refsFor).toHaveBeenCalledWith(SELF);
+      expect(result.metadata.annotations?.[RUNTIME_PART_OF_ANNOTATION]).toBe(
+        'api:default/a,api:default/b',
+      );
+    });
+
+    it('removes a stale annotation when the links are gone', async () => {
+      linked();
+      const entity = enriched();
+      entity.metadata.annotations![RUNTIME_PART_OF_ANNOTATION] =
+        'api:default/a';
+      const result = await processor.preProcessEntity(entity, urlLocation);
+      expect(result).not.toBe(entity);
+      expect(result.metadata.annotations).not.toHaveProperty(
+        RUNTIME_PART_OF_ANNOTATION,
+      );
+    });
+
+    it('returns the same entity when the links are unchanged', async () => {
+      linked('api:default/a');
+      const entity = enriched();
+      entity.metadata.annotations![RUNTIME_PART_OF_ANNOTATION] =
+        'api:default/a';
+      await expect(
+        processor.preProcessEntity(entity, urlLocation),
+      ).resolves.toBe(entity);
+    });
+
+    describe('when the probe degrades', () => {
+      beforeEach(() => {
+        probe.probe.mockResolvedValue(null);
+      });
+
+      it('still stamps the links', async () => {
+        linked('api:default/a');
+        const result = await processor.preProcessEntity(
+          collection(),
+          urlLocation,
+        );
+        expect(result.metadata.annotations).toEqual({
+          [SOURCE_LOCATION]: `url:${URL}/`,
+          [ORIGIN_ANNOTATION]: 'descriptor',
+          [RUNTIME_PART_OF_ANNOTATION]: 'api:default/a',
+        });
+      });
+
+      it('returns the same entity when the links are already stamped', async () => {
+        linked('api:default/a');
+        const entity = enriched();
+        entity.metadata.annotations![RUNTIME_PART_OF_ANNOTATION] =
+          'api:default/a';
+        await expect(
+          processor.preProcessEntity(entity, urlLocation),
+        ).resolves.toBe(entity);
+      });
+
+      it('removes a stale annotation', async () => {
+        linked();
+        const entity = enriched();
+        entity.metadata.annotations![RUNTIME_PART_OF_ANNOTATION] =
+          'api:default/a';
+        const result = await processor.preProcessEntity(entity, urlLocation);
+        expect(result.metadata.annotations).toEqual({
+          [SOURCE_LOCATION]: `url:${URL}/`,
+          [ORIGIN_ANNOTATION]: 'descriptor',
+        });
+      });
+    });
+
+    describe('when the links cannot be read', () => {
+      it('carries no runtime links and warns once without a cache', async () => {
+        refsFor.mockRejectedValue(new Error('down'));
+        const first = await processor.preProcessEntity(
+          collection(),
+          urlLocation,
+        );
+        await processor.preProcessEntity(collection(), urlLocation);
+        expect(first.metadata.annotations).not.toHaveProperty(
+          RUNTIME_PART_OF_ANNOTATION,
+        );
+        expect(logger.warn).toHaveBeenCalledTimes(1);
+        expect(logger.warn).toHaveBeenCalledWith(
+          expect.stringContaining('Could not read the runtime Bruno links'),
+          expect.objectContaining({ message: 'down' }),
+        );
+      });
+
+      it('falls back to the last links read for the collection and logs the recovery', async () => {
+        refsFor
+          .mockResolvedValueOnce(['api:default/a'])
+          .mockRejectedValueOnce('down')
+          .mockResolvedValueOnce([]);
+
+        await processor.preProcessEntity(collection(), urlLocation);
+        const degraded = await processor.preProcessEntity(
+          collection(),
+          urlLocation,
+        );
+        expect(
+          degraded.metadata.annotations?.[RUNTIME_PART_OF_ANNOTATION],
+        ).toBe('api:default/a');
+        expect(logger.warn).toHaveBeenCalledWith(
+          expect.any(String),
+          expect.objectContaining({ message: 'down' }),
+        );
+
+        const recovered = await processor.preProcessEntity(
+          collection(),
+          urlLocation,
+        );
+        expect(recovered.metadata.annotations).not.toHaveProperty(
+          RUNTIME_PART_OF_ANNOTATION,
+        );
+        expect(logger.info).toHaveBeenCalledWith(
+          'Runtime Bruno links are readable again; relations are being ' +
+            'emitted from the current link table.',
+        );
+      });
+    });
+
+    it('emits relations for runtime links alongside spec.partOf', async () => {
+      const entity = collection({ spec: { partOf: ['api:default/a'] } });
+      entity.metadata.annotations = {
+        [RUNTIME_PART_OF_ANNOTATION]: 'api:default/a,api:default/b',
+      };
+      const { emitted } = await relationsOf(entity);
+      const self = { kind: 'Bruno', namespace: 'default', name: 'payments' };
+      const targets = emitted
+        .filter(r => r.type === 'relation' && r.relation.type === 'partOf')
+        .map(r => (r.type === 'relation' ? r.relation.target : undefined));
+      expect(targets).toEqual([
+        { kind: 'api', namespace: 'default', name: 'a' },
+        { kind: 'api', namespace: 'default', name: 'b' },
+      ]);
+      expect(emitted).toContainEqual({
+        type: 'relation',
+        relation: {
+          source: { kind: 'api', namespace: 'default', name: 'b' },
+          type: 'hasPart',
+          target: self,
+        },
+      });
     });
   });
 });

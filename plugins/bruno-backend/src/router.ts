@@ -285,7 +285,14 @@ export async function createRouter(
 
   router.get('/links', async (req, res) => {
     await httpAuth.credentials(req, { allow: ['service'] });
-    res.json({ links: await runtimeLinksStore.listAll() });
+    if (req.query.collection === undefined) {
+      res.json({ links: await runtimeLinksStore.listAll() });
+      return;
+    }
+    const collectionRef = readCollectionRef(req.query.collection);
+    res.json({
+      apiRefs: await runtimeLinksStore.listForCollection(collectionRef),
+    });
   });
 
   router.post('/links', async (req, res) => {

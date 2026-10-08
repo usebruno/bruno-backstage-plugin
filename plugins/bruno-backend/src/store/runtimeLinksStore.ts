@@ -61,18 +61,19 @@ export async function createRuntimeLinkStore(
   });
   return {
     async insert(rows): Promise<void> {
-      if (!isRuntimeWritesAllowed) {
+      if (!isRuntimeWritesAllowed || rows.length === 0) {
         return;
       }
 
       await lazyTable.ensure();
+      const createdAt = new Date().toISOString();
       try {
         await client(TABLE_NAME).insert(
           rows.map(row => ({
             collection_ref: row.collectionRef,
             api_ref: row.apiRef,
             created_by: row.createdBy,
-            created_at: new Date().toISOString(),
+            created_at: createdAt,
           })),
         );
       } catch (error) {

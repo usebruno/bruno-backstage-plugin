@@ -3,6 +3,10 @@ export interface Config {
     cacheTtlSeconds?: number;
     failureTtlSeconds?: number;
     maxCacheSize?: number;
+    /**
+     * @visibility frontend
+     */
+    allowRuntimeWrites?: boolean;
     collections?: Array<{
       type: 'url';
       name: string;

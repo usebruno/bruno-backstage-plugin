@@ -88,6 +88,22 @@ describe('createRuntimeLinkStore', () => {
     });
   });
 
+  it('ignores an empty insert', async () => {
+    const store = await createRuntimeLinkStore(await database(), true);
+    await store.insert([]);
+    await expect(store.listAll()).resolves.toEqual([]);
+  });
+
+  it('stamps one creation time on a batch', async () => {
+    const store = await createRuntimeLinkStore(await database(), true);
+    await store.insert([
+      { collectionRef: COLLECTION, apiRef: 'api:default/a', createdBy },
+      { collectionRef: COLLECTION, apiRef: 'api:default/b', createdBy },
+    ]);
+    const [first, second] = await store.listAll();
+    expect(first.createdAt).toBe(second.createdAt);
+  });
+
   it('rejects a duplicate link with a conflict naming the api', async () => {
     const store = await createRuntimeLinkStore(await database(), true);
     const link = {

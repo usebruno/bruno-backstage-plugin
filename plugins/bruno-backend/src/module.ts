@@ -8,6 +8,7 @@ import { createManifestProbe } from './manifest/manifestProbe';
 import { createStoreCollectionReader } from './provider/storedCollection';
 import { BrunoCollectionEntityProvider } from './provider/BrunoEntityProvider';
 import { BrunoKindProcessor } from './processor/BrunoKindProcessor';
+import { createRuntimeLinkReader } from './processor/runtimeLinks';
 import { ScmIntegrations } from '@backstage/integration';
 
 export const catalogModuleBruno = createBackendModule({
@@ -52,7 +53,12 @@ export const catalogModuleBruno = createBackendModule({
         );
 
         catalog.addProcessor(
-          new BrunoKindProcessor(logger, probe, integrations),
+          new BrunoKindProcessor({
+            logger,
+            probe,
+            integrations,
+            runtimeLinks: createRuntimeLinkReader({ discovery, auth }),
+          }),
         );
       },
     });

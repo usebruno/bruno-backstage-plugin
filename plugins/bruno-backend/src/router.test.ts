@@ -434,6 +434,30 @@ describe('createRouter', () => {
       const res = await request(app).get('/links');
       expect(res.status).toBe(403);
     });
+
+    it('lists one collection when asked', async () => {
+      const { app, runtimeLinksStore } = await setup();
+      runtimeLinksStore.listForCollection.mockResolvedValue(['api:default/a']);
+      const res = await request(app)
+        .get('/links?collection=Pets')
+        .set('Authorization', mockCredentials.service.header());
+      expect(res.body).toEqual({ apiRefs: ['api:default/a'] });
+      expect(runtimeLinksStore.listForCollection).toHaveBeenCalledWith(
+        'bruno:default/pets',
+      );
+      expect(runtimeLinksStore.listAll).not.toHaveBeenCalled();
+    });
+
+    it('rejects an unusable collection ref', async () => {
+      const { app } = await setup();
+      const res = await request(app)
+        .get('/links?collection=')
+        .set('Authorization', mockCredentials.service.header());
+      expect(res.status).toBe(400);
+      expect(res.body.error.message).toBe(
+        'A Bruno collection entity reference is required.',
+      );
+    });
   });
 
   describe('POST /links', () => {
