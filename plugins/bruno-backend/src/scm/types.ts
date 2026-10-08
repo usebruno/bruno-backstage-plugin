@@ -3,15 +3,17 @@ import { TreeIdentity } from '../types';
 export interface ParsedRepoUrl {
   owner: string;
   repo: string;
-  /** The explicit ref from the URL, when the grammar carries one. */
   ref?: string;
-  /** Path of the collection root within the repo; `''` = repo root. */
   subpath: string;
 }
 
 export type TreeIdentityCheck =
   | {
-      status: 'unchanged' | 'unknown';
+      status: 'unknown';
+    }
+  | {
+      status: 'unchanged';
+      identity?: TreeIdentity;
     }
   | {
       status: 'changed';
@@ -30,6 +32,9 @@ export interface ScmProvider {
   ): string;
 
   repoRootFromUrl(url: string): string;
+  resolveDefaultBranch(url: string): Promise<string>;
+  composeFileUrl(normalizedUrl: string, ref: string, filePath: string): string;
+  treeExists(normalizedUrl: string, ref: string): Promise<boolean>;
   checkTreeIdentity?(
     url: string,
     cached: TreeIdentity | null,
@@ -37,3 +42,16 @@ export interface ScmProvider {
 }
 
 export type ScmFileTree = Map<string, string>;
+
+export interface Commit {
+  sha: string;
+}
+
+export interface Repository {
+  default_branch?: unknown;
+}
+
+export type ConditionalGetResult<T = Commit[]> =
+  | { kind: 'not-modified' }
+  | { kind: 'ok'; httpEtag: string | null; body: T }
+  | { kind: 'failed'; message: string; status?: number };

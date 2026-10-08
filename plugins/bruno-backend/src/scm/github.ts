@@ -4,12 +4,21 @@ import type {
   ScmIntegrationRegistry,
 } from '@backstage/integration';
 import {
+  assertSingleSegmentRef,
   composePathStyleCollectionUrl,
   normalizePathStyleUrl,
   originPlusSegments,
 } from './normalize';
-import { ParsedRepoUrl, ScmProvider, TreeIdentityCheck } from './types';
+import {
+  Commit,
+  ConditionalGetResult,
+  ParsedRepoUrl,
+  Repository,
+  ScmProvider,
+  TreeIdentityCheck,
+} from './types';
 import { TreeIdentity } from '../types';
+import { joinPosix } from '../posixPath';
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 
@@ -23,8 +32,6 @@ async function githubApiHeaders(
   };
   try {
     const credentials = await githubCredentials.getCredentials({ url });
-    // `headers` is preferred over `token`: it is what the provider fills in for
-    // a GitHub App, and it already carries the right scheme for each type.
     if (credentials.headers) {
       return { ...base, ...credentials.headers };
     }
@@ -32,7 +39,7 @@ async function githubApiHeaders(
       return { ...base, authorization: `Bearer ${credentials.token}` };
     }
   } catch {
-    // No host credential for this repo (e.g. a GitHub App not installed there).
+    return base;
   }
   return base;
 }
@@ -93,6 +100,80 @@ export function createGithubScmProvider(
 
   const repoRootFromUrl = (url: string) => originPlusSegments(url, 2);
 
+  async function resolveDefaultBranch(url: string): Promise<string> {
+    const { owner, repo } = parseRepoUrl(url);
+
+    const endpoint = new URL(`${apiBaseUrlFor(url)}/repos/${owner}/${repo}`);
+
+    const result = await conditionalGetJson<Repository>({
+      url: endpoint.toString(),
+      headers: await githubApiHeaders(credentials, url),
+      ifNoneMatch: null,
+    });
+
+    if (result.kind !== 'ok') {
+      throw new Error(
+        `Could not resolve the default branch of ${owner}/${repo}: ${
+          result.kind === 'failed' ? result.message : result.kind
+        }`,
+      );
+    }
+
+    const branch = result.body.default_branch;
+
+    if (typeof branch !== 'string' || !branch) {
+      throw new Error(`GitHub reported no default branch for ${owner}/${repo}`);
+    }
+
+    return branch;
+  }
+
+  function composeFileUrl(
+    normalizedUrl: string,
+    ref: string,
+    filePath: string,
+  ): string {
+    assertSingleSegmentRef(ref, 'GitHub');
+    const u = new URL(normalizedUrl);
+    const { owner, repo, subpath } = parseRepoUrl(normalizedUrl);
+    return `${u.protocol}//${u.host}/${owner}/${repo}/blob/${ref}/${joinPosix(
+      subpath,
+      filePath,
+    )}`;
+  }
+
+  async function treeExists(
+    normalizedUrl: string,
+    ref: string,
+  ): Promise<boolean> {
+    const { owner, repo, subpath } = parseRepoUrl(normalizedUrl);
+
+    const endpoint = new URL(
+      `${apiBaseUrlFor(normalizedUrl)}/repos/${owner}/${repo}/contents${
+        subpath ? `/${subpath}` : ''
+      }`,
+    );
+    endpoint.searchParams.set('ref', ref);
+
+    const result = await conditionalGetJson<unknown>({
+      url: endpoint.toString(),
+      headers: await githubApiHeaders(credentials, normalizedUrl),
+      ifNoneMatch: null,
+    });
+
+    if (result.kind === 'ok') {
+      return true;
+    }
+    if (result.kind === 'failed' && result.status === 404) {
+      return false;
+    }
+    throw new Error(
+      `Could not check ${owner}/${repo}@${ref}/${subpath}: ${
+        result.kind === 'failed' ? result.message : result.kind
+      }`,
+    );
+  }
+
   return {
     type: 'github',
     label: 'GitHub',
@@ -100,9 +181,12 @@ export function createGithubScmProvider(
     parseRepoUrl,
     composeCollectionUrl,
     repoRootFromUrl,
+    resolveDefaultBranch,
+    composeFileUrl,
+    treeExists,
     async checkTreeIdentity(
       url: string,
-      cached: TreeIdentity,
+      cached: TreeIdentity | null,
     ): Promise<TreeIdentityCheck> {
       const { owner, repo, ref, subpath } = parseRepoUrl(url);
 
@@ -122,7 +206,7 @@ export function createGithubScmProvider(
       const result = await conditionalGetJson({
         url: endpoint.toString(),
         headers: await githubApiHeaders(credentials, url),
-        ifNoneMatch: cached?.httpEtag,
+        ifNoneMatch: cached?.httpEtag ?? null,
       });
 
       if (result.kind === 'not-modified') {
@@ -138,36 +222,23 @@ export function createGithubScmProvider(
         return { status: 'unknown' };
       }
 
+      const identity: TreeIdentity = { httpEtag: result.httpEtag, commit };
+
       if (cached?.commit === commit) {
-        return { status: 'unchanged' };
+        return { status: 'unchanged', identity };
       }
 
-      return {
-        status: 'changed',
-        identity: {
-          httpEtag: result.httpEtag,
-          commit,
-        },
-      };
+      return { status: 'changed', identity };
     },
   };
 }
 
-interface Commit {
-  sha: string;
-}
-
-export type ConditionalGetResult =
-  | { kind: 'not-modified' }
-  | { kind: 'ok'; httpEtag: string | null; body: Commit[] }
-  | { kind: 'failed'; message: string };
-
-export async function conditionalGetJson(args: {
+export async function conditionalGetJson<T = Commit[]>(args: {
   url: string;
   headers: Record<string, string>;
   ifNoneMatch: string | null;
   timeoutMs?: number;
-}): Promise<ConditionalGetResult> {
+}): Promise<ConditionalGetResult<T>> {
   const { url, headers, ifNoneMatch, timeoutMs = DEFAULT_TIMEOUT_MS } = args;
   try {
     const response = await fetch(url, {
@@ -186,6 +257,7 @@ export async function conditionalGetJson(args: {
       return {
         kind: 'failed',
         message: `${response.status} ${response.statusText}`,
+        status: response.status,
       };
     }
     return {
