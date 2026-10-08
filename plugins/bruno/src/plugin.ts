@@ -1,12 +1,14 @@
 import { createFrontendPlugin } from '@backstage/frontend-plugin-api';
 import pluralize from 'pluralize';
 
-import { registerCollectionRouteRef, brunoDashbaordRouteRef } from './routes';
+import { brunoDashbaordRouteRef, addBrunoEntityRouteRef } from './routes';
 import {
+  addBrunoEntityPage,
   brunoCardExtension,
   brunoDashboardPage,
   relatedApisCardExtension,
 } from './extensions';
+import { brunoApi } from './api/extension';
 
 pluralize.addIrregularRule('bruno', 'bruno collections');
 
@@ -16,11 +18,11 @@ export const brunoPlugin = createFrontendPlugin({
     brunoCardExtension,
     relatedApisCardExtension,
     brunoDashboardPage,
+    addBrunoEntityPage,
+    brunoApi,
   ],
   routes: {
-    root: brunoDashbaordRouteRef,
-  },
-  externalRoutes: {
-    registerCollection: registerCollectionRouteRef,
+    brunoDashboard: brunoDashbaordRouteRef,
+    addBrunoEntity: addBrunoEntityRouteRef,
   },
 });
