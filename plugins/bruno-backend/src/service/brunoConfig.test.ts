@@ -1,7 +1,12 @@
 import { mockServices } from '@backstage/backend-test-utils';
 import { ConfigReader } from '@backstage/config';
 import { JsonObject } from '@backstage/types';
-import { getCacheConfig, readBrunoCollections } from './brunoConfig';
+import {
+  getCacheConfig,
+  isRuntimeWritesAllowed,
+  readBrunoCollections,
+  readRefreshSeconds,
+} from './brunoConfig';
 
 describe('getCacheConfig', () => {
   it('uses the defaults when unset', () => {
@@ -157,5 +162,32 @@ describe('readBrunoCollections', () => {
         false,
       ).result,
     ).toEqual([]);
+  });
+});
+
+describe('isRuntimeWritesAllowed', () => {
+  it('defaults to false and reads the flag', () => {
+    expect(isRuntimeWritesAllowed(new ConfigReader({}))).toBe(false);
+    expect(
+      isRuntimeWritesAllowed(
+        new ConfigReader({ bruno: { allowRuntimeWrites: true } }),
+      ),
+    ).toBe(true);
+    expect(
+      isRuntimeWritesAllowed(
+        new ConfigReader({ bruno: { allowRuntimeWrites: false } }),
+      ),
+    ).toBe(false);
+  });
+});
+
+describe('readRefreshSeconds', () => {
+  it('defaults when unset and reads the configured frequency', () => {
+    expect(readRefreshSeconds(new ConfigReader({}))).toBe(1800);
+    expect(
+      readRefreshSeconds(
+        new ConfigReader({ bruno: { schedule: { frequencySeconds: 15 } } }),
+      ),
+    ).toBe(15);
   });
 });
