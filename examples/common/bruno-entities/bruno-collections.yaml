@@ -1,0 +1,48 @@
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: github-rest-api-collection
+spec:
+  type: bruno-collection
+  owner: guests
+  url: https://github.com/bruno-collections/github-rest-api-collection
+  partOf:
+    - api:default/github-rest-api
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: scim-provisioning-collection
+spec:
+  type: bruno-collection
+  owner: guests
+  url: https://github.com/bruno-collections/bruno-scim-api-collection/tree/main/scim-collection
+  partOf:
+    - api:default/scim-provisioning-api
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: orders-collection
+spec:
+  type: bruno-collection
+  owner: guests
+  url: https://github.com/bruno-collections/openapi-sync-ws/tree/main/collections/Orders%20API
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: bruno-e2e-demo-collection
+spec:
+  type: bruno-collection
+  owner: guests
+  url: https://github.com/bruno-collections/bruno-demo-day-ws/tree/main/collections/Bruno%20E2E%20Demo
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: api-testing-practices-collection
+spec:
+  type: bruno-collection
+  owner: guests
+  url: https://github.com/bruno-collections/Webinar-Best-Practices-Feb-2026-BRU

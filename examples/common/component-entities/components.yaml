@@ -1,0 +1,83 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: secrets-gateway
+  title: Secrets Gateway
+  description: Service that brokers secret reads and rotations across AWS and Google Cloud.
+spec:
+  type: service
+  lifecycle: production
+  owner: guests
+  system: demo-system
+  providesApis:
+    - aws-secret-manager
+    - google-cloud-secret-manager
+  consumesApis:
+    - scim-provisioning-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: identity-service
+  title: Identity Service
+  description: Handles user and group provisioning for internal tools.
+spec:
+  type: service
+  lifecycle: production
+  owner: guests
+  system: demo-system
+  providesApis:
+    - scim-provisioning-api
+  consumesApis:
+    - github-rest-api
+    - aws-secret-manager
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: scm-sync-worker
+  title: SCM Sync Worker
+  description: Background worker that mirrors repositories and pull requests from GitHub.
+spec:
+  type: service
+  lifecycle: production
+  owner: guests
+  system: demo-system
+  providesApis:
+    - github-rest-api
+  consumesApis:
+    - google-cloud-secret-manager
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ai-assistant
+  title: AI Assistant
+  description: Chat assistant that answers questions using Sarvam AI models.
+spec:
+  type: service
+  lifecycle: experimental
+  owner: guests
+  system: demo-system
+  providesApis:
+    - sarvam-ai
+  consumesApis:
+    - github-rest-api
+    - aws-secret-manager
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: developer-portal-web
+  title: Developer Portal Web
+  description: Frontend web app that ties the demo services together.
+spec:
+  type: website
+  lifecycle: production
+  owner: guests
+  system: demo-system
+  consumesApis:
+    - sarvam-ai
+    - scim-provisioning-api
+    - github-rest-api
+    - google-cloud-secret-manager

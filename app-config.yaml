@@ -22,6 +22,10 @@ app:
     #     config:
     #       path: /
 
+    - entity-card:org/ownership:
+        config:
+          ownedKinds: [Component, API, System, Resource, Bruno]
+
     # Visit tracking records which pages users navigate to and is disabled by default.
     # Enable it to populate the Most Visited and Recently Visited widgets on the Home page.
     # Visit data is stored via UserSettings storage if available, otherwise browser localStorage.
@@ -217,26 +221,36 @@ catalog:
       target: ../../examples/common/api-entities/aws-secret-manager.yaml
       rules:
         - allow: [API]
-      
+
     - type: file
       target: ../../examples/common/api-entities/github-rest-api.yaml
       rules:
         - allow: [API]
-      
+
     - type: file
       target: ../../examples/common/api-entities/google-cloud-secret-manager.yaml
       rules:
         - allow: [API]
-      
+
     - type: file
       target: ../../examples/common/api-entities/sarvam-ai.yaml
       rules:
         - allow: [API]
-      
+
     - type: file
       target: ../../examples/common/api-entities/scm-integration.yaml
       rules:
         - allow: [API]
+
+    - type: file
+      target: ../../examples/common/bruno-entities/bruno-collections.yaml
+      rules:
+        - allow: [Bruno]
+
+    - type: file
+      target: ../../examples/common/component-entities/components.yaml
+      rules:
+        - allow: [Component]
 
     ## Uncomment these lines to add more example data
     # - type: url
