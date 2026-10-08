@@ -12,7 +12,7 @@ import {
   useEntityList,
 } from '@backstage/plugin-catalog-react';
 import { version } from '../../lib/brunoEntity';
-import { registerCollectionRouteRef } from '../../routes';
+import { addBrunoEntityRouteRef } from '../../routes';
 
 const columns: TableColumn<CatalogTableRow>[] = [
   CatalogTable.columns.createTitleColumn({ hidden: true }),
@@ -44,7 +44,7 @@ const BrunoCollectionsTable: React.FC = () => {
 };
 
 const BrunoDashboardPage: React.FC = () => {
-  const registerCollectionLink = useRouteRef(registerCollectionRouteRef);
+  const addBrunoEntityPage = useRouteRef(addBrunoEntityRouteRef);
 
   return (
     <>
@@ -53,7 +53,7 @@ const BrunoDashboardPage: React.FC = () => {
         customActions={
           <CreateButton
             title="Add Bruno Collection"
-            to={registerCollectionLink?.()}
+            to={addBrunoEntityPage?.()}
           />
         }
       />

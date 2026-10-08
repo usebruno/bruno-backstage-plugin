@@ -1,14 +1,7 @@
+import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
 import { TreeIdentity } from '../types';
 
-export interface CollectionManifest {
-  format: 'bru' | 'opencollection';
-  manifestPath: string;
-  rootPrefix: string;
-  name?: string;
-  title?: string;
-  version?: string;
-  description?: string;
-}
+export type { CollectionManifest };
 
 export interface CollectionSnapshot extends CollectionManifest {
   definition?: string;

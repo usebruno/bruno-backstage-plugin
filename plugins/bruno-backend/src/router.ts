@@ -46,6 +46,13 @@ import {
   brunoLinkCreatePermission,
   brunoLinkDeletePermission,
   catalogEntityReadPermission,
+  AddCollectionResponse,
+  DeleteCollectionResponse,
+  LinkApisResponse,
+  ListCollectionsResponse,
+  ListLinksResponse,
+  ProbeCollectionResponse,
+  UnlinkApiResponse,
 } from '@usebruno/backstage-plugin-bruno-common';
 import { MiddlewareFactory } from '@backstage/backend-defaults/rootHttpRouter';
 import {
@@ -134,7 +141,7 @@ export async function createRouter(
         (_row, index) => decisions[index].result === AuthorizeResult.ALLOW,
       ),
       refreshSeconds,
-    });
+    } satisfies ListCollectionsResponse);
   });
 
   router.post('/collections', async (req, res) => {
@@ -264,7 +271,7 @@ export async function createRouter(
       entityRef: `bruno:default/${name}`,
       url: normalizedUrl,
       refreshSeconds,
-    });
+    } satisfies AddCollectionResponse);
   });
 
   router.post('/collections/probe', async (req, res) => {
@@ -286,23 +293,26 @@ export async function createRouter(
     } catch (e) {
       const message = errorMessage(e);
       logger.info(`Bruno collection probe failed for ${url}: ${message}`);
-      res.status(400).json({ found: false, reason: 'unreadable', message });
+      res.status(400).json({
+        found: false,
+        reason: 'unreadable',
+        message,
+      } satisfies ProbeCollectionResponse);
       return;
     }
 
     if (!snapshot) {
-      res.json({ found: false, reason: 'no-manifest' });
+      res.json({
+        found: false,
+        reason: 'no-manifest',
+      } satisfies ProbeCollectionResponse);
       return;
     }
 
     res.json({
       found: true,
-      format: snapshot.format,
-      manifestPath: snapshot.manifestPath,
-      ...(snapshot.name && { name: snapshot.name }),
-      ...(snapshot.version && { version: snapshot.version }),
-      ...(snapshot.description && { description: snapshot.description }),
-    });
+      manifest: snapshot,
+    } satisfies ProbeCollectionResponse);
   });
 
   router.delete('/collections/:name', async (req, res) => {
@@ -344,7 +354,11 @@ export async function createRouter(
       );
     }
 
-    res.json({ deleted: true, name, refreshSeconds });
+    res.json({
+      deleted: true,
+      name,
+      refreshSeconds,
+    } satisfies DeleteCollectionResponse);
   });
 
   router.get('/links', async (req, res) => {
@@ -356,7 +370,7 @@ export async function createRouter(
     const collectionRef = readCollectionRef(req.query.collection);
     res.json({
       apiRefs: await runtimeLinksStore.listForCollection(collectionRef),
-    });
+    } satisfies ListLinksResponse);
   });
 
   router.post('/links', async (req, res) => {
@@ -442,7 +456,7 @@ export async function createRouter(
       collectionRef,
       apiRefs,
       refreshRequested,
-    });
+    } satisfies LinkApisResponse);
   });
 
   router.delete('/links', async (req, res) => {
@@ -472,7 +486,7 @@ export async function createRouter(
       collectionRef,
       apiRefs: [apiRef],
       refreshRequested,
-    });
+    } satisfies UnlinkApiResponse);
   });
 
   router.get('/entities/:namespace/:name/docs', async (req, res) => {
