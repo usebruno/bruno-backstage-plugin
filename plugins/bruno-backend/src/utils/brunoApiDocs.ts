@@ -58,9 +58,9 @@ export function missingDefinitionMessage(entity: Entity): string {
   const bytes = annotations[DEFINITION_BYTES_ANNOTATION];
   if (omitted === 'size') {
     return (
-      "This collection's OpenCollection document" +
-      (bytes ? ` (${bytes} bytes)` : '') +
-      ' exceeds the configured bruno.definition.maxBytes, so it was not ' +
+      `This collection's OpenCollection document${
+        bytes ? ` (${bytes} bytes)` : ''
+      } exceeds the configured bruno.definition.maxBytes, so it was not ` +
       'stored on the entity and cannot be rendered. Raise that limit in your ' +
       'Backstage configuration.'
     );

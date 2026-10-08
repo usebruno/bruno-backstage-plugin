@@ -1,4 +1,9 @@
-import { HttpAuthService, LoggerService } from '@backstage/backend-plugin-api';
+import {
+  BackstageCredentials,
+  HttpAuthService,
+  LoggerService,
+  PermissionsService,
+} from '@backstage/backend-plugin-api';
 import { Config } from '@backstage/config';
 import express from 'express';
 import Router from 'express-promise-router';
@@ -19,7 +24,6 @@ import { BrunoManifestProbe } from './manifest/types';
 import { describeRefs } from './utils/describeRefs';
 import {
   normaliseApiRef,
-  normaliseCollectionRef,
   readApiRef,
   readApiRefs,
   readCollectionRef,
@@ -27,7 +31,22 @@ import {
   readOwnerRef,
 } from './utils/entityRefs';
 import { errorMessage } from './utils/errors';
-import { Entity, makeValidator } from '@backstage/catalog-model';
+import {
+  Entity,
+  makeValidator,
+  stringifyEntityRef,
+} from '@backstage/catalog-model';
+import {
+  AuthorizePermissionRequest,
+  AuthorizeResult,
+} from '@backstage/plugin-permission-common';
+import {
+  brunoCollectionCreatePermission,
+  brunoCollectionDeletePermission,
+  brunoLinkCreatePermission,
+  brunoLinkDeletePermission,
+  catalogEntityReadPermission,
+} from '@usebruno/backstage-plugin-bruno-common';
 import { MiddlewareFactory } from '@backstage/backend-defaults/rootHttpRouter';
 import {
   applyDocsEmbeddingHeaders,
@@ -42,6 +61,7 @@ const MAX_TITLE_LENGTH = 255;
 
 export async function createRouter(
   httpAuth: HttpAuthService,
+  permissions: PermissionsService,
   logger: LoggerService,
   config: Config,
   catalog: CatalogService,
@@ -55,6 +75,19 @@ export async function createRouter(
       throw new NotAllowedError(
         `${what} in this Backstage instance is disabled. Record this in the collection\'s catalog-info.yaml.`,
       );
+    }
+  };
+
+  const authorize = async (
+    request: AuthorizePermissionRequest,
+    credentials: BackstageCredentials,
+    what: string,
+  ): Promise<void> => {
+    const [decision] = await permissions.authorize([request], {
+      credentials,
+    });
+    if (decision.result !== AuthorizeResult.ALLOW) {
+      throw new NotAllowedError(`You are not allowed to ${what}.`);
     }
   };
 
@@ -83,10 +116,23 @@ export async function createRouter(
     res.json({ status: 'ok' });
   });
 
-  router.get('/collections', async (_req, res) => {
+  router.get('/collections', async (req, res) => {
+    const credentials = await httpAuth.credentials(req);
     const uiCollections = await uiCollectionStore.listAll();
+    const decisions =
+      uiCollections.length === 0
+        ? []
+        : await permissions.authorize(
+            uiCollections.map(row => ({
+              permission: catalogEntityReadPermission,
+              resourceRef: uiCollectionRef(row.name),
+            })),
+            { credentials },
+          );
     res.json({
-      collections: uiCollections,
+      collections: uiCollections.filter(
+        (_row, index) => decisions[index].result === AuthorizeResult.ALLOW,
+      ),
       refreshSeconds,
     });
   });
@@ -94,6 +140,11 @@ export async function createRouter(
   router.post('/collections', async (req, res) => {
     requireRuntimeWrites('Adding a collection');
     const credentials = await httpAuth.credentials(req, { allow: ['user'] });
+    await authorize(
+      { permission: brunoCollectionCreatePermission },
+      credentials,
+      'add Bruno collections',
+    );
     const createdBy = credentials.principal.userEntityRef;
     const body = req.body as {
       name: unknown;
@@ -217,7 +268,12 @@ export async function createRouter(
   });
 
   router.post('/collections/probe', async (req, res) => {
-    await httpAuth.credentials(req, { allow: ['user'] });
+    const credentials = await httpAuth.credentials(req, { allow: ['user'] });
+    await authorize(
+      { permission: brunoCollectionCreatePermission },
+      credentials,
+      'add Bruno collections',
+    );
 
     const url = (req.body as { url?: unknown }).url;
     if (typeof url !== 'string' || !url.trim()) {
@@ -251,8 +307,16 @@ export async function createRouter(
 
   router.delete('/collections/:name', async (req, res) => {
     requireRuntimeWrites('Deleting a collection');
-    await httpAuth.credentials(req, { allow: ['user'] });
+    const credentials = await httpAuth.credentials(req, { allow: ['user'] });
     const { name } = req.params;
+    await authorize(
+      {
+        permission: brunoCollectionDeletePermission,
+        resourceRef: uiCollectionRef(name),
+      },
+      credentials,
+      `delete the collection "${name}"`,
+    );
     const removed = await uiCollectionStore.delete(name);
     if (!removed) {
       throw new NotFoundError(
@@ -264,7 +328,7 @@ export async function createRouter(
 
     try {
       const droppedLinks = await runtimeLinksStore.deleteForCollection(
-        normaliseCollectionRef(`bruno:default/${name}`),
+        uiCollectionRef(name),
       );
       if (droppedLinks > 0) {
         logger.info(
@@ -306,6 +370,11 @@ export async function createRouter(
     };
     const collectionRef = readCollectionRef(body.collectionRef);
     const apiRefs = readApiRefs(body.apiRefs);
+    await authorize(
+      { permission: brunoLinkCreatePermission, resourceRef: collectionRef },
+      credentials,
+      `link APIs to ${collectionRef}`,
+    );
 
     const collection = await catalog.getEntityByRef(collectionRef, {
       credentials,
@@ -381,6 +450,11 @@ export async function createRouter(
     const credentials = await httpAuth.credentials(req, { allow: ['user'] });
     const collectionRef = readCollectionRef(req.query.collection);
     const apiRef = readApiRef(req.query.api);
+    await authorize(
+      { permission: brunoLinkDeletePermission, resourceRef: collectionRef },
+      credentials,
+      `unlink APIs from ${collectionRef}`,
+    );
 
     const removed = await runtimeLinksStore.delete(collectionRef, apiRef);
     if (!removed) {
@@ -448,6 +522,10 @@ export async function createRouter(
   router.use(middleware.error());
 
   return router;
+}
+
+function uiCollectionRef(name: string): string {
+  return stringifyEntityRef({ kind: 'Bruno', namespace: 'default', name });
 }
 
 function declaredPartOf(collection: Entity): string[] {

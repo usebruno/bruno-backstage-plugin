@@ -5,6 +5,11 @@ import { JsonObject } from '@backstage/types';
 import { Entity } from '@backstage/catalog-model';
 import { mockCredentials, mockServices } from '@backstage/backend-test-utils';
 import { catalogServiceMock } from '@backstage/plugin-catalog-node/testUtils';
+import {
+  AuthorizePermissionRequest,
+  AuthorizeResult,
+  DefinitivePolicyDecision,
+} from '@backstage/plugin-permission-common';
 import { createRouter } from './router';
 import { UiCollectionStore } from './store/uiCollectionStore';
 import { RuntimeLinkStore } from './store/runtimeLinksStore';
@@ -68,6 +73,14 @@ async function setup(
     listAll: jest.fn().mockResolvedValue([]),
     delete: jest.fn().mockResolvedValue(true),
   } satisfies UiCollectionStore;
+  const permissions = mockServices.permissions.mock({
+    authorize: jest.fn(
+      async (
+        requests: AuthorizePermissionRequest[],
+      ): Promise<DefinitivePolicyDecision[]> =>
+        requests.map(() => ({ result: AuthorizeResult.ALLOW })),
+    ),
+  });
   const runtimeLinksStore = {
     insert: jest.fn().mockResolvedValue(undefined),
     delete: jest.fn().mockResolvedValue(true),
@@ -78,6 +91,7 @@ async function setup(
 
   const router = await createRouter(
     mockServices.httpAuth(),
+    permissions,
     logger,
     config,
     catalog,
@@ -90,11 +104,16 @@ async function setup(
   return {
     app,
     logger,
+    permissions,
     catalog,
     probe,
     uiCollectionStore,
     runtimeLinksStore,
   };
+}
+
+function deny(permissions: ReturnType<typeof mockServices.permissions.mock>) {
+  permissions.authorize.mockResolvedValue([{ result: AuthorizeResult.DENY }]);
 }
 
 const validBody = {
@@ -123,6 +142,44 @@ describe('createRouter', () => {
         refreshSeconds: 60,
       });
     });
+
+    it('skips the permission check when nothing is stored', async () => {
+      const { app, permissions } = await setup();
+      const res = await request(app).get('/collections');
+      expect(res.body).toEqual({ collections: [], refreshSeconds: 60 });
+      expect(permissions.authorize).not.toHaveBeenCalled();
+    });
+
+    it('drops the collections the caller may not read', async () => {
+      const { app, permissions, uiCollectionStore } = await setup();
+      uiCollectionStore.listAll.mockResolvedValue([
+        { name: 'Pets' },
+        { name: 'secret' },
+      ]);
+      permissions.authorize.mockResolvedValue([
+        { result: AuthorizeResult.ALLOW },
+        { result: AuthorizeResult.DENY },
+      ]);
+      const res = await request(app).get('/collections');
+      expect(res.body.collections).toEqual([{ name: 'Pets' }]);
+      expect(permissions.authorize).toHaveBeenCalledWith(
+        [
+          {
+            permission: expect.objectContaining({
+              name: 'catalog.entity.read',
+            }),
+            resourceRef: 'bruno:default/pets',
+          },
+          {
+            permission: expect.objectContaining({
+              name: 'catalog.entity.read',
+            }),
+            resourceRef: 'bruno:default/secret',
+          },
+        ],
+        { credentials: expect.anything() },
+      );
+    });
   });
 
   describe('POST /collections', () => {
@@ -145,6 +202,27 @@ describe('createRouter', () => {
         .set('Authorization', mockCredentials.service.header())
         .send(validBody);
       expect(res.status).toBe(403);
+    });
+
+    it('is forbidden without the create permission', async () => {
+      const { app, permissions, uiCollectionStore } = await setup();
+      deny(permissions);
+      const res = await request(app).post('/collections').send(validBody);
+      expect(res.status).toBe(403);
+      expect(res.body.error.message).toBe(
+        'You are not allowed to add Bruno collections.',
+      );
+      expect(permissions.authorize).toHaveBeenCalledWith(
+        [
+          {
+            permission: expect.objectContaining({
+              name: 'bruno.collection.create',
+            }),
+          },
+        ],
+        { credentials: expect.anything() },
+      );
+      expect(uiCollectionStore.insert).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -295,6 +373,16 @@ describe('createRouter', () => {
   });
 
   describe('POST /collections/probe', () => {
+    it('is forbidden without the create permission', async () => {
+      const { app, permissions, probe } = await setup();
+      deny(permissions);
+      const res = await request(app)
+        .post('/collections/probe')
+        .send({ url: 'https://x/p' });
+      expect(res.status).toBe(403);
+      expect(probe.probe).not.toHaveBeenCalled();
+    });
+
     it('requires a url', async () => {
       const { app } = await setup();
       const res = await request(app).post('/collections/probe').send({});
@@ -361,6 +449,28 @@ describe('createRouter', () => {
   });
 
   describe('DELETE /collections/:name', () => {
+    it('is forbidden without the delete permission on the entity', async () => {
+      const { app, permissions, uiCollectionStore } = await setup();
+      deny(permissions);
+      const res = await request(app).delete('/collections/Pets');
+      expect(res.status).toBe(403);
+      expect(res.body.error.message).toBe(
+        'You are not allowed to delete the collection "Pets".',
+      );
+      expect(permissions.authorize).toHaveBeenCalledWith(
+        [
+          {
+            permission: expect.objectContaining({
+              name: 'bruno.collection.delete',
+            }),
+            resourceRef: 'bruno:default/pets',
+          },
+        ],
+        { credentials: expect.anything() },
+      );
+      expect(uiCollectionStore.delete).not.toHaveBeenCalled();
+    });
+
     it('is forbidden when runtime writes are disabled', async () => {
       const { app, uiCollectionStore } = await setup({
         allowRuntimeWrites: false,
@@ -481,6 +591,27 @@ describe('createRouter', () => {
       expect(noApis.body.error.message).toBe(
         'At least one API entity reference is required.',
       );
+    });
+
+    it('is forbidden without the link permission on the collection', async () => {
+      const { app, permissions, catalog, runtimeLinksStore } = await setup();
+      deny(permissions);
+      const res = await request(app).post('/links').send(body);
+      expect(res.status).toBe(403);
+      expect(res.body.error.message).toBe(
+        'You are not allowed to link APIs to bruno:default/pets.',
+      );
+      expect(permissions.authorize).toHaveBeenCalledWith(
+        [
+          {
+            permission: expect.objectContaining({ name: 'bruno.link.create' }),
+            resourceRef: 'bruno:default/pets',
+          },
+        ],
+        { credentials: expect.anything() },
+      );
+      expect(catalog.getEntityByRef).not.toHaveBeenCalled();
+      expect(runtimeLinksStore.insert).not.toHaveBeenCalled();
     });
 
     it('rejects a collection missing from the catalog', async () => {
@@ -633,6 +764,26 @@ describe('createRouter', () => {
       expect(res.body.error.message).toBe(
         'An API entity reference is required.',
       );
+    });
+
+    it('is forbidden without the unlink permission on the collection', async () => {
+      const { app, permissions, runtimeLinksStore } = await setup();
+      deny(permissions);
+      const res = await request(app).delete('/links?collection=pets&api=a');
+      expect(res.status).toBe(403);
+      expect(res.body.error.message).toBe(
+        'You are not allowed to unlink APIs from bruno:default/pets.',
+      );
+      expect(permissions.authorize).toHaveBeenCalledWith(
+        [
+          {
+            permission: expect.objectContaining({ name: 'bruno.link.delete' }),
+            resourceRef: 'bruno:default/pets',
+          },
+        ],
+        { credentials: expect.anything() },
+      );
+      expect(runtimeLinksStore.delete).not.toHaveBeenCalled();
     });
 
     it('reports a link that does not exist', async () => {
