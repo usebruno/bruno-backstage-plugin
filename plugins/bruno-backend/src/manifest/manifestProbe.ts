@@ -8,6 +8,7 @@ import { createScmProviderRegistry } from '../scm';
 import { ScmIntegrations } from '@backstage/integration';
 import { ScmProvider, TreeIdentityCheck } from '../scm/types';
 import type {
+  BrunoManifestProbe,
   CacheEntry,
   CollectionManifest,
   CollectionSnapshot,
@@ -29,7 +30,7 @@ export function createManifestProbe(
   config: Config,
   reader: UrlReaderService,
   logger: LoggerService,
-) {
+): BrunoManifestProbe {
   const { ttlMs, failureTtlMs, maxSize } = getCacheConfig(config, logger);
   const lruCache = new LRUCache<CacheEntry>(maxSize);
   const defaultBranches = new LRUCache<DefaultBranchEntry>(maxSize);

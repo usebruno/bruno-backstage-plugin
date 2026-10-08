@@ -1,0 +1,481 @@
+import { ConfigReader } from '@backstage/config';
+import { ScmIntegrations } from '@backstage/integration';
+import { mockServices } from '@backstage/backend-test-utils';
+import { InputError } from '@backstage/errors';
+import { Entity } from '@backstage/catalog-model';
+import { LocationSpec } from '@backstage/plugin-catalog-common';
+import { CatalogProcessorResult } from '@backstage/plugin-catalog-node';
+import { BrunoKindProcessor } from './BrunoKindProcessor';
+import { BRUNO_API_VERSION } from './BrunoEntitySchema';
+import {
+  DEFINITION_BYTES_ANNOTATION,
+  DEFINITION_OMITTED_ANNOTATION,
+  ORIGIN_ANNOTATION,
+} from './utils';
+import { BrunoManifestProbe, CollectionSnapshot } from '../manifest/types';
+
+const URL = 'https://github.com/acme/apis/tree/main/collections/payments';
+const SOURCE_LOCATION = 'backstage.io/source-location';
+
+const urlLocation: LocationSpec = {
+  type: 'url',
+  target:
+    'https://github.com/acme/apis/blob/main/collections/pay/catalog-info.yaml',
+};
+const fileLocation: LocationSpec = {
+  type: 'file',
+  target: '/srv/catalog/catalog-info.yaml',
+};
+
+const snapshot: CollectionSnapshot = {
+  format: 'bru',
+  manifestPath: 'bruno.json',
+  rootPrefix: '',
+  name: 'payments',
+  title: 'Payments',
+  version: '1.0.0',
+  description: 'Payments API',
+  definitionBytes: 0,
+};
+
+let probe: jest.Mocked<BrunoManifestProbe>;
+let logger: ReturnType<typeof mockServices.logger.mock>;
+let processor: BrunoKindProcessor;
+
+function collection(
+  overrides: {
+    metadata?: Partial<Entity['metadata']> & { version?: string };
+    spec?: Record<string, unknown>;
+  } = {},
+): Entity {
+  return {
+    apiVersion: BRUNO_API_VERSION,
+    kind: 'Bruno',
+    metadata: { name: 'payments', ...overrides.metadata },
+    spec: { type: 'bruno-collection', url: URL, ...overrides.spec },
+  };
+}
+
+function enriched(): Entity {
+  return collection({
+    metadata: {
+      title: 'Payments',
+      description: 'Payments API',
+      version: '1.0.0',
+      annotations: {
+        [SOURCE_LOCATION]: `url:${URL}/`,
+        [ORIGIN_ANNOTATION]: 'descriptor',
+      },
+    },
+  });
+}
+
+async function relationsOf(entity: Entity) {
+  const emitted: CatalogProcessorResult[] = [];
+  const result = await processor.postProcessEntity(entity, urlLocation, r =>
+    emitted.push(r),
+  );
+  return { result, emitted };
+}
+
+beforeEach(() => {
+  probe = {
+    probe: jest.fn(async () => snapshot),
+    evict: jest.fn(),
+    normalize: jest.fn((url: string) => url.replace(/\/+$/, '')),
+  } as unknown as jest.Mocked<BrunoManifestProbe>;
+  logger = mockServices.logger.mock();
+  processor = new BrunoKindProcessor(
+    logger,
+    probe,
+    ScmIntegrations.fromConfig(new ConfigReader({})),
+  );
+});
+
+describe('BrunoKindProcessor', () => {
+  it('has a name', () => {
+    expect(processor.getProcessorName()).toBe('BrunoKindProcessor');
+  });
+
+  describe('validateEntityKind', () => {
+    it('accepts a Bruno entity without spec.url', async () => {
+      const entity = collection();
+      delete (entity.spec as Record<string, unknown>).url;
+      await expect(processor.validateEntityKind(entity)).resolves.toBe(true);
+    });
+
+    it('declines other kinds', async () => {
+      await expect(
+        processor.validateEntityKind({
+          apiVersion: 'backstage.io/v1alpha1',
+          kind: 'Component',
+          metadata: { name: 'x' },
+          spec: {},
+        }),
+      ).resolves.toBe(false);
+    });
+
+    it('throws on a malformed Bruno entity', async () => {
+      await expect(
+        processor.validateEntityKind(collection({ spec: { type: '' } })),
+      ).rejects.toThrow();
+    });
+  });
+
+  describe('preProcessEntity', () => {
+    it.each([
+      ['another kind', { kind: 'Component' }],
+      ['another apiVersion', { apiVersion: 'backstage.io/v1alpha1' }],
+    ])('ignores %s', async (_label, patch) => {
+      const entity = { ...collection(), ...patch };
+      await expect(
+        processor.preProcessEntity(entity, urlLocation),
+      ).resolves.toBe(entity);
+      expect(probe.probe).not.toHaveBeenCalled();
+    });
+
+    it('probes spec.url with the definition build enabled', async () => {
+      await processor.preProcessEntity(collection(), urlLocation);
+      expect(probe.probe).toHaveBeenCalledWith(URL, true);
+    });
+
+    it('falls back to the folder of a url location', async () => {
+      const entity = collection();
+      delete (entity.spec as Record<string, unknown>).url;
+
+      await processor.preProcessEntity(entity, urlLocation);
+      expect(probe.probe).toHaveBeenCalledWith(
+        'https://github.com/acme/apis/tree/main/collections/pay/',
+        true,
+      );
+    });
+
+    it('requires spec.url for a file location', async () => {
+      const entity = collection();
+      delete (entity.spec as Record<string, unknown>).url;
+
+      await expect(
+        processor.preProcessEntity(entity, fileLocation),
+      ).rejects.toThrow(InputError);
+      await expect(
+        processor.preProcessEntity(entity, fileLocation),
+      ).rejects.toThrow(
+        'bruno:default/payments: spec.url is required when the entity is ' +
+          'loaded from a file location (/srv/catalog/catalog-info.yaml).',
+      );
+      expect(probe.probe).not.toHaveBeenCalled();
+    });
+
+    it('accepts spec.url for a file location', async () => {
+      const result = await processor.preProcessEntity(
+        collection(),
+        fileLocation,
+      );
+      expect(result.metadata.annotations?.[ORIGIN_ANNOTATION]).toBe('file');
+    });
+
+    it('leaves the entity alone without a url for other locations', async () => {
+      const entity = collection();
+      delete (entity.spec as Record<string, unknown>).url;
+
+      await expect(
+        processor.preProcessEntity(entity, { type: 'other', target: 'x' }),
+      ).resolves.toBe(entity);
+      expect(probe.probe).not.toHaveBeenCalled();
+    });
+
+    it('fills metadata and annotations from the manifest', async () => {
+      await expect(
+        processor.preProcessEntity(collection(), urlLocation),
+      ).resolves.toEqual(enriched());
+    });
+
+    it('keeps authored metadata over the manifest', async () => {
+      const result = await processor.preProcessEntity(
+        collection({
+          metadata: {
+            title: 'Authored',
+            description: 'Authored description',
+            version: '9',
+            annotations: { [SOURCE_LOCATION]: 'url:https://elsewhere/' },
+          },
+        }),
+        urlLocation,
+      );
+      expect(result.metadata).toMatchObject({
+        title: 'Authored',
+        description: 'Authored description',
+        version: '9',
+        annotations: { [SOURCE_LOCATION]: 'url:https://elsewhere/' },
+      });
+    });
+
+    it('treats blank authored metadata as absent', async () => {
+      const result = await processor.preProcessEntity(
+        collection({ metadata: { title: '  ', description: '' } }),
+        urlLocation,
+      );
+      expect(result.metadata).toMatchObject({
+        title: 'Payments',
+        description: 'Payments API',
+      });
+    });
+
+    it('omits metadata that neither side provides', async () => {
+      probe.probe.mockResolvedValue({
+        format: 'bru',
+        manifestPath: 'bruno.json',
+        rootPrefix: '',
+        definitionBytes: 0,
+      });
+      const result = await processor.preProcessEntity(
+        collection(),
+        urlLocation,
+      );
+      expect(result.metadata).not.toHaveProperty('title');
+      expect(result.metadata).not.toHaveProperty('description');
+      expect(result.metadata).not.toHaveProperty('version');
+    });
+
+    it('returns the same entity when nothing changes', async () => {
+      const entity = enriched();
+      await expect(
+        processor.preProcessEntity(entity, urlLocation),
+      ).resolves.toBe(entity);
+    });
+
+    it('writes the definition and request count when present', async () => {
+      probe.probe.mockResolvedValue({
+        ...snapshot,
+        definition: 'opencollection: 1.0.0\n',
+        definitionBytes: 23,
+        requestCount: 4,
+      });
+      const result = await processor.preProcessEntity(enriched(), urlLocation);
+      expect(result.spec).toMatchObject({
+        definition: 'opencollection: 1.0.0\n',
+        requestCount: 4,
+      });
+    });
+
+    it('keeps an existing definition when none was generated', async () => {
+      const result = await processor.preProcessEntity(
+        collection({ spec: { definition: 'old', requestCount: 2 } }),
+        urlLocation,
+      );
+      expect(result.spec).toMatchObject({ definition: 'old', requestCount: 2 });
+    });
+
+    it('stamps why a definition was omitted', async () => {
+      probe.probe.mockResolvedValue({
+        ...snapshot,
+        definitionOmitted: 'size',
+        definitionBytes: 5000,
+      });
+      const result = await processor.preProcessEntity(enriched(), urlLocation);
+      expect(result.metadata.annotations).toMatchObject({
+        [DEFINITION_OMITTED_ANNOTATION]: 'size',
+        [DEFINITION_BYTES_ANNOTATION]: '5000',
+      });
+    });
+
+    it('clears omission annotations once a definition fits', async () => {
+      const entity = enriched();
+      entity.metadata.annotations = {
+        ...entity.metadata.annotations,
+        [DEFINITION_OMITTED_ANNOTATION]: 'size',
+        [DEFINITION_BYTES_ANNOTATION]: '5000',
+      };
+      const result = await processor.preProcessEntity(entity, urlLocation);
+      expect(result.metadata.annotations).not.toHaveProperty(
+        DEFINITION_OMITTED_ANNOTATION,
+      );
+      expect(result.metadata.annotations).not.toHaveProperty(
+        DEFINITION_BYTES_ANNOTATION,
+      );
+    });
+
+    it('keeps a declared origin', async () => {
+      const result = await processor.preProcessEntity(
+        collection({
+          metadata: { annotations: { [ORIGIN_ANNOTATION]: 'ui' } },
+        }),
+        urlLocation,
+      );
+      expect(result.metadata.annotations?.[ORIGIN_ANNOTATION]).toBe('ui');
+    });
+
+    describe('degraded', () => {
+      it('stamps derived annotations when the probe fails', async () => {
+        probe.probe.mockRejectedValue(new Error('403 from the host'));
+        const result = await processor.preProcessEntity(
+          collection(),
+          urlLocation,
+        );
+        expect(result.metadata.annotations).toEqual({
+          [SOURCE_LOCATION]: `url:${URL}/`,
+          [ORIGIN_ANNOTATION]: 'descriptor',
+        });
+        expect(result.metadata).not.toHaveProperty('title');
+        expect(logger.error).toHaveBeenCalledWith(
+          `Bruno collection bruno:default/payments: could not read ${URL}: 403 from the host`,
+        );
+      });
+
+      it('logs non-Error probe failures', async () => {
+        probe.probe.mockRejectedValue('boom');
+        await processor.preProcessEntity(collection(), urlLocation);
+        expect(logger.error).toHaveBeenCalledWith(
+          expect.stringMatching(/: boom$/),
+        );
+      });
+
+      it('stamps derived annotations when there is no manifest', async () => {
+        probe.probe.mockResolvedValue(null);
+        const result = await processor.preProcessEntity(
+          collection(),
+          urlLocation,
+        );
+        expect(result.metadata.annotations).toEqual({
+          [SOURCE_LOCATION]: `url:${URL}/`,
+          [ORIGIN_ANNOTATION]: 'descriptor',
+        });
+        expect(logger.error).toHaveBeenCalledWith(
+          `Bruno collection bruno:default/payments: no bruno.json or ` +
+            `opencollection.yml found at ${URL}; entity ingested without ` +
+            `collection metadata.`,
+        );
+      });
+
+      it('returns the same entity when the annotations are already set', async () => {
+        probe.probe.mockResolvedValue(null);
+        const entity = collection({
+          metadata: {
+            annotations: {
+              [SOURCE_LOCATION]: 'url:https://elsewhere/',
+              [ORIGIN_ANNOTATION]: 'descriptor',
+            },
+          },
+        });
+        await expect(
+          processor.preProcessEntity(entity, urlLocation),
+        ).resolves.toBe(entity);
+      });
+
+      it('still stamps the origin when the url cannot be normalized', async () => {
+        probe.probe.mockResolvedValue(null);
+        probe.normalize.mockImplementation(() => {
+          throw new Error('bad url');
+        });
+        const result = await processor.preProcessEntity(
+          collection(),
+          urlLocation,
+        );
+        expect(result.metadata.annotations).toEqual({
+          [ORIGIN_ANNOTATION]: 'descriptor',
+        });
+      });
+
+      it('returns the same entity when only an unnormalizable url is missing', async () => {
+        probe.probe.mockResolvedValue(null);
+        probe.normalize.mockImplementation(() => {
+          throw new Error('bad url');
+        });
+        const entity = collection({
+          metadata: { annotations: { [ORIGIN_ANNOTATION]: 'descriptor' } },
+        });
+        await expect(
+          processor.preProcessEntity(entity, urlLocation),
+        ).resolves.toBe(entity);
+      });
+    });
+  });
+
+  describe('postProcessEntity', () => {
+    it('ignores other kinds', async () => {
+      const entity = { ...collection(), kind: 'Component' };
+      const { result, emitted } = await relationsOf(entity);
+      expect(result).toBe(entity);
+      expect(emitted).toEqual([]);
+    });
+
+    it('ignores other apiVersions', async () => {
+      const { emitted } = await relationsOf({
+        ...collection(),
+        apiVersion: 'backstage.io/v1alpha1',
+      });
+      expect(emitted).toEqual([]);
+    });
+
+    it('emits nothing without an owner or partOf', async () => {
+      const entity = collection();
+      const { result, emitted } = await relationsOf(entity);
+      expect(result).toBe(entity);
+      expect(emitted).toEqual([]);
+    });
+
+    it('emits ownership relations in both directions', async () => {
+      const { emitted } = await relationsOf(
+        collection({ spec: { owner: 'platform' } }),
+      );
+      const self = { kind: 'Bruno', namespace: 'default', name: 'payments' };
+      const owner = { kind: 'Group', namespace: 'default', name: 'platform' };
+      expect(emitted).toEqual([
+        {
+          type: 'relation',
+          relation: { source: self, type: 'ownedBy', target: owner },
+        },
+        {
+          type: 'relation',
+          relation: { source: owner, type: 'ownerOf', target: self },
+        },
+      ]);
+    });
+
+    it('skips an unparseable owner', async () => {
+      const { emitted } = await relationsOf(
+        collection({ spec: { owner: 'group:default/' } }),
+      );
+      expect(emitted).toEqual([]);
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'ignoring unparseable spec.owner "group:default/"',
+        ),
+      );
+    });
+
+    it('emits partOf relations and skips unparseable entries', async () => {
+      const { emitted } = await relationsOf(
+        collection({
+          spec: { partOf: ['payments-api', 'api:default/', 'api:ops/x'] },
+        }),
+      );
+      const self = { kind: 'Bruno', namespace: 'default', name: 'payments' };
+      const api = { kind: 'API', namespace: 'default', name: 'payments-api' };
+      const ops = { kind: 'api', namespace: 'ops', name: 'x' };
+      expect(emitted).toEqual([
+        {
+          type: 'relation',
+          relation: { source: self, type: 'partOf', target: api },
+        },
+        {
+          type: 'relation',
+          relation: { source: api, type: 'hasPart', target: self },
+        },
+        {
+          type: 'relation',
+          relation: { source: self, type: 'partOf', target: ops },
+        },
+        {
+          type: 'relation',
+          relation: { source: ops, type: 'hasPart', target: self },
+        },
+      ]);
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'ignoring unparseable spec.partOf entry "api:default/"',
+        ),
+      );
+    });
+  });
+});
