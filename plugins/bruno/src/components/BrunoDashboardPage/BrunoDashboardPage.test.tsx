@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { makeEntity } from '../testUtils';
-import BrunoCollectionsPage from './BrunoCollectionsPage';
+import BrunoDashboardPage from './BrunoDashboardPage';
 
 const catalogTable = jest.fn();
 const kindPicker = jest.fn();
@@ -63,7 +63,7 @@ jest.mock('@backstage/frontend-plugin-api', () => ({
   useRouteRef: () => registerLink,
 }));
 
-describe('BrunoCollectionsPage', () => {
+describe('BrunoDashboardPage', () => {
   beforeEach(() => {
     entityList = {
       filters: {},
@@ -76,7 +76,7 @@ describe('BrunoCollectionsPage', () => {
   });
 
   it('links Add Bruno Collection to the register route', () => {
-    render(<BrunoCollectionsPage />);
+    render(<BrunoDashboardPage />);
     expect(
       screen.getByRole('link', { name: 'Add Bruno Collection' }),
     ).toHaveAttribute('href', '/catalog-import');
@@ -84,14 +84,14 @@ describe('BrunoCollectionsPage', () => {
 
   it('renders the button without a target when the route is not bound', () => {
     registerLink = undefined;
-    render(<BrunoCollectionsPage />);
+    render(<BrunoDashboardPage />);
     expect(
       screen.getByText('Add Bruno Collection').getAttribute('href'),
     ).toBeNull();
   });
 
   it('limits the list to Bruno entities and starts on all', () => {
-    render(<BrunoCollectionsPage />);
+    render(<BrunoDashboardPage />);
     expect(kindPicker).toHaveBeenCalledWith({
       initialFilter: 'bruno',
       hidden: true,
@@ -100,25 +100,25 @@ describe('BrunoCollectionsPage', () => {
   });
 
   it('titles the table with the user filter and count', () => {
-    render(<BrunoCollectionsPage />);
+    render(<BrunoDashboardPage />);
     expect(screen.getByText('All Bruno Collections (4)')).toBeInTheDocument();
   });
 
   it('uses the selected user filter in the title', () => {
     entityList.filters = { user: { value: 'owned' } };
     entityList.totalItems = 1;
-    render(<BrunoCollectionsPage />);
+    render(<BrunoDashboardPage />);
     expect(screen.getByText('Owned Bruno Collections (1)')).toBeInTheDocument();
   });
 
   it('omits the count while loading', () => {
     entityList.totalItemsLoading = true;
-    render(<BrunoCollectionsPage />);
+    render(<BrunoDashboardPage />);
     expect(screen.getByText('All Bruno Collections')).toBeInTheDocument();
   });
 
   it('renders the version from entity metadata', () => {
-    render(<BrunoCollectionsPage />);
+    render(<BrunoDashboardPage />);
     const { columns } = catalogTable.mock.calls[0][0];
     const versionColumn = columns.find((c: any) => c.title === 'Version');
     expect(

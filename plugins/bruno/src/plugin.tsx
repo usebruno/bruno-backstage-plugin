@@ -1,10 +1,10 @@
 import { createFrontendPlugin } from '@backstage/frontend-plugin-api';
 import pluralize from 'pluralize';
 
-import { registerCollectionRouteRef, rootRouteRef } from './routes';
+import { registerCollectionRouteRef, brunoDashbaordRouteRef } from './routes';
 import {
   brunoCardExtension,
-  brunoCollectionsPage,
+  brunoDashboardPage,
   relatedApisCardExtension,
 } from './extensions';
 
@@ -15,10 +15,10 @@ export const brunoPlugin = createFrontendPlugin({
   extensions: [
     brunoCardExtension,
     relatedApisCardExtension,
-    brunoCollectionsPage,
+    brunoDashboardPage,
   ],
   routes: {
-    root: rootRouteRef,
+    root: brunoDashbaordRouteRef,
   },
   externalRoutes: {
     registerCollection: registerCollectionRouteRef,
