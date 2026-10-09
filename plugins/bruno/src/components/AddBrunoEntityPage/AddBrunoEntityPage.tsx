@@ -1,4 +1,5 @@
 import { Content, Header, InfoCard } from '@backstage/core-components';
+import { usePermission } from '@backstage/plugin-permission-react';
 import {
   Grid,
   Step,
@@ -9,10 +10,16 @@ import {
 } from '@material-ui/core';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
+import {
+  brunoCollectionCreatePermission,
+  CollectionManifest,
+} from '@usebruno/backstage-plugin-bruno-common';
 import CollectionUrlInput from './CollectionUrlInput';
 import CollectionMetaFields from './CollectionMetaFields';
+import IngestionFlowPicker from './IngestionFlowPicker';
 import useCollectionDetails from '../../hooks/useCollectionDetails';
+import { useRuntimeWritesEnabled } from '../../hooks/useRuntimeWritesEnabled';
+import { INGESTION_FLOW, IngestionFlowText } from '../../constants';
 
 const PART_OF_PARAM = 'partOf';
 
@@ -28,9 +35,26 @@ const AddBrunoEntityPage: React.FC = () => {
   const [collectionManifest, setCollectionManifest] =
     useState<CollectionManifest | null>(null);
 
+  const [ingestionFlow, setIngestionFlow] = useState<INGESTION_FLOW>(
+    'PULL_REQUEST_CREATION',
+  );
+
   const [activeStep, setActiveStep] = useState(0);
   const [searchParams] = useSearchParams();
-  const details = useCollectionDetails(collectionManifest, collectionUrl);
+  const collectionDetails = useCollectionDetails(
+    collectionManifest,
+    collectionUrl,
+  );
+
+  const { allowed: allowedCreatingEntity } = usePermission({
+    permission: brunoCollectionCreatePermission,
+  });
+
+  const isRuntimeWritesAllowed = useRuntimeWritesEnabled();
+
+  const canUserDecideIngestionFlow =
+    isRuntimeWritesAllowed && allowedCreatingEntity;
+
   return (
     <>
       <Header title="Add Bruno Collection" />
@@ -65,7 +89,7 @@ const AddBrunoEntityPage: React.FC = () => {
                     optional={
                       activeStep > 1 && (
                         <Typography variant="caption">
-                          {`${details.title} (${details.name})`}
+                          {`${collectionDetails.title} (${collectionDetails.name})`}
                         </Typography>
                       )
                     }
@@ -74,7 +98,7 @@ const AddBrunoEntityPage: React.FC = () => {
                   </StepLabel>
                   <StepContent>
                     <CollectionMetaFields
-                      collectionDetails={details}
+                      collectionDetails={collectionDetails}
                       initialPartOf={
                         searchParams.get(PART_OF_PARAM) ?? undefined
                       }
@@ -83,6 +107,30 @@ const AddBrunoEntityPage: React.FC = () => {
                     />
                   </StepContent>
                 </Step>
+
+                {canUserDecideIngestionFlow && (
+                  <Step>
+                    <StepLabel
+                      optional={
+                        activeStep > 1 && (
+                          <Typography variant="caption">
+                            {IngestionFlowText[ingestionFlow]}
+                          </Typography>
+                        )
+                      }
+                    >
+                      {STEPS[2]}
+                    </StepLabel>
+                    <StepContent>
+                      <IngestionFlowPicker
+                        ingestionFlow={ingestionFlow}
+                        setIngestionFlow={setIngestionFlow}
+                        onBack={() => setActiveStep(1)}
+                        onNext={() => setActiveStep(3)}
+                      />
+                    </StepContent>
+                  </Step>
+                )}
               </Stepper>
             </InfoCard>
           </Grid>
