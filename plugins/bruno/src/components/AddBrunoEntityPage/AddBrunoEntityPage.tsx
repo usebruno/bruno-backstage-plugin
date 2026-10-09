@@ -8,8 +8,13 @@ import {
   Typography,
 } from '@material-ui/core';
 import { useState } from 'react';
-import CollectionUrlInput from './CollectionUrlInput';
+import { useSearchParams } from 'react-router-dom';
 import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
+import CollectionUrlInput from './CollectionUrlInput';
+import CollectionMetaFields from './CollectionMetaFields';
+import useCollectionDetails from '../../hooks/useCollectionDetails';
+
+const PART_OF_PARAM = 'partOf';
 
 const STEPS = [
   'Enter the collection URL',
@@ -24,6 +29,8 @@ const AddBrunoEntityPage: React.FC = () => {
     useState<CollectionManifest | null>(null);
 
   const [activeStep, setActiveStep] = useState(0);
+  const [searchParams] = useSearchParams();
+  const details = useCollectionDetails(collectionManifest, collectionUrl);
   return (
     <>
       <Header title="Add Bruno Collection" />
@@ -37,9 +44,7 @@ const AddBrunoEntityPage: React.FC = () => {
                     optional={
                       activeStep > 0 && (
                         <Typography variant="caption">
-                          {collectionManifest?.name
-                            ? `${collectionManifest.name} · ${collectionUrl}`
-                            : collectionUrl}
+                          {collectionUrl}
                         </Typography>
                       )
                     }
@@ -51,7 +56,30 @@ const AddBrunoEntityPage: React.FC = () => {
                       collectionUrl={collectionUrl}
                       setCollectionUrl={setCollectionUrl}
                       setCollectionManifest={setCollectionManifest}
-                      nextStep={() => setActiveStep(1)}
+                      onNext={() => setActiveStep(1)}
+                    />
+                  </StepContent>
+                </Step>
+                <Step>
+                  <StepLabel
+                    optional={
+                      activeStep > 1 && (
+                        <Typography variant="caption">
+                          {`${details.title} (${details.name})`}
+                        </Typography>
+                      )
+                    }
+                  >
+                    {STEPS[1]}
+                  </StepLabel>
+                  <StepContent>
+                    <CollectionMetaFields
+                      collectionDetails={details}
+                      initialPartOf={
+                        searchParams.get(PART_OF_PARAM) ?? undefined
+                      }
+                      onBack={() => setActiveStep(0)}
+                      onNext={() => setActiveStep(2)}
                     />
                   </StepContent>
                 </Step>

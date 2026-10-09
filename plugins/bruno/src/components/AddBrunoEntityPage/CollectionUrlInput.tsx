@@ -7,8 +7,8 @@ import {
 } from '@material-ui/core';
 
 import { useState } from 'react';
-import useCollectionProbe from '../../../hooks/useCollectionProbe';
-import { Probe } from '../../../api/types';
+import useCollectionProbe from '../../hooks/useCollectionProbe';
+import { Probe } from '../../api/types';
 import { StructuredMetadataTable } from '@backstage/core-components';
 import ProbeVerdict from './ProbeVerdict';
 import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
@@ -42,14 +42,14 @@ interface CollectionUrlInputProps {
   collectionUrl: string | null;
   setCollectionUrl: (url: string) => void;
   setCollectionManifest: (manifest: CollectionManifest) => void;
-  nextStep: () => void;
+  onNext: () => void;
 }
 
 const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
   collectionUrl,
   setCollectionUrl,
   setCollectionManifest,
-  nextStep,
+  onNext,
 }) => {
   const classes = useStyles();
   const [url, setUrl] = useState(collectionUrl);
@@ -77,7 +77,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
     if (probe.status === 'found' && probingUrl !== null) {
       setCollectionUrl(probingUrl);
       setCollectionManifest(probe.manifest);
-      nextStep();
+      onNext();
     }
   };
 
