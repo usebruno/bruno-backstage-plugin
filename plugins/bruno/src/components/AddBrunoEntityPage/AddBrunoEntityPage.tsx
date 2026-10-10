@@ -16,6 +16,7 @@ import {
 } from '@usebruno/backstage-plugin-bruno-common';
 import CollectionUrlInput from './CollectionUrlInput';
 import CollectionMetaFields from './CollectionMetaFields';
+import ReviewEntityDetails from './ReviewEntityDetails';
 import IngestionFlowPicker from './IngestionFlowPicker';
 import useCollectionDetails from '../../hooks/useCollectionDetails';
 import { useRuntimeWritesEnabled } from '../../hooks/useRuntimeWritesEnabled';
@@ -131,6 +132,32 @@ const AddBrunoEntityPage: React.FC = () => {
                     </StepContent>
                   </Step>
                 )}
+
+                <Step>
+                  <StepLabel
+                    optional={
+                      (canUserDecideIngestionFlow
+                        ? activeStep > 3
+                        : activeStep > 2) && (
+                        <Typography variant="caption">
+                          {IngestionFlowText[ingestionFlow]}
+                        </Typography>
+                      )
+                    }
+                  >
+                    {STEPS[3]}
+                  </StepLabel>
+                  <StepContent>
+                    <ReviewEntityDetails
+                      collectionUrl={collectionUrl}
+                      collectionDetails={collectionDetails}
+                      ingestionFlow={ingestionFlow}
+                      onBack={() =>
+                        setActiveStep(canUserDecideIngestionFlow ? 2 : 1)
+                      }
+                    />
+                  </StepContent>
+                </Step>
               </Stepper>
             </InfoCard>
           </Grid>
