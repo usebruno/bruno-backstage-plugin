@@ -6,6 +6,7 @@ import {
   addBrunoEntityPage,
   brunoCardExtension,
   brunoDashboardPage,
+  fetchInBrunoIconLink,
   relatedApisCardExtension,
 } from './extensions';
 import { brunoApi } from './api/extension';
@@ -17,6 +18,7 @@ export const brunoPlugin = createFrontendPlugin({
   extensions: [
     brunoCardExtension,
     relatedApisCardExtension,
+    fetchInBrunoIconLink,
     brunoDashboardPage,
     addBrunoEntityPage,
     brunoApi,

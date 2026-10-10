@@ -1,10 +1,14 @@
-import { EntityCardBlueprint } from '@backstage/plugin-catalog-react/alpha';
+import {
+  EntityCardBlueprint,
+  EntityIconLinkBlueprint,
+} from '@backstage/plugin-catalog-react/alpha';
 import { isApiEntity, isBrunoEntity } from './utils';
 import {
   ExtensionDefinition,
   PageBlueprint,
 } from '@backstage/frontend-plugin-api';
 import { BrunoIconMono } from '../components/BrunoLogo';
+import useFetchInBrunoIconLinkProps from '../hooks/useFetchInBrunoIconLinkProps';
 import { addBrunoEntityRouteRef, brunoDashbaordRouteRef } from '../routes';
 
 export const brunoCardExtension: ExtensionDefinition = EntityCardBlueprint.make(
@@ -52,3 +56,12 @@ export const addBrunoEntityPage = PageBlueprint.make({
       import('../components/AddBrunoEntityPage').then(m => <m.default />),
   },
 });
+
+export const fetchInBrunoIconLink: ExtensionDefinition =
+  EntityIconLinkBlueprint.make({
+    name: 'fetch-in-bruno',
+    params: {
+      filter: isBrunoEntity,
+      useProps: useFetchInBrunoIconLinkProps,
+    },
+  });
