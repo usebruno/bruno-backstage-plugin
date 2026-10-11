@@ -2,14 +2,16 @@ import { StructuredMetadataTable } from '@backstage/core-components';
 import { Box, makeStyles } from '@material-ui/core';
 import { stringifyEntityRef } from '@backstage/catalog-model';
 import { BRUNO_KIND, INGESTION_FLOW } from '../../constants';
+import { CreatePullRequestResponse } from '@usebruno/backstage-plugin-bruno-common';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import CreatePullRequestFlow from './CreatePullRequestFlow';
 
-interface ReviewEntityDetailsProps {
+interface EntityCreationProps {
   collectionUrl: string | null;
   collectionDetails: CollectionDetails;
   ingestionFlow: INGESTION_FLOW;
   onBack: () => void;
+  onPullRequestCreated: (pullRequest: CreatePullRequestResponse) => void;
 }
 
 const useStyles = makeStyles(theme => ({
@@ -27,11 +29,12 @@ const useStyles = makeStyles(theme => ({
 
 const EMPTY_VALUE = '—';
 
-const ReviewEntityDetails: React.FC<ReviewEntityDetailsProps> = ({
+const EntityCreation: React.FC<EntityCreationProps> = ({
   collectionUrl,
   collectionDetails,
   ingestionFlow,
   onBack,
+  onPullRequestCreated,
 }) => {
   const classes = useStyles();
   const { name, title, partOf, owner } = collectionDetails;
@@ -63,6 +66,7 @@ const ReviewEntityDetails: React.FC<ReviewEntityDetailsProps> = ({
           collectionDetails={collectionDetails}
           collectionUrl={collectionUrl as string}
           onBack={onBack}
+          onCreated={onPullRequestCreated}
         />
       ) : (
         <h1>Add collection directly</h1>
@@ -71,4 +75,4 @@ const ReviewEntityDetails: React.FC<ReviewEntityDetailsProps> = ({
   );
 };
 
-export default ReviewEntityDetails;
+export default EntityCreation;

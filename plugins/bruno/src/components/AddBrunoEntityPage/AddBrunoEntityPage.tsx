@@ -13,11 +13,13 @@ import { useSearchParams } from 'react-router-dom';
 import {
   brunoCollectionCreatePermission,
   CollectionManifest,
+  CreatePullRequestResponse,
 } from '@usebruno/backstage-plugin-bruno-common';
 import CollectionUrlInput from './CollectionUrlInput';
 import CollectionMetaFields from './CollectionMetaFields';
-import ReviewEntityDetails from './ReviewEntityDetails';
+import EntityCreation from './EntityCreation';
 import IngestionFlowPicker from './IngestionFlowPicker';
+import PullRequestCreated from './PullRequestCreated';
 import useCollectionDetails from '../../hooks/useCollectionDetails';
 import { useRuntimeWritesEnabled } from '../../hooks/useRuntimeWritesEnabled';
 import { INGESTION_FLOW, IngestionFlowText } from '../../constants';
@@ -41,6 +43,9 @@ const AddBrunoEntityPage: React.FC = () => {
   );
 
   const [activeStep, setActiveStep] = useState(0);
+  const [pullRequest, setPullRequest] =
+    useState<CreatePullRequestResponse | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [searchParams] = useSearchParams();
   const collectionDetails = useCollectionDetails(
     collectionManifest,
@@ -55,6 +60,17 @@ const AddBrunoEntityPage: React.FC = () => {
 
   const canUserDecideIngestionFlow =
     isRuntimeWritesAllowed && allowedCreatingEntity;
+  const entityCreationStep = canUserDecideIngestionFlow ? 3 : 2;
+
+  const startOver = () => {
+    setCollectionUrl(null);
+    setCollectionManifest(null);
+    collectionDetails.reset();
+    setIngestionFlow('PULL_REQUEST_CREATION');
+    setPullRequest(null);
+    setActiveStep(0);
+    setAttempt(value => value + 1);
+  };
 
   return (
     <>
@@ -63,7 +79,11 @@ const AddBrunoEntityPage: React.FC = () => {
         <Grid container spacing={3}>
           <Grid item xs={12} md={6}>
             <InfoCard>
-              <Stepper activeStep={activeStep} orientation="vertical">
+              <Stepper
+                key={attempt}
+                activeStep={activeStep}
+                orientation="vertical"
+              >
                 <Step>
                   <StepLabel
                     optional={
@@ -134,28 +154,30 @@ const AddBrunoEntityPage: React.FC = () => {
                 )}
 
                 <Step>
-                  <StepLabel
-                    optional={
-                      (canUserDecideIngestionFlow
-                        ? activeStep > 3
-                        : activeStep > 2) && (
-                        <Typography variant="caption">
-                          {IngestionFlowText[ingestionFlow]}
-                        </Typography>
-                      )
-                    }
-                  >
-                    {STEPS[3]}
-                  </StepLabel>
+                  <StepLabel>{IngestionFlowText[ingestionFlow]}</StepLabel>
                   <StepContent>
-                    <ReviewEntityDetails
+                    <EntityCreation
                       collectionUrl={collectionUrl}
                       collectionDetails={collectionDetails}
                       ingestionFlow={ingestionFlow}
-                      onBack={() =>
-                        setActiveStep(canUserDecideIngestionFlow ? 2 : 1)
-                      }
+                      onBack={() => setActiveStep(entityCreationStep - 1)}
+                      onPullRequestCreated={created => {
+                        setPullRequest(created);
+                        setActiveStep(entityCreationStep + 1);
+                      }}
                     />
+                  </StepContent>
+                </Step>
+
+                <Step>
+                  <StepLabel>{STEPS[3]}</StepLabel>
+                  <StepContent>
+                    {pullRequest && (
+                      <PullRequestCreated
+                        pullRequest={pullRequest}
+                        onStartOver={startOver}
+                      />
+                    )}
                   </StepContent>
                 </Step>
               </Stepper>

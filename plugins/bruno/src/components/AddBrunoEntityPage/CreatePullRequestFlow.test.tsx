@@ -21,9 +21,6 @@ jest.mock('@backstage/integration-react', () => ({
 
 jest.mock('@backstage/core-components', () => ({
   CodeSnippet: ({ text }: { text: string }) => <pre>{text}</pre>,
-  Link: ({ to, children }: { to: string; children: string }) => (
-    <a href={to}>{children}</a>
-  ),
 }));
 
 const COLLECTION_URL =
@@ -56,14 +53,16 @@ const opened = {
 
 const renderFlow = (overrides: Partial<CollectionDetails> = {}) => {
   const onBack = jest.fn();
+  const onCreated = jest.fn();
   render(
     <CreatePullRequestFlow
       collectionUrl={COLLECTION_URL}
       collectionDetails={{ ...details, ...overrides }}
       onBack={onBack}
+      onCreated={onCreated}
     />,
   );
-  return { onBack };
+  return { onBack, onCreated };
 };
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
@@ -101,7 +100,7 @@ describe('CreatePullRequestFlow', () => {
 
   it('opens the pull request with the user token', async () => {
     mockCreatePullRequest.mockResolvedValue(opened);
-    renderFlow();
+    const { onCreated } = renderFlow();
     fireEvent.change(field(/Pull request title/), {
       target: { value: ' Add orders ' },
     });
@@ -123,34 +122,7 @@ describe('CreatePullRequestFlow', () => {
       filename: 'catalog-info.yaml',
       pullRequest: { title: 'Add orders', description: 'Please review' },
     });
-    expect(screen.getByRole('link', { name: opened.link })).toHaveAttribute(
-      'href',
-      opened.link,
-    );
-    expect(
-      screen.getByText(new RegExp(`Backstage is watching ${opened.location}`)),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Create pull request' }),
-    ).toBeNull();
-    expect(field(/File name/)).toBeDisabled();
-  });
-
-  it.each([
-    [
-      { locationError: 'catalog down' },
-      /could not be registered \(catalog down\)\./,
-    ],
-    [{}, /could not be registered\. Register collections\/Orders API/],
-  ])('explains an unregistered location %#', async (extra, message) => {
-    mockCreatePullRequest.mockResolvedValue({
-      ...opened,
-      locationRegistered: false,
-      ...extra,
-    });
-    renderFlow();
-    await submit();
-    expect(screen.getByText(message)).toBeInTheDocument();
+    expect(onCreated).toHaveBeenCalledWith(opened);
   });
 
   it('shows the backend message of a failed request', async () => {

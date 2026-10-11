@@ -11,7 +11,7 @@ import {
   Typography,
 } from '@material-ui/core';
 import GetAppIcon from '@material-ui/icons/GetApp';
-import { CodeSnippet, Link } from '@backstage/core-components';
+import { CodeSnippet } from '@backstage/core-components';
 import { stringifyEntityRef } from '@backstage/catalog-model';
 import { ResponseError } from '@backstage/errors';
 import { useApi } from '@backstage/frontend-plugin-api';
@@ -46,19 +46,13 @@ const useStyles = makeStyles(theme => ({
       marginLeft: theme.spacing(1),
     },
   },
-  download: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    '& > * + *': {
-      marginLeft: theme.spacing(1),
-    },
-  },
 }));
 
 interface CreatePullRequestFlowProps {
   collectionUrl: string;
   collectionDetails: CollectionDetails;
   onBack: () => void;
+  onCreated: (pullRequest: CreatePullRequestResponse) => void;
 }
 
 function errorMessage(error: unknown): string {
@@ -98,6 +92,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   collectionUrl,
   collectionDetails,
   onBack,
+  onCreated,
 }) => {
   const classes = useStyles();
   const brunoApi = useApi(brunoApiRef);
@@ -116,8 +111,6 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pullRequest, setPullRequest] =
-    useState<CreatePullRequestResponse | null>(null);
 
   const ownerRef = owner ? stringifyEntityRef(owner) : undefined;
   const partOfRefs = useMemo(
@@ -141,18 +134,17 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
         url: repoUrl,
         additionalScope: { repoWrite: true },
       });
-      setPullRequest(
-        await brunoApi.createPullRequest({
-          collectionUrl,
-          token,
-          name,
-          title,
-          owner: ownerRef,
-          partOf: partOfRefs,
-          filename: filename.trim(),
-          pullRequest: { title: prTitle.trim(), description: prBody },
-        }),
-      );
+      const pullRequest = await brunoApi.createPullRequest({
+        collectionUrl,
+        token,
+        name,
+        title,
+        owner: ownerRef,
+        partOf: partOfRefs,
+        filename: filename.trim(),
+        pullRequest: { title: prTitle.trim(), description: prBody },
+      });
+      onCreated(pullRequest);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -187,7 +179,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
         </Card>
       </Box>
 
-      <Box className={`${classes.section} ${classes.download}`}>
+      <Box className={classes.section}>
         <TextField
           id="bruno-catalog-filename"
           variant="outlined"
@@ -196,69 +188,36 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
           value={filename}
           error={!!filenameError}
           helperText={filenameError}
-          disabled={submitting || !!pullRequest}
+          disabled={submitting}
           onChange={event => setFilename(event.target.value)}
         />
-        <Button
-          variant="outlined"
-          startIcon={<GetAppIcon />}
-          disabled={!!filenameError}
-          onClick={() => downloadFile(filename.trim(), yaml)}
-        >
-          Download
-        </Button>
       </Box>
 
-      {pullRequest ? (
-        <Box className={classes.section}>
-          <Typography variant="body2">
-            Pull request opened:{' '}
-            <Link to={pullRequest.link}>{pullRequest.link}</Link>
-          </Typography>
-          <Typography
-            variant="body2"
-            color={pullRequest.locationRegistered ? 'textSecondary' : 'error'}
-          >
-            {pullRequest.locationRegistered
-              ? `Backstage is watching ${pullRequest.location}, so the collection is ingested once the pull request merges.`
-              : `The catalog location could not be registered${
-                  pullRequest.locationError
-                    ? ` (${pullRequest.locationError})`
-                    : ''
-                }. Register ${
-                  pullRequest.path
-                } as a catalog location once the pull request merges.`}
-          </Typography>
-        </Box>
-      ) : (
-        <>
-          <Box className={classes.section}>
-            <TextField
-              id="bruno-pr-title"
-              fullWidth
-              required
-              variant="outlined"
-              label="Pull request title"
-              value={prTitle}
-              disabled={submitting}
-              onChange={event => setPrTitle(event.target.value)}
-            />
-          </Box>
-          <Box className={classes.section}>
-            <TextField
-              id="bruno-pr-body"
-              fullWidth
-              multiline
-              minRows={3}
-              variant="outlined"
-              label="Pull request body"
-              value={prBody}
-              disabled={submitting}
-              onChange={event => setPrBody(event.target.value)}
-            />
-          </Box>
-        </>
-      )}
+      <Box className={classes.section}>
+        <TextField
+          id="bruno-pr-title"
+          fullWidth
+          required
+          variant="outlined"
+          label="Pull request title"
+          value={prTitle}
+          disabled={submitting}
+          onChange={event => setPrTitle(event.target.value)}
+        />
+      </Box>
+      <Box className={classes.section}>
+        <TextField
+          id="bruno-pr-body"
+          fullWidth
+          multiline
+          minRows={3}
+          variant="outlined"
+          label="Pull request body"
+          value={prBody}
+          disabled={submitting}
+          onChange={event => setPrBody(event.target.value)}
+        />
+      </Box>
 
       {error && (
         <Typography variant="body2" color="error" className={classes.section}>
@@ -270,16 +229,24 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
         <Button disabled={submitting} onClick={onBack}>
           Back
         </Button>
-        {!pullRequest && (
-          <Button
-            variant="contained"
-            disabled={submitting || !prTitle.trim() || !!filenameError}
-            startIcon={submitting ? <CircularProgress size={16} /> : undefined}
-            onClick={() => void createPullRequest()}
-          >
-            {submitting ? 'Opening pull request…' : 'Create pull request'}
-          </Button>
-        )}
+        <Button
+          variant="outlined"
+          color="primary"
+          startIcon={<GetAppIcon />}
+          disabled={submitting || !!filenameError}
+          onClick={() => downloadFile(filename.trim(), yaml)}
+        >
+          Download
+        </Button>
+        <Button
+          variant="contained"
+          color="primary"
+          disabled={submitting || !prTitle.trim() || !!filenameError}
+          startIcon={submitting ? <CircularProgress size={16} /> : undefined}
+          onClick={() => void createPullRequest()}
+        >
+          {submitting ? 'Opening pull request…' : 'Create pull request'}
+        </Button>
       </Box>
     </>
   );
