@@ -8,7 +8,7 @@ const mockUrlInput = jest.fn();
 const mockMetaFields = jest.fn();
 const mockFlowPicker = jest.fn();
 const mockEntityCreation = jest.fn();
-const mockCreated = jest.fn();
+const mockCreationReview = jest.fn();
 let mockAllowed: boolean;
 let mockRuntimeWrites: boolean;
 
@@ -36,11 +36,11 @@ jest.mock('./EntityCreation', () => ({
   },
 }));
 
-jest.mock('./PullRequestCreated', () => ({
+jest.mock('./CreationReview', () => ({
   __esModule: true,
   default: (props: unknown) => {
-    mockCreated(props);
-    return <div>pull request created</div>;
+    mockCreationReview(props);
+    return <div>creation review</div>;
   },
 }));
 
@@ -98,7 +98,7 @@ describe('AddBrunoEntityPage', () => {
     mockMetaFields.mockClear();
     mockFlowPicker.mockClear();
     mockEntityCreation.mockClear();
-    mockCreated.mockClear();
+    mockCreationReview.mockClear();
     mockAllowed = true;
     mockRuntimeWrites = true;
   });
@@ -177,10 +177,9 @@ describe('AddBrunoEntityPage', () => {
       collectionUrl: URL,
       ingestionFlow: 'ADD_DIRECTLY_TO_CATALOG',
     });
-    expect(
-      screen.getByText('Add Entity directly to catalog'),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Create Entity in runtime')).toBeInTheDocument();
+    expect(screen.getAllByText('Add Entity directly to catalog')).toHaveLength(
+      2,
+    );
   });
 
   it('goes back from the flow picker to the details step', () => {
@@ -241,15 +240,18 @@ describe('AddBrunoEntityPage', () => {
 
   it('shows the opened pull request in a final step', () => {
     openPullRequest();
-    expect(screen.getByText('Pull request opened')).toBeInTheDocument();
-    expect(screen.getByText('pull request created')).toBeInTheDocument();
-    expect(lastProps(mockCreated).pullRequest).toBe(pullRequest);
+    expect(screen.getByText('Review')).toBeInTheDocument();
+    expect(screen.getByText('creation review')).toBeInTheDocument();
+    expect(lastProps(mockCreationReview).outcome).toEqual({
+      kind: 'pullRequest',
+      pullRequest,
+    });
     expect(screen.getAllByText('Create Pull Request')).toHaveLength(2);
   });
 
   it('starts over from the first step with cleared details', () => {
     openPullRequest();
-    act(() => lastProps(mockCreated).onStartOver());
+    act(() => lastProps(mockCreationReview).onStartOver());
     expect(screen.getByText('url input')).toBeInTheDocument();
     expect(lastProps(mockUrlInput).collectionUrl).toBeNull();
     expect(screen.queryByText(URL)).toBeNull();
@@ -260,13 +262,40 @@ describe('AddBrunoEntityPage', () => {
     );
   });
 
-  it('hides the final step for direct registration', () => {
+  const createdEntity = {
+    name: 'orders',
+    title: 'Orders',
+    namespace: 'default' as const,
+    entityRef: 'bruno:default/orders',
+    url: URL,
+    refreshSeconds: 120,
+  };
+
+  const createEntity = () => {
     renderPage();
     completeUrlStep();
     completeDetailsStep();
     act(() =>
       lastProps(mockFlowPicker).setIngestionFlow('ADD_DIRECTLY_TO_CATALOG'),
     );
-    expect(screen.queryByText('Pull request opened')).toBeNull();
+    act(() => lastProps(mockFlowPicker).onNext());
+    act(() => lastProps(mockEntityCreation).onEntityCreated(createdEntity));
+  };
+
+  it('shows the created entity in the review step', () => {
+    createEntity();
+    expect(screen.getByText('Review')).toBeInTheDocument();
+    expect(screen.getByText('creation review')).toBeInTheDocument();
+    expect(lastProps(mockCreationReview).outcome).toEqual({
+      kind: 'entity',
+      entity: createdEntity,
+    });
+  });
+
+  it('starts over after creating an entity', () => {
+    createEntity();
+    act(() => lastProps(mockCreationReview).onStartOver());
+    expect(screen.getByText('url input')).toBeInTheDocument();
+    expect(screen.queryByText('creation review')).toBeNull();
   });
 });

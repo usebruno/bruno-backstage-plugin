@@ -13,13 +13,12 @@ import { useSearchParams } from 'react-router-dom';
 import {
   brunoCollectionCreatePermission,
   CollectionManifest,
-  CreatePullRequestResponse,
 } from '@usebruno/backstage-plugin-bruno-common';
 import CollectionUrlInput from './CollectionUrlInput';
 import CollectionMetaFields from './CollectionMetaFields';
 import EntityCreation from './EntityCreation';
 import IngestionFlowPicker from './IngestionFlowPicker';
-import PullRequestCreated from './PullRequestCreated';
+import CreationReview, { CreationOutcome } from './CreationReview';
 import useCollectionDetails from '../../hooks/useCollectionDetails';
 import { useRuntimeWritesEnabled } from '../../hooks/useRuntimeWritesEnabled';
 import { INGESTION_FLOW, IngestionFlowText } from '../../constants';
@@ -43,8 +42,7 @@ const AddBrunoEntityPage: React.FC = () => {
   );
 
   const [activeStep, setActiveStep] = useState(0);
-  const [pullRequest, setPullRequest] =
-    useState<CreatePullRequestResponse | null>(null);
+  const [outcome, setOutcome] = useState<CreationOutcome | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [searchParams] = useSearchParams();
   const collectionDetails = useCollectionDetails(
@@ -62,12 +60,17 @@ const AddBrunoEntityPage: React.FC = () => {
     isRuntimeWritesAllowed && allowedCreatingEntity;
   const entityCreationStep = canUserDecideIngestionFlow ? 3 : 2;
 
+  const complete = (result: CreationOutcome) => {
+    setOutcome(result);
+    setActiveStep(entityCreationStep + 1);
+  };
+
   const startOver = () => {
     setCollectionUrl(null);
     setCollectionManifest(null);
     collectionDetails.reset();
     setIngestionFlow('PULL_REQUEST_CREATION');
-    setPullRequest(null);
+    setOutcome(null);
     setActiveStep(0);
     setAttempt(value => value + 1);
   };
@@ -161,10 +164,12 @@ const AddBrunoEntityPage: React.FC = () => {
                       collectionDetails={collectionDetails}
                       ingestionFlow={ingestionFlow}
                       onBack={() => setActiveStep(entityCreationStep - 1)}
-                      onPullRequestCreated={created => {
-                        setPullRequest(created);
-                        setActiveStep(entityCreationStep + 1);
-                      }}
+                      onPullRequestCreated={pullRequest =>
+                        complete({ kind: 'pullRequest', pullRequest })
+                      }
+                      onEntityCreated={entity =>
+                        complete({ kind: 'entity', entity })
+                      }
                     />
                   </StepContent>
                 </Step>
@@ -172,9 +177,9 @@ const AddBrunoEntityPage: React.FC = () => {
                 <Step>
                   <StepLabel>{STEPS[3]}</StepLabel>
                   <StepContent>
-                    {pullRequest && (
-                      <PullRequestCreated
-                        pullRequest={pullRequest}
+                    {outcome && (
+                      <CreationReview
+                        outcome={outcome}
                         onStartOver={startOver}
                       />
                     )}

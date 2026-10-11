@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   Box,
   Button,
@@ -12,17 +12,14 @@ import {
 } from '@material-ui/core';
 import GetAppIcon from '@material-ui/icons/GetApp';
 import { CodeSnippet } from '@backstage/core-components';
-import { stringifyEntityRef } from '@backstage/catalog-model';
-import { ResponseError } from '@backstage/errors';
 import { useApi } from '@backstage/frontend-plugin-api';
 import { scmAuthApiRef } from '@backstage/integration-react';
-import {
-  buildBrunoEntity,
-  CreatePullRequestResponse,
-  toCatalogInfoYaml,
-} from '@usebruno/backstage-plugin-bruno-common';
+import { CreatePullRequestResponse } from '@usebruno/backstage-plugin-bruno-common';
 import { brunoApiRef } from '../../api/BrunoApi';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
+import useCatalogInfo from '../../hooks/useCatalogInfo';
+import { downloadFile } from '../../lib/downloadFile';
+import { errorMessage } from '../../lib/errorMessage';
 import {
   descriptorPathForCollection,
   repoRootFromCollectionUrl,
@@ -55,13 +52,6 @@ interface CreatePullRequestFlowProps {
   onCreated: (pullRequest: CreatePullRequestResponse) => void;
 }
 
-function errorMessage(error: unknown): string {
-  if (error instanceof ResponseError) {
-    return error.body.error.message;
-  }
-  return error instanceof Error ? error.message : String(error);
-}
-
 function validateFilename(filename: string): string | undefined {
   if (!filename.trim()) {
     return 'A file name is required.';
@@ -75,19 +65,6 @@ function validateFilename(filename: string): string | undefined {
   return undefined;
 }
 
-function downloadFile(filename: string, content: string): void {
-  const url = URL.createObjectURL(
-    new Blob([content], { type: 'application/yaml' }),
-  );
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
-}
-
 const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   collectionUrl,
   collectionDetails,
@@ -97,7 +74,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   const classes = useStyles();
   const brunoApi = useApi(brunoApiRef);
   const scmAuthApi = useApi(scmAuthApiRef);
-  const { name, title, owner, partOf } = collectionDetails;
+  const { name, title } = collectionDetails;
   const repoUrl = repoRootFromCollectionUrl(collectionUrl).replace(/\/$/, '');
 
   const [filename, setFilename] = useState(DEFAULT_CATALOG_FILENAME);
@@ -112,18 +89,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const ownerRef = owner ? stringifyEntityRef(owner) : undefined;
-  const partOfRefs = useMemo(
-    () => partOf.map(entity => stringifyEntityRef(entity)),
-    [partOf],
-  );
-  const yaml = useMemo(
-    () =>
-      toCatalogInfoYaml(
-        buildBrunoEntity({ name, title, owner: ownerRef, partOf: partOfRefs }),
-      ),
-    [name, title, ownerRef, partOfRefs],
-  );
+  const { ownerRef, partOfRefs, yaml } = useCatalogInfo(collectionDetails);
   const filenameError = validateFilename(filename);
 
   const createPullRequest = async () => {

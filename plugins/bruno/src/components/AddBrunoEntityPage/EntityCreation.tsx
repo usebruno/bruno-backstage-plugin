@@ -2,9 +2,13 @@ import { StructuredMetadataTable } from '@backstage/core-components';
 import { Box, makeStyles } from '@material-ui/core';
 import { stringifyEntityRef } from '@backstage/catalog-model';
 import { BRUNO_KIND, INGESTION_FLOW } from '../../constants';
-import { CreatePullRequestResponse } from '@usebruno/backstage-plugin-bruno-common';
+import {
+  AddCollectionResponse,
+  CreatePullRequestResponse,
+} from '@usebruno/backstage-plugin-bruno-common';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import CreatePullRequestFlow from './CreatePullRequestFlow';
+import CreateRuntimeEntityFlow from './CreateRuntimeEntityFlow';
 
 interface EntityCreationProps {
   collectionUrl: string | null;
@@ -12,18 +16,12 @@ interface EntityCreationProps {
   ingestionFlow: INGESTION_FLOW;
   onBack: () => void;
   onPullRequestCreated: (pullRequest: CreatePullRequestResponse) => void;
+  onEntityCreated: (entity: AddCollectionResponse) => void;
 }
 
 const useStyles = makeStyles(theme => ({
   fields: {
     marginTop: theme.spacing(2),
-  },
-  actions: {
-    display: 'flex',
-    marginTop: theme.spacing(3),
-    '& > * + *': {
-      marginLeft: theme.spacing(1),
-    },
   },
 }));
 
@@ -35,6 +33,7 @@ const EntityCreation: React.FC<EntityCreationProps> = ({
   ingestionFlow,
   onBack,
   onPullRequestCreated,
+  onEntityCreated,
 }) => {
   const classes = useStyles();
   const { name, title, partOf, owner } = collectionDetails;
@@ -69,7 +68,12 @@ const EntityCreation: React.FC<EntityCreationProps> = ({
           onCreated={onPullRequestCreated}
         />
       ) : (
-        <h1>Add collection directly</h1>
+        <CreateRuntimeEntityFlow
+          collectionDetails={collectionDetails}
+          collectionUrl={collectionUrl as string}
+          onBack={onBack}
+          onCreated={onEntityCreated}
+        />
       )}
     </>
   );

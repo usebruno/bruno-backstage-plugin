@@ -1,8 +1,16 @@
 import { Box, Button, makeStyles, Typography } from '@material-ui/core';
 import { Link, LinkButton } from '@backstage/core-components';
 import { useRouteRef } from '@backstage/frontend-plugin-api';
-import { CreatePullRequestResponse } from '@usebruno/backstage-plugin-bruno-common';
+import { EntityRefLink } from '@backstage/plugin-catalog-react';
+import {
+  AddCollectionResponse,
+  CreatePullRequestResponse,
+} from '@usebruno/backstage-plugin-bruno-common';
 import { brunoDashbaordRouteRef } from '../../routes';
+
+export type CreationOutcome =
+  | { kind: 'pullRequest'; pullRequest: CreatePullRequestResponse }
+  | { kind: 'entity'; entity: AddCollectionResponse };
 
 const useStyles = makeStyles(theme => ({
   section: {
@@ -17,17 +25,10 @@ const useStyles = makeStyles(theme => ({
   },
 }));
 
-interface PullRequestCreatedProps {
+const PullRequestSummary: React.FC<{
   pullRequest: CreatePullRequestResponse;
-  onStartOver: () => void;
-}
-
-const PullRequestCreated: React.FC<PullRequestCreatedProps> = ({
-  pullRequest,
-  onStartOver,
-}) => {
+}> = ({ pullRequest }) => {
   const classes = useStyles();
-  const dashboardLink = useRouteRef(brunoDashbaordRouteRef);
 
   return (
     <>
@@ -53,6 +54,51 @@ const PullRequestCreated: React.FC<PullRequestCreatedProps> = ({
               } as a catalog location once the pull request merges.`}
         </Typography>
       </Box>
+    </>
+  );
+};
+
+const EntitySummary: React.FC<{ entity: AddCollectionResponse }> = ({
+  entity,
+}) => {
+  const classes = useStyles();
+
+  return (
+    <>
+      <Box className={classes.section}>
+        <Typography variant="body2">
+          Bruno entity created:{' '}
+          <EntityRefLink entityRef={entity.entityRef} title={entity.title} />
+        </Typography>
+      </Box>
+      <Box className={classes.section}>
+        <Typography variant="body2" color="textSecondary">
+          It appears in the catalog within ${entity.refreshSeconds} seconds.
+        </Typography>
+      </Box>
+    </>
+  );
+};
+
+interface CreationReviewProps {
+  outcome: CreationOutcome;
+  onStartOver: () => void;
+}
+
+const CreationReview: React.FC<CreationReviewProps> = ({
+  outcome,
+  onStartOver,
+}) => {
+  const classes = useStyles();
+  const dashboardLink = useRouteRef(brunoDashbaordRouteRef);
+
+  return (
+    <>
+      {outcome.kind === 'pullRequest' ? (
+        <PullRequestSummary pullRequest={outcome.pullRequest} />
+      ) : (
+        <EntitySummary entity={outcome.entity} />
+      )}
       <Box className={classes.actions}>
         <Button variant="outlined" color="secondary" onClick={onStartOver}>
           Start over
@@ -69,4 +115,4 @@ const PullRequestCreated: React.FC<PullRequestCreatedProps> = ({
   );
 };
 
-export default PullRequestCreated;
+export default CreationReview;
