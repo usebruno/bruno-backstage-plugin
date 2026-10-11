@@ -4,7 +4,7 @@ import {
   makeStyles,
 } from '@material-ui/core';
 import CheckCircleIcon from '@material-ui/icons/CheckCircle';
-import { Probe } from '../../../api/types';
+import { Probe } from '../../api/types';
 
 interface ProbeAdornmentProps {
   probe: Probe;

@@ -11,8 +11,27 @@ import {
   DefinitivePolicyDecision,
 } from '@backstage/plugin-permission-common';
 import { createRouter } from './router';
+import { brunoEntityValidator } from './processor/BrunoEntitySchema';
 import { UiCollectionStore } from './store/uiCollectionStore';
 import { RuntimeLinkStore } from './store/runtimeLinksStore';
+
+const mockOpenPullRequest = jest.fn();
+
+jest.mock('./pullRequest', () => ({
+  createPullRequestService: () => ({
+    open: (...args: unknown[]) => mockOpenPullRequest(...args),
+  }),
+}));
+
+jest.mock('./processor/BrunoEntitySchema', () => {
+  const actual = jest.requireActual('./processor/BrunoEntitySchema');
+  return {
+    ...actual,
+    brunoEntityValidator: jest.fn(actual.brunoEntityValidator),
+  };
+});
+
+const mockValidateBrunoEntity = brunoEntityValidator as jest.Mock;
 
 const USER = 'user:default/mock';
 const notAnError: unknown = 'down';
@@ -57,6 +76,7 @@ async function setup(
     getEntityByRef: jest.fn().mockResolvedValue(undefined),
     getEntitiesByRefs: jest.fn().mockResolvedValue({ items: [] }),
     refreshEntity: jest.fn().mockResolvedValue(undefined),
+    addLocation: jest.fn().mockResolvedValue({}),
   });
   const probe = {
     normalize: jest.fn((url: string) => url.replace(/\/+$/, '')),
@@ -430,11 +450,13 @@ describe('createRouter', () => {
         .send({ url: 'https://x/p' });
       expect(full.body).toEqual({
         found: true,
-        format: 'opencollection',
-        manifestPath: 'opencollection.yml',
-        name: 'pets',
-        version: '1',
-        description: 'Pets',
+        manifest: {
+          format: 'opencollection',
+          manifestPath: 'opencollection.yml',
+          name: 'pets',
+          version: '1',
+          description: 'Pets',
+        },
       });
 
       const bare = await request(app)
@@ -442,8 +464,11 @@ describe('createRouter', () => {
         .send({ url: 'https://x/p' });
       expect(bare.body).toEqual({
         found: true,
-        format: 'bru',
-        manifestPath: 'bruno.json',
+        manifest: {
+          format: 'bru',
+          manifestPath: 'bruno.json',
+          rootPrefix: '',
+        },
       });
     });
   });
@@ -866,6 +891,176 @@ describe('createRouter', () => {
       const res = await request(app).get('/entities/default/pets/docs');
       expect(res.text).toContain('<title>pets - API Documentation</title>');
       expect(res.text).toContain("theme: 'light' });");
+    });
+  });
+
+  describe('POST /collections/pull-requests', () => {
+    const prBody = {
+      collectionUrl: 'https://github.com/o/r/tree/main/pets',
+      token: 'secret',
+      name: 'pets',
+      title: 'Pets',
+      owner: 'group:default/team',
+      partOf: ['orders'],
+      filename: 'catalog-info.yaml',
+      pullRequest: { title: 'Add pets', description: 'Body' },
+    };
+    const opened = {
+      provider: 'github',
+      link: 'https://github.com/o/r/pull/7',
+      number: 7,
+      branch: 'bruno/add-pets-abcd1234',
+      baseBranch: 'main',
+      path: 'catalog-info.yaml',
+      location: 'https://github.com/o/r/blob/main/catalog-info.yaml',
+    };
+
+    beforeEach(() => {
+      mockOpenPullRequest.mockReset();
+      mockOpenPullRequest.mockResolvedValue(opened);
+    });
+
+    it('opens the pull request with the generated descriptor and registers the location', async () => {
+      const { app, catalog } = await setup({ allowRuntimeWrites: false });
+      catalog.getEntitiesByRefs.mockResolvedValue({ items: [api('orders')] });
+      const res = await request(app)
+        .post('/collections/pull-requests')
+        .send(prBody);
+      expect(res.status).toBe(201);
+      expect(res.body).toEqual({ ...opened, locationRegistered: true });
+      expect(mockOpenPullRequest).toHaveBeenCalledWith({
+        collectionUrl: prBody.collectionUrl,
+        token: 'secret',
+        name: 'pets',
+        filename: 'catalog-info.yaml',
+        content: expect.stringContaining('name: pets'),
+        title: 'Add pets',
+        description: 'Body',
+      });
+      const content = mockOpenPullRequest.mock.calls[0][0].content;
+      expect(content).toContain('owner: group:default/team');
+      expect(content).toContain('- api:default/orders');
+      expect(catalog.addLocation).toHaveBeenCalledWith(
+        { type: 'url', target: opened.location },
+        { credentials: expect.anything() },
+      );
+    });
+
+    it('treats an already registered location as registered', async () => {
+      const { app, catalog } = await setup();
+      catalog.getEntitiesByRefs.mockResolvedValue({ items: [api('orders')] });
+      catalog.addLocation.mockRejectedValue(
+        Object.assign(new Error('exists'), { name: 'ConflictError' }),
+      );
+      const res = await request(app)
+        .post('/collections/pull-requests')
+        .send(prBody);
+      expect(res.body.locationRegistered).toBe(true);
+      expect(res.body.locationError).toBeUndefined();
+    });
+
+    it('still succeeds when the location cannot be registered', async () => {
+      const { app, catalog } = await setup();
+      catalog.getEntitiesByRefs.mockResolvedValue({ items: [api('orders')] });
+      catalog.addLocation.mockRejectedValue(new Error('catalog down'));
+      const res = await request(app)
+        .post('/collections/pull-requests')
+        .send(prBody);
+      expect(res.status).toBe(201);
+      expect(res.body).toMatchObject({
+        locationRegistered: false,
+        locationError: 'catalog down',
+      });
+    });
+
+    it('reports a location that could not be worked out', async () => {
+      const { app, catalog } = await setup();
+      catalog.getEntitiesByRefs.mockResolvedValue({ items: [api('orders')] });
+      mockOpenPullRequest.mockResolvedValue({ ...opened, location: undefined });
+      const res = await request(app)
+        .post('/collections/pull-requests')
+        .send(prBody);
+      expect(res.body.locationRegistered).toBe(false);
+      expect(catalog.addLocation).not.toHaveBeenCalled();
+    });
+
+    it('rejects a name already in the catalog', async () => {
+      const { app, catalog } = await setup();
+      catalog.getEntityByRef.mockResolvedValue(bruno());
+      const res = await request(app)
+        .post('/collections/pull-requests')
+        .send(prBody);
+      expect(res.status).toBe(409);
+      expect(mockOpenPullRequest).not.toHaveBeenCalled();
+    });
+
+    it('rejects a name defined in app-config', async () => {
+      const { app } = await setup();
+      const res = await request(app)
+        .post('/collections/pull-requests')
+        .send({ ...prBody, name: 'configured' });
+      expect(res.status).toBe(409);
+    });
+
+    it('rejects an API that is not in the catalog', async () => {
+      const { app } = await setup();
+      const res = await request(app)
+        .post('/collections/pull-requests')
+        .send(prBody);
+      expect(res.status).toBe(404);
+      expect(mockOpenPullRequest).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['an invalid name', { name: 'bad name' }],
+      ['a missing title', { title: '' }],
+      ['a missing token', { token: '' }],
+      ['a path as file name', { filename: 'a/b.yaml' }],
+    ])('rejects %s', async (_label, override) => {
+      const { app } = await setup();
+      const res = await request(app)
+        .post('/collections/pull-requests')
+        .send({ ...prBody, ...override });
+      expect(res.status).toBe(400);
+    });
+
+    it('passes host errors through', async () => {
+      const { app, catalog } = await setup();
+      catalog.getEntitiesByRefs.mockResolvedValue({ items: [api('orders')] });
+      mockOpenPullRequest.mockRejectedValue(
+        Object.assign(new Error('catalog-info.yaml already exists'), {
+          name: 'ConflictError',
+        }),
+      );
+      const res = await request(app)
+        .post('/collections/pull-requests')
+        .send(prBody);
+      expect(res.status).toBe(409);
+      expect(res.body.error.message).toBe('catalog-info.yaml already exists');
+    });
+
+    it('rejects an entity that fails schema validation', async () => {
+      const { app } = await setup();
+      mockValidateBrunoEntity.mockImplementationOnce(() => {
+        throw new TypeError('spec.type is required');
+      });
+      const res = await request(app)
+        .post('/collections/pull-requests')
+        .send(prBody);
+      expect(res.status).toBe(400);
+      expect(res.body.error.message).toBe(
+        'The collection is not valid: spec.type is required',
+      );
+      expect(mockOpenPullRequest).not.toHaveBeenCalled();
+    });
+
+    it('requires a signed-in user', async () => {
+      const { app } = await setup();
+      const res = await request(app)
+        .post('/collections/pull-requests')
+        .set('authorization', mockCredentials.none.header())
+        .send(prBody);
+      expect(res.status).toBe(401);
     });
   });
 });

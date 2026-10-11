@@ -6,6 +6,34 @@ import AddBrunoEntityPage from './AddBrunoEntityPage';
 
 const mockUrlInput = jest.fn();
 const mockMetaFields = jest.fn();
+const mockFlowPicker = jest.fn();
+const mockReview = jest.fn();
+let mockAllowed: boolean;
+let mockRuntimeWrites: boolean;
+
+jest.mock('@backstage/plugin-permission-react', () => ({
+  usePermission: () => ({ allowed: mockAllowed, loading: false }),
+}));
+
+jest.mock('../../hooks/useRuntimeWritesEnabled', () => ({
+  useRuntimeWritesEnabled: () => mockRuntimeWrites,
+}));
+
+jest.mock('./IngestionFlowPicker', () => ({
+  __esModule: true,
+  default: (props: unknown) => {
+    mockFlowPicker(props);
+    return <div>flow picker</div>;
+  },
+}));
+
+jest.mock('./ReviewEntityDetails', () => ({
+  __esModule: true,
+  default: (props: unknown) => {
+    mockReview(props);
+    return <div>review</div>;
+  },
+}));
 
 jest.mock('@backstage/core-components', () => ({
   Header: ({ title }: { title: string }) => <h1>{title}</h1>,
@@ -59,6 +87,10 @@ describe('AddBrunoEntityPage', () => {
   beforeEach(() => {
     mockUrlInput.mockClear();
     mockMetaFields.mockClear();
+    mockFlowPicker.mockClear();
+    mockReview.mockClear();
+    mockAllowed = true;
+    mockRuntimeWrites = true;
   });
 
   it('starts on the url step', () => {
@@ -106,5 +138,73 @@ describe('AddBrunoEntityPage', () => {
     completeUrlStep();
     act(() => lastProps(mockMetaFields).onNext());
     expect(screen.getByText('orders (orders)')).toBeInTheDocument();
+  });
+
+  const completeDetailsStep = () =>
+    act(() => lastProps(mockMetaFields).onNext());
+
+  it('lets the user pick how to register when runtime writes are allowed', () => {
+    renderPage();
+    completeUrlStep();
+    completeDetailsStep();
+    expect(screen.getByText('Register it')).toBeInTheDocument();
+    expect(screen.getByText('flow picker')).toBeInTheDocument();
+    expect(lastProps(mockFlowPicker).ingestionFlow).toBe(
+      'PULL_REQUEST_CREATION',
+    );
+  });
+
+  it('carries the picked flow to the review step', () => {
+    renderPage();
+    completeUrlStep();
+    completeDetailsStep();
+    act(() =>
+      lastProps(mockFlowPicker).setIngestionFlow('ADD_DIRECTLY_TO_CATALOG'),
+    );
+    act(() => lastProps(mockFlowPicker).onNext());
+    expect(screen.getByText('review')).toBeInTheDocument();
+    expect(lastProps(mockReview)).toMatchObject({
+      collectionUrl: URL,
+      ingestionFlow: 'ADD_DIRECTLY_TO_CATALOG',
+    });
+    expect(
+      screen.getByText('Add Entity directly to catalog'),
+    ).toBeInTheDocument();
+  });
+
+  it('goes back from the flow picker to the details step', () => {
+    renderPage();
+    completeUrlStep();
+    completeDetailsStep();
+    act(() => lastProps(mockFlowPicker).onBack());
+    expect(screen.getByText('meta fields')).toBeInTheDocument();
+  });
+
+  it('goes back from the review step to the flow picker', () => {
+    renderPage();
+    completeUrlStep();
+    completeDetailsStep();
+    act(() => lastProps(mockFlowPicker).onNext());
+    act(() => lastProps(mockReview).onBack());
+    expect(screen.getByText('flow picker')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['runtime writes are off', { runtimeWrites: false, allowed: true }],
+    [
+      'the user may not create collections',
+      { runtimeWrites: true, allowed: false },
+    ],
+  ])('skips the flow picker when %s', (_label, flags) => {
+    mockRuntimeWrites = flags.runtimeWrites;
+    mockAllowed = flags.allowed;
+    renderPage();
+    completeUrlStep();
+    completeDetailsStep();
+    expect(screen.queryByText('Register it')).toBeNull();
+    expect(screen.getByText('review')).toBeInTheDocument();
+    expect(lastProps(mockReview).ingestionFlow).toBe('PULL_REQUEST_CREATION');
+    act(() => lastProps(mockReview).onBack());
+    expect(screen.getByText('meta fields')).toBeInTheDocument();
   });
 });

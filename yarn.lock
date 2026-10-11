@@ -12473,6 +12473,7 @@ __metadata:
     "@backstage/catalog-model": "npm:^1.10.1"
     "@backstage/cli": "npm:^0.36.5"
     "@backstage/plugin-permission-common": "npm:^0.9.10"
+    yaml: "npm:^2.9.0"
   languageName: unknown
   linkType: soft
 
@@ -12489,6 +12490,7 @@ __metadata:
     "@backstage/frontend-dev-utils": "npm:^0.1.5"
     "@backstage/frontend-plugin-api": "npm:^0.18.0"
     "@backstage/frontend-test-utils": "npm:^0.6.3"
+    "@backstage/integration-react": "npm:^1.2.21"
     "@backstage/plugin-app-react": "npm:^0.2.6"
     "@backstage/plugin-catalog": "npm:^2.0.8"
     "@backstage/plugin-catalog-react": "npm:^3.2.2"
@@ -12503,7 +12505,6 @@ __metadata:
     msw: "npm:^1.0.0"
     pluralize: "npm:^8.0.0"
     react: "npm:^16.13.1 || ^17.0.0 || ^18.0.0"
-    yaml: "npm:^2.9.0"
   peerDependencies:
     react: ^16.13.1 || ^17.0.0 || ^18.0.0
     react-router-dom: ^6.0.0

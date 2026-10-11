@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
-import { Probe } from '../../../api/types';
+import { Probe } from '../../api/types';
 import CollectionUrlInput from './CollectionUrlInput';
 
 const mockInitiateUrlProbe = jest.fn();
@@ -8,7 +8,7 @@ const mockReset = jest.fn();
 const mockMetadataTable = jest.fn();
 let mockProbe: Probe;
 
-jest.mock('../../../hooks/useCollectionProbe', () => ({
+jest.mock('../../hooks/useCollectionProbe', () => ({
   __esModule: true,
   default: () => ({
     probe: mockProbe,

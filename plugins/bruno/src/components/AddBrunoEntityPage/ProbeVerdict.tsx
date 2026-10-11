@@ -1,5 +1,5 @@
 import { makeStyles, Typography } from '@material-ui/core';
-import { Probe } from '../../../api/types';
+import { Probe } from '../../api/types';
 
 const useStyles = makeStyles(theme => ({
   field: {

@@ -31,6 +31,10 @@ import {
   readOwnerRef,
 } from './utils/entityRefs';
 import { errorMessage } from './utils/errors';
+import { ScmIntegrations } from '@backstage/integration';
+import { brunoEntityValidator } from './processor/BrunoEntitySchema';
+import { createPullRequestService } from './pullRequest';
+import { readPullRequestFields } from './pullRequest/request';
 import {
   Entity,
   makeValidator,
@@ -47,6 +51,9 @@ import {
   brunoLinkDeletePermission,
   catalogEntityReadPermission,
   AddCollectionResponse,
+  buildBrunoEntity,
+  CreatePullRequestResponse,
+  toCatalogInfoYaml,
   DeleteCollectionResponse,
   LinkApisResponse,
   ListCollectionsResponse,
@@ -116,6 +123,82 @@ export async function createRouter(
     }
   };
 
+  const readEntityName = (raw: unknown): string => {
+    if (typeof raw !== 'string' || !raw.trim()) {
+      throw new InputError('An entity name is required.');
+    }
+    if (!validators.isValidEntityName(raw)) {
+      throw new InputError(
+        `"${raw}" is not a valid entity name. Use up to ` +
+          `${MAX_ENTITY_NAME_LENGTH} letters, digits, dashes, underscores and ` +
+          'dots, starting and ending with a letter or digit.',
+      );
+    }
+    return raw;
+  };
+
+  const readEntityTitle = (raw: unknown): string => {
+    if (typeof raw !== 'string' || !raw.trim()) {
+      throw new InputError('An entity title is required.');
+    }
+    if (raw.length > MAX_TITLE_LENGTH) {
+      throw new InputError(
+        `A title is at most ${MAX_TITLE_LENGTH} characters.`,
+      );
+    }
+    return raw;
+  };
+
+  const assertApisExist = async (
+    partOf: string[],
+    credentials: BackstageCredentials,
+  ): Promise<void> => {
+    if (partOf.length === 0) {
+      return;
+    }
+    const apis = await catalog.getEntitiesByRefs(
+      { entityRefs: partOf },
+      { credentials },
+    );
+    const unknownRefs = partOf.filter((_ref, index) => !apis.items[index]);
+    if (unknownRefs.length > 0) {
+      throw new NotFoundError(
+        `${describeRefs(unknownRefs)} ${
+          unknownRefs.length === 1 ? 'does' : 'do'
+        } not exist in the catalog, so ${
+          unknownRefs.length === 1 ? 'it' : 'they'
+        } cannot be listed in this collection's \`partOf\`.`,
+      );
+    }
+  };
+
+  const assertNameAvailable = async (name: string): Promise<void> => {
+    const existing = await uiCollectionStore.getByName(name);
+    if (existing) {
+      throw new ConflictError(
+        `A collection named "${name}" has already been added from the Bruno UI ` +
+          `(${existing.url}). Pick a different name.`,
+      );
+    }
+    for (const entry of readBrunoCollections(config, logger)) {
+      if (
+        entry.name.toLocaleLowerCase('en-US') ===
+        name.toLocaleLowerCase('en-US')
+      ) {
+        throw new ConflictError(
+          `A collection named "${name}" is already defined in app-config.yaml ` +
+            `(${entry.url}), and a configured collection always wins. Pick a ` +
+            'different name.',
+        );
+      }
+    }
+  };
+
+  const pullRequests = createPullRequestService({
+    integrations: ScmIntegrations.fromConfig(config),
+    logger,
+  });
+
   const router = Router();
   router.use(express.json());
 
@@ -167,28 +250,8 @@ export async function createRouter(
       throw new InputError('A collection url is required.');
     }
 
-    const name = body.name;
-    if (typeof name !== 'string' || !name.trim()) {
-      throw new InputError('An entity name is required.');
-    }
-    if (!validators.isValidEntityName(name)) {
-      throw new InputError(
-        `"${name}" is not a valid entity name. Use up to ` +
-          `${MAX_ENTITY_NAME_LENGTH} letters, digits, dashes, underscores and ` +
-          'dots, starting and ending with a letter or digit.',
-      );
-    }
-
-    const title = body.title;
-    if (typeof title !== 'string' || !title.trim()) {
-      throw new InputError('An entity title is required.');
-    }
-
-    if (title.length > MAX_TITLE_LENGTH) {
-      throw new InputError(
-        `A title is at most ${MAX_TITLE_LENGTH} characters.`,
-      );
-    }
+    const name = readEntityName(body.name);
+    const title = readEntityTitle(body.title);
 
     const owner = readOwnerRef(body.owner);
 
@@ -217,43 +280,8 @@ export async function createRouter(
       );
     }
 
-    if (partOf.length > 0) {
-      const apis = await catalog.getEntitiesByRefs(
-        { entityRefs: partOf },
-        { credentials },
-      );
-      const unknownRefs = partOf.filter((_ref, index) => !apis.items[index]);
-      if (unknownRefs.length > 0) {
-        throw new NotFoundError(
-          `${describeRefs(unknownRefs)} ${
-            unknownRefs.length === 1 ? 'does' : 'do'
-          } not exist in the catalog, so ${
-            unknownRefs.length === 1 ? 'it' : 'they'
-          } cannot be listed in this collection's \`partOf\`.`,
-        );
-      }
-    }
-
-    const existing = await uiCollectionStore.getByName(name);
-    if (existing) {
-      throw new ConflictError(
-        `A collection named "${name}" has already been added from the Bruno UI ` +
-          `(${existing.url}). Pick a different name.`,
-      );
-    }
-    for (const entry of readBrunoCollections(config, logger)) {
-      const configName = entry.name;
-      if (
-        configName.toLocaleLowerCase('en-US') ===
-        name.toLocaleLowerCase('en-US')
-      ) {
-        throw new ConflictError(
-          `A collection named "${name}" is already defined in app-config.yaml ` +
-            `(${entry.url}), and a configured collection always wins. Pick a ` +
-            'different name.',
-        );
-      }
-    }
+    await assertApisExist(partOf, credentials);
+    await assertNameAvailable(name);
 
     await uiCollectionStore.insert({
       name,
@@ -272,6 +300,68 @@ export async function createRouter(
       url: normalizedUrl,
       refreshSeconds,
     } satisfies AddCollectionResponse);
+  });
+
+  router.post('/collections/pull-requests', async (req, res) => {
+    const credentials = await httpAuth.credentials(req, { allow: ['user'] });
+    const body = req.body as { name?: unknown; title?: unknown };
+    const name = readEntityName(body.name);
+    const title = readEntityTitle(body.title);
+    const fields = readPullRequestFields(req.body);
+
+    const entity = buildBrunoEntity({
+      name,
+      title,
+      owner: fields.owner,
+      partOf: fields.partOf,
+    });
+    try {
+      brunoEntityValidator(entity);
+    } catch (e) {
+      throw new InputError(`The collection is not valid: ${errorMessage(e)}`);
+    }
+
+    const entityRef = uiCollectionRef(name);
+    if (await catalog.getEntityByRef(entityRef, { credentials })) {
+      throw new ConflictError(
+        `${entityRef} already exists in the catalog. Pick a different name.`,
+      );
+    }
+    await assertNameAvailable(name);
+    await assertApisExist(fields.partOf, credentials);
+
+    const result = await pullRequests.open({
+      collectionUrl: fields.collectionUrl,
+      token: fields.token,
+      name,
+      filename: fields.filename,
+      content: toCatalogInfoYaml(entity),
+      title: fields.pullRequest.title,
+      description: fields.pullRequest.description,
+    });
+
+    let locationRegistered = false;
+    let locationError: string | undefined =
+      'The catalog location could not be worked out for this repository.';
+    if (result.location) {
+      try {
+        await catalog.addLocation(
+          { type: 'url', target: result.location },
+          { credentials },
+        );
+        locationRegistered = true;
+        locationError = undefined;
+      } catch (e) {
+        locationRegistered = isConflict(e);
+        locationError = locationRegistered ? undefined : errorMessage(e);
+      }
+    }
+
+    res.status(201).json({
+      ...result,
+      locationRegistered,
+      ...(locationError && { locationError }),
+    } satisfies CreatePullRequestResponse);
   });
 
   router.post('/collections/probe', async (req, res) => {
@@ -536,6 +626,19 @@ export async function createRouter(
   router.use(middleware.error());
 
   return router;
+}
+
+function isConflict(error: unknown): boolean {
+  const candidate = error as {
+    name?: string;
+    statusCode?: number;
+    cause?: { name?: string };
+  };
+  return (
+    candidate?.name === 'ConflictError' ||
+    candidate?.statusCode === 409 ||
+    candidate?.cause?.name === 'ConflictError'
+  );
 }
 
 function uiCollectionRef(name: string): string {
