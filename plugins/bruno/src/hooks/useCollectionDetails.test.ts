@@ -5,11 +5,12 @@ import useCollectionDetails from './useCollectionDetails';
 
 const URL = 'https://github.com/o/r/tree/main/collections/orders';
 
-const manifest = (name?: string): CollectionManifest => ({
+const manifest = (name?: string, title?: string): CollectionManifest => ({
   format: 'bru',
   manifestPath: 'bruno.json',
   rootPrefix: '',
   ...(name !== undefined && { name }),
+  ...(title !== undefined && { title }),
 });
 
 const api: Entity = {
@@ -34,17 +35,23 @@ describe('useCollectionDetails', () => {
     });
   });
 
-  it('seeds the name and title from the manifest name', () => {
-    const { result } = render(manifest('  orders  '));
-    expect(result.current.name).toBe('orders');
-    expect(result.current.title).toBe('orders');
+  it('seeds the name and title from the manifest', () => {
+    const { result } = render(manifest('orders-api', '  Orders API  '));
+    expect(result.current.name).toBe('orders-api');
+    expect(result.current.title).toBe('Orders API');
   });
 
-  it('falls back to a default name and an empty title', () => {
-    const { result } = render(manifest());
-    expect(result.current.name).toBe('bruno-collection');
-    expect(result.current.title).toBe('');
-  });
+  it.each([
+    ['no name', undefined],
+    ['an empty name', ''],
+  ])(
+    'falls back to a default name and an empty title for %s',
+    (_label, name) => {
+      const { result } = render(manifest(name));
+      expect(result.current.name).toBe('bruno-collection');
+      expect(result.current.title).toBe('');
+    },
+  );
 
   it('applies edits', () => {
     const { result } = render(manifest('orders'));
@@ -57,11 +64,11 @@ describe('useCollectionDetails', () => {
   });
 
   it('re-seeds the name and title from a new manifest', () => {
-    const { result, rerender } = render(manifest('first'));
+    const { result, rerender } = render(manifest('first', 'First'));
     act(() => result.current.setTitle('Custom title'));
-    rerender({ m: manifest('second'), u: URL });
+    rerender({ m: manifest('second', 'Second'), u: URL });
     expect(result.current.name).toBe('second');
-    expect(result.current.title).toBe('second');
+    expect(result.current.title).toBe('Second');
   });
 
   it('stores the selected APIs and owner', () => {

@@ -8,7 +8,7 @@ import {
 } from '@backstage/errors';
 import { FetchFn } from './types';
 
-const REQUEST_TIMEOUT_MS = 15_000;
+const REQUEST_TIMEOUT_MS = 60_000;
 
 export function encodePath(path: string): string {
   return path.split('/').map(encodeURIComponent).join('/');

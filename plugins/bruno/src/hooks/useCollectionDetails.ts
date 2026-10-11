@@ -30,9 +30,8 @@ export default function useCollectionDetails(
     if (!manifest) {
       return;
     }
-    const manifestName = manifest.name?.trim();
-    setNameValue(manifestName ?? 'bruno-collection');
-    setTitleValue(manifestName ?? '');
+    setNameValue(manifest.name || 'bruno-collection');
+    setTitleValue(manifest.title?.trim() ?? '');
   }, [manifest, url]);
 
   const setName = useCallback((value: string) => {

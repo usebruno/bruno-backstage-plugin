@@ -1,10 +1,4 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Entity } from '@backstage/catalog-model';
 import { CatalogOptions } from '../../hooks/useCatalogOptions';
 import { CollectionDetailsState } from '../../hooks/useCollectionDetails';
@@ -12,8 +6,6 @@ import CollectionMetaFields from './CollectionMetaFields';
 
 const mockAutocomplete = jest.fn();
 const mockUseCatalogOptions = jest.fn();
-const mockGetEntityByRef = jest.fn();
-const mockCatalogApi = { getEntityByRef: mockGetEntityByRef };
 let mockOptions: Record<string, CatalogOptions>;
 
 jest.mock('../../hooks/useCatalogOptions', () => ({
@@ -24,12 +16,7 @@ jest.mock('../../hooks/useCatalogOptions', () => ({
   },
 }));
 
-jest.mock('@backstage/frontend-plugin-api', () => ({
-  useApi: () => mockCatalogApi,
-}));
-
 jest.mock('@backstage/plugin-catalog-react', () => ({
-  catalogApiRef: {},
   entityPresentationSnapshot: (entity: Entity) => ({
     primaryTitle: `${entity.kind}:${entity.metadata.name}`,
   }),
@@ -70,10 +57,7 @@ const autocomplete = (name: string) =>
     .filter(props => props.name === name)
     .pop();
 
-const renderFields = (
-  details: CollectionDetailsState,
-  extra: { initialPartOf?: string } = {},
-) => {
+const renderFields = (details: CollectionDetailsState) => {
   const onBack = jest.fn();
   const onNext = jest.fn();
   render(
@@ -81,7 +65,6 @@ const renderFields = (
       collectionDetails={details}
       onBack={onBack}
       onNext={onNext}
-      {...extra}
     />,
   );
   return { onBack, onNext };
@@ -91,7 +74,6 @@ describe('CollectionMetaFields', () => {
   beforeEach(() => {
     mockAutocomplete.mockClear();
     mockUseCatalogOptions.mockClear();
-    mockGetEntityByRef.mockReset();
     mockOptions = {
       API: { entities: [ordersApi, paymentsApi], loading: false },
       'Group,User': { entities: [team], loading: false },
@@ -261,42 +243,5 @@ describe('CollectionMetaFields', () => {
     expect(
       screen.getByText('Could not load owners: Timeout'),
     ).toBeInTheDocument();
-  });
-
-  it('preselects the API from the partOf parameter', async () => {
-    mockGetEntityByRef.mockResolvedValue(ordersApi);
-    const details = makeDetails();
-    renderFields(details, { initialPartOf: 'api:default/orders' });
-    await waitFor(() =>
-      expect(details.setPartOf).toHaveBeenCalledWith([ordersApi]),
-    );
-    expect(mockGetEntityByRef).toHaveBeenCalledWith('api:default/orders');
-  });
-
-  it('keeps an existing selection over the partOf parameter', () => {
-    const details = makeDetails({ partOf: [paymentsApi] });
-    renderFields(details, { initialPartOf: 'api:default/orders' });
-    expect(mockGetEntityByRef).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ['matches no entity', undefined],
-    ['is not an API', team],
-  ])('ignores a partOf parameter that %s', async (_label, found) => {
-    mockGetEntityByRef.mockResolvedValue(found);
-    const details = makeDetails();
-    renderFields(details, { initialPartOf: 'group:default/team' });
-    await waitFor(() => expect(mockGetEntityByRef).toHaveBeenCalled());
-    await act(async () => {});
-    expect(details.setPartOf).not.toHaveBeenCalled();
-  });
-
-  it('ignores a failed partOf lookup', async () => {
-    mockGetEntityByRef.mockRejectedValue(new Error('Forbidden'));
-    const details = makeDetails();
-    renderFields(details, { initialPartOf: 'api:default/orders' });
-    await waitFor(() => expect(mockGetEntityByRef).toHaveBeenCalled());
-    await act(async () => {});
-    expect(details.setPartOf).not.toHaveBeenCalled();
   });
 });

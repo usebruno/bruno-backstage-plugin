@@ -9,7 +9,6 @@ import {
   Typography,
 } from '@material-ui/core';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import {
   brunoCollectionCreatePermission,
   CollectionManifest,
@@ -22,8 +21,6 @@ import CreationReview, { CreationOutcome } from './CreationReview';
 import useCollectionDetails from '../../hooks/useCollectionDetails';
 import { useRuntimeWritesEnabled } from '../../hooks/useRuntimeWritesEnabled';
 import { INGESTION_FLOW, IngestionFlowText } from '../../constants';
-
-const PART_OF_PARAM = 'partOf';
 
 const STEPS = [
   'Enter the collection URL',
@@ -44,7 +41,6 @@ const AddBrunoEntityPage: React.FC = () => {
   const [activeStep, setActiveStep] = useState(0);
   const [outcome, setOutcome] = useState<CreationOutcome | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [searchParams] = useSearchParams();
   const collectionDetails = useCollectionDetails(
     collectionManifest,
     collectionUrl,
@@ -123,9 +119,6 @@ const AddBrunoEntityPage: React.FC = () => {
                   <StepContent>
                     <CollectionMetaFields
                       collectionDetails={collectionDetails}
-                      initialPartOf={
-                        searchParams.get(PART_OF_PARAM) ?? undefined
-                      }
                       onBack={() => setActiveStep(0)}
                       onNext={() => setActiveStep(2)}
                     />
@@ -136,7 +129,7 @@ const AddBrunoEntityPage: React.FC = () => {
                   <Step>
                     <StepLabel
                       optional={
-                        activeStep > 1 && (
+                        activeStep > 2 && (
                           <Typography variant="caption">
                             {IngestionFlowText[ingestionFlow]}
                           </Typography>

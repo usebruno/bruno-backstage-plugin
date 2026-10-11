@@ -26,6 +26,7 @@ import {
 } from '../../lib/scmUrl';
 
 const DEFAULT_CATALOG_FILENAME = 'catalog-info.yaml';
+const MAX_PR_TITLE_LENGTH = 255;
 
 const useStyles = makeStyles(theme => ({
   section: {
@@ -59,8 +60,21 @@ function validateFilename(filename: string): string | undefined {
   if (/[\\/]/.test(filename)) {
     return 'Use a file name, not a path.';
   }
-  if (!/\.ya?ml$/i.test(filename.trim())) {
+  if (!/\.ya?ml$/.test(filename.trim())) {
     return 'The file name must end in .yaml or .yml.';
+  }
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.ya?ml$/.test(filename.trim())) {
+    return 'Start with a letter or digit, and use only letters, digits, ".", "_" or "-".';
+  }
+  return undefined;
+}
+
+function validatePrTitle(prTitle: string): string | undefined {
+  if (!prTitle.trim()) {
+    return 'A pull request title is required.';
+  }
+  if (prTitle.trim().length > MAX_PR_TITLE_LENGTH) {
+    return `The title must be at most ${MAX_PR_TITLE_LENGTH} characters.`;
   }
   return undefined;
 }
@@ -91,6 +105,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
 
   const { ownerRef, partOfRefs, yaml } = useCatalogInfo(collectionDetails);
   const filenameError = validateFilename(filename);
+  const prTitleError = validatePrTitle(prTitle);
 
   const createPullRequest = async () => {
     setSubmitting(true);
@@ -152,7 +167,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
           size="small"
           label="File name"
           value={filename}
-          error={!!filenameError}
+          error={Boolean(filenameError)}
           helperText={filenameError}
           disabled={submitting}
           onChange={event => setFilename(event.target.value)}
@@ -167,6 +182,8 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
           variant="outlined"
           label="Pull request title"
           value={prTitle}
+          error={Boolean(prTitleError)}
+          helperText={prTitleError}
           disabled={submitting}
           onChange={event => setPrTitle(event.target.value)}
         />
@@ -199,7 +216,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
           variant="outlined"
           color="primary"
           startIcon={<GetAppIcon />}
-          disabled={submitting || !!filenameError}
+          disabled={submitting || Boolean(filenameError)}
           onClick={() => downloadFile(filename.trim(), yaml)}
         >
           Download
@@ -207,7 +224,9 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
         <Button
           variant="contained"
           color="primary"
-          disabled={submitting || !prTitle.trim() || !!filenameError}
+          disabled={
+            submitting || Boolean(prTitleError || Boolean(filenameError))
+          }
           startIcon={submitting ? <CircularProgress size={16} /> : undefined}
           onClick={() => void createPullRequest()}
         >

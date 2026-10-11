@@ -178,6 +178,15 @@ describe('CreatePullRequestFlow', () => {
     ['', 'A file name is required.'],
     ['dir/catalog-info.yaml', 'Use a file name, not a path.'],
     ['catalog-info.json', 'The file name must end in .yaml or .yml.'],
+    ['catalog-info.YAML', 'The file name must end in .yaml or .yml.'],
+    [
+      'my catalog.yaml',
+      'Start with a letter or digit, and use only letters, digits, ".", "_" or "-".',
+    ],
+    [
+      '.catalog.yaml',
+      'Start with a letter or digit, and use only letters, digits, ".", "_" or "-".',
+    ],
   ])('rejects the file name %p', (value, message) => {
     renderFlow();
     fireEvent.change(field(/File name/), { target: { value } });
@@ -186,9 +195,13 @@ describe('CreatePullRequestFlow', () => {
     expect(button('Create pull request')).toBeDisabled();
   });
 
-  it('requires a pull request title', () => {
+  it.each([
+    [' ', 'A pull request title is required.'],
+    ['x'.repeat(256), 'The title must be at most 255 characters.'],
+  ])('rejects the pull request title %#', (value, message) => {
     renderFlow();
-    fireEvent.change(field(/Pull request title/), { target: { value: ' ' } });
+    fireEvent.change(field(/Pull request title/), { target: { value } });
+    expect(screen.getByText(message)).toBeInTheDocument();
     expect(button('Create pull request')).toBeDisabled();
   });
 

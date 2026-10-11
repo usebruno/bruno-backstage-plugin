@@ -1,4 +1,5 @@
 import {
+  AuthService,
   BackstageCredentials,
   HttpAuthService,
   LoggerService,
@@ -75,6 +76,7 @@ const MAX_TITLE_LENGTH = 255;
 
 export async function createRouter(
   httpAuth: HttpAuthService,
+  auth: AuthService,
   permissions: PermissionsService,
   logger: LoggerService,
   config: Config,
@@ -191,6 +193,15 @@ export async function createRouter(
             'different name.',
         );
       }
+    }
+    const entityRef = uiCollectionRef(name);
+    const entity = await catalog.getEntityByRef(entityRef, {
+      credentials: await auth.getOwnServiceCredentials(),
+    });
+    if (entity) {
+      throw new ConflictError(
+        `${entityRef} already exists in the catalog. Pick a different name.`,
+      );
     }
   };
 
@@ -321,12 +332,6 @@ export async function createRouter(
       throw new InputError(`The collection is not valid: ${errorMessage(e)}`);
     }
 
-    const entityRef = uiCollectionRef(name);
-    if (await catalog.getEntityByRef(entityRef, { credentials })) {
-      throw new ConflictError(
-        `${entityRef} already exists in the catalog. Pick a different name.`,
-      );
-    }
     await assertNameAvailable(name);
     await assertApisExist(fields.partOf, credentials);
 
@@ -365,12 +370,7 @@ export async function createRouter(
   });
 
   router.post('/collections/probe', async (req, res) => {
-    const credentials = await httpAuth.credentials(req, { allow: ['user'] });
-    await authorize(
-      { permission: brunoCollectionCreatePermission },
-      credentials,
-      'add Bruno collections',
-    );
+    await httpAuth.credentials(req, { allow: ['user'] });
 
     const url = (req.body as { url?: unknown }).url;
     if (typeof url !== 'string' || !url.trim()) {

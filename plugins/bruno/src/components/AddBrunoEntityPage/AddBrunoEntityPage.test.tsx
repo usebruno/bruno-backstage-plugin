@@ -1,6 +1,5 @@
 import { ReactNode } from 'react';
 import { act, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
 import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
 import AddBrunoEntityPage from './AddBrunoEntityPage';
 
@@ -72,17 +71,13 @@ const manifest: CollectionManifest = {
   manifestPath: 'bruno.json',
   rootPrefix: '',
   name: 'orders',
+  title: 'Orders',
 };
 
 const lastProps = (mock: jest.Mock) =>
   mock.mock.calls[mock.mock.calls.length - 1][0];
 
-const renderPage = (path = '/bruno/add') =>
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <AddBrunoEntityPage />
-    </MemoryRouter>,
-  );
+const renderPage = () => render(<AddBrunoEntityPage />);
 
 const completeUrlStep = () =>
   act(() => {
@@ -119,20 +114,8 @@ describe('AddBrunoEntityPage', () => {
     expect(screen.getByText(URL)).toBeInTheDocument();
     expect(lastProps(mockMetaFields).collectionDetails).toMatchObject({
       name: 'orders',
-      title: 'orders',
+      title: 'Orders',
     });
-  });
-
-  it('passes the partOf query parameter to the details step', () => {
-    renderPage('/bruno/add?partOf=api:default/orders');
-    completeUrlStep();
-    expect(lastProps(mockMetaFields).initialPartOf).toBe('api:default/orders');
-  });
-
-  it('passes no partOf without the query parameter', () => {
-    renderPage();
-    completeUrlStep();
-    expect(lastProps(mockMetaFields).initialPartOf).toBeUndefined();
   });
 
   it('goes back to the url step keeping the url', () => {
@@ -147,7 +130,7 @@ describe('AddBrunoEntityPage', () => {
     renderPage();
     completeUrlStep();
     act(() => lastProps(mockMetaFields).onNext());
-    expect(screen.getByText('orders (orders)')).toBeInTheDocument();
+    expect(screen.getByText('Orders (orders)')).toBeInTheDocument();
   });
 
   const completeDetailsStep = () =>
@@ -162,6 +145,7 @@ describe('AddBrunoEntityPage', () => {
     expect(lastProps(mockFlowPicker).ingestionFlow).toBe(
       'PULL_REQUEST_CREATION',
     );
+    expect(screen.getAllByText('Create Pull Request')).toHaveLength(1);
   });
 
   it('carries the picked flow to the entity creation step', () => {

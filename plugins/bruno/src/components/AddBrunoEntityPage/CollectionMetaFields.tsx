@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Box,
   Button,
@@ -7,10 +7,8 @@ import {
   Typography,
 } from '@material-ui/core';
 import { Entity, stringifyEntityRef } from '@backstage/catalog-model';
-import { useApi } from '@backstage/frontend-plugin-api';
 import {
   CatalogAutocomplete,
-  catalogApiRef,
   entityPresentationSnapshot,
 } from '@backstage/plugin-catalog-react';
 import useCatalogOptions from '../../hooks/useCatalogOptions';
@@ -35,7 +33,6 @@ const useStyles = makeStyles(theme => ({
 
 interface CollectionMetaFieldsProps {
   collectionDetails: CollectionDetailsState;
-  initialPartOf?: string;
   onBack: () => void;
   onNext: () => void;
 }
@@ -69,14 +66,12 @@ const keepServerResults = (entities: Entity[]) => entities;
 
 const CollectionMetaFields: React.FC<CollectionMetaFieldsProps> = ({
   collectionDetails,
-  initialPartOf,
   onBack,
   onNext,
 }) => {
   const { name, title, setName, setTitle, owner, setOwner, setPartOf, partOf } =
     collectionDetails;
   const classes = useStyles();
-  const catalogApi = useApi(catalogApiRef);
   const [apiSearchTerm, setApiSearchTerm] = useState('');
   const [ownerSearchTerm, setOwnerSearchTerm] = useState('');
   const apis = useCatalogOptions(API_KINDS, apiSearchTerm);
@@ -85,24 +80,6 @@ const CollectionMetaFields: React.FC<CollectionMetaFieldsProps> = ({
   const titleError = validateEntityTitle(title);
   const ownerError = owner ? undefined : 'An owner is required.';
   const canContinue = !nameError && !titleError && !ownerError;
-
-  useEffect(() => {
-    if (!initialPartOf || partOf.length > 0) {
-      return undefined;
-    }
-    let cancelled = false;
-    catalogApi
-      .getEntityByRef(initialPartOf)
-      .then(entity => {
-        if (!cancelled && entity?.kind.toLocaleLowerCase('en-US') === 'api') {
-          setPartOf([entity]);
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [catalogApi, initialPartOf, partOf.length, setPartOf]);
 
   const apiOptions = useMemo(
     () => excludeSelected(apis.entities, partOf),

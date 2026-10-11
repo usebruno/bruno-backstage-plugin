@@ -73,7 +73,7 @@ const EntitySummary: React.FC<{ entity: AddCollectionResponse }> = ({
       </Box>
       <Box className={classes.section}>
         <Typography variant="body2" color="textSecondary">
-          It appears in the catalog within ${entity.refreshSeconds} seconds.
+          {`It appears in the catalog within ${entity.refreshSeconds} seconds.`}
         </Typography>
       </Box>
     </>
