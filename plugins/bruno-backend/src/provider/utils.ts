@@ -1,5 +1,9 @@
+import {
+  BRUNO_COLLECTION_TYPE,
+  BrunoOrigin,
+  ORIGIN_ANNOTATION,
+} from '@usebruno/backstage-plugin-bruno-common';
 import { BRUNO_API_VERSION } from '../processor/BrunoEntitySchema';
-import { BrunoOrigin, ORIGIN_ANNOTATION } from '../processor/utils';
 import { BrunoEntity } from '../types';
 import { SourceOrigin } from './types';
 
@@ -57,7 +61,7 @@ export function buildEntity(input: {
       },
     },
     spec: {
-      type: 'bruno-collection',
+      type: BRUNO_COLLECTION_TYPE,
       url,
       ...(owner && { owner }),
       ...(partOf.length > 0 && { partOf }),

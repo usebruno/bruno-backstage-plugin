@@ -3,7 +3,7 @@ kind: Bruno
 metadata:
   name: github-rest-api-collection
 spec:
-  type: bruno-collection
+  type: collection
   owner: guests
   url: https://github.com/bruno-collections/github-rest-api-collection
   partOf:
@@ -14,7 +14,7 @@ kind: Bruno
 metadata:
   name: scim-provisioning-collection
 spec:
-  type: bruno-collection
+  type: collection
   owner: guests
   url: https://github.com/bruno-collections/bruno-scim-api-collection/tree/main/scim-collection
   partOf:
@@ -25,7 +25,7 @@ kind: Bruno
 metadata:
   name: orders-collection
 spec:
-  type: bruno-collection
+  type: collection
   owner: guests
   url: https://github.com/bruno-collections/openapi-sync-ws/tree/main/collections/Orders%20API
 ---
@@ -34,7 +34,7 @@ kind: Bruno
 metadata:
   name: bruno-e2e-demo-collection
 spec:
-  type: bruno-collection
+  type: collection
   owner: guests
   url: https://github.com/bruno-collections/bruno-demo-day-ws/tree/main/collections/Bruno%20E2E%20Demo
 ---
@@ -43,6 +43,6 @@ kind: Bruno
 metadata:
   name: api-testing-practices-collection
 spec:
-  type: bruno-collection
+  type: collection
   owner: guests
   url: https://github.com/bruno-collections/Webinar-Best-Practices-Feb-2026-BRU

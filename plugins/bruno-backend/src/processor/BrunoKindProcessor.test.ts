@@ -11,7 +11,7 @@ import {
   DEFINITION_OMITTED_ANNOTATION,
   ORIGIN_ANNOTATION,
   RUNTIME_PART_OF_ANNOTATION,
-} from './utils';
+} from '@usebruno/backstage-plugin-bruno-common';
 import { BrunoManifestProbe, CollectionSnapshot } from '../manifest/types';
 
 const URL = 'https://github.com/acme/apis/tree/main/collections/payments';
@@ -51,7 +51,7 @@ function collection(
     apiVersion: BRUNO_API_VERSION,
     kind: 'Bruno',
     metadata: { name: 'payments', ...overrides.metadata },
-    spec: { type: 'bruno-collection', url: URL, ...overrides.spec },
+    spec: { type: 'collection', url: URL, ...overrides.spec },
   };
 }
 

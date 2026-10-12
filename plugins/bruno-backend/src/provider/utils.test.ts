@@ -62,7 +62,7 @@ describe('buildEntity', () => {
         },
       },
       spec: {
-        type: 'bruno-collection',
+        type: 'collection',
         url: 'https://github.com/o/r/tree/main/pets',
         owner: 'group:team',
         partOf: ['api:pets'],
@@ -79,7 +79,7 @@ describe('buildEntity', () => {
     });
     expect(entity.metadata).not.toHaveProperty('title');
     expect(entity.spec).toEqual({
-      type: 'bruno-collection',
+      type: 'collection',
       url: 'https://x/pets',
     });
   });

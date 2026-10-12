@@ -35,7 +35,7 @@ const bruno = (spec: object, annotations: Record<string, string> = {}) => ({
   apiVersion: 'usebruno.com/v1alpha1',
   kind: 'Bruno',
   metadata: { name: 'payments', namespace: 'team-a', annotations },
-  spec: { type: 'bruno-collection', ...spec },
+  spec: { type: 'collection', ...spec },
 });
 
 describe('CollectionDocs', () => {
