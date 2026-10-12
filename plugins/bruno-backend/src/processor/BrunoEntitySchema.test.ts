@@ -16,7 +16,7 @@ describe('brunoEntityV1alpha1Schema', () => {
       apiVersion: BRUNO_API_VERSION,
       kind: 'Bruno',
       metadata: { name: 'x' },
-      spec: { type: 'bruno-collection' },
+      spec: { type: 'collection' },
     };
     expect(brunoEntityValidator(entity)).toEqual(entity);
   });
@@ -27,7 +27,7 @@ describe('brunoEntityV1alpha1Schema', () => {
         apiVersion: BRUNO_API_VERSION,
         kind: 'Bruno',
         metadata: { name: 'x' },
-        spec: { type: 'bruno-collection', requestCount: -1 },
+        spec: { type: 'collection', requestCount: -1 },
       }),
     ).toThrow();
   });

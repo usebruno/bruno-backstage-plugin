@@ -1,4 +1,5 @@
 import { entityKindSchemaValidator } from '@backstage/catalog-model';
+import { BRUNO_COLLECTION_TYPE } from '@usebruno/backstage-plugin-bruno-common';
 import type { BrunoEntity } from '../types';
 
 export const BRUNO_API_VERSION = 'usebruno.com/v1alpha1';
@@ -17,7 +18,7 @@ export const brunoEntityV1alpha1Schema = {
         description: 'My sample Bruno Collection Entity',
       },
       spec: {
-        type: 'bruno-collection',
+        type: BRUNO_COLLECTION_TYPE,
         owner: 'guests',
         url: 'https://github.com/bruno-collections/github-rest-api-collection',
         partOf: ['api:default/github-rest-api'],
@@ -40,7 +41,7 @@ export const brunoEntityV1alpha1Schema = {
             type: {
               type: 'string',
               description: 'The type of Bruno entity.',
-              examples: ['bruno-collection'],
+              examples: [BRUNO_COLLECTION_TYPE],
               minLength: 1,
             },
             owner: {

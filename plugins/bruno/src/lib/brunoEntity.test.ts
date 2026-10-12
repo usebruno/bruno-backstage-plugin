@@ -5,7 +5,7 @@ const bruno = (metadata: object = {}, spec: object = {}): Entity => ({
   apiVersion: 'usebruno.com/v1alpha1',
   kind: 'Bruno',
   metadata: { name: 'collection', ...metadata },
-  spec: { type: 'bruno-collection', ...spec },
+  spec: { type: 'collection', ...spec },
 });
 
 describe('sourceUrl', () => {
