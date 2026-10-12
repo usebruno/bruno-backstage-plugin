@@ -67,7 +67,6 @@ async function setup(
       rootPrefix: '',
     }),
     readCollection: jest.fn(),
-    evict: jest.fn(),
   };
   const uiCollectionStore = {
     insert: jest.fn().mockResolvedValue(undefined),

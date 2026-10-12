@@ -33,6 +33,7 @@ export const brunoPlugin = createBackendPlugin({
         database: coreServices.database,
         catalog: catalogServiceRef,
         reader: coreServices.urlReader,
+        cache: coreServices.cache,
       },
       async init({
         httpAuth,
@@ -45,10 +46,11 @@ export const brunoPlugin = createBackendPlugin({
         database,
         catalog,
         reader,
+        cache,
       }) {
         permissionsRegistry.addPermissions(brunoPermissions);
 
-        const probe = createManifestProbe(config, reader, logger);
+        const probe = createManifestProbe(config, reader, logger, cache);
 
         const uiCollectionStore = await createUiCollectionStore(
           database,

@@ -125,7 +125,6 @@ beforeEach(() => {
   probe = {
     probe: jest.fn(),
     readCollection: jest.fn(async () => read(snapshot)),
-    evict: jest.fn(),
     normalize: jest.fn((url: string) => url.replace(/\/+$/, '')),
   } as unknown as jest.Mocked<BrunoManifestProbe>;
   logger = mockServices.logger.mock();

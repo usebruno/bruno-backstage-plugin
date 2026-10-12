@@ -1,8 +1,12 @@
-import { LoggerService, UrlReaderService } from '@backstage/backend-plugin-api';
+import {
+  CacheService,
+  LoggerService,
+  UrlReaderService,
+} from '@backstage/backend-plugin-api';
+import { JsonObject } from '@backstage/types';
 import { Config } from '@backstage/config';
 import { NotFoundError } from '@backstage/errors';
 import { getCacheConfig } from '../service/brunoConfig';
-import LRUCache from '../utils/lruCache';
 import { errorMessage } from '../utils/errors';
 import { TreeIdentity } from '../types';
 import { createScmProviderRegistry } from '../scm';
@@ -10,10 +14,10 @@ import { ScmIntegrations } from '@backstage/integration';
 import { ScmProvider, TreeIdentityCheck } from '../scm/types';
 import type {
   BrunoManifestProbe,
-  CacheEntry,
   CachedCollection,
   CollectionManifest,
-  DefaultBranchEntry,
+  ManifestCacheEntry,
+  StoredManifestEntry,
 } from './types';
 import { readTreeWithEtag } from '../scm/readTree';
 import { detectManifest, isNotFound, isNotModified } from './utils';
@@ -21,33 +25,25 @@ import { buildDefinition } from './definitionBuilder';
 import { BRUNO_JSON, OPEN_COLLECTION_YML } from '../scm/treeFilter';
 
 const ROOT_MANIFEST_FILES = [OPEN_COLLECTION_YML, BRUNO_JSON];
+const STORAGE_TTL_MS = 24 * 60 * 60 * 1000;
+
+function valueOf(entry: StoredManifestEntry): CollectionManifest | null {
+  return entry.kind === 'found' ? entry.value : null;
+}
 
 export function createManifestProbe(
   config: Config,
   reader: UrlReaderService,
   logger: LoggerService,
+  cache?: CacheService,
 ): BrunoManifestProbe {
-  const { ttlMs, failureTtlMs, maxSize } = getCacheConfig(config, logger);
-  const lruCache = new LRUCache<CacheEntry>(maxSize);
-  const defaultBranches = new LRUCache<DefaultBranchEntry>(maxSize);
+  const { ttlMs, failureTtlMs } = getCacheConfig(config, logger);
   const inFlight = new Map<string, Promise<CollectionManifest | null>>();
   const integrations = ScmIntegrations.fromConfig(config);
   const providers = createScmProviderRegistry(integrations);
 
   function normalize(url: string) {
     return providers.byUrl(url).normalizeUrl(url);
-  }
-
-  function isFresh(entry: CacheEntry, now: number): boolean {
-    const ttl = entry.kind === 'error' ? failureTtlMs : ttlMs;
-    return now - entry.fetchedAt < ttl;
-  }
-
-  function unwrap(entry: CacheEntry): CollectionManifest | null {
-    if (entry.kind === 'error') {
-      throw new Error(entry.message);
-    }
-    return entry.kind === 'found' ? entry.value : null;
   }
 
   async function checkIdentity(
@@ -73,13 +69,13 @@ export function createManifestProbe(
     provider: ScmProvider,
     normalized: string,
   ): Promise<string> {
-    const repoRoot = provider.repoRootFromUrl(normalized);
-    const hit = defaultBranches.lruRead(repoRoot);
-    if (hit && Date.now() - hit.fetchedAt < ttlMs) {
-      return hit.branch;
+    const key = `branch:${provider.repoRootFromUrl(normalized)}`;
+    const hit = await cache?.get<string>(key);
+    if (hit) {
+      return hit;
     }
     const branch = await provider.resolveDefaultBranch(normalized);
-    defaultBranches.lruSet(repoRoot, { branch, fetchedAt: Date.now() });
+    await cache?.set(key, branch, { ttl: ttlMs });
     return branch;
   }
 
@@ -115,81 +111,79 @@ export function createManifestProbe(
     return null;
   }
 
+  async function store(key: string, entry: StoredManifestEntry) {
+    await cache?.set(key, entry as unknown as JsonObject, {
+      ttl: STORAGE_TTL_MS,
+    });
+  }
+
   async function run(
     provider: ScmProvider,
     normalized: string,
   ): Promise<CollectionManifest | null> {
-    const cached = lruCache.lruRead(normalized);
-
-    if (cached && isFresh(cached, Date.now())) {
-      return unwrap(cached);
+    if (!cache) {
+      return readRootManifest(provider, normalized);
     }
 
-    const reusable = cached && cached.kind !== 'error' ? cached : null;
+    const key = `manifest:${normalized}`;
+    const cached = (await cache.get<JsonObject>(key)) as
+      | ManifestCacheEntry
+      | undefined;
+    if (cached?.kind === 'error') {
+      throw new Error(cached.message);
+    }
+    if (cached && Date.now() - cached.fetchedAt < ttlMs) {
+      return valueOf(cached);
+    }
 
-    let nextIdentity: TreeIdentity | null = reusable ? reusable.identity : null;
+    const check = await checkIdentity(
+      provider,
+      normalized,
+      cached?.identity ?? null,
+    );
+    const checkedIdentity =
+      check && check.status !== 'unknown' ? check.identity ?? null : null;
+    const identity = checkedIdentity ?? cached?.identity ?? null;
 
-    let entry: CacheEntry;
-
-    try {
-      const check = await checkIdentity(
-        provider,
-        normalized,
-        reusable ? reusable.identity : null,
+    if (cached && check?.status === 'unchanged') {
+      logger.debug(
+        `Bruno collection tree unchanged (conditional request): ${normalized}`,
       );
-      const checkedIdentity =
-        check && check.status !== 'unknown' ? check.identity ?? null : null;
+      await store(key, { ...cached, identity, fetchedAt: Date.now() });
+      return valueOf(cached);
+    }
 
-      if (reusable && check?.status === 'unchanged') {
-        logger.debug(
-          `Bruno collection tree unchanged (conditional request): ${normalized}`,
-        );
-        const revalidated: CacheEntry = {
-          ...reusable,
-          identity: checkedIdentity ?? reusable.identity,
-          fetchedAt: Date.now(),
-        };
-
-        lruCache.lruSet(normalized, revalidated);
-        return unwrap(revalidated);
-      }
-      nextIdentity = checkedIdentity ?? nextIdentity;
-
-      const manifest = await readRootManifest(provider, normalized);
-      entry = manifest
-        ? {
-            kind: 'found',
-            value: manifest,
-            identity: nextIdentity,
-            fetchedAt: Date.now(),
-          }
-        : {
-            kind: 'absent',
-            identity: nextIdentity,
-            fetchedAt: Date.now(),
-          };
+    let manifest: CollectionManifest | null;
+    try {
+      manifest = await readRootManifest(provider, normalized);
     } catch (err) {
-      if (reusable && !isNotFound(err)) {
+      if (cached && !isNotFound(err)) {
         logger.warn(
           `Serving stale Bruno collection for ${normalized}: ${errorMessage(
             err,
           )}`,
         );
-        lruCache.lruSet(normalized, {
-          ...reusable,
+        await store(key, {
+          ...cached,
           fetchedAt: Date.now() - ttlMs + failureTtlMs,
         });
-        return unwrap(reusable);
+        return valueOf(cached);
       }
-      lruCache.lruSet(normalized, {
-        kind: 'error',
-        message: errorMessage(err),
-        fetchedAt: Date.now(),
-      });
+      await cache.set(
+        key,
+        { kind: 'error', message: errorMessage(err) },
+        { ttl: failureTtlMs },
+      );
       throw err;
     }
-    lruCache.lruSet(normalized, entry);
-    return unwrap(entry);
+
+    await store(
+      key,
+      manifest
+        ? { kind: 'found', value: manifest, identity, fetchedAt: Date.now() }
+        : { kind: 'absent', identity, fetchedAt: Date.now() },
+    );
+    return manifest;
   }
 
   function probe(url: string): Promise<CollectionManifest | null> {
@@ -262,14 +256,9 @@ export function createManifestProbe(
     };
   }
 
-  function evict(url: string) {
-    lruCache.lruDelete(normalize(url));
-  }
-
   return {
     probe,
     readCollection,
     normalize,
-    evict,
   };
 }
