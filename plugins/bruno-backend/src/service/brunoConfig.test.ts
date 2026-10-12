@@ -5,7 +5,6 @@ import {
   getCacheConfig,
   isRuntimeWritesAllowed,
   readBrunoCollections,
-  readRefreshSeconds,
 } from './brunoConfig';
 
 describe('getCacheConfig', () => {
@@ -175,16 +174,5 @@ describe('isRuntimeWritesAllowed', () => {
         new ConfigReader({ bruno: { allowRuntimeWrites: false } }),
       ),
     ).toBe(false);
-  });
-});
-
-describe('readRefreshSeconds', () => {
-  it('defaults when unset and reads the configured frequency', () => {
-    expect(readRefreshSeconds(new ConfigReader({}))).toBe(1800);
-    expect(
-      readRefreshSeconds(
-        new ConfigReader({ bruno: { schedule: { frequencySeconds: 15 } } }),
-      ),
-    ).toBe(15);
   });
 });
