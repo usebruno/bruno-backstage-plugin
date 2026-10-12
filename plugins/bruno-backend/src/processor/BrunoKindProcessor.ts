@@ -1,8 +1,10 @@
 import {
   CatalogProcessor,
+  CatalogProcessorCache,
   CatalogProcessorEmit,
   processingResult,
 } from '@backstage/plugin-catalog-node';
+import { JsonObject } from '@backstage/types';
 import { LocationSpec } from '@backstage/plugin-catalog-common';
 import { ScmIntegrations } from '@backstage/integration';
 import { LoggerService } from '@backstage/backend-plugin-api';
@@ -21,17 +23,24 @@ import {
 import { BRUNO_API_VERSION, brunoEntityValidator } from './BrunoEntitySchema';
 import {
   BrunoOrigin,
+  DEFINITION_OMITTED_ANNOTATION,
+  ORIGIN_ANNOTATION,
+  RUNTIME_PART_OF_ANNOTATION,
+} from '@usebruno/backstage-plugin-bruno-common';
+import {
   deriveOrigin,
   keep,
   readRuntimePartOf,
   sameAnnotations,
 } from './utils';
 import { RuntimeLinkReader } from './types';
-import { BrunoManifestProbe, CollectionSnapshot } from '../manifest/types';
+import { BrunoManifestProbe, CachedCollection } from '../manifest/types';
+import { isNotFound } from '../manifest/utils';
 import { BrunoEntity } from '../types';
 import { errorMessage } from '../utils/errors';
 
 const SOURCE_LOCATION_ANNOTATION = 'backstage.io/source-location';
+const CACHE_KEY = 'v1';
 
 export interface BrunoKindProcessorOptions {
   logger: LoggerService;
@@ -57,6 +66,9 @@ export class BrunoKindProcessor implements CatalogProcessor {
   async preProcessEntity(
     entity: Entity,
     location: LocationSpec,
+    _emit: CatalogProcessorEmit,
+    _originLocation: LocationSpec,
+    cache: CatalogProcessorCache,
   ): Promise<Entity> {
     if (entity.kind !== 'Bruno' || entity.apiVersion !== BRUNO_API_VERSION) {
       return entity;
@@ -69,17 +81,31 @@ export class BrunoKindProcessor implements CatalogProcessor {
 
     const origin = deriveOrigin(entity, location);
     const runtimeRefs = await this.runtimeRefsFor(stringifyEntityRef(entity));
-    let manifest: CollectionSnapshot | null;
+    const cached = (await cache.get<JsonObject>(CACHE_KEY)) as
+      | CachedCollection
+      | undefined;
+    let collection: CachedCollection;
     try {
-      manifest = await this.options.probe.probe(url, true);
+      collection = await this.options.probe.readCollection(url, cached);
     } catch (e) {
-      this.options.logger.error(
+      if (!cached || isNotFound(e)) {
+        this.options.logger.error(
+          `Bruno collection ${stringifyEntityRef(
+            entity,
+          )}: could not read ${url}: ${errorMessage(e)}`,
+        );
+        return this.withDerivedAnnotations(entity, url, origin, runtimeRefs);
+      }
+      this.options.logger.warn(
         `Bruno collection ${stringifyEntityRef(
           entity,
-        )}: could not read ${url}: ${errorMessage(e)}`,
+        )}: could not read ${url}, keeping the last read: ${errorMessage(e)}`,
       );
-      return this.withDerivedAnnotations(entity, url, origin, runtimeRefs);
+      collection = cached;
     }
+    await cache.set(CACHE_KEY, collection as unknown as JsonObject);
+
+    const manifest = collection.snapshot;
     if (!manifest) {
       this.options.logger.error(
         `Bruno collection ${stringifyEntityRef(entity)}: no bruno.json or ` +

@@ -368,7 +368,7 @@ describe('manifest probe', () => {
     );
   });
 
-  it('deduplicates concurrent probes of the same url and depth', async () => {
+  it('deduplicates concurrent probes of the same url', async () => {
     files = { 'bruno.json': BRUNO_JSON };
     const probe = createProbe();
 
@@ -399,21 +399,31 @@ describe('manifest probe', () => {
     expect(probe.normalize(`${REPO}/`)).toBe(REPO);
   });
 
-  describe('with buildBrunoDefinition', () => {
-    it('reads the whole tree and detects the root manifest', async () => {
-      mockReadTree.mockResolvedValue({
-        files: new Map([
-          ['nested/bruno.json', BRUNO_JSON],
-          ['opencollection.yml', OC_YML],
-        ]),
-        etag: 'sha1',
+  describe('readCollection', () => {
+    const TREE = {
+      files: new Map([
+        ['nested/bruno.json', BRUNO_JSON],
+        ['opencollection.yml', OC_YML],
+      ]),
+      etag: 'sha1',
+    };
+
+    it('reads the whole tree and returns the validators with the snapshot', async () => {
+      checkIdentity.mockResolvedValue({
+        status: 'changed',
+        identity: identity('a'),
       });
+      mockReadTree.mockResolvedValue(TREE);
       const probe = createProbe();
 
-      await expect(probe.probe(REPO, true)).resolves.toMatchObject({
-        format: 'opencollection',
-        rootPrefix: '',
+      const result = await probe.readCollection(`${REPO}/`);
+      expect(result).toMatchObject({
+        url: REPO,
+        identity: identity('a'),
+        treeEtag: 'sha1',
+        snapshot: { format: 'opencollection', rootPrefix: '' },
       });
+      expect(checkIdentity).toHaveBeenCalledWith(REPO, null);
       expect(mockReadTree).toHaveBeenCalledWith(
         reader,
         REPO,
@@ -423,67 +433,87 @@ describe('manifest probe', () => {
       expect(reader.readUrl).not.toHaveBeenCalled();
     });
 
-    it('ignores manifests that are only in subfolders', async () => {
+    it('returns a null snapshot when manifests are only in subfolders', async () => {
       mockReadTree.mockResolvedValue({
         files: new Map([['nested/bruno.json', BRUNO_JSON]]),
         etag: 'sha1',
       });
       const probe = createProbe();
 
-      await expect(probe.probe(REPO, true)).resolves.toBeNull();
+      await expect(probe.readCollection(REPO)).resolves.toMatchObject({
+        snapshot: null,
+      });
     });
 
-    it('revalidates with the stored etag', async () => {
-      mockReadTree.mockResolvedValueOnce({ files: new Map(), etag: 'sha1' });
+    it('reuses the previous read when the identity is unchanged', async () => {
+      mockReadTree.mockResolvedValue(TREE);
       const probe = createProbe();
-      await probe.probe(REPO, true);
+      checkIdentity.mockResolvedValueOnce({
+        status: 'changed',
+        identity: identity('a'),
+      });
+      const previous = await probe.readCollection(REPO);
 
-      now += TTL;
+      const refreshed = { httpEtag: '"new"', commit: 'a' };
+      checkIdentity.mockResolvedValueOnce({
+        status: 'unchanged',
+        identity: refreshed,
+      });
+      await expect(probe.readCollection(REPO, previous)).resolves.toEqual({
+        ...previous,
+        identity: refreshed,
+      });
+      expect(checkIdentity).toHaveBeenLastCalledWith(REPO, identity('a'));
+      expect(mockReadTree).toHaveBeenCalledTimes(1);
+    });
+
+    it('revalidates with the stored tree etag', async () => {
+      mockReadTree.mockResolvedValueOnce(TREE);
+      const probe = createProbe();
+      const previous = await probe.readCollection(REPO);
+
       mockReadTree.mockRejectedValueOnce(new NotModifiedError());
-      await expect(probe.probe(REPO, true)).resolves.toBeNull();
+      await expect(probe.readCollection(REPO, previous)).resolves.toEqual(
+        previous,
+      );
       expect(mockReadTree).toHaveBeenLastCalledWith(
         reader,
         REPO,
         expect.anything(),
         'sha1',
       );
-
-      now += TTL - 1;
-      await probe.probe(REPO, true);
-      expect(mockReadTree).toHaveBeenCalledTimes(2);
     });
 
-    it('caches NotModified errors when there is nothing to reuse', async () => {
-      mockReadTree.mockRejectedValue(new NotModifiedError('odd'));
+    it('re-reads the tree when the identity changed', async () => {
+      mockReadTree.mockResolvedValueOnce(TREE);
       const probe = createProbe();
+      const previous = await probe.readCollection(REPO);
 
-      await expect(probe.probe(REPO, true)).rejects.toThrow(NotModifiedError);
-      await expect(probe.probe(REPO, true)).rejects.toThrow('odd');
-    });
-
-    it('answers manifest probes from a definition entry', async () => {
-      mockReadTree.mockResolvedValue({
-        files: new Map([['bruno.json', BRUNO_JSON]]),
-        etag: 'sha1',
+      checkIdentity.mockResolvedValueOnce({
+        status: 'changed',
+        identity: identity('b'),
       });
-      const probe = createProbe();
-
-      const full = await probe.probe(REPO, true);
-      await expect(probe.probe(REPO)).resolves.toBe(full);
-      expect(reader.readUrl).not.toHaveBeenCalled();
+      mockReadTree.mockResolvedValueOnce({
+        files: new Map([['bruno.json', BRUNO_JSON]]),
+        etag: 'sha2',
+      });
+      await expect(probe.readCollection(REPO, previous)).resolves.toMatchObject(
+        {
+          identity: identity('b'),
+          treeEtag: 'sha2',
+          snapshot: { format: 'bru' },
+        },
+      );
     });
 
-    it('does not answer definition probes from a manifest entry', async () => {
-      files = { 'bruno.json': BRUNO_JSON };
-      mockReadTree.mockResolvedValue({
-        files: new Map([['bruno.json', BRUNO_JSON]]),
-        etag: 'sha1',
-      });
+    it('ignores a previous read of another url', async () => {
+      mockReadTree.mockResolvedValue(TREE);
       const probe = createProbe();
+      const previous = await probe.readCollection(`${REPO}/other`);
 
-      await probe.probe(REPO);
-      await probe.probe(REPO, true);
-      expect(mockReadTree).toHaveBeenCalledWith(
+      await probe.readCollection(REPO, previous);
+      expect(checkIdentity).toHaveBeenLastCalledWith(REPO, null);
+      expect(mockReadTree).toHaveBeenLastCalledWith(
         reader,
         REPO,
         expect.anything(),
@@ -491,13 +521,32 @@ describe('manifest probe', () => {
       );
     });
 
-    it('serves a cached error to both depths', async () => {
-      reader.readUrl.mockRejectedValue(new Error('rate limited'));
+    it('rethrows NotModified when there is nothing to reuse', async () => {
+      mockReadTree.mockRejectedValue(new NotModifiedError('odd'));
       const probe = createProbe();
 
-      await expect(probe.probe(REPO)).rejects.toThrow('rate limited');
-      await expect(probe.probe(REPO, true)).rejects.toThrow('rate limited');
-      expect(mockReadTree).not.toHaveBeenCalled();
+      await expect(probe.readCollection(REPO)).rejects.toThrow('odd');
+    });
+
+    it('rethrows read errors', async () => {
+      mockReadTree.mockResolvedValueOnce(TREE);
+      const probe = createProbe();
+      const previous = await probe.readCollection(REPO);
+
+      mockReadTree.mockRejectedValueOnce(new Error('github down'));
+      await expect(probe.readCollection(REPO, previous)).rejects.toThrow(
+        'github down',
+      );
+    });
+
+    it('does not touch the manifest cache', async () => {
+      files = { 'bruno.json': BRUNO_JSON };
+      mockReadTree.mockResolvedValue(TREE);
+      const probe = createProbe();
+
+      await probe.readCollection(REPO);
+      await probe.probe(REPO);
+      expect(reader.readUrl).toHaveBeenCalled();
     });
   });
 });

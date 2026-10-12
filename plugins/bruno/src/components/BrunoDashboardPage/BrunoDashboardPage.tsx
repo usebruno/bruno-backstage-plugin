@@ -49,7 +49,7 @@ const BrunoDashboardPage: React.FC = () => {
   return (
     <>
       <Header
-        title="My Company Bruno Collection Explorer"
+        title="My Bruno Collection Explorer"
         customActions={
           <CreateButton
             title="Add Bruno Collection"

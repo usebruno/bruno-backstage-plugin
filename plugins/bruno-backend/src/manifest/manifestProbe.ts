@@ -11,11 +11,9 @@ import { ScmProvider, TreeIdentityCheck } from '../scm/types';
 import type {
   BrunoManifestProbe,
   CacheEntry,
+  CachedCollection,
   CollectionManifest,
-  CollectionSnapshot,
   DefaultBranchEntry,
-  ProbeDepth,
-  ProbeResult,
 } from './types';
 import { readTreeWithEtag } from '../scm/readTree';
 import { detectManifest, isNotFound, isNotModified } from './utils';
@@ -32,7 +30,7 @@ export function createManifestProbe(
   const { ttlMs, failureTtlMs, maxSize } = getCacheConfig(config, logger);
   const lruCache = new LRUCache<CacheEntry>(maxSize);
   const defaultBranches = new LRUCache<DefaultBranchEntry>(maxSize);
-  const inFlight = new Map<string, Promise<ProbeResult | null>>();
+  const inFlight = new Map<string, Promise<CollectionManifest | null>>();
   const integrations = ScmIntegrations.fromConfig(config);
   const providers = createScmProviderRegistry(integrations);
 
@@ -45,15 +43,7 @@ export function createManifestProbe(
     return now - entry.fetchedAt < ttl;
   }
 
-  function satisfies(entry: CacheEntry, depth: ProbeDepth): boolean {
-    return (
-      entry.kind === 'error' ||
-      depth === 'manifest' ||
-      entry.depth === 'definition'
-    );
-  }
-
-  function unwrap(entry: CacheEntry): ProbeResult | null {
+  function unwrap(entry: CacheEntry): CollectionManifest | null {
     if (entry.kind === 'error') {
       throw new Error(entry.message);
     }
@@ -128,10 +118,8 @@ export function createManifestProbe(
   async function run(
     provider: ScmProvider,
     normalized: string,
-    depth: ProbeDepth,
-  ): Promise<ProbeResult | null> {
-    const hit = lruCache.lruRead(normalized);
-    const cached = hit && satisfies(hit, depth) ? hit : undefined;
+  ): Promise<CollectionManifest | null> {
+    const cached = lruCache.lruRead(normalized);
 
     if (cached && isFresh(cached, Date.now())) {
       return unwrap(cached);
@@ -167,64 +155,20 @@ export function createManifestProbe(
       }
       nextIdentity = checkedIdentity ?? nextIdentity;
 
-      if (depth === 'manifest') {
-        const manifest = await readRootManifest(provider, normalized);
-        entry = manifest
-          ? {
-              kind: 'found',
-              depth,
-              value: manifest,
-              etag: null,
-              identity: nextIdentity,
-              fetchedAt: Date.now(),
-            }
-          : {
-              kind: 'absent',
-              depth,
-              etag: null,
-              identity: nextIdentity,
-              fetchedAt: Date.now(),
-            };
-      } else {
-        const read = await readTreeWithEtag(
-          reader,
-          normalized,
-          logger,
-          reusable?.etag,
-        );
-        const manifest = detectManifest(read.files, normalized, logger);
-
-        entry = manifest
-          ? {
-              kind: 'found',
-              depth,
-              value: {
-                ...manifest,
-                ...buildDefinition(read.files, manifest, normalized, logger),
-              },
-              etag: read.etag,
-              identity: nextIdentity,
-              fetchedAt: Date.now(),
-            }
-          : {
-              kind: 'absent',
-              depth,
-              etag: read.etag,
-              identity: nextIdentity,
-              fetchedAt: Date.now(),
-            };
-      }
+      const manifest = await readRootManifest(provider, normalized);
+      entry = manifest
+        ? {
+            kind: 'found',
+            value: manifest,
+            identity: nextIdentity,
+            fetchedAt: Date.now(),
+          }
+        : {
+            kind: 'absent',
+            identity: nextIdentity,
+            fetchedAt: Date.now(),
+          };
     } catch (err) {
-      if (isNotModified(err) && reusable) {
-        logger.debug(`Bruno collection tree unchanged (ETag): ${normalized}`);
-        const revalidated: CacheEntry = {
-          ...reusable,
-          identity: nextIdentity,
-          fetchedAt: Date.now(),
-        };
-        lruCache.lruSet(normalized, revalidated);
-        return unwrap(revalidated);
-      }
       if (reusable && !isNotFound(err)) {
         logger.warn(
           `Serving stale Bruno collection for ${normalized}: ${errorMessage(
@@ -248,37 +192,74 @@ export function createManifestProbe(
     return unwrap(entry);
   }
 
-  function probe(
-    url: string,
-    buildBrunoDefinition?: false,
-  ): Promise<CollectionManifest | null>;
-  function probe(
-    url: string,
-    buildBrunoDefinition: true,
-  ): Promise<CollectionSnapshot | null>;
-  function probe(
-    url: string,
-    buildBrunoDefinition?: boolean,
-  ): Promise<ProbeResult | null>;
-  async function probe(
-    url: string,
-    buildBrunoDefinition = false,
-  ): Promise<ProbeResult | null> {
+  function probe(url: string): Promise<CollectionManifest | null> {
     const provider = providers.byUrl(url);
     const normalized = provider.normalizeUrl(url);
-    const depth: ProbeDepth = buildBrunoDefinition ? 'definition' : 'manifest';
-    const key = `${depth}:${normalized}`;
 
-    const pending = inFlight.get(key);
+    const pending = inFlight.get(normalized);
     if (pending) {
       return pending;
     }
 
-    const promise = run(provider, normalized, depth).finally(() =>
-      inFlight.delete(key),
+    const promise = run(provider, normalized).finally(() =>
+      inFlight.delete(normalized),
     );
-    inFlight.set(key, promise);
+    inFlight.set(normalized, promise);
     return promise;
+  }
+
+  async function readCollection(
+    url: string,
+    previous?: CachedCollection,
+  ): Promise<CachedCollection> {
+    const provider = providers.byUrl(url);
+    const normalized = provider.normalizeUrl(url);
+    const reusable = previous?.url === normalized ? previous : undefined;
+
+    const check = await checkIdentity(
+      provider,
+      normalized,
+      reusable?.identity ?? null,
+    );
+    const checkedIdentity =
+      check && check.status !== 'unknown' ? check.identity ?? null : null;
+    const identity = checkedIdentity ?? reusable?.identity ?? null;
+
+    if (reusable && check?.status === 'unchanged') {
+      logger.debug(
+        `Bruno collection tree unchanged (conditional request): ${normalized}`,
+      );
+      return { ...reusable, identity };
+    }
+
+    let read: Awaited<ReturnType<typeof readTreeWithEtag>>;
+    try {
+      read = await readTreeWithEtag(
+        reader,
+        normalized,
+        logger,
+        reusable?.treeEtag,
+      );
+    } catch (err) {
+      if (reusable && isNotModified(err)) {
+        logger.debug(`Bruno collection tree unchanged (ETag): ${normalized}`);
+        return { ...reusable, identity };
+      }
+      throw err;
+    }
+
+    const manifest = detectManifest(read.files, normalized, logger);
+    return {
+      url: normalized,
+      identity,
+      treeEtag: read.etag || null,
+      snapshot: manifest
+        ? {
+            ...manifest,
+            ...buildDefinition(read.files, manifest, normalized, logger),
+          }
+        : null,
+    };
   }
 
   function evict(url: string) {
@@ -287,6 +268,7 @@ export function createManifestProbe(
 
   return {
     probe,
+    readCollection,
     normalize,
     evict,
   };
