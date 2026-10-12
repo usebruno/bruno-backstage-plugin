@@ -3,12 +3,15 @@ import { TreeIdentity } from '../types';
 
 export type { CollectionManifest };
 
-export interface CollectionSnapshot extends CollectionManifest {
+export interface BuiltDefinition {
   definition?: string;
-  definitionBytes: number;
-  definitionOmitted?: 'size' | 'error';
+  definitionOmitted?: 'error';
   requestCount?: number;
 }
+
+export interface CollectionSnapshot
+  extends CollectionManifest,
+    BuiltDefinition {}
 
 export type ProbeDepth = 'manifest' | 'definition';
 

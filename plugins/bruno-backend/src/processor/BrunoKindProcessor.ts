@@ -21,13 +21,9 @@ import {
 import { BRUNO_API_VERSION, brunoEntityValidator } from './BrunoEntitySchema';
 import {
   BrunoOrigin,
-  DEFINITION_BYTES_ANNOTATION,
-  DEFINITION_OMITTED_ANNOTATION,
   deriveOrigin,
   keep,
-  ORIGIN_ANNOTATION,
   readRuntimePartOf,
-  RUNTIME_PART_OF_ANNOTATION,
   sameAnnotations,
 } from './utils';
 import { RuntimeLinkReader } from './types';
@@ -117,12 +113,8 @@ export class BrunoKindProcessor implements CatalogProcessor {
 
     if (omitted) {
       nextAnnotations[DEFINITION_OMITTED_ANNOTATION] = omitted;
-      nextAnnotations[DEFINITION_BYTES_ANNOTATION] = String(
-        manifest.definitionBytes,
-      );
     } else {
       delete nextAnnotations[DEFINITION_OMITTED_ANNOTATION];
-      delete nextAnnotations[DEFINITION_BYTES_ANNOTATION];
     }
     if (runtimeRefs.length > 0) {
       nextAnnotations[RUNTIME_PART_OF_ANNOTATION] = runtimeRefs.join(',');

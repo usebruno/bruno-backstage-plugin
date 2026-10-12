@@ -19,6 +19,7 @@ import type {
 } from './types';
 import { readTreeWithEtag } from '../scm/readTree';
 import { detectManifest, isNotFound, isNotModified } from './utils';
+import { buildDefinition } from './definitionBuilder';
 import { BRUNO_JSON, OPEN_COLLECTION_YML } from '../scm/treeFilter';
 
 const ROOT_MANIFEST_FILES = [OPEN_COLLECTION_YML, BRUNO_JSON];
@@ -197,8 +198,10 @@ export function createManifestProbe(
           ? {
               kind: 'found',
               depth,
-              // TODO: Bring the definition builder here
-              value: manifest,
+              value: {
+                ...manifest,
+                ...buildDefinition(read.files, manifest, normalized, logger),
+              },
               etag: read.etag,
               identity: nextIdentity,
               fetchedAt: Date.now(),

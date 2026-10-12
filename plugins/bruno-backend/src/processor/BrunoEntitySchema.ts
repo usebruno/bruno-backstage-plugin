@@ -71,8 +71,7 @@ export const brunoEntityV1alpha1Schema = {
               description:
                 'The generated OpenCollection YAML for the whole collection. ' +
                 'Written by the processor; any authored value is overwritten. ' +
-                'Absent when generation failed or the collection exceeded ' +
-                '`bruno.definition.maxBytes`.',
+                'Absent when generation failed.',
               examples: [
                 'opencollection: 1.0.0\ninfo:\n  name: My Collection\n',
               ],

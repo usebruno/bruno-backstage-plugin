@@ -72,22 +72,6 @@ describe('sendDocsErrorPage', () => {
 });
 
 describe('missingDefinitionMessage', () => {
-  it('explains a size omission with and without a byte count', () => {
-    expect(
-      missingDefinitionMessage(
-        entity({
-          'usebruno.com/definition-omitted': 'size',
-          'usebruno.com/definition-bytes': '2048',
-        }),
-      ),
-    ).toContain('document (2048 bytes) exceeds');
-    expect(
-      missingDefinitionMessage(
-        entity({ 'usebruno.com/definition-omitted': 'size' }),
-      ),
-    ).toContain('document exceeds');
-  });
-
   it('explains an error omission', () => {
     expect(
       missingDefinitionMessage(
