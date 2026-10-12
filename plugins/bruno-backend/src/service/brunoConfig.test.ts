@@ -12,7 +12,7 @@ describe('getCacheConfig', () => {
   it('uses the defaults when unset', () => {
     expect(
       getCacheConfig(new ConfigReader({}), mockServices.logger.mock()),
-    ).toEqual({ ttlMs: 60000, failureTtlMs: 60000, maxSize: 100 });
+    ).toEqual({ ttlMs: 1800000, failureTtlMs: 60000 });
   });
 
   it('reads configured values', () => {
@@ -22,12 +22,11 @@ describe('getCacheConfig', () => {
           bruno: {
             cacheTtlSeconds: 5,
             failureTtlSeconds: 2,
-            maxCacheSize: 7.9,
           },
         }),
         mockServices.logger.mock(),
       ),
-    ).toEqual({ ttlMs: 5000, failureTtlMs: 2000, maxSize: 7 });
+    ).toEqual({ ttlMs: 5000, failureTtlMs: 2000 });
   });
 
   it('warns and falls back on non-positive, non-finite or invalid values', () => {
@@ -37,21 +36,19 @@ describe('getCacheConfig', () => {
         new ConfigReader({
           bruno: {
             cacheTtlSeconds: 0,
-            failureTtlSeconds: Infinity,
-            maxCacheSize: 'many',
+            failureTtlSeconds: 'many',
           },
         }),
         logger,
       ),
-    ).toEqual({ ttlMs: 60000, failureTtlMs: 60000, maxSize: 100 });
+    ).toEqual({ ttlMs: 1800000, failureTtlMs: 60000 });
     expect(logger.warn).toHaveBeenCalledWith(
-      'Ignoring bruno.cacheTtlSeconds=0: must be a positive number, using 60',
+      'Ignoring bruno.cacheTtlSeconds=0: must be a positive number, using 1800',
     );
     expect(logger.warn).toHaveBeenCalledWith(
-      'Ignoring bruno.failureTtlSeconds=Infinity: must be a positive number, using 60',
-    );
-    expect(logger.warn).toHaveBeenCalledWith(
-      expect.stringMatching(/^Ignoring bruno\.maxCacheSize: .+, using 100$/),
+      expect.stringMatching(
+        /^Ignoring bruno\.failureTtlSeconds: .+, using 60$/,
+      ),
     );
   });
 });

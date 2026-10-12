@@ -26,35 +26,25 @@ export interface BrunoManifestProbe {
     url: string,
     previous?: CachedCollection,
   ): Promise<CachedCollection>;
-  evict(url: string): void;
   normalize(url: string): string;
 }
 
-export interface DefaultBranchEntry {
-  branch: string;
-  fetchedAt: number;
-}
+export type StoredManifestEntry =
+  | {
+      kind: 'found';
+      value: CollectionManifest;
+      identity: TreeIdentity | null;
+      fetchedAt: number;
+    }
+  | {
+      kind: 'absent';
+      identity: TreeIdentity | null;
+      fetchedAt: number;
+    };
 
-interface CacheEntryFound {
-  kind: 'found';
-  value: CollectionManifest;
-  identity: TreeIdentity | null;
-  fetchedAt: number;
-}
-
-interface CacheEntryAbsent {
-  kind: 'absent';
-  identity: TreeIdentity | null;
-  fetchedAt: number;
-}
-
-interface CacheEntryError {
-  kind: 'error';
-  message: string;
-  fetchedAt: number;
-}
-
-export type CacheEntry = CacheEntryFound | CacheEntryAbsent | CacheEntryError;
+export type ManifestCacheEntry =
+  | StoredManifestEntry
+  | { kind: 'error'; message: string };
 
 export type ManifestMetadata = Pick<
   CollectionManifest,

@@ -1,7 +1,8 @@
 import { ConfigReader } from '@backstage/config';
 import { NotFoundError, NotModifiedError } from '@backstage/errors';
 import { mockServices } from '@backstage/backend-test-utils';
-import { UrlReaderService } from '@backstage/backend-plugin-api';
+import { CacheService, UrlReaderService } from '@backstage/backend-plugin-api';
+import { JsonValue } from '@backstage/types';
 import { createManifestProbe } from './manifestProbe';
 import { createScmProviderRegistry } from '../scm';
 import { readTreeWithEtag } from '../scm/readTree';
@@ -15,6 +16,7 @@ const mockReadTree = readTreeWithEtag as jest.Mock;
 
 const TTL = 60_000;
 const FAILURE_TTL = 10_000;
+const DAY = 24 * 60 * 60 * 1000;
 const REPO = 'https://github.com/o/r';
 const AT_REF = 'https://github.com/o/r/tree/dev';
 
@@ -63,17 +65,38 @@ function makeReader(): jest.Mocked<UrlReaderService> {
   } as jest.Mocked<UrlReaderService>;
 }
 
-function createProbe() {
+function memoryCache(): jest.Mocked<CacheService> {
+  const entries = new Map<string, { value: JsonValue; expiresAt: number }>();
+  const cache = {
+    get: jest.fn(async (key: string) => {
+      const entry = entries.get(key);
+      return entry && entry.expiresAt > now ? entry.value : undefined;
+    }),
+    set: jest.fn(
+      async (key: string, value: JsonValue, options?: { ttl?: unknown }) => {
+        entries.set(key, {
+          value,
+          expiresAt: now + (options?.ttl as number),
+        });
+      },
+    ),
+    delete: jest.fn(),
+    withOptions: jest.fn(),
+  };
+  return cache as unknown as jest.Mocked<CacheService>;
+}
+
+function createProbe(cache: CacheService | null = memoryCache()) {
   return createManifestProbe(
     new ConfigReader({
       bruno: {
         cacheTtlSeconds: TTL / 1000,
         failureTtlSeconds: FAILURE_TTL / 1000,
-        maxCacheSize: 10,
       },
     }),
     reader,
     mockServices.logger.mock(),
+    cache ?? undefined,
   );
 }
 
@@ -183,7 +206,7 @@ describe('manifest probe', () => {
 
     const first = await probe.probe(REPO);
     now += TTL - 1;
-    await expect(probe.probe(REPO)).resolves.toBe(first);
+    await expect(probe.probe(REPO)).resolves.toEqual(first);
     expect(reader.readUrl).toHaveBeenCalledTimes(2);
     expect(checkIdentity).toHaveBeenCalledTimes(1);
   });
@@ -209,7 +232,7 @@ describe('manifest probe', () => {
 
     now += TTL;
     checkIdentity.mockResolvedValueOnce({ status: 'unchanged' });
-    await expect(probe.probe(REPO)).resolves.toBe(first);
+    await expect(probe.probe(REPO)).resolves.toEqual(first);
     expect(checkIdentity).toHaveBeenLastCalledWith(REPO, identity('a'));
     expect(reader.readUrl).toHaveBeenCalledTimes(2);
 
@@ -334,14 +357,14 @@ describe('manifest probe', () => {
 
     now += TTL;
     reader.readUrl.mockRejectedValue(new Error('github down'));
-    await expect(probe.probe(REPO)).resolves.toBe(first);
+    await expect(probe.probe(REPO)).resolves.toEqual(first);
 
     now += FAILURE_TTL - 1;
-    await expect(probe.probe(REPO)).resolves.toBe(first);
+    await expect(probe.probe(REPO)).resolves.toEqual(first);
     expect(reader.readUrl).toHaveBeenCalledTimes(3);
 
     now += 1;
-    await expect(probe.probe(REPO)).resolves.toBe(first);
+    await expect(probe.probe(REPO)).resolves.toEqual(first);
     expect(reader.readUrl).toHaveBeenCalledTimes(4);
   });
 
@@ -384,14 +407,40 @@ describe('manifest probe', () => {
     expect(checkIdentity).toHaveBeenCalledTimes(2);
   });
 
-  it('evicts entries by url', async () => {
+  it('reads the repository on every call without a cache', async () => {
     files = { 'bruno.json': BRUNO_JSON };
-    const probe = createProbe();
+    const probe = createProbe(null);
 
     await probe.probe(REPO);
-    probe.evict(`${REPO}/`);
     await probe.probe(REPO);
-    expect(checkIdentity).toHaveBeenCalledTimes(2);
+    expect(reader.readUrl).toHaveBeenCalledTimes(4);
+    expect(provider.resolveDefaultBranch).toHaveBeenCalledTimes(2);
+    expect(checkIdentity).not.toHaveBeenCalled();
+  });
+
+  it('stores entries for a day and reads afresh once they are gone', async () => {
+    files = { 'bruno.json': BRUNO_JSON };
+    checkIdentity.mockResolvedValueOnce({
+      status: 'changed',
+      identity: identity('a'),
+    });
+    const cache = memoryCache();
+    const probe = createProbe(cache);
+    await probe.probe(REPO);
+    expect(cache.set).toHaveBeenCalledWith(
+      `manifest:${REPO}`,
+      expect.objectContaining({ identity: identity('a') }),
+      { ttl: DAY },
+    );
+
+    now += DAY - 1;
+    checkIdentity.mockResolvedValueOnce({ status: 'unchanged' });
+    await probe.probe(REPO);
+    expect(checkIdentity).toHaveBeenLastCalledWith(REPO, identity('a'));
+
+    now += DAY;
+    await probe.probe(REPO);
+    expect(checkIdentity).toHaveBeenLastCalledWith(REPO, null);
   });
 
   it('normalizes urls through the provider', () => {
@@ -539,14 +588,14 @@ describe('manifest probe', () => {
       );
     });
 
-    it('does not touch the manifest cache', async () => {
-      files = { 'bruno.json': BRUNO_JSON };
+    it('does not touch the cache', async () => {
       mockReadTree.mockResolvedValue(TREE);
-      const probe = createProbe();
+      const cache = memoryCache();
+      const probe = createProbe(cache);
 
       await probe.readCollection(REPO);
-      await probe.probe(REPO);
-      expect(reader.readUrl).toHaveBeenCalled();
+      expect(cache.get).not.toHaveBeenCalled();
+      expect(cache.set).not.toHaveBeenCalled();
     });
   });
 });
