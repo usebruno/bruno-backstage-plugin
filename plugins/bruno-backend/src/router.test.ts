@@ -66,6 +66,7 @@ async function setup(
       manifestPath: 'bruno.json',
       rootPrefix: '',
     }),
+    readCollection: jest.fn(),
     evict: jest.fn(),
   };
   const uiCollectionStore = {
