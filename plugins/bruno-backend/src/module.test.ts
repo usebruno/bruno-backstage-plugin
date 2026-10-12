@@ -30,9 +30,7 @@ describe('catalogModuleBruno', () => {
         catalog,
         catalogModuleBruno,
         scheduler.factory,
-        mockServices.rootConfig.factory({
-          data: { bruno: { schedule: { frequencySeconds: 15 } } },
-        }),
+        mockServices.rootConfig.factory(),
       ],
     });
 
@@ -45,9 +43,8 @@ describe('catalogModuleBruno', () => {
       BrunoKindProcessor,
     );
     expect(scheduler.createScheduledTaskRunner).toHaveBeenCalledWith({
-      frequency: { seconds: 15 },
-      timeout: { seconds: 30 },
-      initialDelay: { seconds: 3 },
+      frequency: { minutes: 30 },
+      timeout: { minutes: 3 },
     });
   });
 });

@@ -36,7 +36,6 @@ const created = {
   namespace: 'default',
   entityRef: 'bruno:default/orders',
   url: COLLECTION_URL,
-  refreshSeconds: 120,
 };
 
 const renderFlow = () => {

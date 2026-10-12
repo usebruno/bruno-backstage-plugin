@@ -39,9 +39,10 @@ function setup(
       return url.replace(/\/+$/, '');
     }),
   };
-  const taskRunnner = {
+  const taskRunner = {
     run: jest.fn(async ({ fn }: { fn: () => Promise<void> }) => fn()),
   } as unknown as SchedulerServiceTaskRunner & { run: jest.Mock };
+  const events = mockServices.events.mock();
   const list = options.list ?? jest.fn().mockResolvedValue([]);
   const storedCollections: StoredCollectionReader = { list };
   const connection = {
@@ -52,10 +53,11 @@ function setup(
     config,
     logger,
     probe,
-    taskRunnner,
+    taskRunner,
+    events,
     storedCollections,
   });
-  return { provider, logger, probe, taskRunnner, list, connection };
+  return { provider, logger, probe, taskRunner, events, list, connection };
 }
 
 function emitted(connection: { applyMutation: jest.Mock }, call = 0) {
@@ -81,9 +83,9 @@ describe('BrunoCollectionEntityProvider', () => {
   });
 
   it('schedules a run on connect and emits nothing without sources', async () => {
-    const { provider, taskRunnner, connection, logger } = setup();
+    const { provider, taskRunner, connection, logger } = setup();
     await provider.connect(connection);
-    expect(taskRunnner.run).toHaveBeenCalledWith({
+    expect(taskRunner.run).toHaveBeenCalledWith({
       id: 'BrunoCollectionEntityProvider',
       fn: expect.any(Function),
     });
@@ -235,5 +237,51 @@ describe('BrunoCollectionEntityProvider', () => {
         (e: { metadata: { name: string } }) => e.metadata.name,
       ),
     ).toEqual(['a', 'b']);
+  });
+
+  it('refreshes when a UI collection change is published', async () => {
+    const { provider, events, connection, list } = setup();
+    await provider.connect(connection);
+    expect(events.subscribe).toHaveBeenCalledWith({
+      id: 'BrunoCollectionEntityProvider',
+      topics: ['bruno.collections'],
+      onEvent: expect.any(Function),
+    });
+    list.mockResolvedValue([row()]);
+    await events.subscribe.mock.calls[0][0].onEvent({
+      topic: 'bruno.collections',
+      eventPayload: { name: 'ui-pets' },
+    });
+    expect(emitted(connection, 1)).toHaveLength(1);
+  });
+
+  it('runs once more when a refresh is requested mid-run', async () => {
+    const { provider, connection, list } = setup();
+    await provider.connect(connection);
+    let release!: () => void;
+    list
+      .mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            release = () => resolve([]);
+          }),
+      )
+      .mockResolvedValue([row()]);
+    const calls = [provider.refresh(), provider.refresh(), provider.refresh()];
+    release();
+    await Promise.all(calls);
+    expect(list).toHaveBeenCalledTimes(3);
+    expect(connection.applyMutation).toHaveBeenCalledTimes(3);
+    expect(emitted(connection, 2)).toHaveLength(1);
+  });
+
+  it('logs a failed refresh instead of throwing', async () => {
+    const { provider, connection, logger } = setup();
+    connection.applyMutation.mockRejectedValue(new Error('db down'));
+    await expect(provider.connect(connection)).resolves.toBeUndefined();
+    expect(logger.error).toHaveBeenCalledWith(
+      'BrunoCollectionEntityProvider refresh failed',
+      expect.objectContaining({ message: 'db down' }),
+    );
   });
 });

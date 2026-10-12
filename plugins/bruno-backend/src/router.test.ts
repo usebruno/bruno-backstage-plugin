@@ -89,6 +89,7 @@ async function setup(
     listForCollection: jest.fn().mockResolvedValue([]),
     listAll: jest.fn().mockResolvedValue([]),
   } satisfies RuntimeLinkStore;
+  const events = mockServices.events.mock();
 
   const router = await createRouter(
     mockServices.httpAuth(),
@@ -100,11 +101,12 @@ async function setup(
     probe,
     uiCollectionStore,
     runtimeLinksStore,
-    60,
+    events,
   );
   const app = express().use(router);
   return {
     app,
+    events,
     logger,
     permissions,
     catalog,
@@ -135,20 +137,19 @@ describe('createRouter', () => {
   });
 
   describe('GET /collections', () => {
-    it('lists the stored collections with the refresh interval', async () => {
+    it('lists the stored collections', async () => {
       const { app, uiCollectionStore } = await setup();
       uiCollectionStore.listAll.mockResolvedValue([{ name: 'pets' }]);
       const res = await request(app).get('/collections');
       expect(res.body).toEqual({
         collections: [{ name: 'pets' }],
-        refreshSeconds: 60,
       });
     });
 
     it('skips the permission check when nothing is stored', async () => {
       const { app, permissions } = await setup();
       const res = await request(app).get('/collections');
-      expect(res.body).toEqual({ collections: [], refreshSeconds: 60 });
+      expect(res.body).toEqual({ collections: [] });
       expect(permissions.authorize).not.toHaveBeenCalled();
     });
 
@@ -356,7 +357,7 @@ describe('createRouter', () => {
     });
 
     it('stores a valid collection', async () => {
-      const { app, catalog, uiCollectionStore } = await setup();
+      const { app, catalog, uiCollectionStore, events } = await setup();
       catalog.getEntitiesByRefs.mockResolvedValue({ items: [api('a')] });
       const res = await request(app)
         .post('/collections')
@@ -368,7 +369,6 @@ describe('createRouter', () => {
         namespace: 'default',
         entityRef: 'bruno:default/pets',
         url: 'https://github.com/o/r/tree/main/pets',
-        refreshSeconds: 60,
       });
       expect(uiCollectionStore.insert).toHaveBeenCalledWith({
         name: 'pets',
@@ -378,6 +378,24 @@ describe('createRouter', () => {
         partOf: ['api:default/a'],
         createdBy: USER,
       });
+      expect(events.publish).toHaveBeenCalledWith({
+        topic: 'bruno.collections',
+        eventPayload: { name: 'pets' },
+      });
+    });
+
+    it('still creates the collection when the event cannot be published', async () => {
+      const { app, events, logger } = await setup({
+        bruno: { collections: [] },
+      });
+      events.publish.mockRejectedValue(new Error('bus down'));
+      const res = await request(app).post('/collections').send(validBody);
+      expect(res.status).toBe(201);
+      expect(logger.warn).toHaveBeenCalledWith(
+        'Could not announce the change to the UI collection "pets"; the ' +
+          "catalog picks it up on the Bruno provider's next scheduled refresh.",
+        expect.any(Error),
+      );
     });
 
     it('skips the catalog lookup without partOf', async () => {
@@ -527,13 +545,16 @@ describe('createRouter', () => {
     });
 
     it('deletes the collection and its links', async () => {
-      const { app, runtimeLinksStore, logger } = await setup();
+      const { app, runtimeLinksStore, logger, events } = await setup();
       runtimeLinksStore.deleteForCollection.mockResolvedValue(2);
       const res = await request(app).delete('/collections/Pets');
       expect(res.body).toEqual({
         deleted: true,
         name: 'Pets',
-        refreshSeconds: 60,
+      });
+      expect(events.publish).toHaveBeenCalledWith({
+        topic: 'bruno.collections',
+        eventPayload: { name: 'Pets' },
       });
       expect(runtimeLinksStore.deleteForCollection).toHaveBeenCalledWith(
         'bruno:default/pets',

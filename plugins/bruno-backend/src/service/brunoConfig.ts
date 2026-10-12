@@ -7,7 +7,6 @@ import { errorMessage } from '../utils/errors';
 
 const DEFAULT_TTL_SECONDS = 1800;
 const DEFAULT_FAILURE_TTL_SECONDS = 60;
-const DEFAULT_FREQUENCY_SECONDS = 1800;
 
 function readPositiveNumber(
   config: Config,
@@ -109,12 +108,4 @@ function readPartOf(value: unknown): string[] {
 export function isRuntimeWritesAllowed(config: Config) {
   const value = config.getOptionalBoolean('bruno.allowRuntimeWrites');
   return value ?? false;
-}
-
-export function readRefreshSeconds(config: Config): number {
-  return (
-    config
-      .getOptionalConfig('bruno.schedule')
-      ?.getOptionalNumber('frequencySeconds') ?? DEFAULT_FREQUENCY_SECONDS
-  );
 }

@@ -101,7 +101,7 @@ describe('BrunoClient', () => {
 
   describe('listCollections', () => {
     it('gets the collections', async () => {
-      const body = { collections: [], refreshSeconds: 120 };
+      const body = { collections: [] };
       const { client, fetch } = setup(jsonResponse(200, body));
       await expect(client.listCollections()).resolves.toEqual(body);
       expect(fetch).toHaveBeenCalledWith(`${BASE_URL}/collections`, {
@@ -135,7 +135,6 @@ describe('BrunoClient', () => {
         namespace: 'default',
         entityRef: 'bruno:default/orders',
         url: 'https://github.com/o/r',
-        refreshSeconds: 120,
       };
       const { client, fetch } = setup(jsonResponse(201, body));
       await expect(client.addCollection(request)).resolves.toEqual(body);
@@ -167,7 +166,7 @@ describe('BrunoClient', () => {
 
   describe('deleteCollection', () => {
     it('deletes the collection by name', async () => {
-      const body = { deleted: true, name: 'orders', refreshSeconds: 120 };
+      const body = { deleted: true, name: 'orders' };
       const { client, fetch } = setup(jsonResponse(200, body));
       await expect(client.deleteCollection('orders')).resolves.toEqual(body);
       expect(fetch).toHaveBeenCalledWith(`${BASE_URL}/collections/orders`, {

@@ -3,13 +3,18 @@ import {
   createBackendModule,
 } from '@backstage/backend-plugin-api';
 import { catalogProcessingExtensionPoint } from '@backstage/plugin-catalog-node';
-import { readSchedule } from './service/schedule';
+import { eventsServiceRef } from '@backstage/plugin-events-node';
 import { createManifestProbe } from './manifest/manifestProbe';
 import { createStoreCollectionReader } from './provider/storedCollection';
 import { BrunoCollectionEntityProvider } from './provider/BrunoEntityProvider';
 import { BrunoKindProcessor } from './processor/BrunoKindProcessor';
 import { createRuntimeLinkReader } from './processor/runtimeLinks';
 import { ScmIntegrations } from '@backstage/integration';
+
+const SCHEDULE = {
+  frequency: { minutes: 30 },
+  timeout: { minutes: 3 },
+};
 
 export const catalogModuleBruno = createBackendModule({
   pluginId: 'catalog',
@@ -24,6 +29,7 @@ export const catalogModuleBruno = createBackendModule({
         scheduler: coreServices.scheduler,
         discovery: coreServices.discovery,
         auth: coreServices.auth,
+        events: eventsServiceRef,
       },
       async init({
         catalog,
@@ -33,8 +39,8 @@ export const catalogModuleBruno = createBackendModule({
         scheduler,
         discovery,
         auth,
+        events,
       }) {
-        const schedule = readSchedule(config);
         const integrations = ScmIntegrations.fromConfig(config);
         const probe = createManifestProbe(config, reader, logger);
         const storedCollections = createStoreCollectionReader({
@@ -47,7 +53,8 @@ export const catalogModuleBruno = createBackendModule({
             config,
             logger,
             probe,
-            taskRunnner: scheduler.createScheduledTaskRunner(schedule),
+            taskRunner: scheduler.createScheduledTaskRunner(SCHEDULE),
+            events,
             storedCollections,
           }),
         );

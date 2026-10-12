@@ -5,10 +5,8 @@ import {
 import { createRouter } from './router';
 import { catalogServiceRef } from '@backstage/plugin-catalog-node';
 import { createUiCollectionStore } from './store/uiCollectionStore';
-import {
-  isRuntimeWritesAllowed,
-  readRefreshSeconds,
-} from './service/brunoConfig';
+import { isRuntimeWritesAllowed } from './service/brunoConfig';
+import { eventsServiceRef } from '@backstage/plugin-events-node';
 import { createManifestProbe } from './manifest/manifestProbe';
 import { createRuntimeLinkStore } from './store/runtimeLinksStore';
 import { brunoPermissions } from '@usebruno/backstage-plugin-bruno-common';
@@ -34,6 +32,7 @@ export const brunoPlugin = createBackendPlugin({
         catalog: catalogServiceRef,
         reader: coreServices.urlReader,
         cache: coreServices.cache,
+        events: eventsServiceRef,
       },
       async init({
         httpAuth,
@@ -47,6 +46,7 @@ export const brunoPlugin = createBackendPlugin({
         catalog,
         reader,
         cache,
+        events,
       }) {
         permissionsRegistry.addPermissions(brunoPermissions);
 
@@ -83,7 +83,7 @@ export const brunoPlugin = createBackendPlugin({
             probe,
             uiCollectionStore,
             runtimeLinksStore,
-            readRefreshSeconds(config),
+            events,
           ),
         );
       },
