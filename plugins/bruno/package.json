@@ -52,6 +52,7 @@
     "@backstage/frontend-plugin-api": "^0.18.0",
     "@backstage/integration-react": "^1.2.21",
     "@backstage/plugin-app-react": "^0.2.6",
+    "@backstage/plugin-auth-react": "^0.1.30",
     "@backstage/plugin-catalog": "^2.0.8",
     "@backstage/plugin-catalog-import": "^0.13.16",
     "@backstage/plugin-catalog-react": "^3.2.2",

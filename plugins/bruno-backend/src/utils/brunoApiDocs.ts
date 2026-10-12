@@ -1,9 +1,6 @@
 import type { Response } from 'express';
 import type { Config } from '@backstage/config';
-import {
-  DEFINITION_BYTES_ANNOTATION,
-  DEFINITION_OMITTED_ANNOTATION,
-} from '../processor/utils';
+import { DEFINITION_OMITTED_ANNOTATION } from '@usebruno/backstage-plugin-bruno-common';
 import type { Entity } from '@backstage/catalog-model';
 
 const CDN = 'https://staging.cdn.usebruno.com/api-docs';
@@ -55,16 +52,6 @@ export function sendDocsErrorPage(
 export function missingDefinitionMessage(entity: Entity): string {
   const annotations = entity.metadata.annotations ?? {};
   const omitted = annotations[DEFINITION_OMITTED_ANNOTATION];
-  const bytes = annotations[DEFINITION_BYTES_ANNOTATION];
-  if (omitted === 'size') {
-    return (
-      `This collection's OpenCollection document${
-        bytes ? ` (${bytes} bytes)` : ''
-      } exceeds the configured bruno.definition.maxBytes, so it was not ` +
-      'stored on the entity and cannot be rendered. Raise that limit in your ' +
-      'Backstage configuration.'
-    );
-  }
   if (omitted === 'error') {
     return (
       'The OpenCollection document for this collection could not be generated. ' +
@@ -87,7 +74,9 @@ export function generateOcDocsHtml(
   title: string,
   theme: 'light' | 'dark',
 ): string {
-  const data = JSON.stringify(yaml).replace(/<(\/script)/gi, '<\\$1');
+  const data = JSON.stringify(yaml)
+    .replace(/<\//g, '<\\/')
+    .replace(/<!--/g, '<\\!--');
   return [
     '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>',
     '<meta name="viewport" content="width=device-width, initial-scale=1.0"/>',

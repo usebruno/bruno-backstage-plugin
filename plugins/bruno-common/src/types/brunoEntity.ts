@@ -17,3 +17,5 @@ export interface BrunoEntity extends Entity {
     requestCount?: number;
   };
 }
+
+export type BrunoOrigin = 'descriptor' | 'config' | 'ui' | 'file';

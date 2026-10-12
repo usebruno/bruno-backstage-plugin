@@ -1,13 +1,12 @@
 import type { Entity } from '@backstage/catalog-model';
 import type { LocationSpec } from '@backstage/plugin-catalog-common';
+import {
+  BrunoOrigin,
+  ORIGIN_ANNOTATION,
+  RUNTIME_PART_OF_ANNOTATION,
+} from '@usebruno/backstage-plugin-bruno-common';
 
-export const ORIGIN_ANNOTATION = 'usebruno.com/origin';
-export const DEFINITION_OMITTED_ANNOTATION = 'usebruno.com/definition-omitted';
-export const DEFINITION_BYTES_ANNOTATION = 'usebruno.com/definition-bytes';
-export const RUNTIME_PART_OF_ANNOTATION = 'usebruno.com/runtime-part-of';
-
-export const ORIGINS = ['descriptor', 'config', 'ui', 'file'] as const;
-export type BrunoOrigin = (typeof ORIGINS)[number];
+const ORIGINS: BrunoOrigin[] = ['descriptor', 'config', 'file', 'ui'];
 
 function isOrigin(value: string): value is BrunoOrigin {
   return (ORIGINS as readonly string[]).includes(value);

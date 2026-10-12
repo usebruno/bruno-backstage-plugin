@@ -1,5 +1,6 @@
 import {
   EntityCardBlueprint,
+  EntityContentBlueprint,
   EntityIconLinkBlueprint,
 } from '@backstage/plugin-catalog-react/alpha';
 import { isApiEntity, isBrunoEntity } from './utils';
@@ -30,6 +31,18 @@ export const relatedApisCardExtension: ExtensionDefinition =
       filter: isBrunoEntity,
       loader: () =>
         import('../components/RelatedApisCard').then(m => <m.default />),
+    },
+  });
+
+export const collectionDocsContent: ExtensionDefinition =
+  EntityContentBlueprint.make({
+    name: 'collection-docs',
+    params: {
+      path: '/collection-docs',
+      title: 'Collection Docs',
+      filter: isBrunoEntity,
+      loader: () =>
+        import('../components/CollectionDocs').then(m => <m.default />),
     },
   });
 
