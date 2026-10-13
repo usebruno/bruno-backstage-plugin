@@ -4,6 +4,8 @@ import {
 } from '@backstage/backend-plugin-api';
 import { createLazyTable } from './lazyTable';
 import { ConflictError } from '@backstage/errors';
+import { Config } from '@backstage/config';
+import { isRuntimeWritesAllowed } from '../service/brunoConfig';
 
 const TABLE_NAME = 'bruno_runtime_links';
 
@@ -40,7 +42,7 @@ export interface RuntimeLinkStore {
 
 export async function createRuntimeLinkStore(
   database: DatabaseService,
-  isRuntimeWritesAllowed: boolean,
+  config: Config,
 ): Promise<RuntimeLinkStore> {
   const client = await database.getClient();
   const lazyTable = createLazyTable(client, TABLE_NAME, async () => {
@@ -61,7 +63,7 @@ export async function createRuntimeLinkStore(
   });
   return {
     async insert(rows): Promise<void> {
-      if (!isRuntimeWritesAllowed || rows.length === 0) {
+      if (!isRuntimeWritesAllowed(config) || rows.length === 0) {
         return;
       }
 
@@ -89,7 +91,7 @@ export async function createRuntimeLinkStore(
     },
 
     async delete(collectionRef, apiRef): Promise<boolean> {
-      if (!isRuntimeWritesAllowed || !(await lazyTable.exists())) {
+      if (!isRuntimeWritesAllowed(config) || !(await lazyTable.exists())) {
         return false;
       }
       const removed = await client(TABLE_NAME)
@@ -98,7 +100,7 @@ export async function createRuntimeLinkStore(
       return removed > 0;
     },
     async deleteForCollection(collectionRef): Promise<number> {
-      if (!isRuntimeWritesAllowed || !(await lazyTable.exists())) {
+      if (!isRuntimeWritesAllowed(config) || !(await lazyTable.exists())) {
         return 0;
       }
       return client(TABLE_NAME)

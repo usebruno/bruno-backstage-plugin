@@ -5,7 +5,6 @@ import {
 import { createRouter } from './router';
 import { catalogServiceRef } from '@backstage/plugin-catalog-node';
 import { createUiCollectionStore } from './store/uiCollectionStore';
-import { isRuntimeWritesAllowed } from './service/brunoConfig';
 import { eventsServiceRef } from '@backstage/plugin-events-node';
 import { createManifestProbe } from './manifest/manifestProbe';
 import { createRuntimeLinkStore } from './store/runtimeLinksStore';
@@ -54,12 +53,12 @@ export const brunoPlugin = createBackendPlugin({
 
         const uiCollectionStore = await createUiCollectionStore(
           database,
-          isRuntimeWritesAllowed(config),
+          config,
         );
 
         const runtimeLinksStore = await createRuntimeLinkStore(
           database,
-          isRuntimeWritesAllowed(config),
+          config,
         );
 
         httpRouter.addAuthPolicy({
