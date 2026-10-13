@@ -1,9 +1,13 @@
 import { DatabaseService } from '@backstage/backend-plugin-api';
 import { TestDatabases } from '@backstage/backend-test-utils';
+import { ConfigReader } from '@backstage/config';
 import { ConflictError } from '@backstage/errors';
 import { createRuntimeLinkStore, rawToModel } from './runtimeLinksStore';
 
 jest.setTimeout(60_000);
+
+const writesConfig = (allowRuntimeWrites: boolean) =>
+  new ConfigReader({ bruno: { allowRuntimeWrites } });
 
 const databases = TestDatabases.create({ ids: ['SQLITE_3'] });
 
@@ -53,7 +57,10 @@ describe('rawToModel', () => {
 
 describe('createRuntimeLinkStore', () => {
   it('reads nothing before the table exists', async () => {
-    const store = await createRuntimeLinkStore(await database(), true);
+    const store = await createRuntimeLinkStore(
+      await database(),
+      writesConfig(true),
+    );
     await expect(store.listAll()).resolves.toEqual([]);
     await expect(store.listForCollection(COLLECTION)).resolves.toEqual([]);
     await expect(store.delete(COLLECTION, 'api:default/a')).resolves.toBe(
@@ -63,7 +70,10 @@ describe('createRuntimeLinkStore', () => {
   });
 
   it('inserts and lists links', async () => {
-    const store = await createRuntimeLinkStore(await database(), true);
+    const store = await createRuntimeLinkStore(
+      await database(),
+      writesConfig(true),
+    );
     await store.insert([
       { collectionRef: COLLECTION, apiRef: 'api:default/a', createdBy },
       { collectionRef: COLLECTION, apiRef: 'api:default/b', createdBy },
@@ -89,13 +99,19 @@ describe('createRuntimeLinkStore', () => {
   });
 
   it('ignores an empty insert', async () => {
-    const store = await createRuntimeLinkStore(await database(), true);
+    const store = await createRuntimeLinkStore(
+      await database(),
+      writesConfig(true),
+    );
     await store.insert([]);
     await expect(store.listAll()).resolves.toEqual([]);
   });
 
   it('stamps one creation time on a batch', async () => {
-    const store = await createRuntimeLinkStore(await database(), true);
+    const store = await createRuntimeLinkStore(
+      await database(),
+      writesConfig(true),
+    );
     await store.insert([
       { collectionRef: COLLECTION, apiRef: 'api:default/a', createdBy },
       { collectionRef: COLLECTION, apiRef: 'api:default/b', createdBy },
@@ -105,7 +121,10 @@ describe('createRuntimeLinkStore', () => {
   });
 
   it('rejects a duplicate link with a conflict naming the api', async () => {
-    const store = await createRuntimeLinkStore(await database(), true);
+    const store = await createRuntimeLinkStore(
+      await database(),
+      writesConfig(true),
+    );
     const link = {
       collectionRef: COLLECTION,
       apiRef: 'api:default/a',
@@ -131,7 +150,7 @@ describe('createRuntimeLinkStore', () => {
         createTable: jest.fn().mockResolvedValue(undefined),
         insert: jest.fn().mockRejectedValue(new Error('disk full')),
       }),
-      true,
+      writesConfig(true),
     );
     await expect(
       store.insert([
@@ -141,7 +160,10 @@ describe('createRuntimeLinkStore', () => {
   });
 
   it('deletes single links and whole collections', async () => {
-    const store = await createRuntimeLinkStore(await database(), true);
+    const store = await createRuntimeLinkStore(
+      await database(),
+      writesConfig(true),
+    );
     await store.insert([
       { collectionRef: COLLECTION, apiRef: 'api:default/a', createdBy },
       { collectionRef: COLLECTION, apiRef: 'api:default/b', createdBy },
@@ -157,12 +179,12 @@ describe('createRuntimeLinkStore', () => {
 
   it('ignores writes but still reads when runtime writes are disabled', async () => {
     const db = await database();
-    const writer = await createRuntimeLinkStore(db, true);
+    const writer = await createRuntimeLinkStore(db, writesConfig(true));
     await writer.insert([
       { collectionRef: COLLECTION, apiRef: 'api:default/a', createdBy },
     ]);
 
-    const store = await createRuntimeLinkStore(db, false);
+    const store = await createRuntimeLinkStore(db, writesConfig(false));
     await store.insert([
       { collectionRef: COLLECTION, apiRef: 'api:default/b', createdBy },
     ]);
@@ -179,11 +201,11 @@ describe('createRuntimeLinkStore', () => {
   it('reuses a table created by another instance', async () => {
     const db = await database();
     await (
-      await createRuntimeLinkStore(db, true)
+      await createRuntimeLinkStore(db, writesConfig(true))
     ).insert([
       { collectionRef: COLLECTION, apiRef: 'api:default/a', createdBy },
     ]);
-    const second = await createRuntimeLinkStore(db, true);
+    const second = await createRuntimeLinkStore(db, writesConfig(true));
     await second.insert([
       { collectionRef: COLLECTION, apiRef: 'api:default/b', createdBy },
     ]);
@@ -193,7 +215,7 @@ describe('createRuntimeLinkStore', () => {
   it('fails when the table cannot be created', async () => {
     const store = await createRuntimeLinkStore(
       fakeDatabase({ hasTable: false }),
-      true,
+      writesConfig(true),
     );
     await expect(
       store.insert([
