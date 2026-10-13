@@ -276,4 +276,4 @@ mcpActions:
   description: 'Tools for managing your software catalog, creating new services from templates, and exploring your developer portal' # optional
 
 bruno:
-  allowRuntimeWrites: false
+  allowRuntimeWrites: true

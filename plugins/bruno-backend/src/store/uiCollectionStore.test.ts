@@ -121,12 +121,15 @@ describe('createUiCollectionStore', () => {
       createdAt: expect.any(String),
     });
     await expect(
-      store.update('pets', { owner: null, partOf: ['api:default/cats'] }),
+      store.update('pets', {
+        owner: 'group:default/other',
+        partOf: ['api:default/cats'],
+      }),
     ).resolves.toBe(true);
     await expect(store.getByName('pets')).resolves.toEqual({
       ...row,
       title: 'Pet Store',
-      owner: undefined,
+      owner: 'group:default/other',
       partOf: ['api:default/cats'],
       createdAt: expect.any(String),
     });

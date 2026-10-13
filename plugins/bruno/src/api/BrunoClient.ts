@@ -12,6 +12,8 @@ import {
   ProbeCollectionResponse,
   UnlinkApiRequest,
   UnlinkApiResponse,
+  UpdateCollectionRequest,
+  UpdateCollectionResponse,
 } from '@usebruno/backstage-plugin-bruno-common';
 
 export class BrunoClient implements BrunoApi {
@@ -101,6 +103,27 @@ export class BrunoClient implements BrunoApi {
       `${base}/collections/${encodeURIComponent(name)}`,
       {
         method: 'DELETE',
+      },
+    );
+
+    if (!response.ok) {
+      throw await ResponseError.fromResponse(response);
+    }
+
+    return await response.json();
+  }
+
+  async updateCollection(
+    name: string,
+    request: UpdateCollectionRequest,
+  ): Promise<UpdateCollectionResponse> {
+    const base = await this.baseUrl();
+    const response = await this.fetchApi.fetch(
+      `${base}/collections/${encodeURIComponent(name)}/update`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(request),
       },
     );
 
