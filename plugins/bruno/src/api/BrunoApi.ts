@@ -9,6 +9,8 @@ import {
   ProbeCollectionResponse,
   UnlinkApiRequest,
   UnlinkApiResponse,
+  UpdateCollectionRequest,
+  UpdateCollectionResponse,
 } from '@usebruno/backstage-plugin-bruno-common';
 
 export interface BrunoApi {
@@ -16,6 +18,10 @@ export interface BrunoApi {
   addCollection(request: AddCollectionRequest): Promise<AddCollectionResponse>;
   probeCollection(url: string): Promise<ProbeCollectionResponse>;
   deleteCollection(name: string): Promise<DeleteCollectionResponse>;
+  updateCollection(
+    name: string,
+    request: UpdateCollectionRequest,
+  ): Promise<UpdateCollectionResponse>;
   linkApis(request: LinkApisRequest): Promise<LinkApisResponse>;
   unlinkApi(request: UnlinkApiRequest): Promise<UnlinkApiResponse>;
   getDocsUrl(

@@ -56,6 +56,7 @@ describe('buildEntity', () => {
             'url:https://github.com/o/r/tree/main/pets',
           'backstage.io/managed-by-origin-location':
             'url:https://github.com/o/r/tree/main/pets',
+          'backstage.io/edit-url': '',
           'backstage.io/source-location':
             'url:https://github.com/o/r/tree/main/pets/',
           'usebruno.com/origin': 'ui',
@@ -78,6 +79,9 @@ describe('buildEntity', () => {
       origin: 'config',
     });
     expect(entity.metadata).not.toHaveProperty('title');
+    expect(entity.metadata.annotations).not.toHaveProperty(
+      'backstage.io/edit-url',
+    );
     expect(entity.spec).toEqual({
       type: 'collection',
       url: 'https://x/pets',

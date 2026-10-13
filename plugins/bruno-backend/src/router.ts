@@ -443,16 +443,24 @@ export async function createRouter(
     const collectionRef = uiCollectionRef(current.name);
 
     const title =
-      body.title === undefined ? current.title : readEntityTitle(body.title);
-    const owner = readOwnerRef(body.owner);
+      body.title === undefined ? undefined : readEntityTitle(body.title);
+    const owner =
+      body.owner === undefined ? undefined : readOwnerRef(body.owner);
+    const partOf =
+      body.partOf === undefined ? undefined : readOptionalApiRefs(body.partOf);
 
-    const linkedRefs = readOptionalApiRefs(body.partOf);
-    await assertApisExist(linkedRefs, credentials);
+    if (partOf) {
+      await assertApisExist(
+        partOf.filter(ref => !current.partOf.includes(ref)),
+        credentials,
+      );
+    }
 
     const changes: UiCollectionChanges = {
-      ...(title !== current.title && { title }),
-      ...(owner !== current.owner && { owner: owner }),
-      ...(comparePartOfs(current.partOf, linkedRefs) && { partOf: linkedRefs }),
+      ...(title !== undefined && title !== current.title && { title }),
+      ...(owner !== undefined && owner !== current.owner && { owner }),
+      ...(partOf !== undefined &&
+        !comparePartOfs(current.partOf, partOf) && { partOf }),
     };
     const rowChanged = Object.keys(changes).length > 0;
 
@@ -461,13 +469,14 @@ export async function createRouter(
       await publishCollectionsChanged(current.name);
     }
 
+    const updatedOwner = changes.owner ?? current.owner;
     res.json({
       updated: true,
       name: current.name,
       entityRef: collectionRef,
-      title,
-      ...(owner && { owner }),
-      partOf: linkedRefs,
+      title: changes.title ?? current.title,
+      ...(updatedOwner && { owner: updatedOwner }),
+      partOf: changes.partOf ?? current.partOf,
     } satisfies UpdateCollectionResponse);
   });
 
