@@ -16,9 +16,16 @@ interface RawUiCollectionRow
   created_at: string;
 }
 
+export interface UiCollectionChanges {
+  title?: string;
+  owner?: string;
+  partOf?: string[];
+}
+
 export interface UiCollectionStore {
   insert(row: Omit<UiCollectionRow, 'createdAt'>): Promise<void>;
   getByName(name: string): Promise<UiCollectionRow | null>;
+  update(name: string, changes: UiCollectionChanges): Promise<boolean>;
   listAll(): Promise<UiCollectionRow[]>;
   delete(name: string): Promise<boolean>;
 }
@@ -50,7 +57,7 @@ export async function createUiCollectionStore(
           table.text('name').primary();
           table.text('title').notNullable();
           table.text('url').notNullable();
-          table.text('owner');
+          table.text('owner').notNullable();
           table.text('part_of').notNullable();
           table.text('created_by').notNullable();
           table.text('created_at').notNullable();
@@ -99,6 +106,26 @@ export async function createUiCollectionStore(
         .first();
 
       return row ? rowToModel(row as RawUiCollectionRow) : null;
+    },
+
+    async update(name, changes): Promise<boolean> {
+      if (
+        !isRuntimeWritesAllowed ||
+        Object.keys(changes).length === 0 ||
+        !(await lazyTable.exists())
+      ) {
+        return false;
+      }
+      const updated = await client(TABLE_NAME)
+        .whereRaw('lower(name) = ?', [name.toLocaleLowerCase('en-US')])
+        .update({
+          ...(changes.title !== undefined && { title: changes.title }),
+          ...(changes.owner !== undefined && { owner: changes.owner }),
+          ...(changes.partOf !== undefined && {
+            part_of: changes.partOf.join(','),
+          }),
+        });
+      return updated > 0;
     },
 
     async listAll(): Promise<UiCollectionRow[]> {

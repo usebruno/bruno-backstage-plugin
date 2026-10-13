@@ -71,6 +71,7 @@ async function setup(
   const uiCollectionStore = {
     insert: jest.fn().mockResolvedValue(undefined),
     getByName: jest.fn().mockResolvedValue(null),
+    update: jest.fn().mockResolvedValue(true),
     listAll: jest.fn().mockResolvedValue([]),
     delete: jest.fn().mockResolvedValue(true),
   } satisfies UiCollectionStore;
@@ -584,6 +585,229 @@ describe('createRouter', () => {
         );
       },
     );
+  });
+
+  describe('POST /collections/:name/update', () => {
+    const stored = {
+      name: 'Pets',
+      title: 'Pets',
+      url: 'https://x/pets',
+      owner: 'group:default/team',
+      partOf: ['api:default/cats', 'api:default/dogs'],
+      createdBy: USER,
+      createdAt: '2026-10-01T00:00:00.000Z',
+    };
+
+    async function setupStored() {
+      const ctx = await setup();
+      ctx.uiCollectionStore.getByName.mockResolvedValue(stored);
+      ctx.runtimeLinksStore.listForCollection.mockResolvedValue([
+        'api:default/birds',
+      ]);
+      ctx.catalog.getEntitiesByRefs.mockImplementation(
+        async ({ entityRefs }: { entityRefs: string[] }) => ({
+          items: entityRefs.map(ref => api(ref.split('/')[1])),
+        }),
+      );
+      return ctx;
+    }
+
+    it('is forbidden when runtime writes are disabled', async () => {
+      const { app, uiCollectionStore } = await setup({
+        allowRuntimeWrites: false,
+      });
+      const res = await request(app)
+        .post('/collections/pets/update')
+        .send({ title: 'New' });
+      expect(res.status).toBe(403);
+      expect(uiCollectionStore.update).not.toHaveBeenCalled();
+    });
+
+    it('is forbidden without the update permission on the entity', async () => {
+      const { app, permissions, uiCollectionStore } = await setup();
+      deny(permissions);
+      const res = await request(app)
+        .post('/collections/Pets/update')
+        .send({ title: 'New' });
+      expect(res.status).toBe(403);
+      expect(res.body.error.message).toBe(
+        'You are not allowed to update the collection "Pets".',
+      );
+      expect(permissions.authorize).toHaveBeenCalledWith(
+        [
+          {
+            permission: expect.objectContaining({
+              name: 'bruno.collection.update',
+            }),
+            resourceRef: 'bruno:default/pets',
+          },
+        ],
+        { credentials: expect.anything() },
+      );
+      expect(uiCollectionStore.update).not.toHaveBeenCalled();
+    });
+
+    it('reports a collection that was not added from the UI', async () => {
+      const { app } = await setup();
+      const res = await request(app)
+        .post('/collections/pets/update')
+        .send({ title: 'New' });
+      expect(res.status).toBe(404);
+      expect(res.body.error.message).toContain(
+        'No collection named "pets" was added from the Bruno UI.',
+      );
+    });
+
+    it('rejects an invalid title', async () => {
+      const { app, uiCollectionStore } = await setupStored();
+      const res = await request(app)
+        .post('/collections/pets/update')
+        .send({ title: ' ' });
+      expect(res.status).toBe(400);
+      expect(uiCollectionStore.update).not.toHaveBeenCalled();
+    });
+
+    it('updates the title and owner without touching links', async () => {
+      const { app, uiCollectionStore, runtimeLinksStore, events, catalog } =
+        await setupStored();
+      const res = await request(app)
+        .post('/collections/pets/update')
+        .send({ title: 'Pet Store', owner: 'group:default/other' });
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({
+        updated: true,
+        name: 'Pets',
+        entityRef: 'bruno:default/pets',
+        title: 'Pet Store',
+        owner: 'group:default/other',
+        partOf: ['api:default/cats', 'api:default/dogs', 'api:default/birds'],
+        linked: [],
+        unlinked: [],
+        refreshRequested: false,
+      });
+      expect(uiCollectionStore.update).toHaveBeenCalledWith('Pets', {
+        title: 'Pet Store',
+        owner: 'group:default/other',
+      });
+      expect(runtimeLinksStore.insert).toHaveBeenCalledWith([]);
+      expect(runtimeLinksStore.delete).not.toHaveBeenCalled();
+      expect(events.publish).toHaveBeenCalledWith({
+        topic: 'bruno.collections',
+        eventPayload: { name: 'Pets' },
+      });
+      expect(catalog.refreshEntity).not.toHaveBeenCalled();
+    });
+
+    it('skips the write when the title and owner are unchanged', async () => {
+      const { app, uiCollectionStore, events } = await setupStored();
+      const res = await request(app)
+        .post('/collections/pets/update')
+        .send({ title: 'Pets', owner: 'group:default/team' });
+      expect(res.status).toBe(200);
+      expect(uiCollectionStore.update).not.toHaveBeenCalled();
+      expect(events.publish).not.toHaveBeenCalled();
+    });
+
+    it('clears the owner', async () => {
+      const { app, uiCollectionStore } = await setupStored();
+      const res = await request(app)
+        .post('/collections/pets/update')
+        .send({ owner: null });
+      expect(res.status).toBe(200);
+      expect(res.body.owner).toBeUndefined();
+      expect(uiCollectionStore.update).toHaveBeenCalledWith('Pets', {
+        owner: null,
+      });
+    });
+
+    it('links new APIs and unlinks removed ones from both stores', async () => {
+      const { app, uiCollectionStore, runtimeLinksStore, catalog, events } =
+        await setupStored();
+      const res = await request(app)
+        .post('/collections/pets/update')
+        .send({ partOf: ['api:default/cats', 'frogs'] });
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({
+        partOf: ['api:default/cats', 'api:default/frogs'],
+        linked: ['api:default/frogs'],
+        unlinked: ['api:default/dogs', 'api:default/birds'],
+        refreshRequested: true,
+      });
+      expect(uiCollectionStore.update).toHaveBeenCalledWith('Pets', {
+        partOf: ['api:default/cats'],
+      });
+      expect(runtimeLinksStore.insert).toHaveBeenCalledWith([
+        {
+          collectionRef: 'bruno:default/pets',
+          apiRef: 'api:default/frogs',
+          createdBy: USER,
+        },
+      ]);
+      expect(runtimeLinksStore.delete).toHaveBeenCalledTimes(1);
+      expect(runtimeLinksStore.delete).toHaveBeenCalledWith(
+        'bruno:default/pets',
+        'api:default/birds',
+      );
+      expect(events.publish).toHaveBeenCalled();
+      expect(catalog.refreshEntity).toHaveBeenCalledWith('bruno:default/pets', {
+        credentials: expect.anything(),
+      });
+    });
+
+    it('only refreshes when the row is unchanged', async () => {
+      const { app, uiCollectionStore, events, catalog } = await setupStored();
+      const res = await request(app)
+        .post('/collections/pets/update')
+        .send({
+          partOf: ['api:default/cats', 'api:default/dogs', 'api:default/owls'],
+        });
+      expect(res.status).toBe(200);
+      expect(uiCollectionStore.update).not.toHaveBeenCalled();
+      expect(events.publish).not.toHaveBeenCalled();
+      expect(catalog.refreshEntity).toHaveBeenCalled();
+    });
+
+    it('rejects links to APIs missing from the catalog', async () => {
+      const { app, catalog, uiCollectionStore, runtimeLinksStore } =
+        await setupStored();
+      catalog.getEntitiesByRefs.mockResolvedValue({ items: [undefined] });
+      const res = await request(app)
+        .post('/collections/pets/update')
+        .send({ partOf: ['api:default/ghost'] });
+      expect(res.status).toBe(404);
+      expect(uiCollectionStore.update).not.toHaveBeenCalled();
+      expect(runtimeLinksStore.insert).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [
+        'bruno.link.create',
+        {
+          partOf: [
+            'api:default/cats',
+            'api:default/dogs',
+            'api:default/birds',
+            'api:default/owls',
+          ],
+        },
+      ],
+      ['bruno.link.delete', { partOf: [] }],
+    ])('requires %s for the link changes', async (permission, body) => {
+      const { app, permissions, uiCollectionStore } = await setupStored();
+      permissions.authorize.mockImplementation(async requests =>
+        requests.map(r => ({
+          result:
+            r.permission.name === permission
+              ? AuthorizeResult.DENY
+              : AuthorizeResult.ALLOW,
+        })),
+      );
+      const res = await request(app)
+        .post('/collections/pets/update')
+        .send(body);
+      expect(res.status).toBe(403);
+      expect(uiCollectionStore.update).not.toHaveBeenCalled();
+    });
   });
 
   describe('GET /links', () => {

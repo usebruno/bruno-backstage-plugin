@@ -9,7 +9,10 @@ import { Config } from '@backstage/config';
 import { EventsService } from '@backstage/plugin-events-node';
 import express from 'express';
 import Router from 'express-promise-router';
-import { UiCollectionStore } from './store/uiCollectionStore';
+import {
+  UiCollectionChanges,
+  UiCollectionStore,
+} from './store/uiCollectionStore';
 import { RuntimeLinkStore } from './store/runtimeLinksStore';
 import {
   ConflictError,
@@ -55,6 +58,8 @@ import {
   ListLinksResponse,
   ProbeCollectionResponse,
   UnlinkApiResponse,
+  UpdateCollectionResponse,
+  brunoCollectionUpdatePermission,
 } from '@usebruno/backstage-plugin-bruno-common';
 import { MiddlewareFactory } from '@backstage/backend-defaults/rootHttpRouter';
 import {
@@ -213,6 +218,15 @@ export async function createRouter(
         `${entityRef} already exists in the catalog. Pick a different name.`,
       );
     }
+  };
+
+  const comparePartOfs = (originalPartOf: string[], newPartOf: string[]) => {
+    if (originalPartOf.length !== newPartOf.length) {
+      return false;
+    }
+    const originalPartOfSet = new Set(originalPartOf);
+
+    return newPartOf.every(ref => originalPartOfSet.has(ref));
   };
 
   const router = Router();
@@ -398,6 +412,63 @@ export async function createRouter(
       deleted: true,
       name,
     } satisfies DeleteCollectionResponse);
+  });
+
+  router.post('/collections/:name/update', async (req, res) => {
+    requireRuntimeWrites('Editing a collection');
+    const credentials = await httpAuth.credentials(req, { allow: ['user'] });
+    const { name } = req.params;
+    const body = req.body as {
+      title?: unknown;
+      owner?: unknown;
+      partOf?: unknown;
+    };
+    await authorize(
+      {
+        permission: brunoCollectionUpdatePermission,
+        resourceRef: uiCollectionRef(name),
+      },
+      credentials,
+      `update the collection "${name}"`,
+    );
+
+    const current = await uiCollectionStore.getByName(name);
+    if (!current) {
+      throw new NotFoundError(
+        `No collection named "${name}" was added from the Bruno UI. ` +
+          'Collections defined in app-config.yaml, or by a catalog-info.yaml in ' +
+          'source control, are edited in that file.',
+      );
+    }
+    const collectionRef = uiCollectionRef(current.name);
+
+    const title =
+      body.title === undefined ? current.title : readEntityTitle(body.title);
+    const owner = readOwnerRef(body.owner);
+
+    const linkedRefs = readOptionalApiRefs(body.partOf);
+    await assertApisExist(linkedRefs, credentials);
+
+    const changes: UiCollectionChanges = {
+      ...(title !== current.title && { title }),
+      ...(owner !== current.owner && { owner: owner }),
+      ...(comparePartOfs(current.partOf, linkedRefs) && { partOf: linkedRefs }),
+    };
+    const rowChanged = Object.keys(changes).length > 0;
+
+    if (rowChanged) {
+      await uiCollectionStore.update(current.name, changes);
+      await publishCollectionsChanged(current.name);
+    }
+
+    res.json({
+      updated: true,
+      name: current.name,
+      entityRef: collectionRef,
+      title,
+      ...(owner && { owner }),
+      partOf: linkedRefs,
+    } satisfies UpdateCollectionResponse);
   });
 
   router.get('/links', async (req, res) => {

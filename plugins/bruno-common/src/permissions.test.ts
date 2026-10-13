@@ -1,6 +1,7 @@
 import {
   brunoCollectionCreatePermission,
   brunoCollectionDeletePermission,
+  brunoCollectionUpdatePermission,
   brunoLinkCreatePermission,
   brunoLinkDeletePermission,
   brunoPermissions,
@@ -18,6 +19,7 @@ describe('bruno permissions', () => {
 
   it.each([
     [brunoCollectionDeletePermission, 'bruno.collection.delete', 'delete'],
+    [brunoCollectionUpdatePermission, 'bruno.collection.update', 'update'],
     [brunoLinkCreatePermission, 'bruno.link.create', 'create'],
     [brunoLinkDeletePermission, 'bruno.link.delete', 'delete'],
   ])('scopes %p to catalog entities', (permission, name, action) => {
@@ -42,6 +44,7 @@ describe('bruno permissions', () => {
     expect(brunoPermissions.map(p => p.name)).toEqual([
       'bruno.collection.create',
       'bruno.collection.delete',
+      'bruno.collection.update',
       'bruno.link.create',
       'bruno.link.delete',
     ]);
