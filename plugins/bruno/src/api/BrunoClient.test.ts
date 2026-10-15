@@ -274,47 +274,4 @@ describe('BrunoClient', () => {
       );
     });
   });
-
-  describe('createPullRequest', () => {
-    const request = {
-      collectionUrl: 'https://github.com/o/r/tree/main/pets',
-      token: 'secret',
-      name: 'pets',
-      title: 'Pets',
-      partOf: [],
-      filename: 'catalog-info.yaml',
-      pullRequest: { title: 'Add pets', description: '' },
-    };
-
-    it('posts the request to the pull-request endpoint', async () => {
-      const body = {
-        provider: 'github',
-        link: 'https://github.com/o/r/pull/7',
-        number: 7,
-        branch: 'bruno/add-pets-abcd1234',
-        baseBranch: 'main',
-        path: 'catalog-info.yaml',
-        locationRegistered: true,
-      };
-      const { client, fetch } = setup(jsonResponse(201, body));
-      await expect(client.createPullRequest(request)).resolves.toEqual(body);
-      expect(fetch).toHaveBeenCalledWith(
-        `${BASE_URL}/collections/pull-requests`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(request),
-        },
-      );
-    });
-
-    it('throws the backend error', async () => {
-      const { client } = setup(
-        errorResponse(409, 'ConflictError', 'catalog-info.yaml already exists'),
-      );
-      await expect(client.createPullRequest(request)).rejects.toEqual(
-        responseError(409, 'ConflictError', 'catalog-info.yaml already exists'),
-      );
-    });
-  });
 });

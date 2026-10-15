@@ -9,7 +9,6 @@ import {
   decodeSubpath,
   normalizePathStyleUrl,
   originPlusSegments,
-  safeHost,
 } from './normalize';
 import {
   Commit,
@@ -77,18 +76,9 @@ export function createGithubScmProvider(
 ): ScmProvider {
   const credentials =
     DefaultGithubCredentialsProvider.fromIntegrations(integrations);
-  const apiBaseUrlFor = (url: string): string => {
-    const apiBaseUrl = integrations.github.byUrl(url)?.config.apiBaseUrl;
-    if (!apiBaseUrl) {
-      const host = safeHost(url);
-      throw new Error(
-        `No GitHub API base URL is configured for ${host}. Add an ` +
-          `integrations.github entry with host: ${host} and apiBaseUrl to ` +
-          'the Backstage configuration.',
-      );
-    }
-    return apiBaseUrl;
-  };
+  const apiBaseUrlFor = (url: string): string =>
+    integrations.github.byUrl(url)?.config.apiBaseUrl ??
+    'https://api.github.com';
 
   const composeCollectionUrl = (
     normalizedRepoUrl: string,

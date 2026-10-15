@@ -32,10 +32,6 @@ import {
   readOwnerRef,
 } from './utils/entityRefs';
 import { errorMessage } from './utils/errors';
-import { ScmIntegrations } from '@backstage/integration';
-import { brunoEntityValidator } from './processor/BrunoEntitySchema';
-import { createPullRequestService } from './pullRequest';
-import { readPullRequestFields } from './pullRequest/request';
 import {
   Entity,
   makeValidator,
@@ -52,9 +48,6 @@ import {
   brunoLinkDeletePermission,
   catalogEntityReadPermission,
   AddCollectionResponse,
-  buildBrunoEntity,
-  CreatePullRequestResponse,
-  toCatalogInfoYaml,
   DeleteCollectionResponse,
   LinkApisResponse,
   ListCollectionsResponse,
@@ -205,11 +198,6 @@ export async function createRouter(
     }
   };
 
-  const pullRequests = createPullRequestService({
-    integrations: ScmIntegrations.fromConfig(config),
-    logger,
-  });
-
   const router = Router();
   router.use(express.json());
 
@@ -311,62 +299,6 @@ export async function createRouter(
       url: normalizedUrl,
       refreshSeconds,
     } satisfies AddCollectionResponse);
-  });
-
-  router.post('/collections/pull-requests', async (req, res) => {
-    const credentials = await httpAuth.credentials(req, { allow: ['user'] });
-    const body = req.body as { name?: unknown; title?: unknown };
-    const name = readEntityName(body.name);
-    const title = readEntityTitle(body.title);
-    const fields = readPullRequestFields(req.body);
-
-    const entity = buildBrunoEntity({
-      name,
-      title,
-      owner: fields.owner,
-      partOf: fields.partOf,
-    });
-    try {
-      brunoEntityValidator(entity);
-    } catch (e) {
-      throw new InputError(`The collection is not valid: ${errorMessage(e)}`);
-    }
-
-    await assertNameAvailable(name);
-    await assertApisExist(fields.partOf, credentials);
-
-    const result = await pullRequests.open({
-      collectionUrl: fields.collectionUrl,
-      token: fields.token,
-      name,
-      filename: fields.filename,
-      content: toCatalogInfoYaml(entity),
-      title: fields.pullRequest.title,
-      description: fields.pullRequest.description,
-    });
-
-    let locationRegistered = false;
-    let locationError: string | undefined =
-      'The catalog location could not be worked out for this repository.';
-    if (result.location) {
-      try {
-        await catalog.addLocation(
-          { type: 'url', target: result.location },
-          { credentials },
-        );
-        locationRegistered = true;
-        locationError = undefined;
-      } catch (e) {
-        locationRegistered = isConflict(e);
-        locationError = locationRegistered ? undefined : errorMessage(e);
-      }
-    }
-
-    res.status(201).json({
-      ...result,
-      locationRegistered,
-      ...(locationError && { locationError }),
-    } satisfies CreatePullRequestResponse);
   });
 
   router.post('/collections/probe', async (req, res) => {
@@ -626,19 +558,6 @@ export async function createRouter(
   router.use(middleware.error());
 
   return router;
-}
-
-function isConflict(error: unknown): boolean {
-  const candidate = error as {
-    name?: string;
-    statusCode?: number;
-    cause?: { name?: string };
-  };
-  return (
-    candidate?.name === 'ConflictError' ||
-    candidate?.statusCode === 409 ||
-    candidate?.cause?.name === 'ConflictError'
-  );
 }
 
 function uiCollectionRef(name: string): string {

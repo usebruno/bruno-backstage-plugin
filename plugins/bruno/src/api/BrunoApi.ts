@@ -2,8 +2,6 @@ import { createApiRef } from '@backstage/core-plugin-api';
 import {
   AddCollectionRequest,
   AddCollectionResponse,
-  CreatePullRequestRequest,
-  CreatePullRequestResponse,
   DeleteCollectionResponse,
   LinkApisRequest,
   LinkApisResponse,
@@ -20,9 +18,6 @@ export interface BrunoApi {
   deleteCollection(name: string): Promise<DeleteCollectionResponse>;
   linkApis(request: LinkApisRequest): Promise<LinkApisResponse>;
   unlinkApi(request: UnlinkApiRequest): Promise<UnlinkApiResponse>;
-  createPullRequest(
-    request: CreatePullRequestRequest,
-  ): Promise<CreatePullRequestResponse>;
   getDocsUrl(
     namespace: string,
     name: string,

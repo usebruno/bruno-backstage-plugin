@@ -64,29 +64,3 @@ export interface UnlinkApiResponse {
 export interface ListLinksResponse {
   apiRefs: string[];
 }
-
-export interface CreatePullRequestRequest {
-  collectionUrl: string;
-  token: string;
-  name: string;
-  title: string;
-  owner?: string;
-  partOf: string[];
-  filename: string;
-  pullRequest: {
-    title: string;
-    description: string;
-  };
-}
-
-export interface CreatePullRequestResponse {
-  provider: string;
-  link: string;
-  number: number;
-  branch: string;
-  baseBranch: string;
-  path: string;
-  location?: string;
-  locationRegistered: boolean;
-  locationError?: string;
-}

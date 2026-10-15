@@ -2,14 +2,12 @@ import { Box, Button, makeStyles, Typography } from '@material-ui/core';
 import { Link, LinkButton } from '@backstage/core-components';
 import { useRouteRef } from '@backstage/frontend-plugin-api';
 import { EntityRefLink } from '@backstage/plugin-catalog-react';
-import {
-  AddCollectionResponse,
-  CreatePullRequestResponse,
-} from '@usebruno/backstage-plugin-bruno-common';
+import { AddCollectionResponse } from '@usebruno/backstage-plugin-bruno-common';
+import { PullRequestOutcome } from './CreatePullRequestFlow';
 import { brunoDashbaordRouteRef } from '../../routes';
 
 export type CreationOutcome =
-  | { kind: 'pullRequest'; pullRequest: CreatePullRequestResponse }
+  | { kind: 'pullRequest'; pullRequest: PullRequestOutcome }
   | { kind: 'entity'; entity: AddCollectionResponse };
 
 const useStyles = makeStyles(theme => ({
@@ -26,7 +24,7 @@ const useStyles = makeStyles(theme => ({
 }));
 
 const PullRequestSummary: React.FC<{
-  pullRequest: CreatePullRequestResponse;
+  pullRequest: PullRequestOutcome;
 }> = ({ pullRequest }) => {
   const classes = useStyles();
 
@@ -50,7 +48,7 @@ const PullRequestSummary: React.FC<{
                   ? ` (${pullRequest.locationError})`
                   : ''
               }. Register ${
-                pullRequest.path
+                pullRequest.location
               } as a catalog location once the pull request merges.`}
         </Typography>
       </Box>

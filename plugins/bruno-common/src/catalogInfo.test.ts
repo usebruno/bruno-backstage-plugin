@@ -21,6 +21,20 @@ describe('buildBrunoEntity', () => {
     });
   });
 
+  it('includes the collection url when given', () => {
+    expect(
+      buildBrunoEntity({
+        name: 'orders',
+        title: 'Orders',
+        partOf: [],
+        url: 'https://github.com/o/r/tree/main/orders',
+      }).spec,
+    ).toEqual({
+      type: 'bruno-collection',
+      url: 'https://github.com/o/r/tree/main/orders',
+    });
+  });
+
   it('omits an empty title, a missing owner and an empty partOf', () => {
     expect(
       buildBrunoEntity({ name: 'orders', title: ' ', partOf: [] }),

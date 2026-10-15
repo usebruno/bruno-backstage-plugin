@@ -6,12 +6,10 @@ import {
 } from '@usebruno/backstage-plugin-bruno-common';
 import { CollectionDetails } from './useCollectionDetails';
 
-export default function useCatalogInfo({
-  name,
-  title,
-  owner,
-  partOf,
-}: CollectionDetails) {
+export default function useCatalogInfo(
+  { name, title, owner, partOf }: CollectionDetails,
+  url?: string,
+) {
   const ownerRef = owner ? stringifyEntityRef(owner) : undefined;
   const partOfRefs = useMemo(
     () => partOf.map(entity => stringifyEntityRef(entity)),
@@ -20,9 +18,15 @@ export default function useCatalogInfo({
   const yaml = useMemo(
     () =>
       toCatalogInfoYaml(
-        buildBrunoEntity({ name, title, owner: ownerRef, partOf: partOfRefs }),
+        buildBrunoEntity({
+          name,
+          title,
+          owner: ownerRef,
+          partOf: partOfRefs,
+          url,
+        }),
       ),
-    [name, title, ownerRef, partOfRefs],
+    [name, title, ownerRef, partOfRefs, url],
   );
   return { ownerRef, partOfRefs, yaml };
 }

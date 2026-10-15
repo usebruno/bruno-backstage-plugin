@@ -2,12 +2,11 @@ import { StructuredMetadataTable } from '@backstage/core-components';
 import { Box, makeStyles } from '@material-ui/core';
 import { stringifyEntityRef } from '@backstage/catalog-model';
 import { BRUNO_KIND, INGESTION_FLOW } from '../../constants';
-import {
-  AddCollectionResponse,
-  CreatePullRequestResponse,
-} from '@usebruno/backstage-plugin-bruno-common';
+import { AddCollectionResponse } from '@usebruno/backstage-plugin-bruno-common';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
-import CreatePullRequestFlow from './CreatePullRequestFlow';
+import CreatePullRequestFlow, {
+  PullRequestOutcome,
+} from './CreatePullRequestFlow';
 import CreateRuntimeEntityFlow from './CreateRuntimeEntityFlow';
 
 interface EntityCreationProps {
@@ -15,7 +14,7 @@ interface EntityCreationProps {
   collectionDetails: CollectionDetails;
   ingestionFlow: INGESTION_FLOW;
   onBack: () => void;
-  onPullRequestCreated: (pullRequest: CreatePullRequestResponse) => void;
+  onPullRequestCreated: (pullRequest: PullRequestOutcome) => void;
   onEntityCreated: (entity: AddCollectionResponse) => void;
 }
 

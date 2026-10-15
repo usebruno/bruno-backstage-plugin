@@ -1,22 +1,56 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Entity } from '@backstage/catalog-model';
-import { ResponseError } from '@backstage/errors';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import CreatePullRequestFlow from './CreatePullRequestFlow';
 
-const mockCreatePullRequest = jest.fn();
-const mockGetCredentials = jest.fn();
+const mockSubmitPullRequest = jest.fn();
+const mockAddLocation = jest.fn();
+let mockEntityFilename: string | undefined;
+
+const INTEGRATIONS: Record<string, { type: string; title: string }> = {
+  'github.com': { type: 'github', title: 'github.com' },
+  'ghe.example.com': { type: 'github', title: 'ghe.example.com' },
+  'dev.azure.com': { type: 'azure', title: 'dev.azure.com' },
+  'gitlab.com': { type: 'gitlab', title: 'gitlab.com' },
+  'bitbucket.org': { type: 'bitbucket', title: 'bitbucket.org' },
+};
+const mockByUrl = (url: string) => INTEGRATIONS[new URL(url).hostname];
 
 jest.mock('@backstage/frontend-plugin-api', () => ({
   ...jest.requireActual('@backstage/frontend-plugin-api'),
-  useApi: (ref: { id: string }) =>
-    ref.id === 'plugin.bruno.service'
-      ? { createPullRequest: mockCreatePullRequest }
-      : { getCredentials: mockGetCredentials },
+  useApi: (ref: { id: string }) => {
+    switch (ref.id) {
+      case 'plugin.catalog-import.service':
+        return { submitPullRequest: mockSubmitPullRequest };
+      case 'plugin.catalog.service':
+        return { addLocation: mockAddLocation };
+      case 'core.scmintegrations':
+        return { byUrl: mockByUrl };
+      default:
+        return { getOptionalString: () => mockEntityFilename };
+    }
+  },
 }));
 
 jest.mock('@backstage/integration-react', () => ({
-  scmAuthApiRef: { id: 'scm-auth' },
+  scmIntegrationsApiRef: { id: 'core.scmintegrations' },
+}));
+
+jest.mock('@backstage/plugin-catalog-import', () => ({
+  catalogImportApiRef: { id: 'plugin.catalog-import.service' },
+}));
+
+jest.mock('@backstage/plugin-catalog-react', () => ({
+  catalogApiRef: { id: 'plugin.catalog.service' },
+}));
+
+jest.mock('@backstage/ui', () => ({
+  Alert: ({ title, description }: { title: string; description: string }) => (
+    <div role="alert">
+      {title}
+      {description}
+    </div>
+  ),
 }));
 
 jest.mock('@backstage/core-components', () => ({
@@ -40,23 +74,19 @@ const details: CollectionDetails = {
 };
 
 const opened = {
-  provider: 'github',
   link: 'https://github.com/o/r/pull/7',
-  number: 7,
-  branch: 'bruno/add-orders-abcd1234',
-  baseBranch: 'main',
-  path: 'collections/Orders API/catalog-info.yaml',
-  location:
-    'https://github.com/o/r/blob/main/collections/Orders%20API/catalog-info.yaml',
-  locationRegistered: true,
+  location: 'https://github.com/o/r/blob/main/catalog-info.yaml',
 };
 
-const renderFlow = (overrides: Partial<CollectionDetails> = {}) => {
+const renderFlow = (
+  overrides: Partial<CollectionDetails> = {},
+  collectionUrl = COLLECTION_URL,
+) => {
   const onBack = jest.fn();
   const onCreated = jest.fn();
   render(
     <CreatePullRequestFlow
-      collectionUrl={COLLECTION_URL}
+      collectionUrl={collectionUrl}
       collectionDetails={{ ...details, ...overrides }}
       onBack={onBack}
       onCreated={onCreated}
@@ -76,21 +106,34 @@ const submit = async () => {
 
 describe('CreatePullRequestFlow', () => {
   beforeEach(() => {
-    mockCreatePullRequest.mockReset();
-    mockGetCredentials.mockReset();
-    mockGetCredentials.mockResolvedValue({ token: 'secret', headers: {} });
+    mockSubmitPullRequest.mockReset();
+    mockAddLocation.mockReset();
+    mockAddLocation.mockResolvedValue({});
+    mockEntityFilename = undefined;
   });
 
-  it('previews the descriptor at the collection folder', () => {
+  it('previews the descriptor at the repository root', () => {
     renderFlow();
     expect(
-      screen.getByText(
-        'https://github.com/o/r/collections/Orders API/catalog-info.yaml',
-      ),
+      screen.getByText('https://github.com/o/r/catalog-info.yaml'),
     ).toBeInTheDocument();
     const yaml = screen.getByText(/apiVersion: usebruno.com\/v1alpha1/);
     expect(yaml).toHaveTextContent('owner: group:default/team');
     expect(yaml).toHaveTextContent('- api:default/orders-api');
+    expect(yaml).toHaveTextContent(`url: ${COLLECTION_URL}`);
+  });
+
+  it('uses the configured entity file name', () => {
+    mockEntityFilename = 'bruno.yaml';
+    renderFlow();
+    expect(
+      screen.getByText('https://github.com/o/r/bruno.yaml'),
+    ).toBeInTheDocument();
+  });
+
+  it('omits the collection url when the collection is the repository root', () => {
+    renderFlow({}, 'https://github.com/o/r');
+    expect(screen.getByText(/apiVersion/)).not.toHaveTextContent('url:');
   });
 
   it('omits the owner from the descriptor when none is set', () => {
@@ -98,8 +141,13 @@ describe('CreatePullRequestFlow', () => {
     expect(screen.getByText(/apiVersion/)).not.toHaveTextContent('owner:');
   });
 
-  it('opens the pull request with the user token', async () => {
-    mockCreatePullRequest.mockResolvedValue(opened);
+  it('has no file name field', () => {
+    renderFlow();
+    expect(screen.queryByLabelText(/File name/)).not.toBeInTheDocument();
+  });
+
+  it('opens the pull request through catalog import and registers the location', async () => {
+    mockSubmitPullRequest.mockResolvedValue(opened);
     const { onCreated } = renderFlow();
     fireEvent.change(field(/Pull request title/), {
       target: { value: ' Add orders ' },
@@ -108,64 +156,52 @@ describe('CreatePullRequestFlow', () => {
       target: { value: 'Please review' },
     });
     await submit();
-    expect(mockGetCredentials).toHaveBeenCalledWith({
-      url: 'https://github.com/o/r',
-      additionalScope: { repoWrite: true },
+    expect(mockSubmitPullRequest).toHaveBeenCalledWith({
+      repositoryUrl: 'https://github.com/o/r',
+      fileContent: expect.stringContaining('name: orders'),
+      title: 'Add orders',
+      body: 'Please review',
     });
-    expect(mockCreatePullRequest).toHaveBeenCalledWith({
-      collectionUrl: COLLECTION_URL,
-      token: 'secret',
-      name: 'orders',
-      title: 'Orders',
-      owner: 'group:default/team',
-      partOf: ['api:default/orders-api'],
-      filename: 'catalog-info.yaml',
-      pullRequest: { title: 'Add orders', description: 'Please review' },
+    expect(mockAddLocation).toHaveBeenCalledWith({
+      type: 'url',
+      target: opened.location,
     });
-    expect(onCreated).toHaveBeenCalledWith(opened);
+    expect(onCreated).toHaveBeenCalledWith({
+      ...opened,
+      locationRegistered: true,
+      locationError: undefined,
+    });
   });
 
-  it('shows the backend message of a failed request', async () => {
-    mockCreatePullRequest.mockRejectedValue(
-      await ResponseError.fromResponse(
-        new Response(
-          JSON.stringify({
-            error: { name: 'ConflictError', message: 'file already exists' },
-            request: { method: 'POST', url: '/' },
-            response: { statusCode: 409 },
-          }),
-          {
-            status: 409,
-            statusText: 'Conflict',
-            headers: { 'Content-Type': 'application/json' },
-          },
-        ),
-      ),
-    );
-    renderFlow();
+  it('reports a location that could not be registered', async () => {
+    mockSubmitPullRequest.mockResolvedValue(opened);
+    mockAddLocation.mockRejectedValue(new Error('catalog down'));
+    const { onCreated } = renderFlow();
     await submit();
-    expect(
-      screen.getByText('Could not open the pull request: file already exists'),
-    ).toBeInTheDocument();
-    expect(button('Create pull request')).toBeEnabled();
+    expect(onCreated).toHaveBeenCalledWith({
+      ...opened,
+      locationRegistered: false,
+      locationError: 'catalog down',
+    });
   });
 
   it.each([
     ['an Error', new Error('Login cancelled'), 'Login cancelled'],
     ['a non-Error value', 'popup closed', 'popup closed'],
-  ])('shows a sign-in failure given %s', async (_label, failure, message) => {
-    mockGetCredentials.mockRejectedValue(failure);
+  ])('shows a failure given %s', async (_label, failure, message) => {
+    mockSubmitPullRequest.mockRejectedValue(failure);
     renderFlow();
     await submit();
     expect(
       screen.getByText(`Could not open the pull request: ${message}`),
     ).toBeInTheDocument();
-    expect(mockCreatePullRequest).not.toHaveBeenCalled();
+    expect(button('Create pull request')).toBeEnabled();
+    expect(mockAddLocation).not.toHaveBeenCalled();
   });
 
   it('shows progress while the pull request opens', async () => {
     let resolve: (value: unknown) => void = () => {};
-    mockCreatePullRequest.mockReturnValue(new Promise(r => (resolve = r)));
+    mockSubmitPullRequest.mockReturnValue(new Promise(r => (resolve = r)));
     renderFlow();
     await submit();
     expect(button(/Opening pull request/)).toBeDisabled();
@@ -175,24 +211,26 @@ describe('CreatePullRequestFlow', () => {
   });
 
   it.each([
-    ['', 'A file name is required.'],
-    ['dir/catalog-info.yaml', 'Use a file name, not a path.'],
-    ['catalog-info.json', 'The file name must end in .yaml or .yml.'],
-    ['catalog-info.YAML', 'The file name must end in .yaml or .yml.'],
-    [
-      'my catalog.yaml',
-      'Start with a letter or digit, and use only letters, digits, ".", "_" or "-".',
-    ],
-    [
-      '.catalog.yaml',
-      'Start with a letter or digit, and use only letters, digits, ".", "_" or "-".',
-    ],
-  ])('rejects the file name %p', (value, message) => {
-    renderFlow();
-    fireEvent.change(field(/File name/), { target: { value } });
-    expect(screen.getByText(message)).toBeInTheDocument();
-    expect(button('Download')).toBeDisabled();
+    ['GitLab', 'https://gitlab.com/g/r/-/tree/main/orders'],
+    ['Bitbucket', 'https://bitbucket.org/t/r/src/main/orders'],
+    ['this repository host', 'https://git.example.com/o/r/tree/main/orders'],
+  ])('disables pull requests for %s', (label, url) => {
+    renderFlow({}, url);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      `Pull requests are not supported for ${label}`,
+    );
     expect(button('Create pull request')).toBeDisabled();
+    expect(button('Download')).toBeEnabled();
+  });
+
+  it.each([
+    ['GitHub', COLLECTION_URL],
+    ['GitHub Enterprise', 'https://ghe.example.com/o/r/tree/main/orders'],
+    ['Azure DevOps', 'https://dev.azure.com/org/project/_git/repo'],
+  ])('allows pull requests for %s', (_label, url) => {
+    renderFlow({}, url);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(button('Create pull request')).toBeEnabled();
   });
 
   it.each([
@@ -205,20 +243,17 @@ describe('CreatePullRequestFlow', () => {
     expect(button('Create pull request')).toBeDisabled();
   });
 
-  it('downloads the descriptor under the chosen file name', () => {
+  it('downloads the descriptor under the entity file name', () => {
     const createObjectURL = jest.fn(() => 'blob:descriptor');
     const revokeObjectURL = jest.fn();
     Object.assign(URL, { createObjectURL, revokeObjectURL });
     const click = jest
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(function record(this: HTMLAnchorElement) {
-        expect(this.download).toBe('bruno-orders.yaml');
+        expect(this.download).toBe('catalog-info.yaml');
         expect(this.href).toBe('blob:descriptor');
       });
     renderFlow();
-    fireEvent.change(field(/File name/), {
-      target: { value: ' bruno-orders.yaml ' },
-    });
     fireEvent.click(button('Download'));
     expect(click).toHaveBeenCalledTimes(1);
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:descriptor');

@@ -12,20 +12,23 @@ import {
 } from '@material-ui/core';
 import GetAppIcon from '@material-ui/icons/GetApp';
 import { CodeSnippet } from '@backstage/core-components';
-import { useApi } from '@backstage/frontend-plugin-api';
-import { scmAuthApiRef } from '@backstage/integration-react';
-import { CreatePullRequestResponse } from '@usebruno/backstage-plugin-bruno-common';
-import { brunoApiRef } from '../../api/BrunoApi';
+import { configApiRef, useApi } from '@backstage/frontend-plugin-api';
+import { scmIntegrationsApiRef } from '@backstage/integration-react';
+import { catalogImportApiRef } from '@backstage/plugin-catalog-import';
+import { catalogApiRef } from '@backstage/plugin-catalog-react';
+import { Alert } from '@backstage/ui';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import useCatalogInfo from '../../hooks/useCatalogInfo';
 import { downloadFile } from '../../lib/downloadFile';
 import { errorMessage } from '../../lib/errorMessage';
 import {
-  descriptorPathForCollection,
+  collectionPathFromUrl,
   repoRootFromCollectionUrl,
 } from '../../lib/scmUrl';
+import { scmProviderFromUrl } from '../../lib/scmProviders';
 
 const DEFAULT_CATALOG_FILENAME = 'catalog-info.yaml';
+const SUPPORTED_INTEGRATIONS = ['github', 'azure'];
 const MAX_PR_TITLE_LENGTH = 255;
 
 const useStyles = makeStyles(theme => ({
@@ -46,27 +49,18 @@ const useStyles = makeStyles(theme => ({
   },
 }));
 
+export interface PullRequestOutcome {
+  link: string;
+  location: string;
+  locationRegistered: boolean;
+  locationError?: string;
+}
+
 interface CreatePullRequestFlowProps {
   collectionUrl: string;
   collectionDetails: CollectionDetails;
   onBack: () => void;
-  onCreated: (pullRequest: CreatePullRequestResponse) => void;
-}
-
-function validateFilename(filename: string): string | undefined {
-  if (!filename.trim()) {
-    return 'A file name is required.';
-  }
-  if (/[\\/]/.test(filename)) {
-    return 'Use a file name, not a path.';
-  }
-  if (!/\.ya?ml$/.test(filename.trim())) {
-    return 'The file name must end in .yaml or .yml.';
-  }
-  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.ya?ml$/.test(filename.trim())) {
-    return 'Start with a letter or digit, and use only letters, digits, ".", "_" or "-".';
-  }
-  return undefined;
+  onCreated: (pullRequest: PullRequestOutcome) => void;
 }
 
 function validatePrTitle(prTitle: string): string | undefined {
@@ -86,14 +80,24 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   onCreated,
 }) => {
   const classes = useStyles();
-  const brunoApi = useApi(brunoApiRef);
-  const scmAuthApi = useApi(scmAuthApiRef);
-  const { name, title } = collectionDetails;
+  const catalogImportApi = useApi(catalogImportApiRef);
+  const catalogApi = useApi(catalogApiRef);
+  const configApi = useApi(configApiRef);
+  const scmIntegrationsApi = useApi(scmIntegrationsApiRef);
+  const { name } = collectionDetails;
   const repoUrl = repoRootFromCollectionUrl(collectionUrl).replace(/\/$/, '');
+  const filename =
+    configApi.getOptionalString('catalog.import.entityFilename') ??
+    DEFAULT_CATALOG_FILENAME;
+  const integration = scmIntegrationsApi.byUrl(repoUrl);
+  const pullRequestsSupported = SUPPORTED_INTEGRATIONS.includes(
+    integration?.type ?? '',
+  );
+  const hostLabel =
+    scmProviderFromUrl(collectionUrl)?.label ?? integration?.title;
 
-  const [filename, setFilename] = useState(DEFAULT_CATALOG_FILENAME);
   const [prTitle, setPrTitle] = useState(
-    `Add ${DEFAULT_CATALOG_FILENAME} for Bruno collection ${name}`,
+    `Add ${filename} for Bruno collection ${name}`,
   );
   const [prBody, setPrBody] = useState(
     'This pull request adds a **Backstage entity metadata file** for a ' +
@@ -103,29 +107,34 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { ownerRef, partOfRefs, yaml } = useCatalogInfo(collectionDetails);
-  const filenameError = validateFilename(filename);
+  const { yaml } = useCatalogInfo(
+    collectionDetails,
+    collectionPathFromUrl(collectionUrl) ? collectionUrl : undefined,
+  );
   const prTitleError = validatePrTitle(prTitle);
 
   const createPullRequest = async () => {
     setSubmitting(true);
     setError(null);
     try {
-      const { token } = await scmAuthApi.getCredentials({
-        url: repoUrl,
-        additionalScope: { repoWrite: true },
+      const { link, location } = await catalogImportApi.submitPullRequest({
+        repositoryUrl: repoUrl,
+        fileContent: yaml,
+        title: prTitle.trim(),
+        body: prBody,
       });
-      const pullRequest = await brunoApi.createPullRequest({
-        collectionUrl,
-        token,
-        name,
-        title,
-        owner: ownerRef,
-        partOf: partOfRefs,
-        filename: filename.trim(),
-        pullRequest: { title: prTitle.trim(), description: prBody },
+      let locationError: string | undefined;
+      try {
+        await catalogApi.addLocation({ type: 'url', target: location });
+      } catch (e) {
+        locationError = errorMessage(e);
+      }
+      onCreated({
+        link,
+        location,
+        locationRegistered: !locationError,
+        locationError,
       });
-      onCreated(pullRequest);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -138,7 +147,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
       <Box className={classes.section}>
         <Typography variant="body2">
           This is the catalog descriptor for <code>{name}</code>. Open a pull
-          request to add it to the collection's folder, or download it and
+          request to add it to the root of the repository, or download it and
           commit it yourself.
         </Typography>
       </Box>
@@ -147,31 +156,12 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
         <Card variant="outlined">
           <CardHeader
             titleTypographyProps={{ variant: 'subtitle2' }}
-            title={
-              <code>{`${repoUrl}/${descriptorPathForCollection(
-                collectionUrl,
-                filename.trim(),
-              )}`}</code>
-            }
+            title={<code>{`${repoUrl}/${filename}`}</code>}
           />
           <CardContent className={classes.preview}>
             <CodeSnippet text={yaml} language="yaml" />
           </CardContent>
         </Card>
-      </Box>
-
-      <Box className={classes.section}>
-        <TextField
-          id="bruno-catalog-filename"
-          variant="outlined"
-          size="small"
-          label="File name"
-          value={filename}
-          error={Boolean(filenameError)}
-          helperText={filenameError}
-          disabled={submitting}
-          onChange={event => setFilename(event.target.value)}
-        />
       </Box>
 
       <Box className={classes.section}>
@@ -202,6 +192,18 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
         />
       </Box>
 
+      {!pullRequestsSupported && (
+        <Alert
+          className={classes.section}
+          status="warning"
+          icon
+          title={`Pull requests are not supported for ${
+            hostLabel ?? 'this repository host'
+          }`}
+          description="Download the descriptor and commit it to the repository yourself, then register it as a catalog location."
+        />
+      )}
+
       {error && (
         <Typography variant="body2" color="error" className={classes.section}>
           Could not open the pull request: {error}
@@ -216,8 +218,8 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
           variant="outlined"
           color="primary"
           startIcon={<GetAppIcon />}
-          disabled={submitting || Boolean(filenameError)}
-          onClick={() => downloadFile(filename.trim(), yaml)}
+          disabled={submitting}
+          onClick={() => downloadFile(filename, yaml)}
         >
           Download
         </Button>
@@ -225,7 +227,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
           variant="contained"
           color="primary"
           disabled={
-            submitting || Boolean(prTitleError || Boolean(filenameError))
+            submitting || Boolean(prTitleError) || !pullRequestsSupported
           }
           startIcon={submitting ? <CircularProgress size={16} /> : undefined}
           onClick={() => void createPullRequest()}

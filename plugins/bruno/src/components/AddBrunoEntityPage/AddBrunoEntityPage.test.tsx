@@ -205,12 +205,8 @@ describe('AddBrunoEntityPage', () => {
   });
 
   const pullRequest = {
-    provider: 'github',
     link: 'https://github.com/o/r/pull/7',
-    number: 7,
-    branch: 'bruno/add-orders-abcd1234',
-    baseBranch: 'main',
-    path: 'orders/catalog-info.yaml',
+    location: 'https://github.com/o/r/blob/main/catalog-info.yaml',
     locationRegistered: true,
   };
 

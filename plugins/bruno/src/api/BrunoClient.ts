@@ -5,8 +5,6 @@ import { BrunoApi } from './BrunoApi';
 import {
   AddCollectionRequest,
   AddCollectionResponse,
-  CreatePullRequestRequest,
-  CreatePullRequestResponse,
   DeleteCollectionResponse,
   LinkApisRequest,
   LinkApisResponse,
@@ -122,26 +120,6 @@ export class BrunoClient implements BrunoApi {
       },
       body: JSON.stringify(request),
     });
-
-    if (!response.ok) {
-      throw await ResponseError.fromResponse(response);
-    }
-
-    return await response.json();
-  }
-
-  async createPullRequest(
-    request: CreatePullRequestRequest,
-  ): Promise<CreatePullRequestResponse> {
-    const base = await this.baseUrl();
-    const response = await this.fetchApi.fetch(
-      `${base}/collections/pull-requests`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(request),
-      },
-    );
 
     if (!response.ok) {
       throw await ResponseError.fromResponse(response);

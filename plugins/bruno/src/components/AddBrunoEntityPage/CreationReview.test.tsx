@@ -29,14 +29,8 @@ jest.mock('@backstage/plugin-catalog-react', () => ({
 }));
 
 const pullRequest = {
-  provider: 'github',
   link: 'https://github.com/o/r/pull/7',
-  number: 7,
-  branch: 'bruno/add-orders-abcd1234',
-  baseBranch: 'main',
-  path: 'collections/Orders API/catalog-info.yaml',
-  location:
-    'https://github.com/o/r/blob/main/collections/Orders%20API/catalog-info.yaml',
+  location: 'https://github.com/o/r/blob/main/catalog-info.yaml',
   locationRegistered: true,
 };
 
@@ -85,7 +79,10 @@ describe('CreationReview', () => {
       { locationError: 'catalog down' },
       /could not be registered \(catalog down\)\./,
     ],
-    [{}, /could not be registered\. Register collections\/Orders API/],
+    [
+      {},
+      /could not be registered\. Register https:\/\/github.com\/o\/r\/blob\/main\/catalog-info.yaml/,
+    ],
   ])('explains an unregistered location %#', (extra, message) => {
     renderReview(prOutcome({ locationRegistered: false, ...extra }));
     expect(screen.getByText(message)).toBeInTheDocument();

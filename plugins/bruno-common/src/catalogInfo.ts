@@ -7,6 +7,7 @@ export interface BrunoEntityInput {
   title: string;
   owner?: string;
   partOf: string[];
+  url?: string;
 }
 
 export function buildBrunoEntity({
@@ -14,6 +15,7 @@ export function buildBrunoEntity({
   title,
   owner,
   partOf,
+  url,
 }: BrunoEntityInput): Entity {
   const trimmedTitle = title.trim();
   return {
@@ -25,6 +27,7 @@ export function buildBrunoEntity({
     },
     spec: {
       type: BRUNO_COLLECTION_TYPE,
+      ...(url && { url }),
       ...(owner && { owner }),
       ...(partOf.length > 0 && { partOf }),
     },
