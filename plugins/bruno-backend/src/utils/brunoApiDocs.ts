@@ -70,6 +70,7 @@ export function missingDefinitionMessage(entity: Entity): string {
 }
 
 export function generateOcDocsHtml(
+  url: string,
   yaml: string,
   title: string,
   theme: 'light' | 'dark',
@@ -90,7 +91,7 @@ export function generateOcDocsHtml(
     'new window.OpenCollection({',
     "target: document.getElementById('opencollection-container'),",
     'opencollection: collectionData,',
-    `theme: '${theme}' });`,
+    `theme: '${theme}', gitCollectionUrl: '${url}' });`,
     '</script></body></html>',
   ].join('');
 }

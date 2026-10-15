@@ -60,6 +60,7 @@ import {
   UnlinkApiResponse,
   UpdateCollectionResponse,
   brunoCollectionUpdatePermission,
+  BrunoEntity,
 } from '@usebruno/backstage-plugin-bruno-common';
 import { MiddlewareFactory } from '@backstage/backend-defaults/rootHttpRouter';
 import {
@@ -69,6 +70,8 @@ import {
   sendDocsErrorPage,
 } from './utils/brunoApiDocs';
 import { BRUNO_COLLECTIONS_TOPIC } from './constants';
+import { createScmProviderRegistry } from './scm';
+import { ScmIntegrations } from '@backstage/integration';
 
 const validators = makeValidator();
 const MAX_ENTITY_NAME_LENGTH = 63;
@@ -86,6 +89,8 @@ export async function createRouter(
   runtimeLinksStore: RuntimeLinkStore,
   events: EventsService,
 ): Promise<express.Router> {
+  const integrations = ScmIntegrations.fromConfig(config);
+  const providers = createScmProviderRegistry(integrations);
   const requireRuntimeWrites = (what: string): void => {
     if (!isRuntimeWritesAllowed(config)) {
       throw new NotAllowedError(
@@ -638,17 +643,24 @@ export async function createRouter(
       return;
     }
 
-    const yaml = (entity.spec as { definition?: unknown } | undefined)
-      ?.definition;
+    const yaml = (entity.spec as BrunoEntity['spec'] | undefined)?.definition;
 
     if (typeof yaml !== 'string' || !yaml) {
       sendDocsErrorPage(res, 404, missingDefinitionMessage(entity));
       return;
     }
+    const url = (entity.spec as BrunoEntity['spec']).url;
+
+    const provider = providers.byUrl(url);
+    const normalizedUrl = provider.normalizeUrl(url);
+    const repoRootUrl = provider.repoRootFromUrl(normalizedUrl);
+
     const theme = req.query.theme === 'dark' ? 'dark' : 'light';
     const title = entity.metadata.title ?? entity.metadata.name;
 
-    res.type('text/html').send(generateOcDocsHtml(yaml, title, theme));
+    res
+      .type('text/html')
+      .send(generateOcDocsHtml(repoRootUrl, yaml, title, theme));
   });
 
   const middleware = MiddlewareFactory.create({ logger, config });

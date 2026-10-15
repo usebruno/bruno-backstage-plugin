@@ -41,10 +41,9 @@ export const collectionDocsContent: ExtensionDefinition =
     name: 'collection-docs',
     params: {
       path: '/collection-docs',
-      title: 'Collection Docs',
+      title: 'API Docs',
       filter: isBrunoEntity,
-      loader: () =>
-        import('../components/CollectionDocs').then(m => <m.default />),
+      loader: () => import('../components/ApiDocs').then(m => <m.default />),
     },
   });
 
@@ -76,7 +75,7 @@ export const fetchInBrunoIconLink: ExtensionDefinition =
   EntityIconLinkBlueprint.make({
     name: 'fetch-in-bruno',
     params: {
-      filter: isUiBrunoEntity,
+      filter: isBrunoEntity,
       useProps: useFetchInBrunoIconLinkProps,
     },
   });

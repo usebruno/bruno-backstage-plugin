@@ -2,6 +2,7 @@ apiVersion: usebruno.com/v1alpha1
 kind: Bruno
 metadata:
   name: github-rest-api-collection
+  title: GitHub API Collection
 spec:
   type: collection
   owner: guests
@@ -13,6 +14,7 @@ apiVersion: usebruno.com/v1alpha1
 kind: Bruno
 metadata:
   name: scim-provisioning-collection
+  title: SCIM Provisioning Collection
 spec:
   type: collection
   owner: guests
@@ -24,6 +26,7 @@ apiVersion: usebruno.com/v1alpha1
 kind: Bruno
 metadata:
   name: orders-collection
+  title: Orders Collection
 spec:
   type: collection
   owner: guests
@@ -33,6 +36,7 @@ apiVersion: usebruno.com/v1alpha1
 kind: Bruno
 metadata:
   name: bruno-e2e-demo-collection
+  title: Bruno E2E Demo Collection
 spec:
   type: collection
   owner: guests
@@ -42,6 +46,7 @@ apiVersion: usebruno.com/v1alpha1
 kind: Bruno
 metadata:
   name: api-testing-practices-collection
+  title: API Testing Practices Collection
 spec:
   type: collection
   owner: guests

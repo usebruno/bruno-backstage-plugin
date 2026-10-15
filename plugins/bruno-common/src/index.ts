@@ -1,4 +1,4 @@
-export * from './permissions';
+export * from './permissions/permissions';
 export * from './types';
 export * from './constants';
-export * from './catalogInfo';
+export * from './utils/catalogInfo';

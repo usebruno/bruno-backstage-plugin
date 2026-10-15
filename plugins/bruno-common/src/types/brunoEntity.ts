@@ -10,8 +10,8 @@ export interface BrunoEntity extends Entity {
   metadata: BrunoMeta;
   spec: {
     type: string;
-    owner?: string;
-    url?: string;
+    owner: string;
+    url: string;
     partOf?: string[];
     definition?: string;
     requestCount?: number;

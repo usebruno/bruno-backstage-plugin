@@ -18,7 +18,10 @@ const columns: TableColumn<CatalogTableRow>[] = [
   CatalogTable.columns.createTitleColumn({ hidden: true }),
   CatalogTable.columns.createNameColumn({ defaultKind: 'bruno' }),
   CatalogTable.columns.createOwnerColumn(),
-  CatalogTable.columns.createSpecTypeColumn(),
+  {
+    ...CatalogTable.columns.createSpecTypeColumn(),
+    width: '12%',
+  },
   {
     title: 'Version',
     render: ({ entity }) => version(entity),
@@ -49,7 +52,7 @@ const BrunoDashboardPage: React.FC = () => {
   return (
     <>
       <Header
-        title="My Bruno Collection Explorer"
+        title="My Company Collection Explorer"
         customActions={
           <CreateButton
             title="Add Bruno Collection"
