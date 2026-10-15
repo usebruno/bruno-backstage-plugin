@@ -14,7 +14,7 @@ export default function useFetchInBrunoIconLinkProps(): Omit<
   const { openDeepLink } = useOpenInBruno(url);
 
   return {
-    label: 'Fetch in Bruno',
+    label: 'Open Collection',
     icon: <BrunoIconColor />,
     disabled: !url,
     onClick: (event: MouseEvent<HTMLAnchorElement>) => {

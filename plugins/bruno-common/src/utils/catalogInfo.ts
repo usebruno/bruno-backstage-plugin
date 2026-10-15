@@ -1,6 +1,6 @@
 import { Entity } from '@backstage/catalog-model';
 import { stringify } from 'yaml';
-import { BRUNO_API_VERSION, BRUNO_COLLECTION_TYPE } from './constants';
+import { BRUNO_API_VERSION, BRUNO_COLLECTION_TYPE } from '../constants';
 
 export interface BrunoEntityInput {
   name: string;

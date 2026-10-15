@@ -171,6 +171,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
       },
       spec: {
         ...spec,
+        url,
         ...(definition !== undefined && { definition }),
         ...(requestCount !== undefined && { requestCount }),
       },

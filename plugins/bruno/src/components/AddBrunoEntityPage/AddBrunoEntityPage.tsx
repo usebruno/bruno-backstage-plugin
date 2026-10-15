@@ -1,7 +1,9 @@
 import { Content, Header, InfoCard } from '@backstage/core-components';
 import { usePermission } from '@backstage/plugin-permission-react';
 import {
+  Chip,
   Grid,
+  makeStyles,
   Step,
   StepContent,
   StepLabel,
@@ -9,6 +11,7 @@ import {
   Typography,
 } from '@material-ui/core';
 import { useState } from 'react';
+import { configApiRef, useApiHolder } from '@backstage/frontend-plugin-api';
 import {
   brunoCollectionCreatePermission,
   CollectionManifest,
@@ -29,7 +32,18 @@ const STEPS = [
   'Review',
 ] as const;
 
+const useStyles = makeStyles(theme => ({
+  chip: {
+    marginLeft: theme.spacing(1),
+    marginBottom: 0,
+  },
+}));
+
 const AddBrunoEntityPage: React.FC = () => {
+  const classes = useStyles();
+  const appTitle =
+    useApiHolder().get(configApiRef)?.getOptionalString('app.title') ??
+    'Backstage';
   const [collectionUrl, setCollectionUrl] = useState<string | null>(null);
   const [collectionManifest, setCollectionManifest] =
     useState<CollectionManifest | null>(null);
@@ -181,7 +195,60 @@ const AddBrunoEntityPage: React.FC = () => {
               </Stepper>
             </InfoCard>
           </Grid>
-          <Grid item xs={12} md={6} />
+          <Grid item xs={12} md={6}>
+            <InfoCard
+              title="Register a Bruno collection"
+              titleTypographyProps={{ component: 'h3' }}
+              deepLink={{
+                title: 'Learn more about Bruno collections',
+                link: 'https://docs.usebruno.com/',
+              }}
+            >
+              <Typography variant="body2" paragraph>
+                Enter the URL of the folder that holds your Bruno collection to
+                add it to {appTitle}.
+              </Typography>
+              <Typography component="h4" variant="h6">
+                Link to a collection folder
+              </Typography>
+              <Typography variant="subtitle2" color="textSecondary" paragraph>
+                Example:{' '}
+                <code>https://github.com/owner/repo/tree/main/collection</code>
+              </Typography>
+              <Typography variant="body2" paragraph>
+                The wizard looks for a <code>bruno.json</code> or{' '}
+                <code>opencollection.yml</code> at the URL, and prefills the
+                name and title from it.
+              </Typography>
+              <Typography component="h4" variant="h6">
+                Create a pull request
+              </Typography>
+              <Typography variant="body2" paragraph>
+                The wizard opens a pull request that adds a{' '}
+                <code>catalog-info.yaml</code> beside the collection, and
+                prepares the {appTitle} catalog to load it as soon as the pull
+                request is merged.
+              </Typography>
+              {isRuntimeWritesAllowed && (
+                <>
+                  <Typography component="h4" variant="h6">
+                    Add directly to the catalog
+                    <Chip
+                      label="This instance only"
+                      variant="outlined"
+                      size="small"
+                      className={classes.chip}
+                    />
+                  </Typography>
+                  <Typography variant="body2" paragraph>
+                    The wizard registers the collection with this {appTitle}{' '}
+                    instance and leaves the repository untouched. Pick one of
+                    the two, not both.
+                  </Typography>
+                </>
+              )}
+            </InfoCard>
+          </Grid>
         </Grid>
       </Content>
     </>

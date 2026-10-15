@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import IconButton from '@material-ui/core/IconButton';
 import Tooltip from '@material-ui/core/Tooltip';
-import DescriptionIcon from '@material-ui/icons/Description';
+import ImportContactsIcon from '@material-ui/icons/ImportContacts';
 import { useEntityRefLink } from '@backstage/plugin-catalog-react';
 import { BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
 import { sourceUrl } from '../../lib/brunoEntity';
@@ -22,11 +22,11 @@ const CollectionActions: React.FC<CollectionActionsProps> = ({
 
   return (
     <>
-      <Tooltip title="Fetch in Bruno">
+      <Tooltip title="Open in Bruno">
         <span>
           <IconButton
             size="small"
-            aria-label={`Fetch ${collection.metadata.name} in Bruno`}
+            aria-label={`Open ${collection.metadata.name} in Bruno`}
             disabled={!url}
             onClick={() => openInBruno.openDeepLink()}
           >
@@ -38,9 +38,9 @@ const CollectionActions: React.FC<CollectionActionsProps> = ({
         <IconButton
           size="small"
           aria-label={`View Bruno API Docs for ${collection.metadata.name}`}
-          onClick={() => navigate(`${entityLink(collection)}/api-docs`)}
+          onClick={() => navigate(`${entityLink(collection)}/collection-docs`)}
         >
-          <DescriptionIcon fontSize="small" />
+          <ImportContactsIcon fontSize="small" />
         </IconButton>
       </Tooltip>
     </>

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import CollectionDocs from './CollectionDocs';
+import CollectionDocs from './ApiDocs';
 
 const mockGetDocsUrl = jest.fn();
 const mockBrunoApi = { getDocsUrl: mockGetDocsUrl };

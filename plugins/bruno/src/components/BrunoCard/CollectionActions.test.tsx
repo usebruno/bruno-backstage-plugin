@@ -50,7 +50,7 @@ describe('CollectionActions', () => {
     render(<CollectionActions collection={collection()} />);
     fireEvent.click(screen.getByLabelText('View Bruno API Docs for orders'));
     expect(navigate).toHaveBeenCalledWith(
-      '/catalog/default/bruno/orders/api-docs',
+      '/catalog/default/bruno/orders/collection-docs',
     );
   });
 });
