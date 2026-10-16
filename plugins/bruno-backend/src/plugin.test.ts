@@ -80,8 +80,6 @@ describe('brunoPlugin', () => {
       'bruno.collection.create',
       'bruno.collection.delete',
       'bruno.collection.update',
-      'bruno.link.create',
-      'bruno.link.delete',
     ]);
   });
 

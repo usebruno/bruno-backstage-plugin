@@ -13,7 +13,6 @@ import {
   UiCollectionChanges,
   UiCollectionStore,
 } from './store/uiCollectionStore';
-import { RuntimeLinkStore } from './store/runtimeLinksStore';
 import {
   ConflictError,
   InputError,
@@ -27,20 +26,9 @@ import {
 } from './service/brunoConfig';
 import { BrunoManifestProbe } from './manifest/types';
 import { describeRefs } from './utils/describeRefs';
-import {
-  normaliseApiRef,
-  readApiRef,
-  readApiRefs,
-  readCollectionRef,
-  readOptionalApiRefs,
-  readOwnerRef,
-} from './utils/entityRefs';
+import { readOptionalApiRefs, readOwnerRef } from './utils/entityRefs';
 import { errorMessage } from './utils/errors';
-import {
-  Entity,
-  makeValidator,
-  stringifyEntityRef,
-} from '@backstage/catalog-model';
+import { makeValidator, stringifyEntityRef } from '@backstage/catalog-model';
 import {
   AuthorizePermissionRequest,
   AuthorizeResult,
@@ -48,16 +36,11 @@ import {
 import {
   brunoCollectionCreatePermission,
   brunoCollectionDeletePermission,
-  brunoLinkCreatePermission,
-  brunoLinkDeletePermission,
   catalogEntityReadPermission,
   AddCollectionResponse,
   DeleteCollectionResponse,
-  LinkApisResponse,
   ListCollectionsResponse,
-  ListLinksResponse,
   ProbeCollectionResponse,
-  UnlinkApiResponse,
   UpdateCollectionResponse,
   brunoCollectionUpdatePermission,
   BrunoEntity,
@@ -86,7 +69,6 @@ export async function createRouter(
   catalog: CatalogService,
   probe: BrunoManifestProbe,
   uiCollectionStore: UiCollectionStore,
-  runtimeLinksStore: RuntimeLinkStore,
   events: EventsService,
 ): Promise<express.Router> {
   const integrations = ScmIntegrations.fromConfig(config);
@@ -109,24 +91,6 @@ export async function createRouter(
     });
     if (decision.result !== AuthorizeResult.ALLOW) {
       throw new NotAllowedError(`You are not allowed to ${what}.`);
-    }
-  };
-
-  const requestRefresh = async (
-    entityRef: string,
-    credentials: Parameters<typeof catalog.refreshEntity>[1]['credentials'],
-  ): Promise<boolean> => {
-    try {
-      await catalog.refreshEntity(entityRef, { credentials });
-      return true;
-    } catch (e) {
-      logger.warn(
-        `Could not schedule an immediate refresh of ${entityRef} after a ` +
-          "runtime link change; the relation will follow on the catalog's own " +
-          'next processing cycle.',
-        e instanceof Error ? e : new Error(String(e)),
-      );
-      return false;
     }
   };
 
@@ -393,24 +357,6 @@ export async function createRouter(
       );
     }
 
-    try {
-      const droppedLinks = await runtimeLinksStore.deleteForCollection(
-        uiCollectionRef(name),
-      );
-      if (droppedLinks > 0) {
-        logger.info(
-          `Removed ${droppedLinks} runtime link(s) along with the UI ` +
-            `collection "${name}".`,
-        );
-      }
-    } catch (error) {
-      logger.warn(
-        `Removed the UI collection "${name}" but could not remove its runtime ` +
-          'links; they are inert, and name an entity that no longer exists.',
-        error instanceof Error ? error : new Error(String(error)),
-      );
-    }
-
     await publishCollectionsChanged(name);
 
     res.json({
@@ -485,134 +431,6 @@ export async function createRouter(
     } satisfies UpdateCollectionResponse);
   });
 
-  router.get('/links', async (req, res) => {
-    await httpAuth.credentials(req, { allow: ['service'] });
-    if (req.query.collection === undefined) {
-      res.json({ links: await runtimeLinksStore.listAll() });
-      return;
-    }
-    const collectionRef = readCollectionRef(req.query.collection);
-    res.json({
-      apiRefs: await runtimeLinksStore.listForCollection(collectionRef),
-    } satisfies ListLinksResponse);
-  });
-
-  router.post('/links', async (req, res) => {
-    requireRuntimeWrites('Linking an API to a collection');
-    const credentials = await httpAuth.credentials(req, { allow: ['user'] });
-    const createdBy = credentials.principal.userEntityRef;
-
-    const body = req.body as {
-      collectionRef?: unknown;
-      apiRefs?: unknown;
-    };
-    const collectionRef = readCollectionRef(body.collectionRef);
-    const apiRefs = readApiRefs(body.apiRefs);
-    await authorize(
-      { permission: brunoLinkCreatePermission, resourceRef: collectionRef },
-      credentials,
-      `link APIs to ${collectionRef}`,
-    );
-
-    const collection = await catalog.getEntityByRef(collectionRef, {
-      credentials,
-    });
-
-    if (!collection) {
-      throw new NotFoundError(
-        `No entity ${collectionRef} exists in the catalog, so it cannot be ` +
-          'linked. A collection has to be registered before it can be linked ' +
-          'to an API.',
-      );
-    }
-
-    if (collection.kind.toLocaleLowerCase('en-US') !== 'bruno') {
-      throw new InputError(
-        `${collectionRef} is a ${collection.kind} entity, not a Bruno ` +
-          'collection. Only a Bruno collection can hold a link to an API.',
-      );
-    }
-
-    const apis = await catalog.getEntitiesByRefs(
-      { entityRefs: apiRefs },
-      { credentials },
-    );
-    const unknownRefs = apiRefs.filter((_ref, index) => !apis.items[index]);
-    if (unknownRefs.length > 0) {
-      throw new NotFoundError(
-        `${describeRefs(unknownRefs)} ${
-          unknownRefs.length === 1 ? 'does' : 'do'
-        } not exist in the catalog, so linking would produce a relation ` +
-          'pointing at nothing.',
-      );
-    }
-
-    const declared = declaredPartOf(collection);
-    const alreadyDeclared = apiRefs.filter(ref => declared.includes(ref));
-    if (alreadyDeclared.length > 0) {
-      throw new ConflictError(
-        `${describeRefs(alreadyDeclared)} ${
-          alreadyDeclared.length === 1 ? 'is' : 'are'
-        } already listed in ${collectionRef}'s \`spec.partOf\`, so the link is ` +
-          'declared in source control. There is nothing to add here.',
-      );
-    }
-
-    const existing = new Set(
-      await runtimeLinksStore.listForCollection(collectionRef),
-    );
-    const alreadyLinked = apiRefs.filter(ref => existing.has(ref));
-    if (alreadyLinked.length > 0) {
-      throw new ConflictError(
-        `${describeRefs(alreadyLinked)} ${
-          alreadyLinked.length === 1 ? 'is' : 'are'
-        } already linked to ${collectionRef} in this Backstage instance.`,
-      );
-    }
-
-    await runtimeLinksStore.insert(
-      apiRefs.map(apiRef => ({ collectionRef, apiRef, createdBy })),
-    );
-    const refreshRequested = await requestRefresh(collectionRef, credentials);
-
-    res.status(201).json({
-      linked: true,
-      collectionRef,
-      apiRefs,
-      refreshRequested,
-    } satisfies LinkApisResponse);
-  });
-
-  router.delete('/links', async (req, res) => {
-    requireRuntimeWrites('Deleting a link of an API to collection');
-    const credentials = await httpAuth.credentials(req, { allow: ['user'] });
-    const collectionRef = readCollectionRef(req.query.collection);
-    const apiRef = readApiRef(req.query.api);
-    await authorize(
-      { permission: brunoLinkDeletePermission, resourceRef: collectionRef },
-      credentials,
-      `unlink APIs from ${collectionRef}`,
-    );
-
-    const removed = await runtimeLinksStore.delete(collectionRef, apiRef);
-    if (!removed) {
-      throw new NotFoundError(
-        `${apiRef} is not linked to ${collectionRef} in this Backstage ` +
-          "instance. A link declared by `spec.partOf` in the collection's " +
-          'descriptor, or by `partOf` on its app-config entry, is removed by ' +
-          'editing that file.',
-      );
-    }
-    const refreshRequested = await requestRefresh(collectionRef, credentials);
-
-    res.json({
-      unlinked: true,
-      collectionRef,
-      apiRefs: [apiRef],
-      refreshRequested,
-    } satisfies UnlinkApiResponse);
-  });
-
   router.get('/entities/:namespace/:name/docs', async (req, res) => {
     applyDocsEmbeddingHeaders(res, config);
     const credentials = await httpAuth.credentials(req, {
@@ -671,23 +489,4 @@ export async function createRouter(
 
 function uiCollectionRef(name: string): string {
   return stringifyEntityRef({ kind: 'Bruno', namespace: 'default', name });
-}
-
-function declaredPartOf(collection: Entity): string[] {
-  const raw = (collection.spec as { partOf?: unknown } | undefined)?.partOf;
-  if (!Array.isArray(raw)) {
-    return [];
-  }
-  const refs: string[] = [];
-  for (const entry of raw) {
-    if (typeof entry !== 'string' || !entry) {
-      continue;
-    }
-    try {
-      refs.push(normaliseApiRef(entry));
-    } catch {
-      continue;
-    }
-  }
-  return refs;
 }

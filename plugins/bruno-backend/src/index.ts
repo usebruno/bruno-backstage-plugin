@@ -6,10 +6,8 @@ export type { BrunoCollectionEntityProviderOptions } from './provider/BrunoEntit
 export { createStoreCollectionReader } from './provider/storedCollection';
 export { BrunoKindProcessor } from './processor/BrunoKindProcessor';
 export type { BrunoKindProcessorOptions } from './processor/BrunoKindProcessor';
-export { createRuntimeLinkReader } from './processor/runtimeLinks';
 export { createRouter } from './router';
 export { createUiCollectionStore } from './store/uiCollectionStore';
-export { createRuntimeLinkStore } from './store/runtimeLinksStore';
 export {
   BRUNO_API_VERSION,
   brunoEntityV1alpha1Schema,
@@ -29,9 +27,4 @@ export type {
   StoredCollection,
   StoredCollectionReader,
 } from './provider/types';
-export type { RuntimeLinkReader } from './processor/types';
 export type { UiCollectionStore } from './store/uiCollectionStore';
-export type {
-  RuntimeLinkData,
-  RuntimeLinkStore,
-} from './store/runtimeLinksStore';
