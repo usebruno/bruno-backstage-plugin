@@ -9,6 +9,7 @@ import {
   Typography,
 } from '@material-ui/core';
 import { useState } from 'react';
+import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import {
   brunoCollectionCreatePermission,
   CollectionManifest,
@@ -20,20 +21,11 @@ import IngestionFlowPicker from './IngestionFlowPicker';
 import CreationReview, { CreationOutcome } from './CreationReview';
 import useCollectionDetails from '../../hooks/useCollectionDetails';
 import { useRuntimeWritesEnabled } from '../../hooks/useRuntimeWritesEnabled';
-import {
-  INGESTION_FLOW,
-  IngestionFlowStepLabel,
-  IngestionFlowText,
-} from '../../constants';
-
-const STEPS = [
-  'Enter the collection URL',
-  'Describe the Bruno Entity',
-  'Choose how to add',
-  'Finish',
-] as const;
+import { INGESTION_FLOW, INGESTION_FLOW_KEYS } from '../../constants';
+import { brunoTranslationRef } from '../../translation';
 
 const AddBrunoEntityPage: React.FC = () => {
+  const { t } = useTranslationRef(brunoTranslationRef);
   const [collectionUrl, setCollectionUrl] = useState<string | null>(null);
   const [collectionManifest, setCollectionManifest] =
     useState<CollectionManifest | null>(null);
@@ -60,6 +52,10 @@ const AddBrunoEntityPage: React.FC = () => {
     isRuntimeWritesAllowed && allowedCreatingEntity;
   const entityCreationStep = canUserDecideIngestionFlow ? 3 : 2;
 
+  const ingestionFlowLabel = t(
+    `addCollectionPage.ingestionFlows.${INGESTION_FLOW_KEYS[ingestionFlow]}`,
+  );
+
   const complete = (result: CreationOutcome) => {
     setOutcome(result);
     setActiveStep(entityCreationStep + 1);
@@ -77,7 +73,7 @@ const AddBrunoEntityPage: React.FC = () => {
 
   return (
     <>
-      <Header title="Add Bruno Collection" />
+      <Header title={t('addCollectionPage.title')} />
       <Content>
         <Grid container spacing={3}>
           <Grid item xs={12} md={6}>
@@ -97,7 +93,7 @@ const AddBrunoEntityPage: React.FC = () => {
                       )
                     }
                   >
-                    {STEPS[0]}
+                    {t('addCollectionPage.steps.enterUrl')}
                   </StepLabel>
                   <StepContent>
                     <CollectionUrlInput
@@ -118,7 +114,7 @@ const AddBrunoEntityPage: React.FC = () => {
                       )
                     }
                   >
-                    {STEPS[1]}
+                    {t('addCollectionPage.steps.describe')}
                   </StepLabel>
                   <StepContent>
                     <CollectionMetaFields
@@ -135,12 +131,12 @@ const AddBrunoEntityPage: React.FC = () => {
                       optional={
                         activeStep > 2 && (
                           <Typography variant="caption">
-                            {IngestionFlowText[ingestionFlow]}
+                            {ingestionFlowLabel}
                           </Typography>
                         )
                       }
                     >
-                      {STEPS[2]}
+                      {t('addCollectionPage.steps.register')}
                     </StepLabel>
                     <StepContent>
                       <IngestionFlowPicker
@@ -154,7 +150,11 @@ const AddBrunoEntityPage: React.FC = () => {
                 )}
 
                 <Step>
-                  <StepLabel>{IngestionFlowStepLabel[ingestionFlow]}</StepLabel>
+                  <StepLabel>
+                    {t(
+                      `addCollectionPage.ingestionFlowSteps.${INGESTION_FLOW_KEYS[ingestionFlow]}`,
+                    )}
+                  </StepLabel>
                   <StepContent>
                     <EntityCreation
                       collectionUrl={collectionUrl}
@@ -172,7 +172,7 @@ const AddBrunoEntityPage: React.FC = () => {
                 </Step>
 
                 <Step>
-                  <StepLabel>{STEPS[3]}</StepLabel>
+                  <StepLabel>{t('addCollectionPage.steps.review')}</StepLabel>
                   <StepContent>
                     {outcome && (
                       <CreationReview
@@ -187,73 +187,65 @@ const AddBrunoEntityPage: React.FC = () => {
           </Grid>
           <Grid item xs={12} md={6}>
             <InfoCard
-              title="Register a Bruno collection"
+              title={t('addCollectionPage.intro.title')}
               titleTypographyProps={{ component: 'h3' }}
               deepLink={{
-                title: 'Learn more about Bruno Entities',
+                title: t('addCollectionPage.intro.learnMore'),
                 link: 'https://docs.usebruno.com/backstage/',
               }}
             >
               <Typography variant="body2" paragraph>
-                Add your Bruno collection to the Backstage Catalog as a
-                dedicated <strong>Bruno entity</strong>. .
+                {t('addCollectionPage.intro.description', {
+                  entity: <strong>{t('addCollectionPage.intro.entity')}</strong>,
+                })}
               </Typography>
               <Typography component="h4" variant="h6">
-                1. Enter your collection URL
+                {t('addCollectionPage.intro.enterUrlTitle')}
               </Typography>
               <Typography variant="body2" paragraph>
-                Provide the URL of the folder containing your Bruno collection.
-                We'll validate the URL and look for a <code>bruno.json</code> or{' '}
-                <code>opencollection.yml</code> file to identify your
-                collection.
+                {t('addCollectionPage.intro.enterUrlDescription', {
+                  brunoJson: <code>bruno.json</code>,
+                  openCollection: <code>opencollection.yml</code>,
+                })}
               </Typography>
               <Typography component="h4" variant="h6">
-                2. Enter entity details
+                {t('addCollectionPage.intro.detailsTitle')}
               </Typography>
               <Typography variant="body2" paragraph>
-                We'll use your collection information to prefill the entity
-                details. Review and update the details before proceeding with
-                registration.
+                {t('addCollectionPage.intro.detailsDescription')}
               </Typography>
               {isRuntimeWritesAllowed ? (
                 <>
                   <Typography component="h4" variant="h6">
-                    3. Choose how to register
+                    {t('addCollectionPage.intro.chooseTitle')}
                   </Typography>
                   <Typography variant="body2" paragraph>
-                    Choose one of the following options to add your Bruno
-                    collection to the Backstage Catalog.
+                    {t('addCollectionPage.intro.chooseDescription')}
                   </Typography>
                   <Typography component="h4" variant="subtitle1">
-                    Create a pull request
+                    {t('addCollectionPage.intro.pullRequestTitle')}
                   </Typography>
                   <Typography variant="body2" paragraph>
-                    Create a pull request to add a{' '}
-                    <code>catalog-info.yaml</code> file alongside your
-                    collection in the repository. Once the pull request is
-                    merged, the Bruno collection will be automatically
-                    registered in the Backstage Catalog.
+                    {t('addCollectionPage.intro.pullRequestDescription', {
+                      catalogInfo: <code>catalog-info.yaml</code>,
+                    })}
                   </Typography>
                   <Typography component="h5" variant="subtitle1">
-                    Add directly to the catalog
+                    {t('addCollectionPage.intro.directTitle')}
                   </Typography>
                   <Typography variant="body2" paragraph>
-                    Register the Bruno collection directly in the current Bruno
-                    Backstage App instance without modifying the repository.
-                    This registration applies only to this instance.
+                    {t('addCollectionPage.intro.directDescription')}
                   </Typography>
                 </>
               ) : (
                 <>
                   <Typography component="h4" variant="h6">
-                    3. Create a pull request
+                    {t('addCollectionPage.intro.pullRequestOnlyTitle')}
                   </Typography>
                   <Typography variant="body2" paragraph>
-                    Create a pull request to add a{' '}
-                    <code>catalog-info.yaml</code> file alongside your
-                    collection in the repository. Once the pull request is
-                    merged, the Bruno collection can be registered in the
-                    Backstage Catalog.
+                    {t('addCollectionPage.intro.pullRequestOnlyDescription', {
+                      catalogInfo: <code>catalog-info.yaml</code>,
+                    })}
                   </Typography>
                 </>
               )}

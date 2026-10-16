@@ -12,7 +12,11 @@ import {
 } from '@material-ui/core';
 import GetAppIcon from '@material-ui/icons/GetApp';
 import { CodeSnippet } from '@backstage/core-components';
-import { configApiRef, useApi } from '@backstage/frontend-plugin-api';
+import {
+  configApiRef,
+  useApi,
+  useTranslationRef,
+} from '@backstage/frontend-plugin-api';
 import { scmIntegrationsApiRef } from '@backstage/integration-react';
 import { catalogImportApiRef } from '@backstage/plugin-catalog-import';
 import { catalogApiRef } from '@backstage/plugin-catalog-react';
@@ -26,6 +30,10 @@ import {
   repoRootFromCollectionUrl,
 } from '../../lib/scmUrl';
 import { scmProviderFromUrl } from '../../lib/scmProviders';
+import {
+  brunoTranslationRef,
+  BrunoTranslationFunction,
+} from '../../translation';
 
 const DEFAULT_CATALOG_FILENAME = 'catalog-info.yaml';
 const SUPPORTED_INTEGRATIONS = ['github', 'azure'];
@@ -66,12 +74,17 @@ interface CreatePullRequestFlowProps {
   onCreated: (pullRequest: PullRequestOutcome) => void;
 }
 
-function validatePrTitle(prTitle: string): string | undefined {
+function validatePrTitle(
+  prTitle: string,
+  t: BrunoTranslationFunction,
+): string | undefined {
   if (!prTitle.trim()) {
-    return 'A pull request title is required.';
+    return t('addCollectionPage.pullRequestFlow.titleRequired');
   }
   if (prTitle.trim().length > MAX_PR_TITLE_LENGTH) {
-    return `The title must be at most ${MAX_PR_TITLE_LENGTH} characters.`;
+    return t('addCollectionPage.pullRequestFlow.titleTooLong', {
+      max: String(MAX_PR_TITLE_LENGTH),
+    });
   }
   return undefined;
 }
@@ -83,6 +96,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   onCreated,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslationRef(brunoTranslationRef);
   const catalogImportApi = useApi(catalogImportApiRef);
   const catalogApi = useApi(catalogApiRef);
   const configApi = useApi(configApiRef);
@@ -99,14 +113,11 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   const hostLabel =
     scmProviderFromUrl(collectionUrl)?.label ?? integration?.title;
 
-  const [prTitle, setPrTitle] = useState(
-    `Register "${name}" bruno collection in Backstage`,
+  const [prTitle, setPrTitle] = useState<string>(() =>
+    t('addCollectionPage.pullRequestFlow.defaultTitle', { name }),
   );
-  const [prBody, setPrBody] = useState(
-    `This pull request adds a \`${filename}\` file to register the Bruno ` +
-      'collection in the Backstage Catalog.\n\nOnce merged, the collection ' +
-      "will be available in the catalog.\n\nCreated via Backstage's " +
-      '**Add Bruno Collection** flow.',
+  const [prBody, setPrBody] = useState<string>(() =>
+    t('addCollectionPage.pullRequestFlow.defaultBody', { filename }),
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -115,7 +126,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
     collectionDetails,
     collectionPathFromUrl(collectionUrl) ? collectionUrl : undefined,
   );
-  const prTitleError = validatePrTitle(prTitle);
+  const prTitleError = validatePrTitle(prTitle, t);
 
   const createPullRequest = async () => {
     setSubmitting(true);
@@ -150,8 +161,9 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
     <>
       <Box>
         <Typography variant="body2">
-          Open a pull request to add the <code>catalog-info.yaml</code> to the
-          root of the repository, or download it and commit it yourself.
+          {t('addCollectionPage.pullRequestFlow.description', {
+            catalogInfo: <code>catalog-info.yaml</code>,
+          })}
         </Typography>
       </Box>
       <Box className={classes.section}>
@@ -160,7 +172,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
           fullWidth
           required
           variant="outlined"
-          label="Pull request title"
+          label={t('addCollectionPage.pullRequestFlow.titleLabel')}
           value={prTitle}
           error={Boolean(prTitleError)}
           helperText={prTitleError}
@@ -175,7 +187,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
           multiline
           minRows={3}
           variant="outlined"
-          label="Pull request body"
+          label={t('addCollectionPage.pullRequestFlow.bodyLabel')}
           value={prBody}
           disabled={submitting}
           onChange={event => setPrBody(event.target.value)}
@@ -199,22 +211,26 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
           className={classes.section}
           status="warning"
           icon
-          title={`Pull requests are not supported for ${
-            hostLabel ?? 'this repository host'
-          }`}
-          description="Download the descriptor and commit it to the repository yourself, then register it as a catalog location."
+          title={t('addCollectionPage.pullRequestFlow.unsupportedTitle', {
+            host:
+              hostLabel ??
+              t('addCollectionPage.pullRequestFlow.unsupportedFallbackHost'),
+          })}
+          description={t(
+            'addCollectionPage.pullRequestFlow.unsupportedDescription',
+          )}
         />
       )}
 
       {error && (
         <Typography variant="body2" color="error" className={classes.section}>
-          Could not open the pull request: {error}
+          {t('addCollectionPage.pullRequestFlow.error', { error })}
         </Typography>
       )}
 
       <Box className={classes.actions}>
         <Button disabled={submitting} onClick={onBack}>
-          Back
+          {t('addCollectionPage.pullRequestFlow.back')}
         </Button>
         <Button
           variant="outlined"
@@ -223,7 +239,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
           disabled={submitting}
           onClick={() => downloadFile(filename, yaml)}
         >
-          Download
+          {t('addCollectionPage.pullRequestFlow.download')}
         </Button>
         <Button
           variant="contained"
@@ -234,7 +250,9 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
           startIcon={submitting ? <CircularProgress size={16} /> : undefined}
           onClick={() => void createPullRequest()}
         >
-          {submitting ? 'Opening pull request…' : 'Create pull request'}
+          {submitting
+            ? t('addCollectionPage.pullRequestFlow.submitting')
+            : t('addCollectionPage.pullRequestFlow.submit')}
         </Button>
       </Box>
     </>

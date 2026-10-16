@@ -6,7 +6,7 @@ import {
   makeStyles,
   Typography,
 } from '@material-ui/core';
-import { useApi } from '@backstage/frontend-plugin-api';
+import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
 import { AddCollectionResponse } from '@usebruno/backstage-plugin-bruno-common';
 import { brunoApiRef } from '../../api/BrunoApi';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
@@ -15,6 +15,7 @@ import { errorMessage } from '../../lib/errorMessage';
 import DetailsTable from './DetailsTable';
 import { stringifyEntityRef } from '@backstage/catalog-model';
 import { BRUNO_KIND } from '../../constants';
+import { brunoTranslationRef } from '../../translation';
 
 const EMPTY_VALUE = '—';
 
@@ -46,6 +47,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
   onCreated,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslationRef(brunoTranslationRef);
   const brunoApi = useApi(brunoApiRef);
   const { name, title, partOf, owner } = collectionDetails;
   const { ownerRef, partOfRefs } = useCatalogInfo(collectionDetails);
@@ -76,38 +78,39 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
     <>
       <Box>
         <Typography variant="body2">
-          The collection is registered with this Backstage instance, and the
-          repository stays untouched.
+          {t('addCollectionPage.runtimeFlow.description')}
         </Typography>
       </Box>
       <Box className={classes.section}>
         <DetailsTable
           rows={{
-            URL: collectionUrl ?? EMPTY_VALUE,
-            Entity: stringifyEntityRef({
+            [t('addCollectionPage.summary.url')]: collectionUrl ?? EMPTY_VALUE,
+            [t('addCollectionPage.summary.entity')]: stringifyEntityRef({
               kind: BRUNO_KIND,
               namespace: 'default',
               name,
             }),
-            Name: name,
-            Title: title,
-            'Part of':
+            [t('addCollectionPage.summary.name')]: name,
+            [t('addCollectionPage.summary.title')]: title,
+            [t('addCollectionPage.summary.partOf')]:
               partOf.length > 0
                 ? partOf.map(api => stringifyEntityRef(api))
                 : EMPTY_VALUE,
-            Owner: owner ? stringifyEntityRef(owner) : EMPTY_VALUE,
+            [t('addCollectionPage.summary.owner')]: owner
+              ? stringifyEntityRef(owner)
+              : EMPTY_VALUE,
           }}
         />
       </Box>
       {error && (
         <Typography variant="body2" color="error" className={classes.section}>
-          Could not create the Bruno entity: {error}
+          {t('addCollectionPage.runtimeFlow.error', { error })}
         </Typography>
       )}
 
       <Box className={classes.actions}>
         <Button disabled={submitting} onClick={onBack}>
-          Back
+          {t('addCollectionPage.runtimeFlow.back')}
         </Button>
         <Button
           variant="contained"
@@ -116,7 +119,9 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
           startIcon={submitting ? <CircularProgress size={16} /> : undefined}
           onClick={() => void createEntity()}
         >
-          {submitting ? 'Creating Bruno entity…' : 'Create Bruno Entity'}
+          {submitting
+            ? t('addCollectionPage.runtimeFlow.submitting')
+            : t('addCollectionPage.runtimeFlow.submit')}
         </Button>
       </Box>
     </>

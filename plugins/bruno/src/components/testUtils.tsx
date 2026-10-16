@@ -49,3 +49,15 @@ export const catalogReactAlphaMock = (
     createSpecLifecycleColumn: () => factoryColumn('lifecycle'),
   },
 });
+
+let translationApi: any;
+
+export const frontendPluginApiMock = () => ({
+  ...jest.requireActual('@backstage/frontend-plugin-api'),
+  useTranslationRef: (ref: unknown) => {
+    translationApi ??= jest
+      .requireActual('@backstage/frontend-test-utils')
+      .mockApis.translation();
+    return translationApi.getTranslation(ref);
+  },
+});
