@@ -1,5 +1,7 @@
 import { makeStyles, Typography } from '@material-ui/core';
+import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { Probe } from '../../api/types';
+import { brunoTranslationRef } from '../../translation';
 
 const useStyles = makeStyles(theme => ({
   field: {
@@ -37,6 +39,7 @@ interface ProbeVerdictProps {
 
 const ProbeVerdict: React.FC<ProbeVerdictProps> = ({ probe }) => {
   const classes = useStyles();
+  const { t } = useTranslationRef(brunoTranslationRef);
   switch (probe.status) {
     case 'invalid':
       return (
@@ -51,7 +54,7 @@ const ProbeVerdict: React.FC<ProbeVerdictProps> = ({ probe }) => {
           color="textSecondary"
           className={classes.hint}
         >
-          Looking for a Bruno collection at this URL…
+          {t('addCollectionPage.probe.probing')}
         </Typography>
       );
     case 'found':
@@ -60,23 +63,29 @@ const ProbeVerdict: React.FC<ProbeVerdictProps> = ({ probe }) => {
           variant="body2"
           className={`${classes.hint} ${classes.found}`}
         >
-          Found <code>{probe.manifest.manifestPath}</code>
-          {probe.manifest.version ? ` (version ${probe.manifest.version})` : ''}
-          .
+          {probe.manifest.version
+            ? t('addCollectionPage.probe.foundWithVersion', {
+                manifestPath: <code>{probe.manifest.manifestPath}</code>,
+                version: probe.manifest.version,
+              })
+            : t('addCollectionPage.probe.found', {
+                manifestPath: <code>{probe.manifest.manifestPath}</code>,
+              })}
         </Typography>
       );
     case 'no-manifest':
       return (
         <Typography variant="body2" color="error" className={classes.hint}>
-          No <code>bruno.json</code> or <code>opencollection.yaml</code> found
-          at this URL. Point at the folder that holds the collection, not at the
-          repository root, if the collection lives in a subdirectory.
+          {t('addCollectionPage.probe.noManifest', {
+            brunoJson: <code>bruno.json</code>,
+            openCollection: <code>opencollection.yaml</code>,
+          })}
         </Typography>
       );
     case 'unreadable':
       return (
         <Typography variant="body2" color="error" className={classes.hint}>
-          Backstage could not read this URL: {probe.message}
+          {t('addCollectionPage.probe.unreadable', { error: probe.message })}
         </Typography>
       );
     default:

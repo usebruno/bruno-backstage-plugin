@@ -5,7 +5,7 @@ import CreationReview, { CreationOutcome } from './CreationReview';
 let mockDashboardLink: (() => string) | undefined;
 
 jest.mock('@backstage/frontend-plugin-api', () => ({
-  ...jest.requireActual('@backstage/frontend-plugin-api'),
+  ...jest.requireActual('../testUtils').frontendPluginApiMock(),
   useRouteRef: () => mockDashboardLink,
 }));
 

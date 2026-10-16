@@ -5,8 +5,10 @@ import {
   CatalogAutocomplete,
   entityPresentationSnapshot,
 } from '@backstage/plugin-catalog-react';
+import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import useCatalogOptions from '../../hooks/useCatalogOptions';
 import { validateEntityName, validateEntityTitle } from '../../lib/entityName';
+import { brunoTranslationRef } from '../../translation';
 
 const useStyles = makeStyles(theme => ({
   field: {
@@ -70,12 +72,13 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
   disabled,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslationRef(brunoTranslationRef);
   const [apiSearchTerm, setApiSearchTerm] = useState('');
   const [ownerSearchTerm, setOwnerSearchTerm] = useState('');
   const apis = useCatalogOptions(API_KINDS, apiSearchTerm);
   const owners = useCatalogOptions(OWNER_KINDS, ownerSearchTerm);
-  const nameError = validateEntityName(name);
-  const titleError = validateEntityTitle(title);
+  const nameError = validateEntityName(name, t);
+  const titleError = validateEntityTitle(title, t);
 
   const apiOptions = useMemo(
     () => excludeSelected(apis.entities, partOf),
@@ -93,15 +96,14 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
         fullWidth
         required
         variant="outlined"
-        label="Entity name"
+        label={t('collectionFields.name.label')}
         value={name}
         disabled={disabled || nameDisabled}
         error={!nameDisabled && !!name && !!nameError}
         helperText={
           nameDisabled
-            ? 'The entity name cannot be changed.'
-            : (name && nameError) ??
-              'Permanent: renaming the entity later creates a new one.'
+            ? t('collectionFields.name.disabledHelper')
+            : (name && nameError) ?? t('collectionFields.name.helper')
         }
         onChange={event => setName?.(event.target.value)}
       />
@@ -111,12 +113,12 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
           fullWidth
           required
           variant="outlined"
-          label="Display title"
-          placeholder="The name to show for this collection"
+          label={t('collectionFields.title.label')}
+          placeholder={t('collectionFields.title.placeholder')}
           value={title}
           disabled={disabled}
           error={!!titleError}
-          helperText={titleError ?? 'Shown in the catalog instead of the name.'}
+          helperText={titleError ?? t('collectionFields.title.helper')}
           onChange={event => setTitle(event.target.value)}
         />
       </Box>
@@ -125,7 +127,7 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
           multiple
           disableCloseOnSelect
           name="part-of"
-          label="Part of (APIs)"
+          label={t('collectionFields.partOf.label')}
           options={apiOptions}
           value={partOf}
           loading={apis.loading}
@@ -137,7 +139,9 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
             setApiSearchTerm(searchTerm(value, reason))
           }
           onChange={(_event, value) => setPartOf([...value])}
-          TextFieldProps={{ placeholder: 'Search API entities' }}
+          TextFieldProps={{
+            placeholder: t('collectionFields.partOf.placeholder'),
+          }}
         />
         <Typography
           variant="body2"
@@ -145,14 +149,14 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
           className={classes.hint}
         >
           {apis.error
-            ? `Could not load API entities: ${apis.error}`
-            : 'Each API becomes an entry in spec.partOf.'}
+            ? t('collectionFields.partOf.loadError', { error: apis.error })
+            : t('collectionFields.partOf.helper')}
         </Typography>
       </Box>
       <Box className={classes.field}>
         <CatalogAutocomplete<Entity>
           name="owner"
-          label="Owner"
+          label={t('collectionFields.owner.label')}
           options={ownerOptions}
           value={owner}
           loading={owners.loading}
@@ -165,7 +169,7 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
           }
           onChange={(_event, value) => setOwner(value ?? null)}
           TextFieldProps={{
-            placeholder: 'Search users and groups',
+            placeholder: t('collectionFields.owner.placeholder'),
             required: true,
           }}
         />
@@ -175,8 +179,8 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
           className={classes.hint}
         >
           {owners.error
-            ? `Could not load owners: ${owners.error}`
-            : 'The user or group responsible for this collection.'}
+            ? t('collectionFields.owner.loadError', { error: owners.error })
+            : t('collectionFields.owner.helper')}
         </Typography>
       </Box>
     </>

@@ -1,3 +1,5 @@
+import { BrunoTranslationFunction } from '../translation';
+
 export type ScmProviderId = 'github' | 'gitlab' | 'bitbucket';
 
 interface ScmProviderInfo {
@@ -39,26 +41,29 @@ export function scmProviderFromUrl(url: string): ScmProviderInfo | undefined {
   return bySubstring ? PROVIDERS[bySubstring] : undefined;
 }
 
-export function validateScmRepoUrl(value: string): string | undefined {
+export function validateScmRepoUrl(
+  value: string,
+  t: BrunoTranslationFunction,
+): string | undefined {
   let parsed: URL;
   try {
     parsed = new URL(value);
   } catch {
-    return 'Enter a valid URL.';
+    return t('validation.urlInvalid');
   }
   const provider = scmProviderFromUrl(value);
   if (!provider) {
-    return 'Enter a GitHub, GitLab, or Bitbucket repository URL.';
+    return t('validation.urlUnsupportedProvider');
   }
 
   if (parsed.pathname.includes('/blob/')) {
-    return 'Enter a repository URL, not a file (/blob/) URL.';
+    return t('validation.urlIsFile');
   }
   const segments = parsed.pathname.split('/').filter(Boolean);
   if (segments.length < 2) {
     return provider.id === 'gitlab'
-      ? 'URL must include a group and project (group/project).'
-      : 'URL must include owner and repository (owner/repo).';
+      ? t('validation.urlMissingGroupProject')
+      : t('validation.urlMissingOwnerRepo');
   }
   return undefined;
 }

@@ -11,7 +11,11 @@ import {
   Typography,
 } from '@material-ui/core';
 import { useState } from 'react';
-import { configApiRef, useApiHolder } from '@backstage/frontend-plugin-api';
+import {
+  configApiRef,
+  useApiHolder,
+  useTranslationRef,
+} from '@backstage/frontend-plugin-api';
 import {
   brunoCollectionCreatePermission,
   CollectionManifest,
@@ -23,14 +27,8 @@ import IngestionFlowPicker from './IngestionFlowPicker';
 import CreationReview, { CreationOutcome } from './CreationReview';
 import useCollectionDetails from '../../hooks/useCollectionDetails';
 import { useRuntimeWritesEnabled } from '../../hooks/useRuntimeWritesEnabled';
-import { INGESTION_FLOW, IngestionFlowText } from '../../constants';
-
-const STEPS = [
-  'Enter the collection URL',
-  'Describe the collection',
-  'Register it',
-  'Review',
-] as const;
+import { INGESTION_FLOW, INGESTION_FLOW_KEYS } from '../../constants';
+import { brunoTranslationRef } from '../../translation';
 
 const useStyles = makeStyles(theme => ({
   chip: {
@@ -41,6 +39,7 @@ const useStyles = makeStyles(theme => ({
 
 const AddBrunoEntityPage: React.FC = () => {
   const classes = useStyles();
+  const { t } = useTranslationRef(brunoTranslationRef);
   const appTitle =
     useApiHolder().get(configApiRef)?.getOptionalString('app.title') ??
     'Backstage';
@@ -70,6 +69,10 @@ const AddBrunoEntityPage: React.FC = () => {
     isRuntimeWritesAllowed && allowedCreatingEntity;
   const entityCreationStep = canUserDecideIngestionFlow ? 3 : 2;
 
+  const ingestionFlowLabel = t(
+    `addCollectionPage.ingestionFlows.${INGESTION_FLOW_KEYS[ingestionFlow]}`,
+  );
+
   const complete = (result: CreationOutcome) => {
     setOutcome(result);
     setActiveStep(entityCreationStep + 1);
@@ -87,7 +90,7 @@ const AddBrunoEntityPage: React.FC = () => {
 
   return (
     <>
-      <Header title="Add Bruno Collection" />
+      <Header title={t('addCollectionPage.title')} />
       <Content>
         <Grid container spacing={3}>
           <Grid item xs={12} md={6}>
@@ -107,7 +110,7 @@ const AddBrunoEntityPage: React.FC = () => {
                       )
                     }
                   >
-                    {STEPS[0]}
+                    {t('addCollectionPage.steps.enterUrl')}
                   </StepLabel>
                   <StepContent>
                     <CollectionUrlInput
@@ -128,7 +131,7 @@ const AddBrunoEntityPage: React.FC = () => {
                       )
                     }
                   >
-                    {STEPS[1]}
+                    {t('addCollectionPage.steps.describe')}
                   </StepLabel>
                   <StepContent>
                     <CollectionMetaFields
@@ -145,12 +148,12 @@ const AddBrunoEntityPage: React.FC = () => {
                       optional={
                         activeStep > 2 && (
                           <Typography variant="caption">
-                            {IngestionFlowText[ingestionFlow]}
+                            {ingestionFlowLabel}
                           </Typography>
                         )
                       }
                     >
-                      {STEPS[2]}
+                      {t('addCollectionPage.steps.register')}
                     </StepLabel>
                     <StepContent>
                       <IngestionFlowPicker
@@ -164,7 +167,7 @@ const AddBrunoEntityPage: React.FC = () => {
                 )}
 
                 <Step>
-                  <StepLabel>{IngestionFlowText[ingestionFlow]}</StepLabel>
+                  <StepLabel>{ingestionFlowLabel}</StepLabel>
                   <StepContent>
                     <EntityCreation
                       collectionUrl={collectionUrl}
@@ -182,7 +185,7 @@ const AddBrunoEntityPage: React.FC = () => {
                 </Step>
 
                 <Step>
-                  <StepLabel>{STEPS[3]}</StepLabel>
+                  <StepLabel>{t('addCollectionPage.steps.review')}</StepLabel>
                   <StepContent>
                     {outcome && (
                       <CreationReview
@@ -197,53 +200,58 @@ const AddBrunoEntityPage: React.FC = () => {
           </Grid>
           <Grid item xs={12} md={6}>
             <InfoCard
-              title="Register a Bruno collection"
+              title={t('addCollectionPage.intro.title')}
               titleTypographyProps={{ component: 'h3' }}
               deepLink={{
-                title: 'Learn more about Bruno collections',
+                title: t('addCollectionPage.intro.learnMore'),
                 link: 'https://docs.usebruno.com/',
               }}
             >
               <Typography variant="body2" paragraph>
-                Enter the URL of the folder that holds your Bruno collection to
-                add it to {appTitle}.
+                {t('addCollectionPage.intro.description', { appTitle })}
               </Typography>
               <Typography component="h4" variant="h6">
-                Link to a collection folder
+                {t('addCollectionPage.intro.linkTitle')}
               </Typography>
               <Typography variant="subtitle2" color="textSecondary" paragraph>
-                Example:{' '}
-                <code>https://github.com/owner/repo/tree/main/collection</code>
+                {t('addCollectionPage.intro.example', {
+                  url: (
+                    <code>
+                      https://github.com/owner/repo/tree/main/collection
+                    </code>
+                  ),
+                })}
               </Typography>
               <Typography variant="body2" paragraph>
-                The wizard looks for a <code>bruno.json</code> or{' '}
-                <code>opencollection.yml</code> at the URL, and prefills the
-                name and title from it.
+                {t('addCollectionPage.intro.linkDescription', {
+                  brunoJson: <code>bruno.json</code>,
+                  openCollection: <code>opencollection.yml</code>,
+                })}
               </Typography>
               <Typography component="h4" variant="h6">
-                Create a pull request
+                {t('addCollectionPage.intro.pullRequestTitle')}
               </Typography>
               <Typography variant="body2" paragraph>
-                The wizard opens a pull request that adds a{' '}
-                <code>catalog-info.yaml</code> beside the collection, and
-                prepares the {appTitle} catalog to load it as soon as the pull
-                request is merged.
+                {t('addCollectionPage.intro.pullRequestDescription', {
+                  catalogInfo: <code>catalog-info.yaml</code>,
+                  appTitle,
+                })}
               </Typography>
               {isRuntimeWritesAllowed && (
                 <>
                   <Typography component="h4" variant="h6">
-                    Add directly to the catalog
+                    {t('addCollectionPage.intro.directTitle')}
                     <Chip
-                      label="This instance only"
+                      label={t('addCollectionPage.intro.directChip')}
                       variant="outlined"
                       size="small"
                       className={classes.chip}
                     />
                   </Typography>
                   <Typography variant="body2" paragraph>
-                    The wizard registers the collection with this {appTitle}{' '}
-                    instance and leaves the repository untouched. Pick one of
-                    the two, not both.
+                    {t('addCollectionPage.intro.directDescription', {
+                      appTitle,
+                    })}
                   </Typography>
                 </>
               )}

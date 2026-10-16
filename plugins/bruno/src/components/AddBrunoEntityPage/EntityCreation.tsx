@@ -1,5 +1,6 @@
 import { StructuredMetadataTable } from '@backstage/core-components';
 import { Box, makeStyles } from '@material-ui/core';
+import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { stringifyEntityRef } from '@backstage/catalog-model';
 import { BRUNO_KIND, INGESTION_FLOW } from '../../constants';
 import { AddCollectionResponse } from '@usebruno/backstage-plugin-bruno-common';
@@ -8,6 +9,7 @@ import CreatePullRequestFlow, {
   PullRequestOutcome,
 } from './CreatePullRequestFlow';
 import CreateRuntimeEntityFlow from './CreateRuntimeEntityFlow';
+import { brunoTranslationRef } from '../../translation';
 
 interface EntityCreationProps {
   collectionUrl: string | null;
@@ -35,6 +37,7 @@ const EntityCreation: React.FC<EntityCreationProps> = ({
   onEntityCreated,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslationRef(brunoTranslationRef);
   const { name, title, partOf, owner } = collectionDetails;
 
   return (
@@ -43,19 +46,21 @@ const EntityCreation: React.FC<EntityCreationProps> = ({
         <StructuredMetadataTable
           dense
           metadata={{
-            URL: collectionUrl ?? EMPTY_VALUE,
-            Entity: stringifyEntityRef({
+            [t('addCollectionPage.summary.url')]: collectionUrl ?? EMPTY_VALUE,
+            [t('addCollectionPage.summary.entity')]: stringifyEntityRef({
               kind: BRUNO_KIND,
               namespace: 'default',
               name,
             }),
-            Name: name,
-            Title: title,
-            'Part of':
+            [t('addCollectionPage.summary.name')]: name,
+            [t('addCollectionPage.summary.title')]: title,
+            [t('addCollectionPage.summary.partOf')]:
               partOf.length > 0
                 ? partOf.map(api => stringifyEntityRef(api))
                 : EMPTY_VALUE,
-            Owner: owner ? stringifyEntityRef(owner) : EMPTY_VALUE,
+            [t('addCollectionPage.summary.owner')]: owner
+              ? stringifyEntityRef(owner)
+              : EMPTY_VALUE,
           }}
         />
       </Box>

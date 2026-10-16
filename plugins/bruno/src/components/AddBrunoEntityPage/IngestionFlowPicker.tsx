@@ -7,7 +7,9 @@ import {
   RadioGroup,
   Typography,
 } from '@material-ui/core';
-import { INGESTION_FLOW, IngestionFlowText } from '../../constants';
+import { useTranslationRef } from '@backstage/frontend-plugin-api';
+import { INGESTION_FLOW, INGESTION_FLOW_KEYS } from '../../constants';
+import { brunoTranslationRef } from '../../translation';
 
 const useStyles = makeStyles(theme => ({
   description: {
@@ -22,16 +24,6 @@ const useStyles = makeStyles(theme => ({
     },
   },
 }));
-
-const FLOW_DESCRIPTIONS: Record<INGESTION_FLOW, string> = {
-  PULL_REQUEST_CREATION:
-    'Opens a pull request that adds a catalog-info.yaml to the repository. ' +
-    'The file becomes the source of truth, and the collection appears once ' +
-    'it merges.',
-  ADD_DIRECTLY_TO_CATALOG:
-    'Registers the collection with this Backstage instance, leaving the ' +
-    'repository untouched. It appears on the next catalog refresh.',
-};
 
 const FLOWS: INGESTION_FLOW[] = [
   'PULL_REQUEST_CREATION',
@@ -52,40 +44,49 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
   onNext,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslationRef(brunoTranslationRef);
 
   return (
     <>
       <RadioGroup
-        aria-label="How to register the collection"
+        aria-label={t('addCollectionPage.flowPicker.ariaLabel')}
         name="ingestion-flow"
         value={ingestionFlow}
         onChange={event =>
           setIngestionFlow(event.target.value as INGESTION_FLOW)
         }
       >
-        {FLOWS.map(flow => (
-          <Box key={flow}>
-            <FormControlLabel
-              value={flow}
-              control={<Radio />}
-              label={`${IngestionFlowText[flow]} ${
-                flow === 'PULL_REQUEST_CREATION' ? '(recommended)' : ''
-              }`}
-            />
-            <Typography
-              variant="body2"
-              color="textSecondary"
-              className={classes.description}
-            >
-              {FLOW_DESCRIPTIONS[flow]}
-            </Typography>
-          </Box>
-        ))}
+        {FLOWS.map(flow => {
+          const key = INGESTION_FLOW_KEYS[flow];
+          const label = t(`addCollectionPage.ingestionFlows.${key}`);
+          return (
+            <Box key={flow}>
+              <FormControlLabel
+                value={flow}
+                control={<Radio />}
+                label={
+                  flow === 'PULL_REQUEST_CREATION'
+                    ? t('addCollectionPage.flowPicker.recommended', { label })
+                    : label
+                }
+              />
+              <Typography
+                variant="body2"
+                color="textSecondary"
+                className={classes.description}
+              >
+                {t(`addCollectionPage.flowPicker.${key}Description`)}
+              </Typography>
+            </Box>
+          );
+        })}
       </RadioGroup>
       <Box className={classes.actions}>
-        <Button onClick={onBack}>Back</Button>
+        <Button onClick={onBack}>
+          {t('addCollectionPage.flowPicker.back')}
+        </Button>
         <Button variant="contained" color="primary" onClick={onNext}>
-          Next
+          {t('addCollectionPage.flowPicker.next')}
         </Button>
       </Box>
     </>

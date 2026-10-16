@@ -7,13 +7,14 @@ import {
   Typography,
 } from '@material-ui/core';
 import GetAppIcon from '@material-ui/icons/GetApp';
-import { useApi } from '@backstage/frontend-plugin-api';
+import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
 import { AddCollectionResponse } from '@usebruno/backstage-plugin-bruno-common';
 import { brunoApiRef } from '../../api/BrunoApi';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import useCatalogInfo from '../../hooks/useCatalogInfo';
 import { downloadFile } from '../../lib/downloadFile';
 import { errorMessage } from '../../lib/errorMessage';
+import { brunoTranslationRef } from '../../translation';
 
 const CATALOG_FILENAME = 'catalog-info.yaml';
 
@@ -45,6 +46,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
   onCreated,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslationRef(brunoTranslationRef);
   const brunoApi = useApi(brunoApiRef);
   const { name, title } = collectionDetails;
   const { ownerRef, partOfRefs, yaml } = useCatalogInfo(collectionDetails);
@@ -75,20 +77,19 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
     <>
       <Box className={classes.section}>
         <Typography variant="body2">
-          The collection is registered with this Backstage instance, and the
-          repository stays untouched.
+          {t('addCollectionPage.runtimeFlow.description')}
         </Typography>
       </Box>
 
       {error && (
         <Typography variant="body2" color="error" className={classes.section}>
-          Could not create the Bruno entity: {error}
+          {t('addCollectionPage.runtimeFlow.error', { error })}
         </Typography>
       )}
 
       <Box className={classes.actions}>
         <Button disabled={submitting} onClick={onBack}>
-          Back
+          {t('addCollectionPage.runtimeFlow.back')}
         </Button>
         <Button
           variant="contained"
@@ -97,7 +98,9 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
           startIcon={submitting ? <CircularProgress size={16} /> : undefined}
           onClick={() => void createEntity()}
         >
-          {submitting ? 'Creating Bruno entity…' : 'Create Bruno Entity'}
+          {submitting
+            ? t('addCollectionPage.runtimeFlow.submitting')
+            : t('addCollectionPage.runtimeFlow.submit')}
         </Button>
         <Button
           variant="outlined"
@@ -106,7 +109,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
           disabled={submitting}
           onClick={() => downloadFile(CATALOG_FILENAME, yaml)}
         >
-          Download
+          {t('addCollectionPage.runtimeFlow.download')}
         </Button>
       </Box>
     </>

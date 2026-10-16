@@ -1,11 +1,13 @@
-import { useApi } from '@backstage/frontend-plugin-api';
+import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
 import { brunoApiRef, type BrunoApi } from '../api/BrunoApi';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { validateScmRepoUrl } from '../lib/scmProviders';
 import { Probe } from '../api/types';
+import { brunoTranslationRef } from '../translation';
 
 export default function useCollectionProbe() {
   const brunoApi = useApi<BrunoApi>(brunoApiRef);
+  const { t } = useTranslationRef(brunoTranslationRef);
   const [probe, setProbe] = useState<Probe>({ status: 'empty' });
   const latestRequest = useRef(0);
 
@@ -25,7 +27,7 @@ export default function useCollectionProbe() {
         return;
       }
 
-      const clientError = validateScmRepoUrl(trimmedUrl);
+      const clientError = validateScmRepoUrl(trimmedUrl, t);
       if (clientError) {
         setProbe({ status: 'invalid', message: clientError });
         return;
@@ -57,7 +59,7 @@ export default function useCollectionProbe() {
           });
         });
     },
-    [brunoApi],
+    [brunoApi, t],
   );
 
   useEffect(
