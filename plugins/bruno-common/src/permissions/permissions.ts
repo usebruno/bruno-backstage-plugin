@@ -25,22 +25,8 @@ export const brunoCollectionUpdatePermission = createPermission({
   resourceType: RESOURCE_TYPE_CATALOG_ENTITY,
 });
 
-export const brunoLinkCreatePermission = createPermission({
-  name: 'bruno.link.create',
-  attributes: { action: 'create' },
-  resourceType: RESOURCE_TYPE_CATALOG_ENTITY,
-});
-
-export const brunoLinkDeletePermission = createPermission({
-  name: 'bruno.link.delete',
-  attributes: { action: 'delete' },
-  resourceType: RESOURCE_TYPE_CATALOG_ENTITY,
-});
-
 export const brunoPermissions = [
   brunoCollectionCreatePermission,
   brunoCollectionDeletePermission,
   brunoCollectionUpdatePermission,
-  brunoLinkCreatePermission,
-  brunoLinkDeletePermission,
 ];

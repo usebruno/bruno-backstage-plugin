@@ -8,14 +8,6 @@ function normaliseRef(ref: string, defaultKind: string): string {
   );
 }
 
-export function normaliseApiRef(ref: string): string {
-  return normaliseRef(ref, 'API');
-}
-
-export function normaliseCollectionRef(ref: string): string {
-  return normaliseRef(ref, 'Bruno');
-}
-
 function readRef(
   raw: unknown,
   required: string,
@@ -33,15 +25,9 @@ function readRef(
   }
 }
 
-export function readApiRef(raw: unknown): string {
-  return readRef(raw, 'An API entity reference', normaliseApiRef);
-}
-
-export function readCollectionRef(raw: unknown): string {
-  return readRef(
-    raw,
-    'A Bruno collection entity reference',
-    normaliseCollectionRef,
+function readApiRef(raw: unknown): string {
+  return readRef(raw, 'An API entity reference', ref =>
+    normaliseRef(ref, 'API'),
   );
 }
 
@@ -52,13 +38,6 @@ export function readOwnerRef(raw: unknown): string | undefined {
   return readRef(raw, 'An owner entity reference', ref =>
     normaliseRef(ref, 'Group'),
   );
-}
-
-export function readApiRefs(raw: unknown): string[] {
-  if (!Array.isArray(raw) || raw.length === 0) {
-    throw new InputError('At least one API entity reference is required.');
-  }
-  return [...new Set(raw.map(readApiRef))];
 }
 
 export function readOptionalApiRefs(raw: unknown): string[] {

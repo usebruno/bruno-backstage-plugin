@@ -6,12 +6,8 @@ import {
   AddCollectionRequest,
   AddCollectionResponse,
   DeleteCollectionResponse,
-  LinkApisRequest,
-  LinkApisResponse,
   ListCollectionsResponse,
   ProbeCollectionResponse,
-  UnlinkApiRequest,
-  UnlinkApiResponse,
   UpdateCollectionRequest,
   UpdateCollectionResponse,
 } from '@usebruno/backstage-plugin-bruno-common';
@@ -132,42 +128,6 @@ export class BrunoClient implements BrunoApi {
     }
 
     return await response.json();
-  }
-
-  async linkApis(request: LinkApisRequest): Promise<LinkApisResponse> {
-    const base = await this.baseUrl();
-    const response = await this.fetchApi.fetch(`${base}/links`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(request),
-    });
-
-    if (!response.ok) {
-      throw await ResponseError.fromResponse(response);
-    }
-
-    return await response.json();
-  }
-
-  async unlinkApi(request: UnlinkApiRequest): Promise<UnlinkApiResponse> {
-    const base = await this.baseUrl();
-    const urlSearchParams = new URLSearchParams();
-    urlSearchParams.append('collection', request.collectionRef);
-    urlSearchParams.append('api', request.apiRef);
-    const response = await this.fetchApi.fetch(
-      `${base}/links?${urlSearchParams.toString()}`,
-      {
-        method: 'DELETE',
-      },
-    );
-
-    if (!response.ok) {
-      throw await ResponseError.fromResponse(response);
-    }
-
-    return response.json();
   }
 
   async getDocsUrl(

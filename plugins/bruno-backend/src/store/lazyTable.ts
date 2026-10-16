@@ -11,7 +11,7 @@ export function createLazyTable(
   client: StoreClient,
   tableName: string,
   create: () => Promise<void>,
-) {
+): LazyTable {
   let ready: Promise<void> | null = null;
   let known = false;
 

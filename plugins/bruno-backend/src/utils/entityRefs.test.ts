@@ -1,48 +1,5 @@
 import { InputError } from '@backstage/errors';
-import {
-  normaliseApiRef,
-  normaliseCollectionRef,
-  readApiRef,
-  readApiRefs,
-  readCollectionRef,
-  readOptionalApiRefs,
-  readOwnerRef,
-} from './entityRefs';
-
-describe('normalise refs', () => {
-  it('defaults kind and namespace and lowercases', () => {
-    expect(normaliseApiRef('Pets')).toBe('api:default/pets');
-    expect(normaliseApiRef('component:ops/X')).toBe('component:ops/x');
-    expect(normaliseCollectionRef('Pets')).toBe('bruno:default/pets');
-  });
-});
-
-describe('readApiRef', () => {
-  it.each([undefined, 1, '', '   '])('requires a reference: %p', raw => {
-    expect(() => readApiRef(raw)).toThrow(
-      new InputError('An API entity reference is required.'),
-    );
-  });
-
-  it('rejects an unparseable reference', () => {
-    expect(() => readApiRef('api:default/')).toThrow(
-      /^"api:default\/" is not a usable entity reference: /,
-    );
-  });
-
-  it('normalises a valid reference', () => {
-    expect(readApiRef('pets')).toBe('api:default/pets');
-  });
-});
-
-describe('readCollectionRef', () => {
-  it('requires and normalises a collection reference', () => {
-    expect(() => readCollectionRef(undefined)).toThrow(
-      'A Bruno collection entity reference is required.',
-    );
-    expect(readCollectionRef('Pets')).toBe('bruno:default/pets');
-  });
-});
+import { readOptionalApiRefs, readOwnerRef } from './entityRefs';
 
 describe('readOwnerRef', () => {
   it.each([undefined, null, ''])('treats %p as no owner', raw => {
@@ -64,21 +21,6 @@ describe('readOwnerRef', () => {
   });
 });
 
-describe('readApiRefs', () => {
-  it.each([undefined, 'api:a', []])('requires a non-empty list: %p', raw => {
-    expect(() => readApiRefs(raw)).toThrow(
-      'At least one API entity reference is required.',
-    );
-  });
-
-  it('normalises and de-duplicates', () => {
-    expect(readApiRefs(['Pets', 'api:default/pets', 'cats'])).toEqual([
-      'api:default/pets',
-      'api:default/cats',
-    ]);
-  });
-});
-
 describe('readOptionalApiRefs', () => {
   it('treats undefined and null as empty', () => {
     expect(readOptionalApiRefs(undefined)).toEqual([]);
@@ -91,8 +33,23 @@ describe('readOptionalApiRefs', () => {
     );
   });
 
+  it.each([undefined, 1, '', '   '])('requires each entry: %p', raw => {
+    expect(() => readOptionalApiRefs([raw])).toThrow(
+      new InputError('An API entity reference is required.'),
+    );
+  });
+
+  it('rejects an unparseable entry', () => {
+    expect(() => readOptionalApiRefs(['api:default/'])).toThrow(
+      /^"api:default\/" is not a usable entity reference: /,
+    );
+  });
+
   it('normalises and de-duplicates', () => {
     expect(readOptionalApiRefs([])).toEqual([]);
     expect(readOptionalApiRefs(['Pets', 'pets'])).toEqual(['api:default/pets']);
+    expect(readOptionalApiRefs(['component:ops/X'])).toEqual([
+      'component:ops/x',
+    ]);
   });
 });

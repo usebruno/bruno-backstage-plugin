@@ -12,10 +12,8 @@ import {
 } from '@backstage/plugin-permission-common';
 import { createRouter } from './router';
 import { UiCollectionStore } from './store/uiCollectionStore';
-import { RuntimeLinkStore } from './store/runtimeLinksStore';
 
 const USER = 'user:default/mock';
-const notAnError: unknown = 'down';
 
 function api(name: string): Entity {
   return {
@@ -83,13 +81,6 @@ async function setup(
         requests.map(() => ({ result: AuthorizeResult.ALLOW })),
     ),
   });
-  const runtimeLinksStore = {
-    insert: jest.fn().mockResolvedValue(undefined),
-    delete: jest.fn().mockResolvedValue(true),
-    deleteForCollection: jest.fn().mockResolvedValue(0),
-    listForCollection: jest.fn().mockResolvedValue([]),
-    listAll: jest.fn().mockResolvedValue([]),
-  } satisfies RuntimeLinkStore;
   const events = mockServices.events.mock();
 
   const router = await createRouter(
@@ -101,7 +92,6 @@ async function setup(
     catalog,
     probe,
     uiCollectionStore,
-    runtimeLinksStore,
     events,
   );
   const app = express().use(router);
@@ -113,7 +103,6 @@ async function setup(
     catalog,
     probe,
     uiCollectionStore,
-    runtimeLinksStore,
   };
 }
 
@@ -545,9 +534,8 @@ describe('createRouter', () => {
       );
     });
 
-    it('deletes the collection and its links', async () => {
-      const { app, runtimeLinksStore, logger, events } = await setup();
-      runtimeLinksStore.deleteForCollection.mockResolvedValue(2);
+    it('deletes the collection and publishes the change', async () => {
+      const { app, events } = await setup();
       const res = await request(app).delete('/collections/Pets');
       expect(res.body).toEqual({
         deleted: true,
@@ -557,34 +545,7 @@ describe('createRouter', () => {
         topic: 'bruno.collections',
         eventPayload: { name: 'Pets' },
       });
-      expect(runtimeLinksStore.deleteForCollection).toHaveBeenCalledWith(
-        'bruno:default/pets',
-      );
-      expect(logger.info).toHaveBeenCalledWith(
-        'Removed 2 runtime link(s) along with the UI collection "Pets".',
-      );
     });
-
-    it('does not log when there were no links', async () => {
-      const { app, logger } = await setup();
-      const res = await request(app).delete('/collections/pets');
-      expect(res.status).toBe(200);
-      expect(logger.info).not.toHaveBeenCalled();
-    });
-
-    it.each([new Error('down'), notAnError])(
-      'still succeeds when the links cannot be removed: %p',
-      async failure => {
-        const { app, runtimeLinksStore, logger } = await setup();
-        runtimeLinksStore.deleteForCollection.mockRejectedValue(failure);
-        const res = await request(app).delete('/collections/pets');
-        expect(res.status).toBe(200);
-        expect(logger.warn).toHaveBeenCalledWith(
-          expect.stringContaining('could not remove its runtime links'),
-          expect.objectContaining({ message: 'down' }),
-        );
-      },
-    );
   });
 
   describe('POST /collections/:name/update', () => {
@@ -727,289 +688,6 @@ describe('createRouter', () => {
         .send({ partOf: ['api:default/ghost'] });
       expect(res.status).toBe(404);
       expect(uiCollectionStore.update).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('GET /links', () => {
-    it('lists links for services', async () => {
-      const { app, runtimeLinksStore } = await setup();
-      runtimeLinksStore.listAll.mockResolvedValue([{ apiRef: 'a' }]);
-      const res = await request(app)
-        .get('/links')
-        .set('Authorization', mockCredentials.service.header());
-      expect(res.body).toEqual({ links: [{ apiRef: 'a' }] });
-    });
-
-    it('rejects users', async () => {
-      const { app } = await setup();
-      const res = await request(app).get('/links');
-      expect(res.status).toBe(403);
-    });
-
-    it('lists one collection when asked', async () => {
-      const { app, runtimeLinksStore } = await setup();
-      runtimeLinksStore.listForCollection.mockResolvedValue(['api:default/a']);
-      const res = await request(app)
-        .get('/links?collection=Pets')
-        .set('Authorization', mockCredentials.service.header());
-      expect(res.body).toEqual({ apiRefs: ['api:default/a'] });
-      expect(runtimeLinksStore.listForCollection).toHaveBeenCalledWith(
-        'bruno:default/pets',
-      );
-      expect(runtimeLinksStore.listAll).not.toHaveBeenCalled();
-    });
-
-    it('rejects an unusable collection ref', async () => {
-      const { app } = await setup();
-      const res = await request(app)
-        .get('/links?collection=')
-        .set('Authorization', mockCredentials.service.header());
-      expect(res.status).toBe(400);
-      expect(res.body.error.message).toBe(
-        'A Bruno collection entity reference is required.',
-      );
-    });
-  });
-
-  describe('POST /links', () => {
-    const body = { collectionRef: 'pets', apiRefs: ['a', 'b'] };
-
-    it('is forbidden when runtime writes are disabled', async () => {
-      const { app } = await setup({ allowRuntimeWrites: false });
-      const res = await request(app).post('/links').send(body);
-      expect(res.status).toBe(403);
-    });
-
-    it('validates the collection and api refs', async () => {
-      const { app } = await setup();
-      const noCollection = await request(app).post('/links').send({});
-      expect(noCollection.body.error.message).toBe(
-        'A Bruno collection entity reference is required.',
-      );
-      const noApis = await request(app)
-        .post('/links')
-        .send({ collectionRef: 'pets', apiRefs: [] });
-      expect(noApis.body.error.message).toBe(
-        'At least one API entity reference is required.',
-      );
-    });
-
-    it('is forbidden without the link permission on the collection', async () => {
-      const { app, permissions, catalog, runtimeLinksStore } = await setup();
-      deny(permissions);
-      const res = await request(app).post('/links').send(body);
-      expect(res.status).toBe(403);
-      expect(res.body.error.message).toBe(
-        'You are not allowed to link APIs to bruno:default/pets.',
-      );
-      expect(permissions.authorize).toHaveBeenCalledWith(
-        [
-          {
-            permission: expect.objectContaining({ name: 'bruno.link.create' }),
-            resourceRef: 'bruno:default/pets',
-          },
-        ],
-        { credentials: expect.anything() },
-      );
-      expect(catalog.getEntityByRef).not.toHaveBeenCalled();
-      expect(runtimeLinksStore.insert).not.toHaveBeenCalled();
-    });
-
-    it('rejects a collection missing from the catalog', async () => {
-      const { app } = await setup();
-      const res = await request(app).post('/links').send(body);
-      expect(res.status).toBe(404);
-      expect(res.body.error.message).toContain(
-        'No entity bruno:default/pets exists in the catalog',
-      );
-    });
-
-    it('rejects an entity that is not a Bruno collection', async () => {
-      const { app, catalog } = await setup();
-      catalog.getEntityByRef.mockResolvedValue(api('pets'));
-      const res = await request(app)
-        .post('/links')
-        .send({ ...body, collectionRef: 'api:pets' });
-      expect(res.status).toBe(400);
-      expect(res.body.error.message).toContain(
-        'api:default/pets is a API entity, not a Bruno collection.',
-      );
-    });
-
-    it('rejects unknown apis', async () => {
-      const { app, catalog } = await setup();
-      catalog.getEntityByRef.mockResolvedValue(bruno());
-      catalog.getEntitiesByRefs.mockResolvedValueOnce({
-        items: [api('a'), undefined],
-      });
-      const one = await request(app).post('/links').send(body);
-      expect(one.status).toBe(404);
-      expect(one.body.error.message).toBe(
-        '`api:default/b` does not exist in the catalog, so linking would produce a relation pointing at nothing.',
-      );
-      const both = await request(app).post('/links').send(body);
-      expect(both.body.error.message).toContain(
-        '`api:default/a` and `api:default/b` do not exist',
-      );
-    });
-
-    it('rejects apis already declared in spec.partOf', async () => {
-      const { app, catalog } = await setup();
-      catalog.getEntitiesByRefs.mockResolvedValue({
-        items: [api('a'), api('b')],
-      });
-      catalog.getEntityByRef.mockResolvedValueOnce(
-        bruno({ partOf: ['A', 5, '', 'api:default/', 'c'] }),
-      );
-      const one = await request(app).post('/links').send(body);
-      expect(one.status).toBe(409);
-      expect(one.body.error.message).toBe(
-        "`api:default/a` is already listed in bruno:default/pets's `spec.partOf`, so the link is declared in source control. There is nothing to add here.",
-      );
-
-      catalog.getEntityByRef.mockResolvedValueOnce(
-        bruno({ partOf: ['a', 'b'] }),
-      );
-      const both = await request(app).post('/links').send(body);
-      expect(both.body.error.message).toContain('are already listed');
-    });
-
-    it('rejects apis already linked at runtime', async () => {
-      const { app, catalog, runtimeLinksStore } = await setup();
-      catalog.getEntitiesByRefs.mockResolvedValue({
-        items: [api('a'), api('b')],
-      });
-      catalog.getEntityByRef.mockResolvedValue(bruno({ partOf: 'a' }));
-      runtimeLinksStore.listForCollection.mockResolvedValueOnce([
-        'api:default/b',
-      ]);
-      const one = await request(app).post('/links').send(body);
-      expect(one.status).toBe(409);
-      expect(one.body.error.message).toBe(
-        '`api:default/b` is already linked to bruno:default/pets in this Backstage instance.',
-      );
-
-      runtimeLinksStore.listForCollection.mockResolvedValueOnce([
-        'api:default/a',
-        'api:default/b',
-      ]);
-      const both = await request(app).post('/links').send(body);
-      expect(both.body.error.message).toContain('are already linked');
-    });
-
-    it('stores the links and requests a refresh', async () => {
-      const { app, catalog, runtimeLinksStore } = await setup();
-      catalog.getEntitiesByRefs.mockResolvedValue({
-        items: [api('a'), api('b')],
-      });
-      catalog.getEntityByRef.mockResolvedValue(bruno());
-      const res = await request(app).post('/links').send(body);
-      expect(res.status).toBe(201);
-      expect(res.body).toEqual({
-        linked: true,
-        collectionRef: 'bruno:default/pets',
-        apiRefs: ['api:default/a', 'api:default/b'],
-        refreshRequested: true,
-      });
-      expect(runtimeLinksStore.insert).toHaveBeenCalledWith([
-        {
-          collectionRef: 'bruno:default/pets',
-          apiRef: 'api:default/a',
-          createdBy: USER,
-        },
-        {
-          collectionRef: 'bruno:default/pets',
-          apiRef: 'api:default/b',
-          createdBy: USER,
-        },
-      ]);
-      expect(catalog.refreshEntity).toHaveBeenCalledWith(
-        'bruno:default/pets',
-        expect.anything(),
-      );
-    });
-
-    it.each([new Error('down'), notAnError])(
-      'still links when the refresh fails: %p',
-      async failure => {
-        const { app, catalog, logger } = await setup();
-        catalog.getEntitiesByRefs.mockResolvedValue({
-          items: [api('a'), api('b')],
-        });
-        catalog.getEntityByRef.mockResolvedValue(bruno());
-        catalog.refreshEntity.mockRejectedValue(failure);
-        const res = await request(app).post('/links').send(body);
-        expect(res.status).toBe(201);
-        expect(res.body.refreshRequested).toBe(false);
-        expect(logger.warn).toHaveBeenCalledWith(
-          expect.stringContaining(
-            'Could not schedule an immediate refresh of bruno:default/pets',
-          ),
-          expect.objectContaining({ message: 'down' }),
-        );
-      },
-    );
-  });
-
-  describe('DELETE /links', () => {
-    it('is forbidden when runtime writes are disabled', async () => {
-      const { app } = await setup({ allowRuntimeWrites: false });
-      const res = await request(app).delete('/links?collection=pets&api=a');
-      expect(res.status).toBe(403);
-    });
-
-    it('requires both refs', async () => {
-      const { app } = await setup();
-      const res = await request(app).delete('/links?collection=pets');
-      expect(res.status).toBe(400);
-      expect(res.body.error.message).toBe(
-        'An API entity reference is required.',
-      );
-    });
-
-    it('is forbidden without the unlink permission on the collection', async () => {
-      const { app, permissions, runtimeLinksStore } = await setup();
-      deny(permissions);
-      const res = await request(app).delete('/links?collection=pets&api=a');
-      expect(res.status).toBe(403);
-      expect(res.body.error.message).toBe(
-        'You are not allowed to unlink APIs from bruno:default/pets.',
-      );
-      expect(permissions.authorize).toHaveBeenCalledWith(
-        [
-          {
-            permission: expect.objectContaining({ name: 'bruno.link.delete' }),
-            resourceRef: 'bruno:default/pets',
-          },
-        ],
-        { credentials: expect.anything() },
-      );
-      expect(runtimeLinksStore.delete).not.toHaveBeenCalled();
-    });
-
-    it('reports a link that does not exist', async () => {
-      const { app, runtimeLinksStore } = await setup();
-      runtimeLinksStore.delete.mockResolvedValue(false);
-      const res = await request(app).delete('/links?collection=pets&api=a');
-      expect(res.status).toBe(404);
-      expect(res.body.error.message).toContain(
-        'api:default/a is not linked to bruno:default/pets',
-      );
-    });
-
-    it('removes the link and requests a refresh', async () => {
-      const { app, runtimeLinksStore } = await setup();
-      const res = await request(app).delete('/links?collection=pets&api=a');
-      expect(res.body).toEqual({
-        unlinked: true,
-        collectionRef: 'bruno:default/pets',
-        apiRefs: ['api:default/a'],
-        refreshRequested: true,
-      });
-      expect(runtimeLinksStore.delete).toHaveBeenCalledWith(
-        'bruno:default/pets',
-        'api:default/a',
-      );
     });
   });
 
