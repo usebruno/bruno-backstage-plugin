@@ -223,66 +223,6 @@ describe('BrunoClient', () => {
     });
   });
 
-  describe('linkApis', () => {
-    const request = {
-      collectionRef: 'bruno:default/orders',
-      apiRefs: ['api:default/orders'],
-    };
-
-    it('posts the links', async () => {
-      const body = { linked: true, ...request, refreshRequested: true };
-      const { client, fetch } = setup(jsonResponse(201, body));
-      await expect(client.linkApis(request)).resolves.toEqual(body);
-      expect(fetch).toHaveBeenCalledWith(`${BASE_URL}/links`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(request),
-      });
-    });
-
-    it('throws the backend error', async () => {
-      const { client } = setup(
-        errorResponse(409, 'ConflictError', 'Already linked.'),
-      );
-      await expect(client.linkApis(request)).rejects.toEqual(
-        responseError(409, 'ConflictError', 'Already linked.'),
-      );
-    });
-  });
-
-  describe('unlinkApi', () => {
-    const request = {
-      collectionRef: 'bruno:default/orders',
-      apiRef: 'api:default/orders',
-    };
-
-    it('deletes the link using query parameters', async () => {
-      const body = {
-        unlinked: true,
-        collectionRef: request.collectionRef,
-        apiRefs: [request.apiRef],
-        refreshRequested: true,
-      };
-      const { client, fetch } = setup(jsonResponse(200, body));
-      await expect(client.unlinkApi(request)).resolves.toEqual(body);
-      const [url, init] = fetch.mock.calls[0];
-      const query = new URL(url).searchParams;
-      expect(url.startsWith(`${BASE_URL}/links?`)).toBe(true);
-      expect(query.get('collection')).toBe(request.collectionRef);
-      expect(query.get('api')).toBe(request.apiRef);
-      expect(init).toMatchObject({ method: 'DELETE' });
-    });
-
-    it('throws the backend error', async () => {
-      const { client } = setup(
-        errorResponse(404, 'NotFoundError', 'Not linked.'),
-      );
-      await expect(client.unlinkApi(request)).rejects.toEqual(
-        responseError(404, 'NotFoundError', 'Not linked.'),
-      );
-    });
-  });
-
   describe('getDocsUrl', () => {
     it('builds the docs url with the theme', async () => {
       const { client, fetch } = setup();
