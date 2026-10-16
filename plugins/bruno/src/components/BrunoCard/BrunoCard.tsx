@@ -6,16 +6,19 @@ import {
   entityDataTableColumns,
 } from '@backstage/plugin-catalog-react/alpha';
 import { Cell, CellText } from '@backstage/ui';
+import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
 import { version } from '../../lib/brunoEntity';
 import { BRUNO_KIND } from '../../constants';
 import CollectionActions from './CollectionActions';
+import { brunoTranslationRef } from '../../translation';
 
 const BrunoCard: React.FC = () => {
+  const { t } = useTranslationRef(brunoTranslationRef);
   const columns: EntityColumnConfig[] = [
     {
       id: 'name',
-      label: 'Name',
+      label: t('brunoCard.columns.name'),
       isRowHeader: true,
       isSortable: true,
       cell: row => {
@@ -34,17 +37,17 @@ const BrunoCard: React.FC = () => {
     },
     {
       id: 'version',
-      label: 'Version',
+      label: t('brunoCard.columns.version'),
       cell: row => <CellText title={version(row)} />,
     },
     {
       id: 'description',
-      label: 'Description',
+      label: t('brunoCard.columns.description'),
       cell: row => <CellText title={row.metadata.description ?? '--'} />,
     },
     {
       id: 'actions',
-      label: 'Actions',
+      label: t('brunoCard.columns.actions'),
       cell: row => (
         <Cell>
           <CollectionActions collection={row as unknown as BrunoEntity} />
@@ -55,12 +58,12 @@ const BrunoCard: React.FC = () => {
 
   return (
     <EntityRelationCard
-      title="Bruno Collections"
+      title={t('brunoCard.title')}
       relationType={RELATION_HAS_PART}
       entityKind={BRUNO_KIND}
       columnConfig={columns}
       emptyState={{
-        message: 'No Bruno collection documents this API yet.',
+        message: t('brunoCard.emptyState'),
       }}
     />
   );

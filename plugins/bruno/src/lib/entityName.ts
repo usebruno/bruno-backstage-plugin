@@ -1,29 +1,37 @@
 import { makeValidator } from '@backstage/catalog-model';
+import { BrunoTranslationFunction } from '../translation';
 
 export const MAX_ENTITY_NAME_LENGTH = 63;
 export const MAX_ENTITY_TITLE_LENGTH = 255;
 
 const validators = makeValidator();
 
-export function validateEntityName(name: string): string | undefined {
+export function validateEntityName(
+  name: string,
+  t: BrunoTranslationFunction,
+): string | undefined {
   if (!name) {
-    return 'An entity name is required.';
+    return t('validation.entityNameRequired');
   }
   if (!validators.isValidEntityName(name)) {
-    return (
-      `Use up to ${MAX_ENTITY_NAME_LENGTH} letters, digits, dashes, ` +
-      'underscores and dots, starting and ending with a letter or digit.'
-    );
+    return t('validation.entityNameInvalid', {
+      max: String(MAX_ENTITY_NAME_LENGTH),
+    });
   }
   return undefined;
 }
 
-export function validateEntityTitle(title: string): string | undefined {
+export function validateEntityTitle(
+  title: string,
+  t: BrunoTranslationFunction,
+): string | undefined {
   if (!title.trim()) {
-    return 'A display title is required.';
+    return t('validation.entityTitleRequired');
   }
   if (title.length > MAX_ENTITY_TITLE_LENGTH) {
-    return `A title is at most ${MAX_ENTITY_TITLE_LENGTH} characters.`;
+    return t('validation.entityTitleTooLong', {
+      max: String(MAX_ENTITY_TITLE_LENGTH),
+    });
   }
   return undefined;
 }

@@ -7,7 +7,7 @@ const mockAddCollection = jest.fn();
 const mockDownloadFile = jest.fn();
 
 jest.mock('@backstage/frontend-plugin-api', () => ({
-  ...jest.requireActual('@backstage/frontend-plugin-api'),
+  ...jest.requireActual('../testUtils').frontendPluginApiMock(),
   useApi: () => ({ addCollection: mockAddCollection }),
 }));
 

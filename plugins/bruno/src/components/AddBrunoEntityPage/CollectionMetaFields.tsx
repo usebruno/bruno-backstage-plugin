@@ -1,7 +1,9 @@
 import { Box, Button, makeStyles } from '@material-ui/core';
+import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { CollectionDetailsState } from '../../hooks/useCollectionDetails';
 import { validateEntityName, validateEntityTitle } from '../../lib/entityName';
 import CollectionRefFields from '../CollectionRefFields';
+import { brunoTranslationRef } from '../../translation';
 
 const useStyles = makeStyles(theme => ({
   actions: {
@@ -27,9 +29,12 @@ const CollectionMetaFields: React.FC<CollectionMetaFieldsProps> = ({
   const { name, title, setName, setTitle, owner, setOwner, setPartOf, partOf } =
     collectionDetails;
   const classes = useStyles();
-  const nameError = validateEntityName(name);
-  const titleError = validateEntityTitle(title);
-  const ownerError = owner ? undefined : 'An owner is required.';
+  const { t } = useTranslationRef(brunoTranslationRef);
+  const nameError = validateEntityName(name, t);
+  const titleError = validateEntityTitle(title, t);
+  const ownerError = owner
+    ? undefined
+    : t('addCollectionPage.metaFields.ownerRequired');
   const canContinue = !nameError && !titleError && !ownerError;
 
   return (
@@ -45,9 +50,11 @@ const CollectionMetaFields: React.FC<CollectionMetaFieldsProps> = ({
         setOwner={setOwner}
       />
       <Box className={classes.actions}>
-        <Button onClick={onBack}>Back</Button>
+        <Button onClick={onBack}>
+          {t('addCollectionPage.metaFields.back')}
+        </Button>
         <Button variant="contained" disabled={!canContinue} onClick={onNext}>
-          Next
+          {t('addCollectionPage.metaFields.next')}
         </Button>
       </Box>
     </>

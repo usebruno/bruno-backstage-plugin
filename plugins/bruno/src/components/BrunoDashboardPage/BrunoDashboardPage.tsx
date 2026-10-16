@@ -1,5 +1,6 @@
+import { useMemo } from 'react';
 import { Content, CreateButton, TableColumn } from '@backstage/core-components';
-import { useRouteRef } from '@backstage/frontend-plugin-api';
+import { useRouteRef, useTranslationRef } from '@backstage/frontend-plugin-api';
 import { Header } from '@backstage/ui';
 import { CatalogTable, CatalogTableRow } from '@backstage/plugin-catalog';
 import {
@@ -13,8 +14,14 @@ import {
 } from '@backstage/plugin-catalog-react';
 import { version } from '../../lib/brunoEntity';
 import { addBrunoEntityRouteRef } from '../../routes';
+import {
+  brunoTranslationRef,
+  BrunoTranslationFunction,
+} from '../../translation';
 
-const columns: TableColumn<CatalogTableRow>[] = [
+const createColumns = (
+  t: BrunoTranslationFunction,
+): TableColumn<CatalogTableRow>[] => [
   CatalogTable.columns.createTitleColumn({ hidden: true }),
   CatalogTable.columns.createNameColumn({ defaultKind: 'bruno' }),
   CatalogTable.columns.createOwnerColumn(),
@@ -23,39 +30,36 @@ const columns: TableColumn<CatalogTableRow>[] = [
     width: '12%',
   },
   {
-    title: 'Version',
+    title: t('dashboardPage.table.versionColumn'),
     render: ({ entity }) => version(entity),
   },
   CatalogTable.columns.createMetadataDescriptionColumn(),
 ];
 
 const BrunoCollectionsTable: React.FC = () => {
+  const { t } = useTranslationRef(brunoTranslationRef);
+  const columns = useMemo(() => createColumns(t), [t]);
   const { filters, totalItems, totalItemsLoading, loading } = useEntityList();
   const filter = filters.user?.value ?? 'all';
-  const preamble = filter.charAt(0).toUpperCase() + filter.slice(1);
-  const count =
+  const title =
     !loading && !totalItemsLoading && typeof totalItems === 'number'
-      ? ` (${totalItems})`
-      : '';
+      ? t(`dashboardPage.table.title.${filter}`, { count: totalItems })
+      : t(`dashboardPage.table.titleWithoutCount.${filter}`);
 
-  return (
-    <CatalogTable
-      title={`${preamble} Bruno Collections${count}`}
-      columns={columns}
-    />
-  );
+  return <CatalogTable title={title} columns={columns} />;
 };
 
 const BrunoDashboardPage: React.FC = () => {
+  const { t } = useTranslationRef(brunoTranslationRef);
   const addBrunoEntityPage = useRouteRef(addBrunoEntityRouteRef);
 
   return (
     <>
       <Header
-        title="My Company Collection Explorer"
+        title={t('dashboardPage.title')}
         customActions={
           <CreateButton
-            title="Add Bruno Collection"
+            title={t('dashboardPage.createButtonTitle')}
             to={addBrunoEntityPage?.()}
           />
         }

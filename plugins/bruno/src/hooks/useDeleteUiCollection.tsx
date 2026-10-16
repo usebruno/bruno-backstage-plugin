@@ -6,16 +6,19 @@ import {
   toastApiRef,
   useApi,
   useRouteRef,
+  useTranslationRef,
 } from '@backstage/frontend-plugin-api';
 import { useAsyncEntity } from '@backstage/plugin-catalog-react';
 import DeleteIcon from '@material-ui/icons/Delete';
 import DeleteCollectionDialog from '../components/DeleteCollectionDialog';
 import { brunoDashbaordRouteRef } from '../routes';
+import { brunoTranslationRef } from '../translation';
 
 export default function useDeleteUiCollection(): Omit<
   IconLinkVerticalProps,
   'color'
 > {
+  const { t } = useTranslationRef(brunoTranslationRef);
   const { entity } = useAsyncEntity();
   const dialogApi = useApi(dialogApiRef);
   const toastApi = useApi(toastApiRef);
@@ -35,9 +38,10 @@ export default function useDeleteUiCollection(): Omit<
       return;
     }
     toastApi.post({
-      title: `Deleted ${entity.metadata.name}`,
-      description:
-        'The catalog removes the collection once it has refreshed the Bruno collections.',
+      title: t('deleteDialog.deletedToast.title', {
+        name: entity.metadata.name,
+      }),
+      description: t('deleteDialog.deletedToast.description'),
       status: 'success',
       timeout: 5000,
     });
@@ -47,7 +51,7 @@ export default function useDeleteUiCollection(): Omit<
   };
 
   return {
-    label: 'Delete Entity',
+    label: t('entityIconLinks.deleteEntity'),
     icon: <DeleteIcon />,
     disabled: !entity,
     onClick: (event: MouseEvent<HTMLAnchorElement>) => {

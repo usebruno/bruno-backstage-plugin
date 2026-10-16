@@ -7,12 +7,14 @@ import {
 } from '@material-ui/core';
 
 import { useState } from 'react';
+import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import useCollectionProbe from '../../hooks/useCollectionProbe';
 import { Probe } from '../../api/types';
 import { StructuredMetadataTable } from '@backstage/core-components';
 import ProbeVerdict from './ProbeVerdict';
 import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
 import ProbeAdornment from './ProbeAdornment';
+import { brunoTranslationRef } from '../../translation';
 
 function isProbeError(probe: Probe) {
   return (
@@ -52,6 +54,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
   onNext,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslationRef(brunoTranslationRef);
   const [url, setUrl] = useState(collectionUrl);
   const [probingUrl, setProbingUrl] = useState<string | null>(null);
 
@@ -84,15 +87,16 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
   return (
     <>
       <Typography variant="body2">
-        Paste the URL of the folder that holds the collection. Backstage reads
-        it and looks for a <code>bruno.json</code> or{' '}
-        <code>opencollection.yml</code>.
+        {t('addCollectionPage.urlInput.description', {
+          brunoJson: <code>bruno.json</code>,
+          openCollection: <code>opencollection.yml</code>,
+        })}
       </Typography>
       <Box className={classes.field}>
         <TextField
           fullWidth
           variant="outlined"
-          label="Collection URL"
+          label={t('addCollectionPage.urlInput.label')}
           placeholder="https://github.com/owner/repo/tree/main/collection"
           value={url}
           error={isProbeError(probe)}
@@ -108,17 +112,24 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
           <StructuredMetadataTable
             dense
             metadata={{
-              Collection: probe.manifest.name ?? '(unnamed)',
-              Format:
+              [t('addCollectionPage.urlInput.manifest.collection')]:
+                probe.manifest.name ??
+                t('addCollectionPage.urlInput.manifest.unnamed'),
+              [t('addCollectionPage.urlInput.manifest.format')]:
                 probe.manifest.format === 'opencollection'
-                  ? 'OpenCollection (YAML)'
-                  : 'Bruno (bruno.json)',
-              Manifest: probe.manifest.manifestPath,
+                  ? t(
+                      'addCollectionPage.urlInput.manifest.openCollectionFormat',
+                    )
+                  : t('addCollectionPage.urlInput.manifest.brunoFormat'),
+              [t('addCollectionPage.urlInput.manifest.manifest')]:
+                probe.manifest.manifestPath,
               ...(probe.manifest.version && {
-                Version: probe.manifest.version,
+                [t('addCollectionPage.urlInput.manifest.version')]:
+                  probe.manifest.version,
               }),
               ...(probe.manifest.description && {
-                Description: probe.manifest.description,
+                [t('addCollectionPage.urlInput.manifest.description')]:
+                  probe.manifest.description,
               }),
             }}
           />
@@ -130,14 +141,14 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
           disabled={probe.status === 'probing'}
           onClick={handleAnalyze}
         >
-          Analyze
+          {t('addCollectionPage.urlInput.analyze')}
         </Button>
         <Button
           variant="outlined"
           disabled={probe.status !== 'found'}
           onClick={handleNext}
         >
-          Next
+          {t('addCollectionPage.urlInput.next')}
         </Button>
       </Box>
     </>

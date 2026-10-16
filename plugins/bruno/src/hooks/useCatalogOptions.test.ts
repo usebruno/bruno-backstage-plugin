@@ -10,7 +10,7 @@ const mockQueryEntities = jest.fn();
 const mockCatalogApi = { queryEntities: mockQueryEntities };
 
 jest.mock('@backstage/frontend-plugin-api', () => ({
-  ...jest.requireActual('@backstage/frontend-plugin-api'),
+  ...jest.requireActual('../components/testUtils').frontendPluginApiMock(),
   useApi: () => mockCatalogApi,
 }));
 

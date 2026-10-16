@@ -17,7 +17,7 @@ const INTEGRATIONS: Record<string, { type: string; title: string }> = {
 const mockByUrl = (url: string) => INTEGRATIONS[new URL(url).hostname];
 
 jest.mock('@backstage/frontend-plugin-api', () => ({
-  ...jest.requireActual('@backstage/frontend-plugin-api'),
+  ...jest.requireActual('../testUtils').frontendPluginApiMock(),
   useApi: (ref: { id: string }) => {
     switch (ref.id) {
       case 'plugin.catalog-import.service':
