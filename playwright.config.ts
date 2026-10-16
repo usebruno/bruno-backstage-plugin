@@ -32,18 +32,15 @@ export default defineConfig({
     ? []
     : [
         {
-          command: 'yarn start @usebruno/backstage-app',
-          url: 'http://localhost:3000',
+          command:
+            'yarn workspace @usebruno/backstage-app build && yarn start @usebruno/backstage-backend',
+          url: 'http://localhost:7007/api/bruno/health',
           reuseExistingServer: true,
-          timeout: 120_000,
-        },
-        {
-          command: 'yarn start @usebruno/backstage-backend',
-          port: 7007,
-          reuseExistingServer: true,
-          timeout: 60_000,
+          timeout: 180_000,
         },
       ],
+
+  workers: 1,
 
   forbidOnly: !!process.env.CI,
 
@@ -53,9 +50,7 @@ export default defineConfig({
 
   use: {
     actionTimeout: 0,
-    baseURL:
-      process.env.PLAYWRIGHT_URL ??
-      (process.env.CI ? 'http://localhost:7007' : 'http://localhost:3000'),
+    baseURL: process.env.PLAYWRIGHT_URL ?? 'http://localhost:7007',
     screenshot: 'only-on-failure',
     trace: 'on-first-retry',
   },

@@ -58,6 +58,7 @@ plugins/
   bruno-backend/    @usebruno/backstage-plugin-bruno-backend   (backend, published)
 examples/
   common/           Catalog entities served by the demo
+e2e-tests/          Playwright tests for the whole app
 app-config.yaml     Main config for local development
 ```
 
@@ -144,6 +145,32 @@ curl -s "http://localhost:7007/api/catalog/entities?filter=kind=location" -H "Au
 
 To work on a single plugin in isolation with faster reloads, run `yarn start` inside that plugin's
 directory. See the plugin READMEs for what that standalone harness does and does not include.
+
+## End-to-end tests
+
+`e2e-tests/` exercises the whole app — frontend, backend, catalog and both Bruno plugins — rather
+than a single plugin, so the same specs can run against an app built on the legacy frontend system.
+`generateProjects()` from `@backstage/e2e-test-utils` picks the folder up from the root package, and
+every spec calls `failOnBrowserErrors()`.
+
+```sh
+GITHUB_TOKEN=$(gh auth token) yarn test:e2e
+```
+
+- The tests run against the production bundle served by the backend on `http://localhost:7007`.
+  Outside CI, Playwright builds the app and starts the backend unless one is already running. The
+  dev server on port 3000 is not used, because React development warnings fail
+  `failOnBrowserErrors()`.
+- Set `PLAYWRIGHT_URL` to point the specs at another frontend, and `PLAYWRIGHT_BACKEND_URL` when the
+  backend used for setup and cleanup is not on port 7007.
+- The specs read real public collections from
+  [github.com/bruno-collections](https://github.com/bruno-collections). Without `GITHUB_TOKEN`, the
+  anonymous GitHub rate limit of 60 requests per hour runs out within a couple of runs.
+- Tests run on a single worker. Every write through the Bruno UI makes the entity provider replace
+  its whole set of entities, and while that happens other entity pages briefly receive 404s from the
+  catalog, which `failOnBrowserErrors()` reports as failures.
+- Collections created by the tests are named `e2e-*` and are deleted after each test. The demo
+  database is in memory, so restarting the backend also clears them.
 
 ## Publishing
 
