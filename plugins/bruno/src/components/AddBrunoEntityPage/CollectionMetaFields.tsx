@@ -179,7 +179,12 @@ const CollectionMetaFields: React.FC<CollectionMetaFieldsProps> = ({
       </Box>
       <Box className={classes.actions}>
         <Button onClick={onBack}>Back</Button>
-        <Button variant="contained" disabled={!canContinue} onClick={onNext}>
+        <Button
+          variant="contained"
+          color="primary"
+          disabled={!canContinue}
+          onClick={onNext}
+        >
           Next
         </Button>
       </Box>

@@ -84,7 +84,7 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
       </RadioGroup>
       <Box className={classes.actions}>
         <Button onClick={onBack}>Back</Button>
-        <Button variant="contained" onClick={onNext}>
+        <Button variant="contained" color="primary" onClick={onNext}>
           Next
         </Button>
       </Box>

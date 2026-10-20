@@ -128,6 +128,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
         <Button
           variant="contained"
           disabled={probe.status === 'probing'}
+          color="primary"
           onClick={handleAnalyze}
         >
           Analyze
@@ -135,6 +136,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
         <Button
           variant="outlined"
           disabled={probe.status !== 'found'}
+          color="primary"
           onClick={handleNext}
         >
           Next
