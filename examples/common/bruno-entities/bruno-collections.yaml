@@ -51,3 +51,15 @@ spec:
   type: collection
   owner: guests
   url: https://github.com/bruno-collections/Webinar-Best-Practices-Feb-2026-BRU
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: sarvam-ai-collection
+  title: Sarvam AI Collection
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/bruno-collections/bruno-sarvamai
+  partOf:
+    - api:default/sarvam-ai
