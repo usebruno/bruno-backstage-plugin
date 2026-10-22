@@ -227,54 +227,54 @@ catalog:
   locations:
     # Local example data, file locations are relative to the backend process, typically `packages/backend`
     - type: file
-      target: ../../examples/common/system/demo-system.yaml
+      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/system/demo-system.yaml
       rules:
         - allow: [System]
 
     # Local example template
     - type: file
-      target: ../../examples/common/template/template.yaml
+      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/template/template.yaml
       rules:
         - allow: [Template]
 
     # Local example organizational data
     - type: file
-      target: ../../examples/common/org.yaml
+      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/org.yaml
       rules:
         - allow: [User, Group]
 
     - type: file
-      target: ../../examples/common/api-entities/aws-secret-manager.yaml
+      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/api-entities/aws-secret-manager.yaml
       rules:
         - allow: [API]
 
     - type: file
-      target: ../../examples/common/api-entities/github-rest-api.yaml
+      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/api-entities/github-rest-api.yaml
       rules:
         - allow: [API]
 
     - type: file
-      target: ../../examples/common/api-entities/google-cloud-secret-manager.yaml
+      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/api-entities/google-cloud-secret-manager.yaml
       rules:
         - allow: [API]
 
     - type: file
-      target: ../../examples/common/api-entities/sarvam-ai.yaml
+      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/api-entities/sarvam-ai.yaml
       rules:
         - allow: [API]
 
     - type: file
-      target: ../../examples/common/api-entities/scm-integration.yaml
+      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/api-entities/scm-integration.yaml
       rules:
         - allow: [API]
 
     - type: file
-      target: ../../examples/common/bruno-entities/bruno-collections.yaml
+      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/bruno-entities/bruno-collections.yaml
       rules:
         - allow: [Bruno]
 
     - type: file
-      target: ../../examples/common/component-entities/components.yaml
+      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/component-entities/components.yaml
       rules:
         - allow: [Component]
 
