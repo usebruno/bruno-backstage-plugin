@@ -9,7 +9,7 @@ import {
 import { useState } from 'react';
 import useCollectionProbe from '../../hooks/useCollectionProbe';
 import { Probe } from '../../api/types';
-import { StructuredMetadataTable } from '@backstage/core-components';
+import DetailsTable from './DetailsTable';
 import ProbeVerdict from './ProbeVerdict';
 import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
 import ProbeAdornment from './ProbeAdornment';
@@ -105,9 +105,8 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
       </Box>
       {probe.status === 'found' && (
         <Box className={classes.field}>
-          <StructuredMetadataTable
-            dense
-            metadata={{
+          <DetailsTable
+            rows={{
               Collection: probe.manifest.name ?? '(unnamed)',
               Format:
                 probe.manifest.format === 'opencollection'

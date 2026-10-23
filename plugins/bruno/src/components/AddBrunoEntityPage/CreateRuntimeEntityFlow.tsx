@@ -14,6 +14,9 @@ import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import useCatalogInfo from '../../hooks/useCatalogInfo';
 import { downloadFile } from '../../lib/downloadFile';
 import { errorMessage } from '../../lib/errorMessage';
+import { StructuredMetadataTable } from '@backstage/core-components';
+import { stringifyEntityRef } from '@backstage/catalog-model';
+import { BRUNO_KIND } from '../../constants';
 
 const CATALOG_FILENAME = 'catalog-info.yaml';
 
@@ -29,7 +32,12 @@ const useStyles = makeStyles(theme => ({
       marginLeft: theme.spacing(1),
     },
   },
+  fields: {
+    marginTop: theme.spacing(2),
+  },
 }));
+
+const EMPTY_VALUE = '—';
 
 interface CreateRuntimeEntityFlowProps {
   collectionUrl: string;
@@ -46,7 +54,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
 }) => {
   const classes = useStyles();
   const brunoApi = useApi(brunoApiRef);
-  const { name, title } = collectionDetails;
+  const { name, title, partOf, owner } = collectionDetails;
   const { ownerRef, partOfRefs, yaml } = useCatalogInfo(collectionDetails);
 
   const [submitting, setSubmitting] = useState(false);
@@ -73,6 +81,26 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
 
   return (
     <>
+      <Box className={classes.fields}>
+        <StructuredMetadataTable
+          dense
+          metadata={{
+            URL: collectionUrl ?? EMPTY_VALUE,
+            Entity: stringifyEntityRef({
+              kind: BRUNO_KIND,
+              namespace: 'default',
+              name,
+            }),
+            Name: name,
+            Title: title,
+            'Part of':
+              partOf.length > 0
+                ? partOf.map(api => stringifyEntityRef(api))
+                : EMPTY_VALUE,
+            Owner: owner ? stringifyEntityRef(owner) : EMPTY_VALUE,
+          }}
+        />
+      </Box>
       <Box className={classes.section}>
         <Typography variant="body2">
           The collection is registered with this Backstage instance, and the
