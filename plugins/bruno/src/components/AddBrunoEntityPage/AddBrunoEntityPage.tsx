@@ -196,59 +196,35 @@ const AddBrunoEntityPage: React.FC = () => {
             >
               <Typography variant="body2" paragraph>
                 {t('addCollectionPage.intro.description', {
-                  entity: <strong>{t('addCollectionPage.intro.entity')}</strong>,
+                  entity: (
+                    <strong>{t('addCollectionPage.intro.entity')}</strong>
+                  ),
                 })}
               </Typography>
               <Typography component="h4" variant="h6">
-                {t('addCollectionPage.intro.enterUrlTitle')}
+                {t('addCollectionPage.intro.connectApisTitle')}
               </Typography>
               <Typography variant="body2" paragraph>
-                {t('addCollectionPage.intro.enterUrlDescription', {
-                  brunoJson: <code>bruno.json</code>,
-                  openCollection: <code>opencollection.yml</code>,
-                })}
+                {t('addCollectionPage.intro.connectApisDescription')}
               </Typography>
               <Typography component="h4" variant="h6">
-                {t('addCollectionPage.intro.detailsTitle')}
+                {t('addCollectionPage.intro.apiDocsTitle')}
               </Typography>
               <Typography variant="body2" paragraph>
-                {t('addCollectionPage.intro.detailsDescription')}
+                {t('addCollectionPage.intro.apiDocsDescription')}
               </Typography>
-              {isRuntimeWritesAllowed ? (
-                <>
-                  <Typography component="h4" variant="h6">
-                    {t('addCollectionPage.intro.chooseTitle')}
-                  </Typography>
-                  <Typography variant="body2" paragraph>
-                    {t('addCollectionPage.intro.chooseDescription')}
-                  </Typography>
-                  <Typography component="h4" variant="subtitle1">
-                    {t('addCollectionPage.intro.pullRequestTitle')}
-                  </Typography>
-                  <Typography variant="body2" paragraph>
-                    {t('addCollectionPage.intro.pullRequestDescription', {
-                      catalogInfo: <code>catalog-info.yaml</code>,
-                    })}
-                  </Typography>
-                  <Typography component="h5" variant="subtitle1">
-                    {t('addCollectionPage.intro.directTitle')}
-                  </Typography>
-                  <Typography variant="body2" paragraph>
-                    {t('addCollectionPage.intro.directDescription')}
-                  </Typography>
-                </>
-              ) : (
-                <>
-                  <Typography component="h4" variant="h6">
-                    {t('addCollectionPage.intro.pullRequestOnlyTitle')}
-                  </Typography>
-                  <Typography variant="body2" paragraph>
-                    {t('addCollectionPage.intro.pullRequestOnlyDescription', {
-                      catalogInfo: <code>catalog-info.yaml</code>,
-                    })}
-                  </Typography>
-                </>
-              )}
+              <Typography component="h4" variant="h6">
+                {t('addCollectionPage.intro.openInBrunoTitle')}
+              </Typography>
+              <Typography variant="body2" paragraph>
+                {t('addCollectionPage.intro.openInBrunoDescription')}
+              </Typography>
+              <Typography component="h4" variant="h6">
+                {t('addCollectionPage.intro.ownershipTitle')}
+              </Typography>
+              <Typography variant="body2" paragraph>
+                {t('addCollectionPage.intro.ownershipDescription')}
+              </Typography>
             </InfoCard>
           </Grid>
         </Grid>

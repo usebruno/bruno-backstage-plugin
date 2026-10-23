@@ -143,7 +143,7 @@ export const brunoTranslationRef = createTranslationRef({
       steps: {
         enterUrl: 'Enter the collection URL',
         describe: 'Describe the Bruno Entity',
-        register: 'Choose how to add',
+        register: 'Choose how to register',
         review: 'Finish',
       },
       ingestionFlows: {
@@ -155,29 +155,23 @@ export const brunoTranslationRef = createTranslationRef({
         addToCatalog: 'Review Details',
       },
       intro: {
-        title: 'Register a Bruno collection',
+        title: 'Add a Bruno collection to the Catalog',
         learnMore: 'Learn more about Bruno Entities',
         description:
-          'Add your Bruno collection to the Backstage Catalog as a dedicated {{entity}}.',
+          'Register your collection as a {{entity}} to give it its own entry in the Backstage Catalog. Your team can discover the collection, explore its API documentation, and open it in Bruno Desktop.',
         entity: 'Bruno entity',
-        enterUrlTitle: '1. Enter your collection URL',
-        enterUrlDescription:
-          "Provide the URL of the folder containing your Bruno collection. We'll validate the URL and look for a {{brunoJson}} or {{openCollection}} file to identify your collection.",
-        detailsTitle: '2. Enter entity details',
-        detailsDescription:
-          "We'll use your collection information to prefill the entity details. Review and update the details before proceeding with registration.",
-        chooseTitle: '3. Choose how to register',
-        chooseDescription:
-          'Choose one of the following options to add your Bruno collection to the Backstage Catalog.',
-        pullRequestTitle: 'Create a pull request',
-        pullRequestDescription:
-          'Create a pull request to add a {{catalogInfo}} file alongside your collection in the repository. Once the pull request is merged, the Bruno collection will be automatically registered in the Backstage Catalog.',
-        directTitle: 'Add directly to the catalog',
-        directDescription:
-          'Register the Bruno collection directly in the current Bruno Backstage App instance without modifying the repository. This registration applies only to this instance.',
-        pullRequestOnlyTitle: '3. Create a pull request',
-        pullRequestOnlyDescription:
-          'Create a pull request to add a {{catalogInfo}} file alongside your collection in the repository. Once the pull request is merged, the Bruno collection can be registered in the Backstage Catalog.',
+        connectApisTitle: 'Connect collections to APIs',
+        connectApisDescription:
+          'Link your Bruno entity to an existing API entity so developers can discover the collection alongside its API. You can also register standalone collections, such as those for partner or third-party APIs.',
+        apiDocsTitle: 'View API documentation',
+        apiDocsDescription:
+          'View your collection as API documentation directly on its Bruno entity page in Backstage. Browse available requests and examples without leaving Backstage.',
+        openInBrunoTitle: 'Open in Bruno Desktop',
+        openInBrunoDescription:
+          'Open the collection in Bruno Desktop in one click from Bruno entity page to run requests and continue working with it.',
+        ownershipTitle: 'Manage ownership and relationships',
+        ownershipDescription:
+          'Assign an owner to your collection and link it to related APIs, services, and other resources in the Backstage Catalog.',
       },
       urlInput: {
         description:
