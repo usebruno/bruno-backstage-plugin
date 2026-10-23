@@ -58,4 +58,44 @@ test.describe('Bruno collection entity page', () => {
     const docs = page.frameLocator('iframe[title="Collection Docs"]');
     await expect(docs.getByText('Requests').first()).toBeVisible();
   });
+
+  test('re-renders the API docs in the dark theme', async ({ page }) => {
+    test.fail(
+      true,
+      "The docs page ignores the theme option and keeps data-theme='light' when loaded with ?theme=dark",
+    );
+    const docsPath = `${entityPath(
+      'bruno',
+      'sarvam-ai-collection',
+    )}/collection-docs`;
+    const frame = page.locator('iframe[title="Collection Docs"]');
+    const docs = page.frameLocator('iframe[title="Collection Docs"]');
+
+    await page.goto(docsPath);
+    await expect(frame).toHaveAttribute('src', /theme=light/);
+    await expect(docs.getByText('Requests').first()).toBeVisible();
+    await expect(docs.locator('html')).toHaveAttribute('data-theme', 'light');
+
+    await page.goto('/settings');
+    await page.getByRole('button', { name: /dark/i }).first().click();
+
+    await page.goto(docsPath);
+    await expect(frame).toHaveAttribute('src', /theme=dark/);
+    await expect(docs.getByText('Requests').first()).toBeVisible();
+    await expect(docs.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
+
+  test('shows the partOf and ownedBy relations in the graph', async ({
+    page,
+  }) => {
+    await page.goto(entityPath('bruno', 'sarvam-ai-collection'));
+
+    const graph = page
+      .locator('svg')
+      .filter({ hasText: 'Sarvam AI Collection' });
+    await expect(graph.getByText('partOf').first()).toBeVisible();
+    await expect(graph.getByText('ownedBy').first()).toBeVisible();
+    await expect(graph.getByText('Sarvam AI', { exact: true })).toBeVisible();
+    await expect(graph.getByText('guests', { exact: true })).toBeVisible();
+  });
 });

@@ -33,12 +33,14 @@ export default defineConfig({
     : [
         {
           command:
-            'yarn workspace @usebruno/backstage-app build && yarn start @usebruno/backstage-backend',
+            'printf "bruno:\\n  allowRuntimeWrites: true\\n" > e2e-tests/app-config.runtime-writes.yaml && yarn workspace @usebruno/backstage-app build && yarn start @usebruno/backstage-backend --config ../../app-config.yaml --config ../../e2e-tests/app-config.e2e.yaml --config ../../e2e-tests/app-config.runtime-writes.yaml',
           url: 'http://localhost:7007/api/bruno/health',
           reuseExistingServer: true,
           timeout: 180_000,
         },
       ],
+
+  globalSetup: require.resolve('./e2e-tests/globalSetup'),
 
   workers: 1,
 

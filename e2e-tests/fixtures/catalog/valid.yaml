@@ -1,0 +1,95 @@
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-github-rest-api
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/vasharma05-bruno/bruno-collections/tree/main/github-rest-api-collection
+  partOf:
+    - api:default/github-rest-api
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-bruno-e2e-demo
+  title: QA Bruno E2E Demo (title from descriptor)
+  description: Description set in catalog-info.yaml, overriding the collection manifest.
+  version: 9.9.9
+  tags:
+    - qa
+    - opencollection
+  links:
+    - url: https://docs.usebruno.com
+      title: Bruno Docs
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/vasharma05-bruno/bruno-collections/tree/main/bruno-demo-day-ws/collections/Bruno%20E2E%20Demo
+  partOf:
+    - api:default/github-rest-api
+    - api:default/sarvam-ai
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-orders-api
+spec:
+  type: collection
+  url: https://github.com/vasharma05-bruno/bruno-collections/tree/main/openapi-sync-ws/collections/Orders%20API
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-broken-manifest
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/vasharma05-bruno/bruno-collections/tree/main/qa-fixtures/broken-manifest
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-no-manifest
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/vasharma05-bruno/bruno-collections/tree/main/qa-fixtures/no-manifest
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-authored-definition
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/vasharma05-bruno/bruno-collections/tree/main/github-rest-api-collection
+  definition: authored-definition
+  requestCount: 9999
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-duplicate
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/vasharma05-bruno/bruno-collections/tree/main/github-rest-api-collection
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-pinned-ref
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/vasharma05-bruno/bruno-collections/tree/846c06191726869826e2352a950c54c23609f679/github-rest-api-collection
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-repo-root-ref
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/bruno-collections/bruno-sarvamai/tree/main

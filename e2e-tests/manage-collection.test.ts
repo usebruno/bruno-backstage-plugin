@@ -1,6 +1,7 @@
 import { failOnBrowserErrors } from '@backstage/e2e-test-utils/playwright';
 import { test, expect, entityPath, uniqueCollectionName } from './fixtures';
 import { pickOption } from './wizard';
+import { openDeleteDialog, openEditDialog } from './collectionDialogs';
 
 failOnBrowserErrors();
 
@@ -29,8 +30,7 @@ test.describe('Manage a collection added from the UI', () => {
   }) => {
     const newTitle = `${title} edited`;
 
-    await page.getByText('Edit Entity').click();
-    const dialog = page.getByRole('dialog');
+    const dialog = await openEditDialog(page);
     await expect(dialog.getByText(`Edit ${name}`)).toBeVisible();
     await expect(dialog.getByLabel('Entity name')).toBeDisabled();
     await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
@@ -67,8 +67,7 @@ test.describe('Manage a collection added from the UI', () => {
   test('cancelling the edit keeps the collection unchanged', async ({
     page,
   }) => {
-    await page.getByText('Edit Entity').click();
-    const dialog = page.getByRole('dialog');
+    const dialog = await openEditDialog(page);
     await dialog.getByLabel('Display title').fill('Discarded title');
     await dialog.getByRole('button', { name: 'Cancel' }).click();
 
@@ -82,8 +81,7 @@ test.describe('Manage a collection added from the UI', () => {
     page,
     brunoBackend,
   }) => {
-    await page.getByText('Delete Entity').click();
-    const dialog = page.getByRole('dialog');
+    const dialog = await openDeleteDialog(page);
     await expect(dialog.getByText(`Delete ${name}?`)).toBeVisible();
 
     await dialog.getByRole('button', { name: 'Delete' }).click();

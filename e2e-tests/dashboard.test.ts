@@ -20,10 +20,10 @@ test.describe('Bruno dashboard', () => {
     ).toBeVisible();
     await expect(page.getByText(/All Bruno Collections \(\d+\)/)).toBeVisible();
 
-    for (const title of SEEDED_COLLECTIONS) {
+    for (const { name, title } of SEEDED_COLLECTIONS) {
       await expect(
-        page.getByRole('link', { name: title, exact: true }),
-      ).toBeVisible();
+        page.locator(`a[href="${entityPath('bruno', name)}"]`),
+      ).toHaveText(title);
     }
   });
 
