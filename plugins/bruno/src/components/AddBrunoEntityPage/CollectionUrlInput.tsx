@@ -9,10 +9,10 @@ import {
 import { useState } from 'react';
 import useCollectionProbe from '../../hooks/useCollectionProbe';
 import { Probe } from '../../api/types';
-import DetailsTable from './DetailsTable';
 import ProbeVerdict from './ProbeVerdict';
 import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
 import ProbeAdornment from './ProbeAdornment';
+import DetailsTable from './DetailsTable';
 
 function isProbeError(probe: Probe) {
   return (
@@ -107,7 +107,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
         <Box className={classes.field}>
           <DetailsTable
             rows={{
-              Collection: probe.manifest.name ?? '(unnamed)',
+              Name: probe.manifest.name ?? '(unnamed)',
               Format:
                 probe.manifest.format === 'opencollection'
                   ? 'OpenCollection (YAML)'
@@ -125,7 +125,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
       )}
       <Box className={classes.actions}>
         <Button
-          variant="contained"
+          variant={probe.status === 'found' ? 'outlined' : 'contained'}
           disabled={probe.status === 'probing'}
           color="primary"
           onClick={handleAnalyze}
@@ -133,7 +133,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
           Analyze
         </Button>
         <Button
-          variant="outlined"
+          variant={probe.status === 'found' ? 'contained' : 'outlined'}
           disabled={probe.status !== 'found'}
           color="primary"
           onClick={handleNext}

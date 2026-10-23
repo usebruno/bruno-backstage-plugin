@@ -47,6 +47,9 @@ jest.mock('@backstage/core-components', () => ({
   Header: ({ title }: { title: string }) => <h1>{title}</h1>,
   Content: ({ children }: { children: ReactNode }) => <main>{children}</main>,
   InfoCard: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  Link: ({ children, to }: { children: ReactNode; to: string }) => (
+    <a href={to}>{children}</a>
+  ),
 }));
 
 jest.mock('./CollectionUrlInput', () => ({
@@ -140,7 +143,7 @@ describe('AddBrunoEntityPage', () => {
     renderPage();
     completeUrlStep();
     completeDetailsStep();
-    expect(screen.getByText('Register it')).toBeInTheDocument();
+    expect(screen.getByText('Choose how to add')).toBeInTheDocument();
     expect(screen.getByText('flow picker')).toBeInTheDocument();
     expect(lastProps(mockFlowPicker).ingestionFlow).toBe(
       'PULL_REQUEST_CREATION',
@@ -161,9 +164,10 @@ describe('AddBrunoEntityPage', () => {
       collectionUrl: URL,
       ingestionFlow: 'ADD_DIRECTLY_TO_CATALOG',
     });
-    expect(screen.getAllByText('Add Entity directly to catalog')).toHaveLength(
-      2,
-    );
+    expect(
+      screen.getByText('Add Entity Directly to Catalog'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Review Details')).toBeInTheDocument();
   });
 
   it('goes back from the flow picker to the details step', () => {
@@ -195,7 +199,7 @@ describe('AddBrunoEntityPage', () => {
     renderPage();
     completeUrlStep();
     completeDetailsStep();
-    expect(screen.queryByText('Register it')).toBeNull();
+    expect(screen.queryByText('Choose how to add')).toBeNull();
     expect(screen.getByText('entity creation')).toBeInTheDocument();
     expect(lastProps(mockEntityCreation).ingestionFlow).toBe(
       'PULL_REQUEST_CREATION',
@@ -220,7 +224,7 @@ describe('AddBrunoEntityPage', () => {
 
   it('shows the opened pull request in a final step', () => {
     openPullRequest();
-    expect(screen.getByText('Review')).toBeInTheDocument();
+    expect(screen.getByText('Finish')).toBeInTheDocument();
     expect(screen.getByText('creation review')).toBeInTheDocument();
     expect(lastProps(mockCreationReview).outcome).toEqual({
       kind: 'pullRequest',
@@ -263,7 +267,7 @@ describe('AddBrunoEntityPage', () => {
 
   it('shows the created entity in the review step', () => {
     createEntity();
-    expect(screen.getByText('Review')).toBeInTheDocument();
+    expect(screen.getByText('Finish')).toBeInTheDocument();
     expect(screen.getByText('creation review')).toBeInTheDocument();
     expect(lastProps(mockCreationReview).outcome).toEqual({
       kind: 'entity',

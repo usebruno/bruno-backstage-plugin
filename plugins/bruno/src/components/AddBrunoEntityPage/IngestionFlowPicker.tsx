@@ -23,14 +23,18 @@ const useStyles = makeStyles(theme => ({
   },
 }));
 
-const FLOW_DESCRIPTIONS: Record<INGESTION_FLOW, string> = {
-  PULL_REQUEST_CREATION:
-    'Opens a pull request that adds a catalog-info.yaml to the repository. ' +
-    'The file becomes the source of truth, and the collection appears once ' +
-    'it merges.',
+const FLOW_DESCRIPTIONS: Record<INGESTION_FLOW, React.ReactNode> = {
+  PULL_REQUEST_CREATION: (
+    <>
+      Opens a pull request to add a <code>catalog-info.yaml</code> file to the
+      collection repository. Once merged, the file becomes the source of truth,
+      and the collection is added to the Backstage Catalog.
+    </>
+  ),
   ADD_DIRECTLY_TO_CATALOG:
-    'Registers the collection with this Backstage instance, leaving the ' +
-    'repository untouched. It appears on the next catalog refresh.',
+    'Registers the collection in the current Backstage instance without ' +
+    'modifying the repository. The collection appears in the catalog after ' +
+    'the next refresh.',
 };
 
 const FLOWS: INGESTION_FLOW[] = [

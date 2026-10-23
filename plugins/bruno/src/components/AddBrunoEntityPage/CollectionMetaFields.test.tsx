@@ -20,9 +20,19 @@ jest.mock('@backstage/plugin-catalog-react', () => ({
   entityPresentationSnapshot: (entity: Entity) => ({
     primaryTitle: `${entity.kind}:${entity.metadata.name}`,
   }),
-  CatalogAutocomplete: (props: { name: string; label: string }) => {
+}));
+
+jest.mock('@material-ui/lab', () => ({
+  Autocomplete: (props: {
+    id: string;
+    renderInput: (params: object) => JSX.Element;
+  }) => {
     mockAutocomplete(props);
-    return <div>{props.label}</div>;
+    return props.renderInput({
+      id: props.id,
+      InputProps: {},
+      inputProps: {},
+    });
   },
 }));
 
@@ -54,7 +64,7 @@ const makeDetails = (
 const autocomplete = (name: string) =>
   mockAutocomplete.mock.calls
     .map(([props]) => props)
-    .filter(props => props.name === name)
+    .filter(props => props.id === `bruno-collection-${name}`)
     .pop();
 
 const renderFields = (details: CollectionDetailsState) => {
@@ -129,10 +139,10 @@ describe('CollectionMetaFields', () => {
 
   it('marks the owner as required', () => {
     renderFields(makeDetails());
-    expect(autocomplete('owner')).toMatchObject({
-      label: 'Owner',
-      TextFieldProps: { required: true },
-    });
+    expect(screen.getByRole('textbox', { name: /Owner/ })).toBeRequired();
+    expect(
+      screen.getByRole('textbox', { name: /Part of \(APIs\)/ }),
+    ).not.toBeRequired();
   });
 
   it('goes back', () => {

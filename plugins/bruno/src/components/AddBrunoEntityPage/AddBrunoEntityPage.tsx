@@ -1,9 +1,7 @@
 import { Content, Header, InfoCard } from '@backstage/core-components';
 import { usePermission } from '@backstage/plugin-permission-react';
 import {
-  Chip,
   Grid,
-  makeStyles,
   Step,
   StepContent,
   StepLabel,
@@ -11,7 +9,6 @@ import {
   Typography,
 } from '@material-ui/core';
 import { useState } from 'react';
-import { configApiRef, useApiHolder } from '@backstage/frontend-plugin-api';
 import {
   brunoCollectionCreatePermission,
   CollectionManifest,
@@ -23,27 +20,20 @@ import IngestionFlowPicker from './IngestionFlowPicker';
 import CreationReview, { CreationOutcome } from './CreationReview';
 import useCollectionDetails from '../../hooks/useCollectionDetails';
 import { useRuntimeWritesEnabled } from '../../hooks/useRuntimeWritesEnabled';
-import { INGESTION_FLOW, IngestionFlowText } from '../../constants';
+import {
+  INGESTION_FLOW,
+  IngestionFlowStepLabel,
+  IngestionFlowText,
+} from '../../constants';
 
 const STEPS = [
   'Enter the collection URL',
-  'Describe the collection',
-  'Register it',
-  'Review',
+  'Describe the Bruno Entity',
+  'Choose how to add',
+  'Finish',
 ] as const;
 
-const useStyles = makeStyles(theme => ({
-  chip: {
-    marginLeft: theme.spacing(1),
-    marginBottom: 0,
-  },
-}));
-
 const AddBrunoEntityPage: React.FC = () => {
-  const classes = useStyles();
-  const appTitle =
-    useApiHolder().get(configApiRef)?.getOptionalString('app.title') ??
-    'Backstage';
   const [collectionUrl, setCollectionUrl] = useState<string | null>(null);
   const [collectionManifest, setCollectionManifest] =
     useState<CollectionManifest | null>(null);
@@ -164,7 +154,7 @@ const AddBrunoEntityPage: React.FC = () => {
                 )}
 
                 <Step>
-                  <StepLabel>{IngestionFlowText[ingestionFlow]}</StepLabel>
+                  <StepLabel>{IngestionFlowStepLabel[ingestionFlow]}</StepLabel>
                   <StepContent>
                     <EntityCreation
                       collectionUrl={collectionUrl}
@@ -200,50 +190,70 @@ const AddBrunoEntityPage: React.FC = () => {
               title="Register a Bruno collection"
               titleTypographyProps={{ component: 'h3' }}
               deepLink={{
-                title: 'Learn more about Bruno collections',
-                link: 'https://docs.usebruno.com/',
+                title: 'Learn more about Bruno Entities',
+                link: 'https://docs.usebruno.com/backstage/',
               }}
             >
               <Typography variant="body2" paragraph>
-                Enter the URL of the folder that holds your Bruno collection to
-                add it to {appTitle}.
+                Add your Bruno collection to the Backstage Catalog as a
+                dedicated <strong>Bruno entity</strong>. .
               </Typography>
               <Typography component="h4" variant="h6">
-                Link to a collection folder
-              </Typography>
-              <Typography variant="subtitle2" color="textSecondary" paragraph>
-                Example:{' '}
-                <code>https://github.com/owner/repo/tree/main/collection</code>
+                1. Enter your collection URL
               </Typography>
               <Typography variant="body2" paragraph>
-                The wizard looks for a <code>bruno.json</code> or{' '}
-                <code>opencollection.yml</code> at the URL, and prefills the
-                name and title from it.
+                Provide the URL of the folder containing your Bruno collection.
+                We'll validate the URL and look for a <code>bruno.json</code> or{' '}
+                <code>opencollection.yml</code> file to identify your
+                collection.
               </Typography>
               <Typography component="h4" variant="h6">
-                Create a pull request
+                2. Enter entity details
               </Typography>
               <Typography variant="body2" paragraph>
-                The wizard opens a pull request that adds a{' '}
-                <code>catalog-info.yaml</code> beside the collection, and
-                prepares the {appTitle} catalog to load it as soon as the pull
-                request is merged.
+                We'll use your collection information to prefill the entity
+                details. Review and update the details before proceeding with
+                registration.
               </Typography>
-              {isRuntimeWritesAllowed && (
+              {isRuntimeWritesAllowed ? (
                 <>
                   <Typography component="h4" variant="h6">
-                    Add directly to the catalog
-                    <Chip
-                      label="This instance only"
-                      variant="outlined"
-                      size="small"
-                      className={classes.chip}
-                    />
+                    3. Choose how to register
                   </Typography>
                   <Typography variant="body2" paragraph>
-                    The wizard registers the collection with this {appTitle}{' '}
-                    instance and leaves the repository untouched. Pick one of
-                    the two, not both.
+                    Choose one of the following options to add your Bruno
+                    collection to the Backstage Catalog.
+                  </Typography>
+                  <Typography component="h4" variant="subtitle1">
+                    Create a pull request
+                  </Typography>
+                  <Typography variant="body2" paragraph>
+                    Create a pull request to add a{' '}
+                    <code>catalog-info.yaml</code> file alongside your
+                    collection in the repository. Once the pull request is
+                    merged, the Bruno collection will be automatically
+                    registered in the Backstage Catalog.
+                  </Typography>
+                  <Typography component="h5" variant="subtitle1">
+                    Add directly to the catalog
+                  </Typography>
+                  <Typography variant="body2" paragraph>
+                    Register the Bruno collection directly in the current Bruno
+                    Backstage App instance without modifying the repository.
+                    This registration applies only to this instance.
+                  </Typography>
+                </>
+              ) : (
+                <>
+                  <Typography component="h4" variant="h6">
+                    3. Create a pull request
+                  </Typography>
+                  <Typography variant="body2" paragraph>
+                    Create a pull request to add a{' '}
+                    <code>catalog-info.yaml</code> file alongside your
+                    collection in the repository. Once the pull request is
+                    merged, the Bruno collection can be registered in the
+                    Backstage Catalog.
                   </Typography>
                 </>
               )}
