@@ -69,15 +69,20 @@ export function missingDefinitionMessage(entity: Entity): string {
   );
 }
 
+function toScriptString(s: string): string {
+  return JSON.stringify(s).replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--');
+}
+
 export function generateOcDocsHtml(
-  url: string,
+  url: string | undefined,
   yaml: string,
   title: string,
   theme: 'light' | 'dark',
 ): string {
-  const data = JSON.stringify(yaml)
-    .replace(/<\//g, '<\\/')
-    .replace(/<!--/g, '<\\!--');
+  const data = toScriptString(yaml);
+  const gitCollectionUrl = url
+    ? `, gitCollectionUrl: ${toScriptString(url)}`
+    : '';
   return [
     '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>',
     '<meta name="viewport" content="width=device-width, initial-scale=1.0"/>',
@@ -91,7 +96,7 @@ export function generateOcDocsHtml(
     'new window.OpenCollection({',
     "target: document.getElementById('opencollection-container'),",
     'opencollection: collectionData,',
-    `theme: '${theme}', gitCollectionUrl: '${url}' });`,
+    `theme: '${theme}'${gitCollectionUrl} });`,
     '</script></body></html>',
   ].join('');
 }

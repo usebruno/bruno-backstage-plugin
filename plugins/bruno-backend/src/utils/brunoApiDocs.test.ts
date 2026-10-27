@@ -98,6 +98,7 @@ describe('missingDefinitionMessage', () => {
 describe('generateOcDocsHtml', () => {
   it('embeds the yaml safely with an escaped title and theme', () => {
     const html = generateOcDocsHtml(
+      'https://github.com/acme/pets',
       'info: </script><script>x',
       'Pets & <Co>',
       'dark',
@@ -108,7 +109,18 @@ describe('generateOcDocsHtml', () => {
     expect(html).toContain(
       'const collectionData = "info: <\\/script><script>x";',
     );
-    expect(html).toContain("theme: 'dark' });");
+    expect(html).toContain(
+      `theme: 'dark', gitCollectionUrl: "https://github.com/acme/pets" });`,
+    );
     expect(html).not.toContain('</script><script>x');
+  });
+
+  it('escapes the url and omits it when missing', () => {
+    expect(
+      generateOcDocsHtml("https://x/'</script>", 'x', 't', 'light'),
+    ).toContain(`gitCollectionUrl: "https://x/'<\\/script>" });`);
+    expect(generateOcDocsHtml(undefined, 'x', 't', 'light')).toContain(
+      "theme: 'light' });",
+    );
   });
 });
