@@ -48,7 +48,7 @@ import {
 import { MiddlewareFactory } from '@backstage/backend-defaults/rootHttpRouter';
 import {
   applyDocsEmbeddingHeaders,
-  generateOcDocsHtml,
+  generateBrunoApiDocs,
   missingDefinitionMessage,
   sendDocsErrorPage,
 } from './utils/brunoApiDocs';
@@ -478,10 +478,12 @@ export async function createRouter(
 
     const theme = req.query.theme === 'dark' ? 'dark' : 'light';
     const title = entity.metadata.title ?? entity.metadata.name;
+    const appBaseUrl = config.getOptionalString('app.baseUrl');
+    const appOrigin = appBaseUrl ? new URL(appBaseUrl).origin : undefined;
 
     res
       .type('text/html')
-      .send(generateOcDocsHtml(repoRootUrl, yaml, title, theme));
+      .send(generateBrunoApiDocs(repoRootUrl, yaml, title, theme, appOrigin));
   });
 
   const middleware = MiddlewareFactory.create({ logger, config });

@@ -26,7 +26,10 @@ const DocsFrame = ({
   const { t } = useTranslationRef(brunoTranslationRef);
   const brunoApi = useApi(brunoApiRef);
   const theme = useTheme();
-  const mode = theme.palette.type === 'dark' ? 'dark' : 'light';
+  const mode: 'light' | 'dark' =
+    theme.palette.type === 'dark' ? 'dark' : 'light';
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
   const frameRef = useRef<HTMLIFrameElement | null>(null);
   const [height, setHeight] = useState<number>();
   const [src, setSrc] = useState<string | null>(null);
@@ -38,13 +41,23 @@ const DocsFrame = ({
     setSrc(null);
     setError(null);
     brunoApi
-      .getDocsUrl(namespace, name, mode)
+      .getDocsUrl(namespace, name, modeRef.current)
       .then(url => !cancelled && setSrc(url))
       .catch(e => !cancelled && setError(e));
     return () => {
       cancelled = true;
     };
-  }, [brunoApi, namespace, name, mode]);
+  }, [brunoApi, namespace, name]);
+
+  useEffect(() => {
+    if (!src || isIframeLoading) {
+      return;
+    }
+    frameRef.current?.contentWindow?.postMessage(
+      { type: 'bruno:theme', mode },
+      new URL(src).origin,
+    );
+  }, [src, isIframeLoading, mode]);
 
   useLayoutEffect(() => {
     const recompute = () => {
