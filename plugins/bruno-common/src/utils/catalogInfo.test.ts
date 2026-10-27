@@ -30,7 +30,7 @@ describe('buildBrunoEntity', () => {
         url: 'https://github.com/o/r/tree/main/orders',
       }).spec,
     ).toEqual({
-      type: 'bruno-collection',
+      type: 'collection',
       url: 'https://github.com/o/r/tree/main/orders',
     });
   });
