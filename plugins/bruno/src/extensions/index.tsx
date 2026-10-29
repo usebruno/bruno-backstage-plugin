@@ -40,9 +40,9 @@ export const relatedApisCardExtension: ExtensionDefinition =
 
 export const collectionDocsContent: ExtensionDefinition =
   EntityContentBlueprint.make({
-    name: 'collection-docs',
+    name: 'api-docs',
     params: {
-      path: '/collection-docs',
+      path: '/api-docs',
       title: 'API Docs',
       filter: isBrunoEntity,
       loader: () => import('../components/ApiDocs').then(m => <m.default />),
@@ -73,9 +73,9 @@ export const addBrunoEntityPage = PageBlueprint.make({
   },
 });
 
-export const fetchInBrunoIconLink: ExtensionDefinition =
+export const openInBrunoIconLink: ExtensionDefinition =
   EntityIconLinkBlueprint.make({
-    name: 'fetch-in-bruno',
+    name: 'open-in-bruno',
     params: {
       filter: isBrunoEntity,
       useProps: useFetchInBrunoIconLinkProps,
