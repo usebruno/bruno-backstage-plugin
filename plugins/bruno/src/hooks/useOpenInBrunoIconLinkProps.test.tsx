@@ -1,7 +1,7 @@
 import { MouseEvent } from 'react';
 import { renderHook } from '@testing-library/react';
 import { Entity } from '@backstage/catalog-model';
-import useFetchInBrunoIconLinkProps from './useFetchInBrunoIconLinkProps';
+import useOpenInBrunoIconLinkProps from './useOpenInBrunoIconLinkProps';
 
 let mockEntity: Entity;
 
@@ -16,7 +16,7 @@ const collection = (url?: string): Entity => ({
   spec: { type: 'collection', ...(url && { url }) },
 });
 
-describe('useFetchInBrunoIconLinkProps', () => {
+describe('useOpenInBrunoIconLinkProps', () => {
   const open = jest.spyOn(window, 'open').mockImplementation(() => null);
 
   afterEach(() => open.mockClear());
@@ -24,7 +24,7 @@ describe('useFetchInBrunoIconLinkProps', () => {
 
   it('opens the collection in Bruno without following the link', () => {
     mockEntity = collection('https://github.com/o/r/tree/main/orders');
-    const { result } = renderHook(() => useFetchInBrunoIconLinkProps());
+    const { result } = renderHook(() => useOpenInBrunoIconLinkProps());
     const preventDefault = jest.fn();
     result.current.onClick?.({
       preventDefault,
@@ -45,7 +45,7 @@ describe('useFetchInBrunoIconLinkProps', () => {
 
   it('is disabled without a source url', () => {
     mockEntity = collection();
-    const { result } = renderHook(() => useFetchInBrunoIconLinkProps());
+    const { result } = renderHook(() => useOpenInBrunoIconLinkProps());
     expect(result.current.disabled).toBe(true);
   });
 });

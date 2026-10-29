@@ -7,7 +7,7 @@ import { sourceUrl } from '../lib/brunoEntity';
 import useOpenInBruno from './useOpenInBruno';
 import { brunoTranslationRef } from '../translation';
 
-export default function useFetchInBrunoIconLinkProps(): Omit<
+export default function useOpenInBrunoIconLinkProps(): Omit<
   IconLinkVerticalProps,
   'color'
 > {

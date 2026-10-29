@@ -11,7 +11,7 @@ import {
 } from '@backstage/frontend-plugin-api';
 import DeleteBinIcon from '../components/DeleteBinIcon';
 import { BrunoIconMono } from '../components/BrunoLogo';
-import useFetchInBrunoIconLinkProps from '../hooks/useFetchInBrunoIconLinkProps';
+import useOpenInBrunoIconLinkProps from '../hooks/useOpenInBrunoIconLinkProps';
 import useEditUiCollection from '../hooks/useEditUiCollection';
 import useDeleteUiCollection from '../hooks/useDeleteUiCollection';
 import { addBrunoEntityRouteRef, brunoDashbaordRouteRef } from '../routes';
@@ -38,16 +38,15 @@ export const relatedApisCardExtension: ExtensionDefinition =
     },
   });
 
-export const collectionDocsContent: ExtensionDefinition =
-  EntityContentBlueprint.make({
-    name: 'api-docs',
-    params: {
-      path: '/api-docs',
-      title: 'API Docs',
-      filter: isBrunoEntity,
-      loader: () => import('../components/ApiDocs').then(m => <m.default />),
-    },
-  });
+export const apiDocsContent: ExtensionDefinition = EntityContentBlueprint.make({
+  name: 'api-docs',
+  params: {
+    path: '/api-docs',
+    title: 'API Docs',
+    filter: isBrunoEntity,
+    loader: () => import('../components/ApiDocs').then(m => <m.default />),
+  },
+});
 
 export const brunoDashboardPage: ExtensionDefinition = PageBlueprint.make({
   name: 'bruno-dashboard-page',
@@ -78,7 +77,7 @@ export const openInBrunoIconLink: ExtensionDefinition =
     name: 'open-in-bruno',
     params: {
       filter: isBrunoEntity,
-      useProps: useFetchInBrunoIconLinkProps,
+      useProps: useOpenInBrunoIconLinkProps,
     },
   });
 
