@@ -97,7 +97,7 @@ export function generateBrunoApiDocs(
     'content: collectionData,',
     repositoryUrl,
     `theme: { variant: 'backstage', mode: '${theme}' },`,
-    'hideThemeSwitcher: true });',
+    'hideThemeSwitcher: true, hidePlayground: true });',
     "window.addEventListener('message', event => {",
     'if (appOrigin && event.origin !== appOrigin) return;',
     'const { type, mode } = event.data || {};',

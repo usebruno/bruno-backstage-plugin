@@ -1,3 +1,3 @@
-import CollectionDocs from './ApiDocs';
+import ApiDocs from './ApiDocs';
 
-export default CollectionDocs;
+export default ApiDocs;
