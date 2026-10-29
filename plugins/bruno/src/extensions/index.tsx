@@ -1,6 +1,7 @@
 import {
   EntityCardBlueprint,
   EntityContentBlueprint,
+  EntityContextMenuItemBlueprint,
   EntityIconLinkBlueprint,
 } from '@backstage/plugin-catalog-react/alpha';
 import { isApiEntity, isBrunoEntity, isUiBrunoEntity } from './utils';
@@ -8,6 +9,7 @@ import {
   ExtensionDefinition,
   PageBlueprint,
 } from '@backstage/frontend-plugin-api';
+import DeleteBinIcon from '../components/DeleteBinIcon';
 import { BrunoIconMono } from '../components/BrunoLogo';
 import useFetchInBrunoIconLinkProps from '../hooks/useFetchInBrunoIconLinkProps';
 import useEditUiCollection from '../hooks/useEditUiCollection';
@@ -89,10 +91,11 @@ export const editUiCollectionMenuItem: ExtensionDefinition =
     },
   });
 
-export const deleteUiCollectionIconLink: ExtensionDefinition =
-  EntityIconLinkBlueprint.make({
+export const deleteUiCollectionMenuItem: ExtensionDefinition =
+  EntityContextMenuItemBlueprint.make({
     name: 'delete-ui-collection',
     params: {
+      icon: <DeleteBinIcon style={{ width: 16, height: 16 }} />,
       filter: isUiBrunoEntity,
       useProps: useDeleteUiCollection,
     },

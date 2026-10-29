@@ -1,6 +1,4 @@
-import { MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { IconLinkVerticalProps } from '@backstage/core-components';
 import {
   dialogApiRef,
   toastApiRef,
@@ -9,15 +7,11 @@ import {
   useTranslationRef,
 } from '@backstage/frontend-plugin-api';
 import { useAsyncEntity } from '@backstage/plugin-catalog-react';
-import DeleteIcon from '@material-ui/icons/Delete';
 import DeleteCollectionDialog from '../components/DeleteCollectionDialog';
 import { brunoDashbaordRouteRef } from '../routes';
 import { brunoTranslationRef } from '../translation';
 
-export default function useDeleteUiCollection(): Omit<
-  IconLinkVerticalProps,
-  'color'
-> {
+export default function useDeleteUiCollection() {
   const { t } = useTranslationRef(brunoTranslationRef);
   const { entity } = useAsyncEntity();
   const dialogApi = useApi(dialogApiRef);
@@ -51,12 +45,8 @@ export default function useDeleteUiCollection(): Omit<
   };
 
   return {
-    label: t('entityIconLinks.deleteEntity'),
-    icon: <DeleteIcon />,
+    title: t('entityIconLinks.deleteEntity'),
     disabled: !entity,
-    onClick: (event: MouseEvent<HTMLAnchorElement>) => {
-      event.preventDefault();
-      void remove();
-    },
+    onClick: remove,
   };
 }
