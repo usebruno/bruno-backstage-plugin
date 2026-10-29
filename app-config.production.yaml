@@ -35,7 +35,6 @@ auth:
       dangerouslyAllowOutsideDevelopment: true
 
 catalog:
-
   locations:
     - type: file
       target: ./examples/common/system/demo-system.yaml
@@ -61,3 +60,6 @@ catalog:
       target: ./examples/common/component-entities/components.yaml
       rules:
         - allow: [Component]
+
+bruno:
+  allowRuntimeWrites: true
