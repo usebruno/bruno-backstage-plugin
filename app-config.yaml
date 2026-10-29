@@ -25,6 +25,16 @@ app:
     - entity-card:org/ownership:
         config:
           ownedKinds: [Component, API, System, Resource, Bruno]
+    - entity-content:techdocs:
+        config:
+          filter:
+            $not:
+              kind: bruno
+    - entity-icon-link:techdocs/read-docs:
+        config:
+          filter:
+            $not:
+              kind: bruno
 
     # Visit tracking records which pages users navigate to and is disabled by default.
     # Enable it to populate the Most Visited and Recently Visited widgets on the Home page.
