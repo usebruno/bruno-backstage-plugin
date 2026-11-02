@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { makeStyles, useTheme } from '@material-ui/core/styles';
 import { Progress, WarningPanel } from '@backstage/core-components';
 import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
@@ -69,27 +75,31 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
     );
   }, [src, isIframeLoading, mode]);
 
+  const recompute = useCallback(() => {
+    const node = frameRef.current;
+    if (node) {
+      setHeight(
+        Math.max(
+          MIN_FRAME_HEIGHT,
+          window.innerHeight - node.getBoundingClientRect().top - bottomGutter,
+        ),
+      );
+    }
+  }, [bottomGutter]);
+
   useLayoutEffect(() => {
     if (fullScreen) {
       return undefined;
     }
-    const recompute = () => {
-      const node = frameRef.current;
-      if (node) {
-        setHeight(
-          Math.max(
-            MIN_FRAME_HEIGHT,
-            window.innerHeight -
-              node.getBoundingClientRect().top -
-              bottomGutter,
-          ),
-        );
-      }
-    };
-    recompute();
     window.addEventListener('resize', recompute);
     return () => window.removeEventListener('resize', recompute);
-  }, [src, fullScreen, bottomGutter]);
+  }, [fullScreen, recompute]);
+
+  useLayoutEffect(() => {
+    if (!fullScreen) {
+      recompute();
+    }
+  });
 
   if (error) {
     return (

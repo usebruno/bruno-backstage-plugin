@@ -14,6 +14,7 @@ import { entityTitle } from '../../lib/brunoEntity';
 import { errorMessage } from '../../lib/errorMessage';
 import { brunoTranslationRef } from '../../translation';
 import CollectionView from '../CollectionView';
+import EntityTabRowAction from '../CollectionView/EntityTabRowAction';
 import FullScreenButton from '../CollectionView/FullScreenButton';
 
 const useStyles = makeStyles(theme => ({
@@ -83,7 +84,9 @@ const ApiCollections: React.FC = () => {
           ))}
         </TabList>
         {selected.spec?.definition && (
-          <FullScreenButton onClick={() => setFullScreen(true)} />
+          <EntityTabRowAction inert={fullScreen}>
+            <FullScreenButton onClick={() => setFullScreen(true)} />
+          </EntityTabRowAction>
         )}
       </div>
       {collections.map(collection => (

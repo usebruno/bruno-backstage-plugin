@@ -335,6 +335,74 @@ describe('CollectionView', () => {
     expect(screen.getByLabelText('View full screen')).toHaveFocus();
   });
 
+  const pageWith = (row: HTMLElement) => {
+    const main = document.createElement('main');
+    const content = document.createElement('div');
+    main.append(row, content);
+    document.body.appendChild(main);
+    return { main, content };
+  };
+
+  const renderInPage = async (row: HTMLElement) => {
+    const page = pageWith(row);
+    render(
+      <MemoryRouter initialEntries={['/catalog/team-a/bruno/payments']}>
+        <CollectionView entity={mockEntity} />
+      </MemoryRouter>,
+      { container: page.content },
+    );
+    await screen.findByTitle('Bruno collection');
+    return page;
+  };
+
+  it('places the full screen button in the new frontend tab row', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue('http://backend/docs');
+    const row = document.createElement('div');
+    row.className = 'bui-HeaderTabsWrapper';
+    row.appendChild(document.createElement('nav'));
+
+    const { main } = await renderInPage(row);
+
+    const host = row.querySelector('[data-bruno-tab-actions]');
+    const trigger = screen.getByLabelText('View full screen');
+    expect(host).toContainElement(trigger);
+
+    trigger.focus();
+    fireEvent.click(trigger);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(host).toHaveAttribute('inert');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(host).not.toHaveAttribute('inert');
+    expect(host).toContainElement(screen.getByLabelText('View full screen'));
+    expect(screen.getByLabelText('View full screen')).toHaveFocus();
+    main.remove();
+  });
+
+  it('places the full screen button beside the legacy entity tabs', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue('http://backend/docs');
+    const row = document.createElement('div');
+    const tabs = document.createElement('div');
+    tabs.className = 'MuiTabs-root';
+    const tablist = document.createElement('div');
+    tablist.setAttribute('role', 'tablist');
+    tabs.appendChild(tablist);
+    row.appendChild(tabs);
+
+    const { main } = await renderInPage(row);
+
+    expect(row.querySelector('[data-bruno-tab-actions]')).toContainElement(
+      screen.getByLabelText('View full screen'),
+    );
+
+    fireEvent.click(screen.getByLabelText('View full screen'));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    main.remove();
+  });
+
   it('hides the full screen button when asked to', async () => {
     mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
     mockGetDocsUrl.mockResolvedValue('http://backend/docs');

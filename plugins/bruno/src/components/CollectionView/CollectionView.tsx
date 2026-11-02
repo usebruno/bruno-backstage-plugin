@@ -14,6 +14,7 @@ import useUnpinnedSidebar from '../../hooks/useUnpinnedSidebar';
 import { entityTitle } from '../../lib/brunoEntity';
 import { brunoTranslationRef } from '../../translation';
 import CollectionFrame from './CollectionFrame';
+import EntityTabRowAction from './EntityTabRowAction';
 import FullScreenButton from './FullScreenButton';
 import FullScreenHeader from './FullScreenHeader';
 
@@ -117,9 +118,12 @@ const CollectionView: React.FC<CollectionViewProps> = ({
   return (
     <>
       {showFullScreenButton && (
-        <div className={classes.toolbar}>
+        <EntityTabRowAction
+          fallbackClassName={classes.toolbar}
+          inert={isFullScreen}
+        >
           <FullScreenButton onClick={() => setFullScreen(true)} />
-        </div>
+        </EntityTabRowAction>
       )}
       <div
         ref={containerRef}

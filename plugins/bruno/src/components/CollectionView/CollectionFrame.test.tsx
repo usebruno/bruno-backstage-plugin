@@ -50,6 +50,25 @@ describe('CollectionFrame', () => {
     top.mockRestore();
   });
 
+  it('recomputes the height when it renders again after moving', async () => {
+    mockGetDocsUrl.mockResolvedValue(SRC);
+    const top = jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ top: 300 } as DOMRect);
+
+    const { rerender } = render(
+      <CollectionFrame namespace="team-a" name="payments" />,
+    );
+    const frame = await screen.findByTitle('Bruno collection');
+    expect(frame).toHaveStyle({ height: '576px' });
+
+    top.mockReturnValue({ top: 252 } as DOMRect);
+    rerender(<CollectionFrame namespace="team-a" name="payments" />);
+
+    expect(frame).toHaveStyle({ height: '624px' });
+    top.mockRestore();
+  });
+
   it('leaves the height to the full screen layout', async () => {
     mockGetDocsUrl.mockResolvedValue(SRC);
 

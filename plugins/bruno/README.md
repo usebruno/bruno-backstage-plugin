@@ -19,6 +19,11 @@ the old (legacy) frontend system.
   collection, and actions to open it in Bruno and to edit or delete collections created in the UI.
 - **Bruno kind icon**: used for `Bruno` entities across the catalog.
 
+The **Collection** tab places its full screen button at the end of the entity tab row. It finds the
+row by inspecting the page, and supports the stock `EntityLayout` in both frontend systems. With a
+custom entity header layout or custom tabs, or when the row is too narrow to hold the button, the
+button shows in a toolbar above the collection instead.
+
 ## Prerequisites
 
 - The backend plugin and its catalog module are installed. See the
