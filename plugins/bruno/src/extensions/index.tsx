@@ -38,15 +38,29 @@ export const relatedApisCardExtension: ExtensionDefinition =
     },
   });
 
-export const apiDocsContent: ExtensionDefinition = EntityContentBlueprint.make({
-  name: 'api-docs',
-  params: {
-    path: '/api-docs',
-    title: 'API Docs',
-    filter: isBrunoEntity,
-    loader: () => import('../components/ApiDocs').then(m => <m.default />),
-  },
-});
+export const brunoCollectionContent: ExtensionDefinition =
+  EntityContentBlueprint.make({
+    name: 'collection',
+    params: {
+      path: '/collection-docs',
+      title: 'Collection',
+      filter: isBrunoEntity,
+      loader: () =>
+        import('../components/BrunoCollectionContent').then(m => <m.default />),
+    },
+  });
+
+export const apiCollectionsContent: ExtensionDefinition =
+  EntityContentBlueprint.make({
+    name: 'api-collection',
+    params: {
+      path: '/collection-docs',
+      title: 'Collection',
+      filter: isApiEntity,
+      loader: () =>
+        import('../components/ApiCollections').then(m => <m.default />),
+    },
+  });
 
 export const brunoDashboardPage: ExtensionDefinition = PageBlueprint.make({
   name: 'bruno-dashboard-page',

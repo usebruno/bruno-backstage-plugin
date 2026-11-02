@@ -1,14 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { makeStyles, useTheme } from '@material-ui/core/styles';
-import { EmptyState, Progress, WarningPanel } from '@backstage/core-components';
+import { Progress, WarningPanel } from '@backstage/core-components';
 import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
-import { useEntity } from '@backstage/plugin-catalog-react';
-import { CookieAuthRefreshProvider } from '@backstage/plugin-auth-react';
-import {
-  DEFINITION_OMITTED_ANNOTATION,
-  BRUNO_PLUGIN_ID,
-  BrunoEntity,
-} from '@usebruno/backstage-plugin-bruno-common';
 import { brunoApiRef } from '../../api/BrunoApi';
 import { errorMessage } from '../../lib/errorMessage';
 import { brunoTranslationRef } from '../../translation';
@@ -19,19 +12,34 @@ const MIN_FRAME_HEIGHT = 320;
 const useStyles = makeStyles(theme => ({
   docsFrame: {
     display: 'block',
-    width: '100%',
+    width: `calc(100% + ${theme.spacing(4)}px)`,
+    margin: theme.spacing(0, -2),
     boxSizing: 'border-box',
-    border: `1px solid ${theme.palette.border}`,
-    borderRadius: theme.shape.borderRadius,
+    border: 'none',
+    '@media (min-width: 640px)': {
+      width: `calc(100% + ${theme.spacing(5)}px)`,
+      margin: theme.spacing(0, -2.5),
+    },
+  },
+  fullScreenFrame: {
+    display: 'block',
+    flex: 1,
+    minHeight: 0,
+    width: '100%',
+    border: 'none',
   },
 }));
 
-const DocsFrame = ({
-  namespace,
-  name,
-}: {
+interface DocsFrameProps {
   namespace: string;
   name: string;
+  fullScreen?: boolean;
+}
+
+const DocsFrame: React.FC<DocsFrameProps> = ({
+  namespace,
+  name,
+  fullScreen = false,
 }) => {
   const { t } = useTranslationRef(brunoTranslationRef);
   const brunoApi = useApi(brunoApiRef);
@@ -71,6 +79,9 @@ const DocsFrame = ({
   }, [src, isIframeLoading, mode]);
 
   useLayoutEffect(() => {
+    if (fullScreen) {
+      return undefined;
+    }
     const recompute = () => {
       const node = frameRef.current;
       if (node) {
@@ -87,7 +98,7 @@ const DocsFrame = ({
     recompute();
     window.addEventListener('resize', recompute);
     return () => window.removeEventListener('resize', recompute);
-  }, [src]);
+  }, [src, fullScreen]);
 
   if (error) {
     return (
@@ -109,44 +120,12 @@ const DocsFrame = ({
         title={t('apiDocs.frameTitle')}
         src={src}
         sandbox="allow-scripts allow-same-origin allow-popups"
-        className={classes.docsFrame}
-        style={{ height }}
+        className={fullScreen ? classes.fullScreenFrame : classes.docsFrame}
+        style={fullScreen ? undefined : { height }}
         onLoad={() => setIsFrameLoading(false)}
       />
     </>
   );
 };
 
-const ApiDocs = () => {
-  const { t } = useTranslationRef(brunoTranslationRef);
-  const { entity } = useEntity<BrunoEntity>();
-  const { namespace = 'default', name } = entity.metadata;
-
-  if (!entity.spec?.definition) {
-    const failed =
-      entity.metadata.annotations?.[DEFINITION_OMITTED_ANNOTATION] === 'error';
-    return (
-      <EmptyState
-        missing="data"
-        title={
-          failed
-            ? t('apiDocs.emptyState.failedTitle')
-            : t('apiDocs.emptyState.pendingTitle')
-        }
-        description={
-          failed
-            ? t('apiDocs.emptyState.failedDescription')
-            : t('apiDocs.emptyState.pendingDescription')
-        }
-      />
-    );
-  }
-
-  return (
-    <CookieAuthRefreshProvider pluginId={BRUNO_PLUGIN_ID}>
-      <DocsFrame namespace={namespace} name={name} />
-    </CookieAuthRefreshProvider>
-  );
-};
-
-export default ApiDocs;
+export default DocsFrame;

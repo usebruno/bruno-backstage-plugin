@@ -58,6 +58,11 @@ export const brunoTranslationRef = createTranslationRef({
     apiDocs: {
       loadError: 'Could not load the collection docs',
       frameTitle: 'Collection Docs',
+      fullScreen: {
+        open: 'View full screen',
+        close: 'Close full screen',
+        breadcrumbs: 'Collection location',
+      },
       emptyState: {
         failedTitle: 'Collection docs could not be generated',
         failedDescription:
@@ -65,6 +70,15 @@ export const brunoTranslationRef = createTranslationRef({
         pendingTitle: 'No collection docs yet',
         pendingDescription:
           'Docs are generated the first time Backstage reads the collection from source control. Check back in a minute.',
+      },
+    },
+    apiCollections: {
+      loadError: 'Could not load the Bruno collections for this API',
+      tabsLabel: 'Bruno collections',
+      emptyState: {
+        title: 'No Bruno collections yet',
+        description:
+          'Link a Bruno collection to this API to see its docs here.',
       },
     },
     entityIconLinks: {

@@ -9,3 +9,7 @@ export function sourceUrl(entity: Entity): string | undefined {
 export function version(entity: Entity): string {
   return (entity as BrunoEntity).metadata.version ?? '';
 }
+
+export function entityTitle(entity: Entity): string {
+  return entity.metadata.title ?? entity.metadata.name;
+}

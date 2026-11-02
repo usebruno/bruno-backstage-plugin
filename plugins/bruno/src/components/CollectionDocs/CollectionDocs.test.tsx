@@ -1,0 +1,409 @@
+import { ReactNode } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
+import CollectionDocs from './CollectionDocs';
+
+const BrowserControls = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  return (
+    <>
+      <button onClick={() => navigate(-1)}>browser back</button>
+      <span data-testid="location">{`${location.pathname}${location.search}`}</span>
+    </>
+  );
+};
+
+const renderDocs = (
+  ui: ReactNode,
+  initialEntry = '/catalog/team-a/bruno/payments',
+) =>
+  render(ui, {
+    wrapper: ({ children }) => (
+      <MemoryRouter initialEntries={[initialEntry]}>
+        {children}
+        <BrowserControls />
+      </MemoryRouter>
+    ),
+  });
+
+const mockGetDocsUrl = jest.fn();
+const mockBrunoApi = { getDocsUrl: mockGetDocsUrl };
+let mockEntity: any;
+let mockPaletteType = 'light';
+let mockPinState: { isPinned: boolean; toggleSidebarPinState: jest.Mock };
+
+jest.mock('@material-ui/core/styles', () => ({
+  ...jest.requireActual('@material-ui/core/styles'),
+  useTheme: () => ({ palette: { type: mockPaletteType } }),
+}));
+
+jest.mock('@backstage/frontend-plugin-api', () => ({
+  ...jest.requireActual('../testUtils').frontendPluginApiMock(),
+  useApi: () => mockBrunoApi,
+}));
+jest.mock('@backstage/plugin-catalog-react', () => ({
+  useEntityRefLink: () => (entity: any) =>
+    `/catalog/${entity.metadata.namespace}/${entity.kind.toLowerCase()}/${
+      entity.metadata.name
+    }`,
+  useEntityPresentation: (entity: any) => ({
+    Icon: () => <svg data-testid={`kind-icon-${entity.kind}`} />,
+  }),
+}));
+jest.mock('../BrunoLogo', () => ({
+  BrunoIconMono: () => <svg data-testid="bruno-icon" />,
+}));
+jest.mock('@backstage/ui', () => ({
+  Box: ({ children, className }: any) => (
+    <span className={className}>{children}</span>
+  ),
+  Link: ({ href, children }: any) => <a href={href}>{children}</a>,
+}));
+jest.mock('@backstage/plugin-auth-react', () => ({
+  CookieAuthRefreshProvider: ({ pluginId, children }: any) => (
+    <div data-testid={`cookie-${pluginId}`}>{children}</div>
+  ),
+}));
+jest.mock('@backstage/core-components', () => ({
+  ...jest.requireActual('@backstage/core-components'),
+  useSidebarPinState: () => mockPinState,
+  Progress: () => <span>loading</span>,
+  EmptyState: ({ title, description }: any) => (
+    <div>
+      {title}: {description}
+    </div>
+  ),
+  WarningPanel: ({ title, message }: any) => (
+    <div>
+      {title}: {message}
+    </div>
+  ),
+}));
+
+const bruno = (spec: object, annotations: Record<string, string> = {}) => ({
+  apiVersion: 'usebruno.com/v1alpha1',
+  kind: 'Bruno',
+  metadata: { name: 'payments', namespace: 'team-a', annotations },
+  spec: { type: 'collection', ...spec },
+});
+
+describe('CollectionDocs', () => {
+  beforeEach(() => {
+    mockGetDocsUrl.mockReset();
+    mockPaletteType = 'light';
+    window.sessionStorage.clear();
+    mockPinState = {
+      isPinned: true,
+      toggleSidebarPinState: jest.fn(() => {
+        mockPinState = { ...mockPinState, isPinned: !mockPinState.isPinned };
+      }),
+    };
+  });
+
+  it('frames the backend docs page inside a cookie session', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue(
+      'http://backend/api/bruno/entities/team-a/payments/docs?theme=light',
+    );
+
+    renderDocs(<CollectionDocs entity={mockEntity} />);
+
+    const frame = await screen.findByTitle('Collection Docs');
+    expect(frame).toHaveAttribute(
+      'src',
+      'http://backend/api/bruno/entities/team-a/payments/docs?theme=light',
+    );
+    expect(screen.getByTestId('cookie-bruno')).toContainElement(frame);
+    expect(mockGetDocsUrl).toHaveBeenCalledWith('team-a', 'payments', 'light');
+  });
+
+  it('posts theme changes to the loaded frame without reloading it', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue(
+      'http://backend/api/bruno/entities/team-a/payments/docs?theme=light',
+    );
+
+    const { rerender } = renderDocs(<CollectionDocs entity={mockEntity} />);
+    const frame = (await screen.findByTitle(
+      'Collection Docs',
+    )) as HTMLIFrameElement;
+    const postMessage = jest.spyOn(frame.contentWindow!, 'postMessage');
+    fireEvent.load(frame);
+
+    expect(postMessage).toHaveBeenLastCalledWith(
+      { type: 'bruno:theme', mode: 'light' },
+      'http://backend',
+    );
+
+    mockPaletteType = 'dark';
+    rerender(<CollectionDocs entity={mockEntity} />);
+
+    expect(postMessage).toHaveBeenLastCalledWith(
+      { type: 'bruno:theme', mode: 'dark' },
+      'http://backend',
+    );
+    expect(mockGetDocsUrl).toHaveBeenCalledTimes(1);
+  });
+
+  it('expands the loaded frame to full screen without reloading it', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue(
+      'http://backend/api/bruno/entities/team-a/payments/docs?theme=light',
+    );
+
+    renderDocs(<CollectionDocs entity={mockEntity} />);
+    const frame = await screen.findByTitle('Collection Docs');
+
+    fireEvent.click(screen.getByLabelText('View full screen'));
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('payments');
+    expect(dialog).toContainElement(frame);
+    expect(screen.getAllByTitle('Collection Docs')).toEqual([frame]);
+    expect(mockGetDocsUrl).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByLabelText('Close full screen'));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByTitle('Collection Docs')).toBe(frame);
+  });
+
+  it('leaves full screen on escape', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue(
+      'http://backend/api/bruno/entities/team-a/payments/docs?theme=light',
+    );
+
+    renderDocs(<CollectionDocs entity={mockEntity} />);
+    await screen.findByTitle('Collection Docs');
+
+    fireEvent.click(screen.getByLabelText('View full screen'));
+    expect(document.body.style.overflow).toBe('hidden');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('links only the collection in the full screen header', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue('http://backend/docs');
+
+    renderDocs(<CollectionDocs entity={mockEntity} />);
+    await screen.findByTitle('Collection Docs');
+    fireEvent.click(screen.getByLabelText('View full screen'));
+
+    const links = screen.getAllByRole('link');
+    expect(links.map(link => link.getAttribute('href'))).toEqual([
+      '/catalog/team-a/bruno/payments',
+    ]);
+    expect(screen.getByTestId('bruno-icon')).toBeInTheDocument();
+    expect(screen.queryByTestId('kind-icon-API')).not.toBeInTheDocument();
+  });
+
+  it('links the API and the collection when opened from an API', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue('http://backend/docs');
+    const api = {
+      apiVersion: 'backstage.io/v1alpha1',
+      kind: 'API',
+      metadata: { name: 'orders', namespace: 'team-a', title: 'Orders API' },
+    };
+
+    renderDocs(<CollectionDocs entity={mockEntity} parentEntity={api} />);
+    await screen.findByTitle('Collection Docs');
+    fireEvent.click(screen.getByLabelText('View full screen'));
+
+    const links = screen.getAllByRole('link');
+    expect(
+      links.map(link => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['Orders API', '/catalog/team-a/api/orders'],
+      ['payments', '/catalog/team-a/bruno/payments'],
+    ]);
+    const items = screen.getAllByRole('listitem');
+    expect(items[0]).toContainElement(screen.getByTestId('kind-icon-API'));
+    expect(items[items.length - 1]).toContainElement(
+      screen.getByTestId('bruno-icon'),
+    );
+  });
+
+  it('covers only the content area next to the sidebar', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue('http://backend/docs');
+    Object.defineProperty(document.documentElement, 'clientWidth', {
+      configurable: true,
+      value: 1200,
+    });
+
+    renderDocs(
+      <main>
+        <CollectionDocs entity={mockEntity} />
+      </main>,
+    );
+    await screen.findByTitle('Collection Docs');
+    const main = document.querySelector('main')!;
+    jest
+      .spyOn(main, 'getBoundingClientRect')
+      .mockReturnValue({ left: 72, right: 1000 } as DOMRect);
+
+    fireEvent.click(screen.getByLabelText('View full screen'));
+
+    expect(screen.getByRole('dialog')).toHaveStyle({
+      left: '72px',
+      right: '200px',
+    });
+  });
+
+  it('unpins the sidebar in full screen and pins it again on close', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue('http://backend/docs');
+
+    const { rerender } = renderDocs(<CollectionDocs entity={mockEntity} />);
+    await screen.findByTitle('Collection Docs');
+
+    fireEvent.click(screen.getByLabelText('View full screen'));
+    expect(mockPinState.isPinned).toBe(false);
+
+    rerender(<CollectionDocs entity={mockEntity} />);
+    fireEvent.click(screen.getByLabelText('Close full screen'));
+
+    expect(mockPinState.isPinned).toBe(true);
+    expect(mockPinState.toggleSidebarPinState).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves an unpinned sidebar alone', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue('http://backend/docs');
+    mockPinState.isPinned = false;
+
+    renderDocs(<CollectionDocs entity={mockEntity} />);
+    await screen.findByTitle('Collection Docs');
+
+    fireEvent.click(screen.getByLabelText('View full screen'));
+    fireEvent.click(screen.getByLabelText('Close full screen'));
+
+    expect(mockPinState.toggleSidebarPinState).not.toHaveBeenCalled();
+  });
+
+  it('adds the collection to the url and closes on browser back', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue('http://backend/docs');
+
+    renderDocs(<CollectionDocs entity={mockEntity} />);
+    const frame = await screen.findByTitle('Collection Docs');
+
+    fireEvent.click(screen.getByLabelText('View full screen'));
+
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      '/catalog/team-a/bruno/payments?fullscreen-collection=bruno%3Ateam-a%2Fpayments',
+    );
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('browser back'));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      /^\/catalog\/team-a\/bruno\/payments$/,
+    );
+    expect(screen.getByTitle('Collection Docs')).toBe(frame);
+  });
+
+  it('goes back in history when closed after opening', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue('http://backend/docs');
+
+    renderDocs(<CollectionDocs entity={mockEntity} />);
+    await screen.findByTitle('Collection Docs');
+
+    fireEvent.click(screen.getByLabelText('View full screen'));
+    fireEvent.click(screen.getByLabelText('Close full screen'));
+
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      /^\/catalog\/team-a\/bruno\/payments$/,
+    );
+  });
+
+  it('opens full screen from a shared link and drops the param on close', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue('http://backend/docs');
+
+    renderDocs(
+      <CollectionDocs entity={mockEntity} />,
+      '/catalog/team-a/bruno/payments?fullscreen-collection=bruno%3Ateam-a%2Fpayments',
+    );
+    await screen.findByTitle('Collection Docs');
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText('Close full screen'));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      /^\/catalog\/team-a\/bruno\/payments$/,
+    );
+  });
+
+  it('moves focus into full screen and back to the trigger', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue('http://backend/docs');
+
+    renderDocs(<CollectionDocs entity={mockEntity} />);
+    await screen.findByTitle('Collection Docs');
+    const trigger = screen.getByLabelText('View full screen');
+    trigger.focus();
+
+    fireEvent.click(trigger);
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-modal');
+
+    fireEvent.click(screen.getByLabelText('Close full screen'));
+    expect(screen.getByLabelText('View full screen')).toHaveFocus();
+  });
+
+  it('hides the full screen button when asked to', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockResolvedValue('http://backend/docs');
+
+    renderDocs(
+      <CollectionDocs entity={mockEntity} showFullScreenButton={false} />,
+    );
+    await screen.findByTitle('Collection Docs');
+
+    expect(screen.queryByLabelText('View full screen')).not.toBeInTheDocument();
+  });
+
+  it('shows an error when the docs url cannot be resolved', async () => {
+    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
+    mockGetDocsUrl.mockRejectedValue(new Error('discovery failed'));
+
+    renderDocs(<CollectionDocs entity={mockEntity} />);
+
+    expect(
+      await screen.findByText(
+        'Could not load the collection docs: discovery failed',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('explains docs that are not generated yet', () => {
+    mockEntity = bruno({});
+
+    renderDocs(<CollectionDocs entity={mockEntity} />);
+
+    expect(screen.getByText(/No collection docs yet/)).toBeInTheDocument();
+    expect(mockGetDocsUrl).not.toHaveBeenCalled();
+  });
+
+  it('explains docs that failed to generate', () => {
+    mockEntity = bruno({}, { 'usebruno.com/definition-omitted': 'error' });
+
+    renderDocs(<CollectionDocs entity={mockEntity} />);
+
+    expect(
+      screen.getByText(/Collection docs could not be generated/),
+    ).toBeInTheDocument();
+  });
+});
