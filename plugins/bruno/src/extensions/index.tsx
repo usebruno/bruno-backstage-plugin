@@ -10,7 +10,7 @@ import {
   PageBlueprint,
 } from '@backstage/frontend-plugin-api';
 import DeleteBinIcon from '../components/DeleteBinIcon';
-import { BrunoIconMono } from '../components/BrunoLogo';
+import { BrunoKindIcon } from '../components/BrunoLogo';
 import useOpenInBrunoIconLinkProps from '../hooks/useOpenInBrunoIconLinkProps';
 import useEditUiCollection from '../hooks/useEditUiCollection';
 import useDeleteUiCollection from '../hooks/useDeleteUiCollection';
@@ -68,7 +68,7 @@ export const brunoDashboardPage: ExtensionDefinition = PageBlueprint.make({
     path: '/bruno',
     routeRef: brunoDashboardRouteRef,
     title: 'Bruno',
-    icon: <BrunoIconMono fontSize="inherit" />,
+    icon: <BrunoKindIcon fontSize="inherit" />,
     loader: () =>
       import('../components/BrunoDashboardPage').then(m => <m.default />),
   },

@@ -1,2 +1,40 @@
-export { brunoPlugin as default } from './plugin';
+import { createFrontendPlugin } from '@backstage/frontend-plugin-api';
+import pluralize from 'pluralize';
+
+import { brunoDashboardRouteRef, addBrunoEntityRouteRef } from './routes';
+import {
+  addBrunoEntityPage,
+  brunoCardExtension,
+  brunoDashboardPage,
+  brunoCollectionContent,
+  apiCollectionsContent,
+  editUiCollectionMenuItem,
+  deleteUiCollectionMenuItem,
+  openInBrunoIconLink,
+  relatedApisCardExtension,
+} from './extensions';
+import { brunoApi } from './api/extension';
+
 export { brunoAppModule, brunoCatalogModule } from './module';
+
+pluralize.addIrregularRule('bruno', 'bruno collections');
+
+export default createFrontendPlugin({
+  pluginId: 'bruno',
+  extensions: [
+    brunoCardExtension,
+    relatedApisCardExtension,
+    brunoCollectionContent,
+    apiCollectionsContent,
+    openInBrunoIconLink,
+    editUiCollectionMenuItem,
+    deleteUiCollectionMenuItem,
+    brunoDashboardPage,
+    addBrunoEntityPage,
+    brunoApi,
+  ],
+  routes: {
+    brunoDashboard: brunoDashboardRouteRef,
+    addBrunoEntity: addBrunoEntityRouteRef,
+  },
+});

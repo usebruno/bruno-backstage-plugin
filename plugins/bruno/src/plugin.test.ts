@@ -1,10 +1,25 @@
 import pluralize from 'pluralize';
-import plugin from './alpha';
+import { brunoPlugin } from './plugin';
+import { brunoApiRef } from './api/BrunoApi';
+import { addBrunoEntityRouteRef, brunoDashboardRouteRef } from './routes';
 
-describe('bruno', () => {
-  it('exports the frontend plugin as the alpha default', () => {
-    expect(plugin.$$type).toBe('@backstage/FrontendPlugin');
-    expect(plugin.pluginId).toBe('bruno');
+describe('brunoPlugin', () => {
+  it('registers the plugin with the bruno id', () => {
+    expect(brunoPlugin.getId()).toBe('bruno');
+  });
+
+  it('exposes the dashboard and add routes', () => {
+    expect(brunoPlugin.routes).toEqual({
+      brunoDashboard: brunoDashboardRouteRef,
+      addBrunoEntity: addBrunoEntityRouteRef,
+    });
+  });
+
+  it('provides the Bruno API factory', () => {
+    const apiRefs = Array.from(brunoPlugin.getApis()).map(
+      factory => factory.api,
+    );
+    expect(apiRefs).toContain(brunoApiRef);
   });
 
   it('pluralizes the Bruno kind as Bruno collections', () => {

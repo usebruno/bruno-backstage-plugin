@@ -1,4 +1,4 @@
 import BrunoIconColor from './BrunoLogoColor';
-import BrunoIconMono from './BrunoLogoMono';
+import BrunoKindIcon from './BrunoKindIcon';
 
-export { BrunoIconColor, BrunoIconMono };
+export { BrunoIconColor, BrunoKindIcon };

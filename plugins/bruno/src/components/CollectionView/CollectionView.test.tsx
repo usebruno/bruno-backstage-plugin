@@ -55,7 +55,7 @@ jest.mock('@backstage/plugin-catalog-react', () => ({
   }),
 }));
 jest.mock('../BrunoLogo', () => ({
-  BrunoIconMono: () => <svg data-testid="bruno-icon" />,
+  BrunoKindIcon: () => <svg data-testid="bruno-icon" />,
 }));
 jest.mock('@backstage/ui', () => ({
   Box: ({ children, className }: any) => (

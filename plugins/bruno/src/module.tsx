@@ -1,4 +1,3 @@
-import { IconComponent } from '@backstage/core-plugin-api';
 import {
   ApiBlueprint,
   createFrontendModule,
@@ -9,9 +8,7 @@ import {
   catalogApiRef,
   entityPresentationApiRef,
 } from '@backstage/plugin-catalog-react';
-import { BrunoIconMono } from './components/BrunoLogo';
-
-const BrunoKindIcon = BrunoIconMono as IconComponent;
+import { BrunoKindIcon } from './components/BrunoLogo';
 
 const brunoIconBundle = IconBundleBlueprint.make({
   name: 'bruno',

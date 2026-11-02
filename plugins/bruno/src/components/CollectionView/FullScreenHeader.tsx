@@ -6,7 +6,7 @@ import ChevronRightIcon from '@material-ui/icons/ChevronRight';
 import { Entity } from '@backstage/catalog-model';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
-import { BrunoIconMono } from '../BrunoLogo';
+import { BrunoKindIcon } from '../BrunoLogo';
 import { brunoTranslationRef } from '../../translation';
 import EntityCrumb from './EntityCrumb';
 
@@ -62,7 +62,7 @@ const FullScreenHeader: React.FC<FullScreenHeaderProps> = ({
               </li>
             </>
           )}
-          <EntityCrumb entity={entity} icon={<BrunoIconMono />} />
+          <EntityCrumb entity={entity} icon={<BrunoKindIcon />} />
         </ol>
       </nav>
       <Tooltip title={t('collection.fullScreen.close')}>

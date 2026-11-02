@@ -1,0 +1,104 @@
+import {
+  createApiFactory,
+  createComponentExtension,
+  createPlugin,
+  createRoutableExtension,
+  discoveryApiRef,
+  fetchApiRef,
+} from '@backstage/core-plugin-api';
+import pluralize from 'pluralize';
+import { brunoApiRef } from './api/BrunoApi';
+import { BrunoClient } from './api/BrunoClient';
+import { addBrunoEntityRouteRef, brunoDashboardRouteRef } from './routes';
+
+pluralize.addIrregularRule('bruno', 'bruno collections');
+
+export const brunoPlugin = createPlugin({
+  id: 'bruno',
+  apis: [
+    createApiFactory({
+      api: brunoApiRef,
+      deps: { discoveryApi: discoveryApiRef, fetchApi: fetchApiRef },
+      factory: ({ discoveryApi, fetchApi }) =>
+        new BrunoClient({ discoveryApi, fetchApi }),
+    }),
+  ],
+  routes: {
+    brunoDashboard: brunoDashboardRouteRef,
+    addBrunoEntity: addBrunoEntityRouteRef,
+  },
+});
+
+export const BrunoDashboardPage = brunoPlugin.provide(
+  createRoutableExtension({
+    name: 'BrunoDashboardPage',
+    component: () =>
+      import('./components/BrunoDashboardPage').then(m => () => (
+        <m.LegacyBrunoDashboardPage />
+      )),
+    mountPoint: brunoDashboardRouteRef,
+  }),
+);
+
+export const AddBrunoEntityPage = brunoPlugin.provide(
+  createRoutableExtension({
+    name: 'AddBrunoEntityPage',
+    component: () =>
+      import('./components/AddBrunoEntityPage').then(m => () => (
+        <m.LegacyAddBrunoEntityPage />
+      )),
+    mountPoint: addBrunoEntityRouteRef,
+  }),
+);
+
+export const EntityBrunoCollectionsCard = brunoPlugin.provide(
+  createComponentExtension({
+    name: 'EntityBrunoCollectionsCard',
+    component: {
+      lazy: () =>
+        import('./components/BrunoCard').then(m => () => <m.default />),
+    },
+  }),
+);
+
+export const EntityBrunoRelatedApisCard = brunoPlugin.provide(
+  createComponentExtension({
+    name: 'EntityBrunoRelatedApisCard',
+    component: {
+      lazy: () =>
+        import('./components/RelatedApisCard').then(m => () => <m.default />),
+    },
+  }),
+);
+
+export const EntityBrunoCollectionContent = brunoPlugin.provide(
+  createComponentExtension({
+    name: 'EntityBrunoCollectionContent',
+    component: {
+      lazy: () =>
+        import('./components/BrunoCollectionContent').then(m => () => (
+          <m.default />
+        )),
+    },
+  }),
+);
+
+export const EntityBrunoApiCollectionsContent = brunoPlugin.provide(
+  createComponentExtension({
+    name: 'EntityBrunoApiCollectionsContent',
+    component: {
+      lazy: () =>
+        import('./components/ApiCollections').then(m => () => <m.default />),
+    },
+  }),
+);
+
+export const EntityBrunoActionsCard = brunoPlugin.provide(
+  createComponentExtension({
+    name: 'EntityBrunoActionsCard',
+    component: {
+      lazy: () =>
+        import('./components/BrunoActionsCard').then(m => () => <m.default />),
+    },
+  }),
+);

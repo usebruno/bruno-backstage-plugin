@@ -88,6 +88,7 @@
     "@backstage/frontend-defaults": "^0.5.5",
     "@backstage/frontend-dev-utils": "^0.1.5",
     "@backstage/frontend-test-utils": "^0.6.3",
+    "@backstage/test-utils": "^1.7.21",
     "@testing-library/jest-dom": "^6.0.0",
     "@testing-library/react": "^14.0.0",
     "@testing-library/user-event": "^14.0.0",
