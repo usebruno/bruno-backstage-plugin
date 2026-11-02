@@ -9,7 +9,11 @@ import {
 import pluralize from 'pluralize';
 import { brunoApiRef } from './api/BrunoApi';
 import { BrunoClient } from './api/BrunoClient';
-import { addBrunoEntityRouteRef, brunoDashboardRouteRef } from './routes';
+import {
+  addBrunoEntityRouteRef,
+  brunoDashboardRouteRef,
+  catalogIndexRouteRef,
+} from './routes';
 
 pluralize.addIrregularRule('bruno', 'bruno collections');
 
@@ -26,6 +30,9 @@ export const brunoPlugin = createPlugin({
   routes: {
     brunoDashboard: brunoDashboardRouteRef,
     addBrunoEntity: addBrunoEntityRouteRef,
+  },
+  externalRoutes: {
+    catalogIndex: catalogIndexRouteRef,
   },
 });
 

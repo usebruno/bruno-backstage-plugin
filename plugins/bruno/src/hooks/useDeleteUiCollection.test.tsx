@@ -8,6 +8,12 @@ import { makeEntity } from '../components/testUtils';
 import useDeleteUiCollection from './useDeleteUiCollection';
 
 let mockEntity: Entity | undefined;
+let mockCatalogIndexLink: (() => string) | undefined;
+
+jest.mock('@backstage/core-plugin-api', () => ({
+  ...jest.requireActual('@backstage/core-plugin-api'),
+  useRouteRef: () => mockCatalogIndexLink,
+}));
 
 jest.mock('@backstage/plugin-catalog-react', () => ({
   useAsyncEntity: () => ({ entity: mockEntity }),
@@ -56,6 +62,7 @@ describe('useDeleteUiCollection', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockEntity = makeEntity('Bruno', { name: 'orders' });
+    mockCatalogIndexLink = () => '/catalog';
   });
 
   it('opens the delete dialog for the entity', () => {
@@ -63,7 +70,7 @@ describe('useDeleteUiCollection', () => {
     expect(mockDialogProps).toMatchObject({ open: true, entity: mockEntity });
   });
 
-  it('closes the dialog and navigates home on confirm', () => {
+  it('closes the dialog and navigates to the catalog index on confirm', () => {
     const { dialog } = clickAndRenderDialog();
     let pathOnClose: string | null = null;
     dialog.close.mockImplementation(() => {
@@ -72,6 +79,13 @@ describe('useDeleteUiCollection', () => {
     act(() => mockDialogProps.onConfirm());
     expect(dialog.close).toHaveBeenCalled();
     expect(pathOnClose).toBe('/catalog/default/bruno/orders');
+    expect(screen.getByTestId('path')).toHaveTextContent(/^\/catalog$/);
+  });
+
+  it('navigates home on confirm when the catalog index is not bound', () => {
+    mockCatalogIndexLink = undefined;
+    clickAndRenderDialog();
+    act(() => mockDialogProps.onConfirm());
     expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/);
   });
 

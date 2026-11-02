@@ -144,6 +144,21 @@ app:
               kind: bruno
 ```
 
+### External routes
+
+After a UI-created collection is deleted, the plugin redirects to `bruno.catalogIndex`. It defaults
+to `catalog.catalogIndex`. You can bind it to another route. If no catalog index route exists, the
+plugin redirects to `/`. See
+[Binding external route refs](https://backstage.io/docs/frontend-system/architecture/routes#binding-external-route-refs).
+
+```yaml
+# app-config.yaml
+app:
+  routes:
+    bindings:
+      bruno.catalogIndex: <pluginId>.<routeName>
+```
+
 ## Old Frontend System
 
 If your Backstage app uses the old frontend system, you need to wire the plugin into your app
@@ -162,20 +177,32 @@ Requirements:
 1. Mount both pages and register the kind icon in `packages/app/src/App.tsx`. You must mount both
    routes, because each page links to the other.
 
+   The `bindRoutes` call is optional. `brunoPlugin.externalRoutes.catalogIndex` defaults to the
+   catalog index, where the plugin redirects after a UI-created collection is deleted. If it
+   resolves to nothing, the plugin redirects to `/`. See
+   [Binding external routes in the app](https://backstage.io/docs/plugins/composability#binding-external-routes-in-the-app).
+
    ```tsx
    import { createApp } from '@backstage/app-defaults';
    import { AlertDisplay } from '@backstage/core-components';
    import { FlatRoutes } from '@backstage/core-app-api';
    import { Route } from 'react-router-dom';
+   import { catalogPlugin } from '@backstage/plugin-catalog';
    import { CatalogImportPage } from '@backstage/plugin-catalog-import';
    import {
      AddBrunoEntityPage,
      BrunoDashboardPage,
      BrunoKindIcon,
+     brunoPlugin,
    } from '@usebruno/backstage-plugin-bruno';
 
    const app = createApp({
      apis,
+     bindRoutes({ bind }) {
+       bind(brunoPlugin.externalRoutes, {
+         catalogIndex: catalogPlugin.routes.catalogIndex,
+       });
+     },
      icons: {
        'kind:bruno': BrunoKindIcon,
      },

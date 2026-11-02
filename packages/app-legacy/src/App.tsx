@@ -24,6 +24,7 @@ import {
   AddBrunoEntityPage,
   BrunoDashboardPage,
   BrunoKindIcon,
+  brunoPlugin,
 } from '@usebruno/backstage-plugin-bruno';
 import { apis } from './apis';
 import { entityPage } from './components/catalog/EntityPage';
@@ -64,6 +65,9 @@ const app = createApp({
       viewTechDoc: techdocsPlugin.routes.docRoot,
     });
     bind(orgPlugin.externalRoutes, {
+      catalogIndex: catalogPlugin.routes.catalogIndex,
+    });
+    bind(brunoPlugin.externalRoutes, {
       catalogIndex: catalogPlugin.routes.catalogIndex,
     });
   },

@@ -1,6 +1,7 @@
 import { MouseEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { HeaderIconLinkRow } from '@backstage/core-components';
+import { useRouteRef } from '@backstage/core-plugin-api';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import {
   EntityInfoCard,
@@ -13,6 +14,7 @@ import DeleteCollectionDialog from '../DeleteCollectionDialog';
 import EditCollectionDialog from '../EditCollectionDialog';
 import { isUiBrunoEntity } from '../../extensions/utils';
 import useOpenInBrunoIconLinkProps from '../../hooks/useOpenInBrunoIconLinkProps';
+import { catalogIndexRouteRef } from '../../routes';
 import { brunoTranslationRef } from '../../translation';
 
 type ActionDialog = 'edit' | 'delete';
@@ -22,6 +24,7 @@ const BrunoActionsCard: React.FC = () => {
   const { entity } = useEntity();
   const { refresh } = useAsyncEntity();
   const navigate = useNavigate();
+  const catalogIndexLink = useRouteRef(catalogIndexRouteRef);
   const openInBruno = useOpenInBrunoIconLinkProps();
   const [dialog, setDialog] = useState<ActionDialog | null>(null);
 
@@ -73,7 +76,7 @@ const BrunoActionsCard: React.FC = () => {
           onClose={close}
           onConfirm={() => {
             close();
-            navigate('/');
+            navigate(catalogIndexLink ? catalogIndexLink() : '/');
           }}
         />
       )}

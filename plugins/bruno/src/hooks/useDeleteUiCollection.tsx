@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { useRouteRef } from '@backstage/core-plugin-api';
 import {
   dialogApiRef,
   useApi,
@@ -6,6 +7,7 @@ import {
 } from '@backstage/frontend-plugin-api';
 import { useAsyncEntity } from '@backstage/plugin-catalog-react';
 import DeleteCollectionDialog from '../components/DeleteCollectionDialog';
+import { catalogIndexRouteRef } from '../routes';
 import { brunoTranslationRef } from '../translation';
 
 export default function useDeleteUiCollection() {
@@ -13,6 +15,7 @@ export default function useDeleteUiCollection() {
   const { entity } = useAsyncEntity();
   const dialogApi = useApi(dialogApiRef);
   const navigate = useNavigate();
+  const catalogIndexLink = useRouteRef(catalogIndexRouteRef);
 
   const remove = () => {
     if (!entity) {
@@ -25,7 +28,7 @@ export default function useDeleteUiCollection() {
         onClose={() => dialog.close()}
         onConfirm={() => {
           dialog.close();
-          navigate('/');
+          navigate(catalogIndexLink ? catalogIndexLink() : '/');
         }}
       />
     ));

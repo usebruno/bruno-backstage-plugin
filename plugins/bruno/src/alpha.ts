@@ -1,7 +1,11 @@
 import { createFrontendPlugin } from '@backstage/frontend-plugin-api';
 import pluralize from 'pluralize';
 
-import { brunoDashboardRouteRef, addBrunoEntityRouteRef } from './routes';
+import {
+  brunoDashboardRouteRef,
+  addBrunoEntityRouteRef,
+  catalogIndexRouteRef,
+} from './routes';
 import {
   addBrunoEntityPage,
   brunoCardExtension,
@@ -36,5 +40,8 @@ export default createFrontendPlugin({
   routes: {
     brunoDashboard: brunoDashboardRouteRef,
     addBrunoEntity: addBrunoEntityRouteRef,
+  },
+  externalRoutes: {
+    catalogIndex: catalogIndexRouteRef,
   },
 });

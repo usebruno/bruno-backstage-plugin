@@ -2,9 +2,10 @@ import { useEffect } from 'react';
 import { fireEvent, screen } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
 import { Entity } from '@backstage/catalog-model';
-import { renderInTestApp } from '@backstage/test-utils';
+import { renderInTestApp, TestAppOptions } from '@backstage/test-utils';
 import { AsyncEntityProvider } from '@backstage/plugin-catalog-react';
 import { ORIGIN_ANNOTATION } from '@usebruno/backstage-plugin-bruno-common';
+import { catalogIndexRouteRef } from '../../routes';
 import { makeEntity } from '../testUtils';
 import BrunoActionsCard from './BrunoActionsCard';
 
@@ -51,13 +52,17 @@ const uiEntity = () =>
     { url },
   );
 
-const renderCard = async (entity: Entity, refresh = jest.fn()) => {
+const renderCard = async (
+  entity: Entity,
+  refresh = jest.fn(),
+  options: TestAppOptions = {},
+) => {
   await renderInTestApp(
     <AsyncEntityProvider entity={entity} loading={false} refresh={refresh}>
       <BrunoActionsCard />
       <Location />
     </AsyncEntityProvider>,
-    { routeEntries: ['/catalog/default/bruno/orders'] },
+    { routeEntries: ['/catalog/default/bruno/orders'], ...options },
   );
   return { refresh };
 };
@@ -124,9 +129,11 @@ describe('BrunoActionsCard', () => {
     expect(refresh).toHaveBeenCalled();
   });
 
-  it('unmounts the delete dialog and navigates home on confirm', async () => {
+  it('unmounts the delete dialog and navigates to the catalog index on confirm', async () => {
     const entity = uiEntity();
-    await renderCard(entity);
+    await renderCard(entity, jest.fn(), {
+      mountedRoutes: { '/catalog': catalogIndexRouteRef },
+    });
     fireEvent.click(screen.getByRole('link', { name: /Delete entity/ }));
     expect(mockDialogs.delete.props).toMatchObject({ open: true, entity });
     expect(screen.getByTestId('path')).toHaveTextContent(
@@ -134,6 +141,13 @@ describe('BrunoActionsCard', () => {
     );
     fireEvent.click(screen.getByText('delete confirm'));
     expect(screen.queryByTestId('delete-dialog')).not.toBeInTheDocument();
+    expect(screen.getByTestId('path')).toHaveTextContent(/^\/catalog$/);
+  });
+
+  it('navigates home on delete confirm when the catalog index is not bound', async () => {
+    await renderCard(uiEntity());
+    fireEvent.click(screen.getByRole('link', { name: /Delete entity/ }));
+    fireEvent.click(screen.getByText('delete confirm'));
     expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/);
   });
 
