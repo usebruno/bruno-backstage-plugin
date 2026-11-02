@@ -37,17 +37,26 @@ This app uses Backstage's [new frontend system](https://backstage.io/docs/fronte
 
 ```tsx
 export default createApp({
-  features: [catalogPlugin, navModule, homeModule],
+  features: [
+    catalogPlugin,
+    navModule,
+    homeModule,
+    signInModule,
+    brunoAppModule,
+    brunoCatalogModule,
+  ],
 });
 ```
 
 Most plugins are not listed there. Because `app-config.yaml` sets `app.packages: all`, the Backstage
 CLI bundler scans this package's `dependencies` and auto-loads every one whose `backstage.role` is
 `frontend-plugin` or `frontend-plugin-module`, so **adding a plugin to `package.json` is enough to
-load it** — including `@usebruno/backstage-plugin-bruno`, which has no import anywhere in `src/`.
+load it** — including the Bruno `FrontendPlugin`, the default export of
+`@usebruno/backstage-plugin-bruno/alpha`.
 
 Only features the bundler cannot discover need to appear in `features`, which in practice means
-modules defined inside this package — `navModule` and `homeModule`. `catalogPlugin` is listed too,
+modules — `navModule`, `homeModule` and `signInModule` from this package, and `brunoAppModule` and
+`brunoCatalogModule` from `@usebruno/backstage-plugin-bruno/alpha`. `catalogPlugin` is listed too,
 but that entry is redundant: `@backstage/plugin-catalog` is a dependency of this package and is
 already auto-discovered, both its main and `./alpha` exports.
 

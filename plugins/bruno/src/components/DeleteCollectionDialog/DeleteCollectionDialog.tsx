@@ -10,7 +10,7 @@ import {
   Typography,
 } from '@material-ui/core';
 import {
-  DialogApiDialog,
+  toastApiRef,
   useApi,
   useTranslationRef,
 } from '@backstage/frontend-plugin-api';
@@ -26,17 +26,22 @@ const useStyles = makeStyles(theme => ({
 }));
 
 interface DeleteCollectionDialogProps {
-  dialog: DialogApiDialog<boolean>;
+  open: boolean;
   entity: Entity;
+  onClose: () => void;
+  onConfirm: () => void;
 }
 
 const DeleteCollectionDialog: React.FC<DeleteCollectionDialogProps> = ({
-  dialog,
+  open,
   entity,
+  onClose,
+  onConfirm,
 }) => {
   const classes = useStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
   const brunoApi = useApi(brunoApiRef);
+  const toastApi = useApi(toastApiRef);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const name = entity.metadata.name;
@@ -46,7 +51,13 @@ const DeleteCollectionDialog: React.FC<DeleteCollectionDialogProps> = ({
     setError(null);
     try {
       await brunoApi.deleteCollection(name);
-      dialog.close(true);
+      toastApi.post({
+        title: t('deleteDialog.deletedToast.title', { name }),
+        description: t('deleteDialog.deletedToast.description'),
+        status: 'success',
+        timeout: 5000,
+      });
+      onConfirm();
     } catch (e) {
       setError(errorMessage(e));
       setDeleting(false);
@@ -55,10 +66,10 @@ const DeleteCollectionDialog: React.FC<DeleteCollectionDialogProps> = ({
 
   return (
     <Dialog
-      open
+      open={open}
       fullWidth
       maxWidth="xs"
-      onClose={() => !deleting && dialog.close(false)}
+      onClose={() => !deleting && onClose()}
     >
       <DialogTitle>{t('deleteDialog.title', { name })}</DialogTitle>
       <DialogContent>
@@ -70,7 +81,7 @@ const DeleteCollectionDialog: React.FC<DeleteCollectionDialogProps> = ({
         )}
       </DialogContent>
       <DialogActions>
-        <Button disabled={deleting} onClick={() => dialog.close(false)}>
+        <Button disabled={deleting} onClick={onClose}>
           {t('deleteDialog.cancel')}
         </Button>
         <Button

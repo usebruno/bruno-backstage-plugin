@@ -1,1 +1,2 @@
-export { brunoTranslationRef } from './translation';
+export { brunoPlugin as default } from './plugin';
+export { brunoAppModule, brunoCatalogModule } from './module';

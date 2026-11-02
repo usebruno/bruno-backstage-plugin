@@ -6,7 +6,6 @@ const catalogTable = jest.fn();
 const kindPicker = jest.fn();
 const userListPicker = jest.fn();
 let entityList: Record<string, unknown>;
-let registerLink: (() => string) | undefined;
 
 jest.mock('@backstage/plugin-catalog', () => {
   const columns = jest.requireActual('@backstage/plugin-catalog').CatalogTable
@@ -58,9 +57,13 @@ jest.mock('@backstage/core-components', () => ({
   CreateButton: ({ title, to }: any) => <a href={to}>{title}</a>,
 }));
 
-jest.mock('@backstage/frontend-plugin-api', () => ({
-  ...jest.requireActual('../testUtils').frontendPluginApiMock(),
-  useRouteRef: () => registerLink,
+jest.mock('@backstage/frontend-plugin-api', () =>
+  jest.requireActual('../testUtils').frontendPluginApiMock(),
+);
+
+jest.mock('@backstage/core-plugin-api', () => ({
+  ...jest.requireActual('@backstage/core-plugin-api'),
+  useRouteRef: () => () => '/bruno/add',
 }));
 
 describe('BrunoDashboardPage', () => {
@@ -71,23 +74,14 @@ describe('BrunoDashboardPage', () => {
       totalItemsLoading: false,
       loading: false,
     };
-    registerLink = () => '/catalog-import';
     catalogTable.mockClear();
   });
 
-  it('links Add Bruno Collection to the register route', () => {
+  it('links Add Bruno Collection to the add page', () => {
     render(<BrunoDashboardPage />);
     expect(
       screen.getByRole('link', { name: 'Add Bruno Collection' }),
-    ).toHaveAttribute('href', '/catalog-import');
-  });
-
-  it('renders the button without a target when the route is not bound', () => {
-    registerLink = undefined;
-    render(<BrunoDashboardPage />);
-    expect(
-      screen.getByText('Add Bruno Collection').getAttribute('href'),
-    ).toBeNull();
+    ).toHaveAttribute('href', '/bruno/add');
   });
 
   it('limits the list to Bruno entities and starts on all', () => {

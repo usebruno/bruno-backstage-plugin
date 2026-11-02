@@ -14,7 +14,7 @@ import { BrunoIconMono } from '../components/BrunoLogo';
 import useOpenInBrunoIconLinkProps from '../hooks/useOpenInBrunoIconLinkProps';
 import useEditUiCollection from '../hooks/useEditUiCollection';
 import useDeleteUiCollection from '../hooks/useDeleteUiCollection';
-import { addBrunoEntityRouteRef, brunoDashbaordRouteRef } from '../routes';
+import { addBrunoEntityRouteRef, brunoDashboardRouteRef } from '../routes';
 
 export const brunoCardExtension: ExtensionDefinition = EntityCardBlueprint.make(
   {
@@ -66,7 +66,7 @@ export const brunoDashboardPage: ExtensionDefinition = PageBlueprint.make({
   name: 'bruno-dashboard-page',
   params: {
     path: '/bruno',
-    routeRef: brunoDashbaordRouteRef,
+    routeRef: brunoDashboardRouteRef,
     title: 'Bruno',
     icon: <BrunoIconMono fontSize="inherit" />,
     loader: () =>

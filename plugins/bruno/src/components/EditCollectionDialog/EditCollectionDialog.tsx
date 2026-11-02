@@ -10,7 +10,7 @@ import {
   Typography,
 } from '@material-ui/core';
 import {
-  DialogApiDialog,
+  toastApiRef,
   useApi,
   useTranslationRef,
 } from '@backstage/frontend-plugin-api';
@@ -53,17 +53,22 @@ function sameRefs(a: string[], b: string[]): boolean {
 }
 
 interface EditCollectionDialogProps {
-  dialog: DialogApiDialog<boolean>;
+  open: boolean;
   entity: Entity;
+  onClose: () => void;
+  onConfirm: () => void;
 }
 
 const EditCollectionDialog: React.FC<EditCollectionDialogProps> = ({
-  dialog,
+  open,
   entity,
+  onClose,
+  onConfirm,
 }) => {
   const classes = useStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
   const brunoApi = useApi(brunoApiRef);
+  const toastApi = useApi(toastApiRef);
   const { spec } = entity as BrunoEntity;
 
   const initial = useMemo(() => {
@@ -102,7 +107,13 @@ const EditCollectionDialog: React.FC<EditCollectionDialogProps> = ({
     setError(null);
     try {
       await brunoApi.updateCollection(entity.metadata.name, changes);
-      dialog.close(true);
+      toastApi.post({
+        title: t('editDialog.savedToast.title', { name: entity.metadata.name }),
+        description: t('editDialog.savedToast.description'),
+        status: 'success',
+        timeout: 5000,
+      });
+      onConfirm();
     } catch (e) {
       setError(errorMessage(e));
       setSaving(false);
@@ -110,7 +121,12 @@ const EditCollectionDialog: React.FC<EditCollectionDialogProps> = ({
   };
 
   return (
-    <Dialog open fullWidth maxWidth="sm" onClose={() => dialog.close(false)}>
+    <Dialog
+      open={open}
+      fullWidth
+      maxWidth="sm"
+      onClose={() => !saving && onClose()}
+    >
       <DialogTitle>
         {t('editDialog.title', { name: entity.metadata.name })}
       </DialogTitle>
@@ -133,7 +149,7 @@ const EditCollectionDialog: React.FC<EditCollectionDialogProps> = ({
         )}
       </DialogContent>
       <DialogActions>
-        <Button disabled={saving} onClick={() => dialog.close(false)}>
+        <Button disabled={saving} onClick={onClose}>
           {t('editDialog.cancel')}
         </Button>
         <Button

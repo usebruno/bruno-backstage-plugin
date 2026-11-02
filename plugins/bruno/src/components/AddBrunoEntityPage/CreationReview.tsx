@@ -1,10 +1,11 @@
 import { Box, Button, makeStyles, Typography } from '@material-ui/core';
 import { Link, LinkButton } from '@backstage/core-components';
-import { useRouteRef, useTranslationRef } from '@backstage/frontend-plugin-api';
+import { useRouteRef } from '@backstage/core-plugin-api';
+import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { EntityRefLink } from '@backstage/plugin-catalog-react';
 import { AddCollectionResponse } from '@usebruno/backstage-plugin-bruno-common';
 import { PullRequestOutcome } from './CreatePullRequestFlow';
-import { brunoDashbaordRouteRef } from '../../routes';
+import { brunoDashboardRouteRef } from '../../routes';
 import { brunoTranslationRef } from '../../translation';
 
 export type CreationOutcome =
@@ -105,7 +106,7 @@ const CreationReview: React.FC<CreationReviewProps> = ({
 }) => {
   const classes = useStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
-  const dashboardLink = useRouteRef(brunoDashbaordRouteRef);
+  const dashboardLink = useRouteRef(brunoDashboardRouteRef);
 
   return (
     <>
@@ -118,11 +119,7 @@ const CreationReview: React.FC<CreationReviewProps> = ({
         <Button variant="outlined" color="secondary" onClick={onStartOver}>
           {t('addCollectionPage.review.startOver')}
         </Button>
-        <LinkButton
-          variant="contained"
-          color="primary"
-          to={dashboardLink?.() ?? '/'}
-        >
+        <LinkButton variant="contained" color="primary" to={dashboardLink()}>
           {t('addCollectionPage.review.goToDashboard')}
         </LinkButton>
       </Box>

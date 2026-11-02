@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Content, CreateButton, TableColumn } from '@backstage/core-components';
-import { useRouteRef, useTranslationRef } from '@backstage/frontend-plugin-api';
+import { useRouteRef } from '@backstage/core-plugin-api';
+import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { Header } from '@backstage/ui';
 import { CatalogTable, CatalogTableRow } from '@backstage/plugin-catalog';
 import {
@@ -60,7 +61,7 @@ const BrunoDashboardPage: React.FC = () => {
         customActions={
           <CreateButton
             title={t('dashboardPage.createButtonTitle')}
-            to={addBrunoEntityPage?.()}
+            to={addBrunoEntityPage()}
           />
         }
       />

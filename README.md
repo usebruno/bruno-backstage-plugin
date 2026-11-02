@@ -87,9 +87,15 @@ app:
 that generated file alongside the 17 `@backstage/*` frontend plugins. Adding a frontend plugin to
 `packages/app/package.json` is therefore the entire installation step.
 
+When a package's `exports` contain `./alpha`, the bundler takes the default export of both `.` and
+`./alpha`. Bruno's `FrontendPlugin` is the default export of `@usebruno/backstage-plugin-bruno/alpha`;
+the package root has no default export and only carries the shared pieces (`brunoApiRef`,
+`BrunoClient`, `brunoTranslationRef`).
+
 The `features` array in `src/App.tsx` is only needed for features the bundler cannot discover —
-in practice, modules defined inside the app package itself, which here are `navModule` and
-`homeModule` from `packages/app/src/modules/`.
+modules that are not a package's default export. Here those are `navModule`, `homeModule` and `signInModule`
+from `packages/app/src/modules/`, plus `brunoAppModule` and `brunoCatalogModule` from
+`@usebruno/backstage-plugin-bruno/alpha`.
 
 **Backend — always explicit.** The backend system has no equivalent discovery, so every plugin is
 listed by hand in `packages/backend/src/index.ts`:
