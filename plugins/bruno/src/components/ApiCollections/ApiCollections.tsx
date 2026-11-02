@@ -83,7 +83,7 @@ const ApiCollections: React.FC = () => {
           ))}
         </TabList>
         {selected.spec?.definition && (
-          <FullScreenButton inline onClick={() => setFullScreen(true)} />
+          <FullScreenButton onClick={() => setFullScreen(true)} />
         )}
       </div>
       {collections.map(collection => (

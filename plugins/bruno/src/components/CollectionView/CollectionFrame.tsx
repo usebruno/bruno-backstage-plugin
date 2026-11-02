@@ -6,29 +6,19 @@ import { brunoApiRef } from '../../api/BrunoApi';
 import { errorMessage } from '../../lib/errorMessage';
 import { brunoTranslationRef } from '../../translation';
 
-const BOTTOM_GUTTER = 24;
 const MIN_FRAME_HEIGHT = 320;
 
-const useStyles = makeStyles(theme => ({
+const useStyles = makeStyles({
   frame: {
     display: 'block',
-    width: `calc(100% + ${theme.spacing(4)}px)`,
-    margin: theme.spacing(0, -2),
-    boxSizing: 'border-box',
-    border: 'none',
-    '@media (min-width: 640px)': {
-      width: `calc(100% + ${theme.spacing(5)}px)`,
-      margin: theme.spacing(0, -2.5),
-    },
-  },
-  fullScreenFrame: {
-    display: 'block',
-    flex: 1,
-    minHeight: 0,
     width: '100%',
     border: 'none',
   },
-}));
+  fullScreenFrame: {
+    flex: 1,
+    minHeight: 0,
+  },
+});
 
 interface CollectionFrameProps {
   namespace: string;
@@ -45,6 +35,7 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
   const brunoApi = useApi(brunoApiRef);
   const theme = useTheme();
   const classes = useStyles();
+  const bottomGutter = theme.spacing(3);
   const mode: 'light' | 'dark' =
     theme.palette.type === 'dark' ? 'dark' : 'light';
   const modeRef = useRef(mode);
@@ -90,7 +81,7 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
             MIN_FRAME_HEIGHT,
             window.innerHeight -
               node.getBoundingClientRect().top -
-              BOTTOM_GUTTER,
+              bottomGutter,
           ),
         );
       }
@@ -98,7 +89,7 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
     recompute();
     window.addEventListener('resize', recompute);
     return () => window.removeEventListener('resize', recompute);
-  }, [src, fullScreen]);
+  }, [src, fullScreen, bottomGutter]);
 
   if (error) {
     return (
@@ -120,7 +111,11 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
         title={t('collection.frameTitle')}
         src={src}
         sandbox="allow-scripts allow-same-origin allow-popups"
-        className={fullScreen ? classes.fullScreenFrame : classes.frame}
+        className={
+          fullScreen
+            ? `${classes.frame} ${classes.fullScreenFrame}`
+            : classes.frame
+        }
         style={fullScreen ? undefined : { height }}
         onLoad={() => setIsFrameLoading(false)}
       />

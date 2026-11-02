@@ -6,7 +6,10 @@ const mockBrunoApi = { getDocsUrl: mockGetDocsUrl };
 
 jest.mock('@material-ui/core/styles', () => ({
   ...jest.requireActual('@material-ui/core/styles'),
-  useTheme: () => ({ palette: { type: 'light' } }),
+  useTheme: () => ({
+    palette: { type: 'light' },
+    spacing: (n: number) => n * 8,
+  }),
 }));
 jest.mock('@backstage/frontend-plugin-api', () => ({
   ...jest.requireActual('../testUtils').frontendPluginApiMock(),

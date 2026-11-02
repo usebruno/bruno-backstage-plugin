@@ -35,7 +35,10 @@ let mockPinState: { isPinned: boolean; toggleSidebarPinState: jest.Mock };
 
 jest.mock('@material-ui/core/styles', () => ({
   ...jest.requireActual('@material-ui/core/styles'),
-  useTheme: () => ({ palette: { type: mockPaletteType } }),
+  useTheme: () => ({
+    palette: { type: mockPaletteType },
+    spacing: (n: number) => n * 8,
+  }),
 }));
 
 jest.mock('@backstage/frontend-plugin-api', () => ({

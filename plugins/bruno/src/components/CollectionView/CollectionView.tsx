@@ -28,6 +28,12 @@ const useStyles = makeStyles(theme => ({
     backgroundColor: theme.palette.background.default,
     outline: 'none',
   },
+  toolbar: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    marginBottom: theme.spacing(1),
+  },
 }));
 
 interface CollectionViewProps {
@@ -111,7 +117,9 @@ const CollectionView: React.FC<CollectionViewProps> = ({
   return (
     <>
       {showFullScreenButton && (
-        <FullScreenButton onClick={() => setFullScreen(true)} />
+        <div className={classes.toolbar}>
+          <FullScreenButton onClick={() => setFullScreen(true)} />
+        </div>
       )}
       <div
         ref={containerRef}
