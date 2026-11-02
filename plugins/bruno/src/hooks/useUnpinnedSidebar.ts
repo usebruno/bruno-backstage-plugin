@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useSidebarPinState } from '@backstage/core-components';
 
-const UNPINNED_MARKER = 'bruno:collection-docs:unpinned-sidebar';
+const UNPINNED_MARKER = 'bruno:collection:unpinned-sidebar';
 
 function hasMarker() {
   try {

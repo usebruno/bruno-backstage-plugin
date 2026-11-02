@@ -13,9 +13,9 @@ import { BRUNO_KIND } from '../../constants';
 import { entityTitle } from '../../lib/brunoEntity';
 import { errorMessage } from '../../lib/errorMessage';
 import { brunoTranslationRef } from '../../translation';
-import useFullScreenDocs from '../../hooks/useFullScreenDocs';
-import CollectionDocs from '../CollectionDocs';
-import FullScreenDocsButton from '../CollectionDocs/FullScreenDocsButton';
+import useFullScreenCollection from '../../hooks/useFullScreenCollection';
+import CollectionView from '../CollectionView';
+import FullScreenButton from '../CollectionView/FullScreenButton';
 
 const useStyles = makeStyles(theme => ({
   tabsRow: {
@@ -34,7 +34,7 @@ const ApiCollections: React.FC = () => {
     type: RELATION_HAS_PART,
     kind: BRUNO_KIND,
   });
-  const { fullScreenRef, open } = useFullScreenDocs();
+  const { fullScreenRef, open } = useFullScreenCollection();
   const [selectedEntityRef, setSelectedEntityRef] = useState(fullScreenRef);
 
   useEffect(() => {
@@ -66,7 +66,7 @@ const ApiCollections: React.FC = () => {
     );
   }
   if (collections.length === 1) {
-    return <CollectionDocs entity={collections[0]} parentEntity={entity} />;
+    return <CollectionView entity={collections[0]} parentEntity={entity} />;
   }
 
   const selected =
@@ -91,7 +91,7 @@ const ApiCollections: React.FC = () => {
           ))}
         </TabList>
         {selected.spec?.definition && (
-          <FullScreenDocsButton inline onClick={() => open(selected)} />
+          <FullScreenButton inline onClick={() => open(selected)} />
         )}
       </div>
       {collections.map(collection => (
@@ -99,7 +99,7 @@ const ApiCollections: React.FC = () => {
           key={stringifyEntityRef(collection)}
           id={stringifyEntityRef(collection)}
         >
-          <CollectionDocs
+          <CollectionView
             entity={collection}
             parentEntity={entity}
             showFullScreenButton={false}

@@ -44,10 +44,7 @@ describe('useUnpinnedSidebar', () => {
   it('pins again after a reload that happened while active', () => {
     renderPinHook(true).unmount();
     mockPinState.toggleSidebarPinState.mockClear();
-    window.sessionStorage.setItem(
-      'bruno:collection-docs:unpinned-sidebar',
-      'true',
-    );
+    window.sessionStorage.setItem('bruno:collection:unpinned-sidebar', 'true');
     mockPinState.isPinned = false;
 
     const { rerender } = renderPinHook(true);
@@ -59,10 +56,7 @@ describe('useUnpinnedSidebar', () => {
   });
 
   it('pins again when mounted inactive after a reload while active', () => {
-    window.sessionStorage.setItem(
-      'bruno:collection-docs:unpinned-sidebar',
-      'true',
-    );
+    window.sessionStorage.setItem('bruno:collection:unpinned-sidebar', 'true');
     mockPinState.isPinned = false;
 
     renderPinHook(false);
@@ -88,7 +82,7 @@ describe('useUnpinnedSidebar', () => {
 
     expect(mockPinState.toggleSidebarPinState).not.toHaveBeenCalled();
     expect(
-      window.sessionStorage.getItem('bruno:collection-docs:unpinned-sidebar'),
+      window.sessionStorage.getItem('bruno:collection:unpinned-sidebar'),
     ).toBeNull();
   });
 });

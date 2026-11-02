@@ -10,12 +10,12 @@ import {
   BrunoEntity,
 } from '@usebruno/backstage-plugin-bruno-common';
 import useContentAreaBounds from '../../hooks/useContentAreaBounds';
-import useFullScreenDocs from '../../hooks/useFullScreenDocs';
+import useFullScreenCollection from '../../hooks/useFullScreenCollection';
 import useUnpinnedSidebar from '../../hooks/useUnpinnedSidebar';
 import { entityTitle } from '../../lib/brunoEntity';
 import { brunoTranslationRef } from '../../translation';
-import DocsFrame from './DocsFrame';
-import FullScreenDocsButton from './FullScreenDocsButton';
+import CollectionFrame from './CollectionFrame';
+import FullScreenButton from './FullScreenButton';
 import FullScreenHeader from './FullScreenHeader';
 
 const useStyles = makeStyles(theme => ({
@@ -31,20 +31,20 @@ const useStyles = makeStyles(theme => ({
   },
 }));
 
-interface CollectionDocsProps {
+interface CollectionViewProps {
   entity: BrunoEntity;
   parentEntity?: Entity;
   showFullScreenButton?: boolean;
 }
 
-const CollectionDocs: React.FC<CollectionDocsProps> = ({
+const CollectionView: React.FC<CollectionViewProps> = ({
   entity,
   parentEntity,
   showFullScreenButton = true,
 }) => {
   const { t } = useTranslationRef(brunoTranslationRef);
   const classes = useStyles();
-  const { fullScreenRef, open, close } = useFullScreenDocs();
+  const { fullScreenRef, open, close } = useFullScreenCollection();
   const isFullScreen = fullScreenRef === stringifyEntityRef(entity);
   const { namespace = 'default', name } = entity.metadata;
   const title = entityTitle(entity);
@@ -91,13 +91,13 @@ const CollectionDocs: React.FC<CollectionDocsProps> = ({
         missing="data"
         title={
           failed
-            ? t('apiDocs.emptyState.failedTitle')
-            : t('apiDocs.emptyState.pendingTitle')
+            ? t('collection.emptyState.failedTitle')
+            : t('collection.emptyState.pendingTitle')
         }
         description={
           failed
-            ? t('apiDocs.emptyState.failedDescription')
-            : t('apiDocs.emptyState.pendingDescription')
+            ? t('collection.emptyState.failedDescription')
+            : t('collection.emptyState.pendingDescription')
         }
       />
     );
@@ -106,7 +106,7 @@ const CollectionDocs: React.FC<CollectionDocsProps> = ({
   return (
     <>
       {showFullScreenButton && (
-        <FullScreenDocsButton onClick={() => open(entity)} />
+        <FullScreenButton onClick={() => open(entity)} />
       )}
       <div
         ref={containerRef}
@@ -128,7 +128,7 @@ const CollectionDocs: React.FC<CollectionDocsProps> = ({
           />
         )}
         <CookieAuthRefreshProvider pluginId={BRUNO_PLUGIN_ID}>
-          <DocsFrame
+          <CollectionFrame
             namespace={namespace}
             name={name}
             fullScreen={isFullScreen}
@@ -139,4 +139,4 @@ const CollectionDocs: React.FC<CollectionDocsProps> = ({
   );
 };
 
-export default CollectionDocs;
+export default CollectionView;

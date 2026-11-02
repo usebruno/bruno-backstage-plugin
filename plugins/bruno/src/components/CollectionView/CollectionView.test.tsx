@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
-import CollectionDocs from './CollectionDocs';
+import CollectionView from './CollectionView';
 
 const BrowserControls = () => {
   const navigate = useNavigate();
@@ -14,7 +14,7 @@ const BrowserControls = () => {
   );
 };
 
-const renderDocs = (
+const renderCollection = (
   ui: ReactNode,
   initialEntry = '/catalog/team-a/bruno/payments',
 ) =>
@@ -88,7 +88,7 @@ const bruno = (spec: object, annotations: Record<string, string> = {}) => ({
   spec: { type: 'collection', ...spec },
 });
 
-describe('CollectionDocs', () => {
+describe('CollectionView', () => {
   beforeEach(() => {
     mockGetDocsUrl.mockReset();
     mockPaletteType = 'light';
@@ -101,15 +101,15 @@ describe('CollectionDocs', () => {
     };
   });
 
-  it('frames the backend docs page inside a cookie session', async () => {
+  it('frames the backend collection page inside a cookie session', async () => {
     mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
     mockGetDocsUrl.mockResolvedValue(
       'http://backend/api/bruno/entities/team-a/payments/docs?theme=light',
     );
 
-    renderDocs(<CollectionDocs entity={mockEntity} />);
+    renderCollection(<CollectionView entity={mockEntity} />);
 
-    const frame = await screen.findByTitle('Collection Docs');
+    const frame = await screen.findByTitle('Bruno collection');
     expect(frame).toHaveAttribute(
       'src',
       'http://backend/api/bruno/entities/team-a/payments/docs?theme=light',
@@ -124,9 +124,11 @@ describe('CollectionDocs', () => {
       'http://backend/api/bruno/entities/team-a/payments/docs?theme=light',
     );
 
-    const { rerender } = renderDocs(<CollectionDocs entity={mockEntity} />);
+    const { rerender } = renderCollection(
+      <CollectionView entity={mockEntity} />,
+    );
     const frame = (await screen.findByTitle(
-      'Collection Docs',
+      'Bruno collection',
     )) as HTMLIFrameElement;
     const postMessage = jest.spyOn(frame.contentWindow!, 'postMessage');
     fireEvent.load(frame);
@@ -137,7 +139,7 @@ describe('CollectionDocs', () => {
     );
 
     mockPaletteType = 'dark';
-    rerender(<CollectionDocs entity={mockEntity} />);
+    rerender(<CollectionView entity={mockEntity} />);
 
     expect(postMessage).toHaveBeenLastCalledWith(
       { type: 'bruno:theme', mode: 'dark' },
@@ -152,21 +154,21 @@ describe('CollectionDocs', () => {
       'http://backend/api/bruno/entities/team-a/payments/docs?theme=light',
     );
 
-    renderDocs(<CollectionDocs entity={mockEntity} />);
-    const frame = await screen.findByTitle('Collection Docs');
+    renderCollection(<CollectionView entity={mockEntity} />);
+    const frame = await screen.findByTitle('Bruno collection');
 
     fireEvent.click(screen.getByLabelText('View full screen'));
 
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveTextContent('payments');
     expect(dialog).toContainElement(frame);
-    expect(screen.getAllByTitle('Collection Docs')).toEqual([frame]);
+    expect(screen.getAllByTitle('Bruno collection')).toEqual([frame]);
     expect(mockGetDocsUrl).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByLabelText('Close full screen'));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByTitle('Collection Docs')).toBe(frame);
+    expect(screen.getByTitle('Bruno collection')).toBe(frame);
   });
 
   it('leaves full screen on escape', async () => {
@@ -175,8 +177,8 @@ describe('CollectionDocs', () => {
       'http://backend/api/bruno/entities/team-a/payments/docs?theme=light',
     );
 
-    renderDocs(<CollectionDocs entity={mockEntity} />);
-    await screen.findByTitle('Collection Docs');
+    renderCollection(<CollectionView entity={mockEntity} />);
+    await screen.findByTitle('Bruno collection');
 
     fireEvent.click(screen.getByLabelText('View full screen'));
     expect(document.body.style.overflow).toBe('hidden');
@@ -191,8 +193,8 @@ describe('CollectionDocs', () => {
     mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
     mockGetDocsUrl.mockResolvedValue('http://backend/docs');
 
-    renderDocs(<CollectionDocs entity={mockEntity} />);
-    await screen.findByTitle('Collection Docs');
+    renderCollection(<CollectionView entity={mockEntity} />);
+    await screen.findByTitle('Bruno collection');
     fireEvent.click(screen.getByLabelText('View full screen'));
 
     const links = screen.getAllByRole('link');
@@ -212,8 +214,8 @@ describe('CollectionDocs', () => {
       metadata: { name: 'orders', namespace: 'team-a', title: 'Orders API' },
     };
 
-    renderDocs(<CollectionDocs entity={mockEntity} parentEntity={api} />);
-    await screen.findByTitle('Collection Docs');
+    renderCollection(<CollectionView entity={mockEntity} parentEntity={api} />);
+    await screen.findByTitle('Bruno collection');
     fireEvent.click(screen.getByLabelText('View full screen'));
 
     const links = screen.getAllByRole('link');
@@ -238,12 +240,12 @@ describe('CollectionDocs', () => {
       value: 1200,
     });
 
-    renderDocs(
+    renderCollection(
       <main>
-        <CollectionDocs entity={mockEntity} />
+        <CollectionView entity={mockEntity} />
       </main>,
     );
-    await screen.findByTitle('Collection Docs');
+    await screen.findByTitle('Bruno collection');
     const main = document.querySelector('main')!;
     jest
       .spyOn(main, 'getBoundingClientRect')
@@ -261,13 +263,15 @@ describe('CollectionDocs', () => {
     mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
     mockGetDocsUrl.mockResolvedValue('http://backend/docs');
 
-    const { rerender } = renderDocs(<CollectionDocs entity={mockEntity} />);
-    await screen.findByTitle('Collection Docs');
+    const { rerender } = renderCollection(
+      <CollectionView entity={mockEntity} />,
+    );
+    await screen.findByTitle('Bruno collection');
 
     fireEvent.click(screen.getByLabelText('View full screen'));
     expect(mockPinState.isPinned).toBe(false);
 
-    rerender(<CollectionDocs entity={mockEntity} />);
+    rerender(<CollectionView entity={mockEntity} />);
     fireEvent.click(screen.getByLabelText('Close full screen'));
 
     expect(mockPinState.isPinned).toBe(true);
@@ -279,8 +283,8 @@ describe('CollectionDocs', () => {
     mockGetDocsUrl.mockResolvedValue('http://backend/docs');
     mockPinState.isPinned = false;
 
-    renderDocs(<CollectionDocs entity={mockEntity} />);
-    await screen.findByTitle('Collection Docs');
+    renderCollection(<CollectionView entity={mockEntity} />);
+    await screen.findByTitle('Bruno collection');
 
     fireEvent.click(screen.getByLabelText('View full screen'));
     fireEvent.click(screen.getByLabelText('Close full screen'));
@@ -292,8 +296,8 @@ describe('CollectionDocs', () => {
     mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
     mockGetDocsUrl.mockResolvedValue('http://backend/docs');
 
-    renderDocs(<CollectionDocs entity={mockEntity} />);
-    const frame = await screen.findByTitle('Collection Docs');
+    renderCollection(<CollectionView entity={mockEntity} />);
+    const frame = await screen.findByTitle('Bruno collection');
 
     fireEvent.click(screen.getByLabelText('View full screen'));
 
@@ -308,15 +312,15 @@ describe('CollectionDocs', () => {
     expect(screen.getByTestId('location')).toHaveTextContent(
       /^\/catalog\/team-a\/bruno\/payments$/,
     );
-    expect(screen.getByTitle('Collection Docs')).toBe(frame);
+    expect(screen.getByTitle('Bruno collection')).toBe(frame);
   });
 
   it('goes back in history when closed after opening', async () => {
     mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
     mockGetDocsUrl.mockResolvedValue('http://backend/docs');
 
-    renderDocs(<CollectionDocs entity={mockEntity} />);
-    await screen.findByTitle('Collection Docs');
+    renderCollection(<CollectionView entity={mockEntity} />);
+    await screen.findByTitle('Bruno collection');
 
     fireEvent.click(screen.getByLabelText('View full screen'));
     fireEvent.click(screen.getByLabelText('Close full screen'));
@@ -330,11 +334,11 @@ describe('CollectionDocs', () => {
     mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
     mockGetDocsUrl.mockResolvedValue('http://backend/docs');
 
-    renderDocs(
-      <CollectionDocs entity={mockEntity} />,
+    renderCollection(
+      <CollectionView entity={mockEntity} />,
       '/catalog/team-a/bruno/payments?fullscreen-collection=bruno%3Ateam-a%2Fpayments',
     );
-    await screen.findByTitle('Collection Docs');
+    await screen.findByTitle('Bruno collection');
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
@@ -350,8 +354,8 @@ describe('CollectionDocs', () => {
     mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
     mockGetDocsUrl.mockResolvedValue('http://backend/docs');
 
-    renderDocs(<CollectionDocs entity={mockEntity} />);
-    await screen.findByTitle('Collection Docs');
+    renderCollection(<CollectionView entity={mockEntity} />);
+    await screen.findByTitle('Bruno collection');
     const trigger = screen.getByLabelText('View full screen');
     trigger.focus();
 
@@ -367,43 +371,45 @@ describe('CollectionDocs', () => {
     mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
     mockGetDocsUrl.mockResolvedValue('http://backend/docs');
 
-    renderDocs(
-      <CollectionDocs entity={mockEntity} showFullScreenButton={false} />,
+    renderCollection(
+      <CollectionView entity={mockEntity} showFullScreenButton={false} />,
     );
-    await screen.findByTitle('Collection Docs');
+    await screen.findByTitle('Bruno collection');
 
     expect(screen.queryByLabelText('View full screen')).not.toBeInTheDocument();
   });
 
-  it('shows an error when the docs url cannot be resolved', async () => {
+  it('shows an error when the collection url cannot be resolved', async () => {
     mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
     mockGetDocsUrl.mockRejectedValue(new Error('discovery failed'));
 
-    renderDocs(<CollectionDocs entity={mockEntity} />);
+    renderCollection(<CollectionView entity={mockEntity} />);
 
     expect(
       await screen.findByText(
-        'Could not load the collection docs: discovery failed',
+        'Could not load the collection: discovery failed',
       ),
     ).toBeInTheDocument();
   });
 
-  it('explains docs that are not generated yet', () => {
+  it('explains a collection that is not generated yet', () => {
     mockEntity = bruno({});
 
-    renderDocs(<CollectionDocs entity={mockEntity} />);
+    renderCollection(<CollectionView entity={mockEntity} />);
 
-    expect(screen.getByText(/No collection docs yet/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Collection not available yet/),
+    ).toBeInTheDocument();
     expect(mockGetDocsUrl).not.toHaveBeenCalled();
   });
 
-  it('explains docs that failed to generate', () => {
+  it('explains a collection that failed to generate', () => {
     mockEntity = bruno({}, { 'usebruno.com/definition-omitted': 'error' });
 
-    renderDocs(<CollectionDocs entity={mockEntity} />);
+    renderCollection(<CollectionView entity={mockEntity} />);
 
     expect(
-      screen.getByText(/Collection docs could not be generated/),
+      screen.getByText(/Collection could not be generated/),
     ).toBeInTheDocument();
   });
 });

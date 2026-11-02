@@ -1,10 +1,10 @@
 import { useEntity } from '@backstage/plugin-catalog-react';
 import { BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
-import CollectionDocs from '../CollectionDocs';
+import CollectionView from '../CollectionView';
 
 const BrunoCollectionContent: React.FC = () => {
   const { entity } = useEntity<BrunoEntity>();
-  return <CollectionDocs entity={entity} />;
+  return <CollectionView entity={entity} />;
 };
 
 export default BrunoCollectionContent;

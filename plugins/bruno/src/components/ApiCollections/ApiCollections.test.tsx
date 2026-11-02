@@ -32,19 +32,19 @@ jest.mock('@backstage/core-components', () => ({
     </div>
   ),
 }));
-jest.mock('../CollectionDocs', () => ({
+jest.mock('../CollectionView', () => ({
   __esModule: true,
   default: ({ entity, parentEntity }: any) => (
     <div>
-      docs for {entity.metadata.name} from {parentEntity.metadata.name}
+      collection {entity.metadata.name} from {parentEntity.metadata.name}
     </div>
   ),
 }));
-jest.mock('../CollectionDocs/FullScreenDocsButton', () => ({
+jest.mock('../CollectionView/FullScreenButton', () => ({
   __esModule: true,
   default: ({ onClick }: any) => <button onClick={onClick}>full screen</button>,
 }));
-jest.mock('../../hooks/useFullScreenDocs', () => ({
+jest.mock('../../hooks/useFullScreenCollection', () => ({
   __esModule: true,
   default: () => ({
     fullScreenRef: mockFullScreenRef,
@@ -106,7 +106,7 @@ describe('ApiCollections', () => {
     render(<ApiCollections />);
 
     expect(
-      screen.getByText('docs for payments from orders'),
+      screen.getByText('collection payments from orders'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
   });
@@ -123,13 +123,13 @@ describe('ApiCollections', () => {
     expect(tabs.map(tab => tab.textContent)).toEqual(['Payments', 'refunds']);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
     expect(
-      screen.getByText('docs for payments from orders'),
+      screen.getByText('collection payments from orders'),
     ).toBeInTheDocument();
 
     fireEvent.click(tabs[1]);
 
     expect(
-      screen.getByText('docs for refunds from orders'),
+      screen.getByText('collection refunds from orders'),
     ).toBeInTheDocument();
 
     expect(screen.getByText('full screen').parentElement).toContainElement(
@@ -159,7 +159,7 @@ describe('ApiCollections', () => {
       'true',
     );
     expect(
-      screen.getByText('docs for refunds from orders'),
+      screen.getByText('collection refunds from orders'),
     ).toBeInTheDocument();
   });
 
@@ -179,11 +179,11 @@ describe('ApiCollections', () => {
       'true',
     );
     expect(
-      screen.getByText('docs for refunds from orders'),
+      screen.getByText('collection refunds from orders'),
     ).toBeInTheDocument();
   });
 
-  it('hides the full screen button when the selected collection has no docs', () => {
+  it('hides the full screen button when the selected collection has no definition', () => {
     mockRelated = {
       loading: false,
       entities: [bruno('payments', undefined, false), bruno('refunds')],

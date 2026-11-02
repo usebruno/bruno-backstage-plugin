@@ -28,12 +28,12 @@ const useStyles = makeStyles(theme => ({
   },
 }));
 
-interface FullScreenDocsButtonProps {
+interface FullScreenButtonProps {
   onClick: () => void;
   inline?: boolean;
 }
 
-const FullScreenDocsButton: React.FC<FullScreenDocsButtonProps> = ({
+const FullScreenButton: React.FC<FullScreenButtonProps> = ({
   onClick,
   inline = false,
 }) => {
@@ -42,10 +42,10 @@ const FullScreenDocsButton: React.FC<FullScreenDocsButtonProps> = ({
 
   return (
     <div className={inline ? classes.inline : classes.toolbar}>
-      <Tooltip title={t('apiDocs.fullScreen.open')}>
+      <Tooltip title={t('collection.fullScreen.open')}>
         <IconButton
           size="small"
-          aria-label={t('apiDocs.fullScreen.open')}
+          aria-label={t('collection.fullScreen.open')}
           onClick={onClick}
         >
           <FullscreenIcon />
@@ -55,4 +55,4 @@ const FullScreenDocsButton: React.FC<FullScreenDocsButtonProps> = ({
   );
 };
 
-export default FullScreenDocsButton;
+export default FullScreenButton;

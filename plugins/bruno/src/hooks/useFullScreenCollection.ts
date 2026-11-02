@@ -4,15 +4,15 @@ import { Entity, stringifyEntityRef } from '@backstage/catalog-model';
 
 const FULL_SCREEN_PARAM = 'fullscreen-collection';
 
-type FullScreenState = { brunoDocsFullScreen?: boolean } | null;
+type FullScreenState = { brunoCollectionFullScreen?: boolean } | null;
 
-export default function useFullScreenDocs() {
+export default function useFullScreenCollection() {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
   const fullScreenRef = searchParams.get(FULL_SCREEN_PARAM) ?? undefined;
   const openedHere = Boolean(
-    (location.state as FullScreenState)?.brunoDocsFullScreen,
+    (location.state as FullScreenState)?.brunoCollectionFullScreen,
   );
 
   const open = useCallback(
@@ -23,7 +23,7 @@ export default function useFullScreenDocs() {
           next.set(FULL_SCREEN_PARAM, stringifyEntityRef(entity));
           return next;
         },
-        { state: { brunoDocsFullScreen: true } },
+        { state: { brunoCollectionFullScreen: true } },
       );
     },
     [setSearchParams],

@@ -42,7 +42,7 @@ export const brunoCollectionContent: ExtensionDefinition =
   EntityContentBlueprint.make({
     name: 'collection',
     params: {
-      path: '/collection-docs',
+      path: '/collection',
       title: 'Collection',
       filter: isBrunoEntity,
       loader: () =>
@@ -54,7 +54,7 @@ export const apiCollectionsContent: ExtensionDefinition =
   EntityContentBlueprint.make({
     name: 'api-collection',
     params: {
-      path: '/collection-docs',
+      path: '/collection',
       title: 'Collection',
       filter: isApiEntity,
       loader: () =>

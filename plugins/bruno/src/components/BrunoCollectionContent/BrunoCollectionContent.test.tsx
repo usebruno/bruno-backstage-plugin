@@ -11,20 +11,20 @@ const mockEntity = {
 jest.mock('@backstage/plugin-catalog-react', () => ({
   useEntity: () => ({ entity: mockEntity }),
 }));
-jest.mock('../CollectionDocs', () => ({
+jest.mock('../CollectionView', () => ({
   __esModule: true,
   default: ({ entity, parentEntity }: any) => (
     <div>
-      docs for {entity.metadata.name}
+      collection {entity.metadata.name}
       {parentEntity ? ' with parent' : ''}
     </div>
   ),
 }));
 
 describe('BrunoCollectionContent', () => {
-  it('renders the docs of the current Bruno entity without a parent', () => {
+  it('renders the current Bruno entity without a parent', () => {
     render(<BrunoCollectionContent />);
 
-    expect(screen.getByText('docs for payments')).toBeInTheDocument();
+    expect(screen.getByText('collection payments')).toBeInTheDocument();
   });
 });

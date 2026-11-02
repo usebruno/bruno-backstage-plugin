@@ -10,7 +10,7 @@ const BOTTOM_GUTTER = 24;
 const MIN_FRAME_HEIGHT = 320;
 
 const useStyles = makeStyles(theme => ({
-  docsFrame: {
+  frame: {
     display: 'block',
     width: `calc(100% + ${theme.spacing(4)}px)`,
     margin: theme.spacing(0, -2),
@@ -30,13 +30,13 @@ const useStyles = makeStyles(theme => ({
   },
 }));
 
-interface DocsFrameProps {
+interface CollectionFrameProps {
   namespace: string;
   name: string;
   fullScreen?: boolean;
 }
 
-const DocsFrame: React.FC<DocsFrameProps> = ({
+const CollectionFrame: React.FC<CollectionFrameProps> = ({
   namespace,
   name,
   fullScreen = false,
@@ -104,7 +104,7 @@ const DocsFrame: React.FC<DocsFrameProps> = ({
     return (
       <WarningPanel
         severity="error"
-        title={t('apiDocs.loadError')}
+        title={t('collection.loadError')}
         message={errorMessage(error)}
       />
     );
@@ -117,10 +117,10 @@ const DocsFrame: React.FC<DocsFrameProps> = ({
       {isIframeLoading && <Progress />}
       <iframe
         ref={frameRef}
-        title={t('apiDocs.frameTitle')}
+        title={t('collection.frameTitle')}
         src={src}
         sandbox="allow-scripts allow-same-origin allow-popups"
-        className={fullScreen ? classes.fullScreenFrame : classes.docsFrame}
+        className={fullScreen ? classes.fullScreenFrame : classes.frame}
         style={fullScreen ? undefined : { height }}
         onLoad={() => setIsFrameLoading(false)}
       />
@@ -128,4 +128,4 @@ const DocsFrame: React.FC<DocsFrameProps> = ({
   );
 };
 
-export default DocsFrame;
+export default CollectionFrame;
