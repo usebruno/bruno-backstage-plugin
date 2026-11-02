@@ -1,7 +1,8 @@
-import type { Entity } from '@backstage/catalog-model';
+import type { Entity, EntityLink } from '@backstage/catalog-model';
 import type { LocationSpec } from '@backstage/plugin-catalog-common';
 import {
   BrunoOrigin,
+  buildBrunoDeepLink,
   ORIGIN_ANNOTATION,
 } from '@usebruno/backstage-plugin-bruno-common';
 
@@ -34,4 +35,18 @@ export function sameAnnotations(
   return (
     keys.length === Object.keys(b).length && keys.every(k => a[k] === b[k])
   );
+}
+
+export function withOpenInBrunoLink(
+  url: string,
+  links?: EntityLink[],
+): EntityLink[] {
+  const href = buildBrunoDeepLink(url);
+  if (links?.some(link => link.url === href)) {
+    return links;
+  }
+  return [
+    ...(links ?? []),
+    { url: href, title: 'Open in Bruno', icon: 'bruno', type: 'bruno' },
+  ];
 }

@@ -8,13 +8,14 @@ import {
   catalogApiRef,
   entityPresentationApiRef,
 } from '@backstage/plugin-catalog-react';
-import { BrunoKindIcon } from './components/BrunoLogo';
+import { BrunoIconColor, BrunoKindIcon } from './components/BrunoLogo';
 
 const brunoIconBundle = IconBundleBlueprint.make({
   name: 'bruno',
   params: {
     icons: {
       'kind:bruno': <BrunoKindIcon />,
+      bruno: <BrunoIconColor />,
     },
   },
 });

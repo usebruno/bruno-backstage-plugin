@@ -1,4 +1,7 @@
+import { ReactNode, useMemo, useState } from 'react';
 import { Button, Grid } from '@material-ui/core';
+import DeleteIcon from '@material-ui/icons/Delete';
+import EditIcon from '@material-ui/icons/Edit';
 import {
   EntityApiDefinitionCard,
   EntityConsumedApisCard,
@@ -27,6 +30,7 @@ import {
   hasRelationWarnings,
   EntityRelationWarning,
 } from '@backstage/plugin-catalog';
+import { useAsyncEntity } from '@backstage/plugin-catalog-react';
 import {
   EntityUserProfileCard,
   EntityGroupProfileCard,
@@ -56,12 +60,14 @@ import {
   isKubernetesAvailable,
 } from '@backstage/plugin-kubernetes';
 import {
-  EntityBrunoActionsCard,
   EntityBrunoApiCollectionsContent,
   EntityBrunoCollectionContent,
   EntityBrunoCollectionsCard,
+  EntityBrunoDeleteCollectionDialog,
+  EntityBrunoEditCollectionDialog,
   EntityBrunoRelatedApisCard,
   isBrunoEntity,
+  isUiBrunoEntity,
 } from '@usebruno/backstage-plugin-bruno';
 
 const techdocsContent = (
@@ -289,8 +295,48 @@ const apiPage = (
   </EntityLayout>
 );
 
+const BrunoEntityLayout = ({ children }: { children?: ReactNode }) => {
+  const { entity } = useAsyncEntity();
+  const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null);
+  const extraMenuItems = useMemo(
+    () =>
+      entity && isUiBrunoEntity(entity)
+        ? [
+            {
+              title: 'Edit Entity',
+              Icon: EditIcon,
+              onClick: () => setDialog('edit'),
+            },
+            {
+              title: 'Delete entity',
+              Icon: DeleteIcon,
+              onClick: () => setDialog('delete'),
+            },
+          ]
+        : [],
+    [entity],
+  );
+  const close = () => setDialog(null);
+
+  return (
+    <>
+      <EntityLayout UNSTABLE_extraContextMenuItems={extraMenuItems}>
+        {children}
+      </EntityLayout>
+      <EntityBrunoEditCollectionDialog
+        open={dialog === 'edit'}
+        onClose={close}
+      />
+      <EntityBrunoDeleteCollectionDialog
+        open={dialog === 'delete'}
+        onClose={close}
+      />
+    </>
+  );
+};
+
 const brunoPage = (
-  <EntityLayout>
+  <BrunoEntityLayout>
     <EntityLayout.Route path="/" title="Overview">
       <Grid container spacing={3} alignItems="stretch">
         {entityWarningContent}
@@ -298,7 +344,7 @@ const brunoPage = (
           <EntityAboutCard />
         </Grid>
         <Grid item md={6} xs={12}>
-          <EntityBrunoActionsCard />
+          <EntityLinksCard />
         </Grid>
         <Grid item xs={12}>
           <EntityBrunoRelatedApisCard />
@@ -309,7 +355,7 @@ const brunoPage = (
     <EntityLayout.Route path="/collection" title="Collection">
       <EntityBrunoCollectionContent />
     </EntityLayout.Route>
-  </EntityLayout>
+  </BrunoEntityLayout>
 );
 
 const userPage = (

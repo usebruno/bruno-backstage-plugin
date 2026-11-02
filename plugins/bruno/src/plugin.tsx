@@ -100,12 +100,26 @@ export const EntityBrunoApiCollectionsContent = brunoPlugin.provide(
   }),
 );
 
-export const EntityBrunoActionsCard = brunoPlugin.provide(
+export const EntityBrunoEditCollectionDialog = brunoPlugin.provide(
   createComponentExtension({
-    name: 'EntityBrunoActionsCard',
+    name: 'EntityBrunoEditCollectionDialog',
     component: {
       lazy: () =>
-        import('./components/BrunoActionsCard').then(m => () => <m.default />),
+        import('./components/LegacyCollectionDialogs').then(
+          m => m.EditCollectionDialogFromContext,
+        ),
+    },
+  }),
+);
+
+export const EntityBrunoDeleteCollectionDialog = brunoPlugin.provide(
+  createComponentExtension({
+    name: 'EntityBrunoDeleteCollectionDialog',
+    component: {
+      lazy: () =>
+        import('./components/LegacyCollectionDialogs').then(
+          m => m.DeleteCollectionDialogFromContext,
+        ),
     },
   }),
 );

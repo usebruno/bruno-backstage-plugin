@@ -11,6 +11,11 @@ The package provides two features:
   provider that emits one `Bruno` entity per collection, from config and from collections added in
   the UI.
 
+The processor also adds an "Open in Bruno" entry to each `Bruno` entity's `metadata.links`, so the
+catalog's Links card opens the collection in Bruno. The link uses the `bruno` icon key, so the app must
+register a `bruno` icon (the frontend plugin does this through `brunoAppModule`, or legacy apps pass
+`BrunoIconColor`); otherwise the Links card shows the default link icon.
+
 ## Installation
 
 This plugin is installed via the `@usebruno/backstage-plugin-bruno-backend` package. To install it to your backend package, run the following command:

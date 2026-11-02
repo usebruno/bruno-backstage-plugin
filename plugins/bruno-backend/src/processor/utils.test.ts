@@ -1,6 +1,11 @@
 import { Entity } from '@backstage/catalog-model';
 import { ORIGIN_ANNOTATION } from '@usebruno/backstage-plugin-bruno-common';
-import { deriveOrigin, keep, sameAnnotations } from './utils';
+import {
+  deriveOrigin,
+  keep,
+  sameAnnotations,
+  withOpenInBrunoLink,
+} from './utils';
 
 function entity(annotations?: Record<string, string>): Entity {
   return {
@@ -47,5 +52,31 @@ describe('sameAnnotations', () => {
     expect(sameAnnotations({ a: '1' }, { a: '2' })).toBe(false);
     expect(sameAnnotations({ a: '1' }, { a: '1', b: '2' })).toBe(false);
     expect(sameAnnotations({}, {})).toBe(true);
+  });
+});
+
+describe('withOpenInBrunoLink', () => {
+  const url = 'https://github.com/o/r/tree/main/collections/api';
+  const link = {
+    url: `https://fetch.usebruno.com/?url=${encodeURIComponent(
+      'https://github.com/o/r',
+    )}`,
+    title: 'Open in Bruno',
+    icon: 'bruno',
+    type: 'bruno',
+  };
+
+  it('adds the link when there are no links', () => {
+    expect(withOpenInBrunoLink(url)).toEqual([link]);
+  });
+
+  it('appends the link after existing links', () => {
+    const docs = { url: 'https://docs.example.com' };
+    expect(withOpenInBrunoLink(url, [docs])).toEqual([docs, link]);
+  });
+
+  it('returns the same links when the url is already linked', () => {
+    const links = [{ url: link.url, title: 'Bruno' }];
+    expect(withOpenInBrunoLink(url, links)).toBe(links);
   });
 });

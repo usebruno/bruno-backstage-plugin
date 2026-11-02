@@ -10,7 +10,9 @@ export {
   EntityBrunoRelatedApisCard,
   EntityBrunoCollectionContent,
   EntityBrunoApiCollectionsContent,
-  EntityBrunoActionsCard,
+  EntityBrunoEditCollectionDialog,
+  EntityBrunoDeleteCollectionDialog,
 } from './plugin';
+export type { EntityBrunoCollectionDialogProps } from './components/LegacyCollectionDialogs';
 export { isBrunoEntity, isUiBrunoEntity } from './extensions/utils';
-export { BrunoKindIcon } from './components/BrunoLogo';
+export { BrunoIconColor, BrunoKindIcon } from './components/BrunoLogo';

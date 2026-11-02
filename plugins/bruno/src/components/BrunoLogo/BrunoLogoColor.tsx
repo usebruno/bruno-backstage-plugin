@@ -4,7 +4,7 @@ import type { SvgIconProps } from '@material-ui/core/SvgIcon';
 
 const VIEW_BOX = '2.5 2.4 27 25.4';
 
-const BrunoIconColor: React.FC<SvgIconProps> = props => {
+const BrunoIconColor = (props: SvgIconProps) => {
   const filterId = `bruno-mark-shadow-${useId().replace(/[^\w-]/g, '')}`;
 
   return (

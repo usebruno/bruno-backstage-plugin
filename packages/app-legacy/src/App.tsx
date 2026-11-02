@@ -23,6 +23,7 @@ import { UserSettingsPage } from '@backstage/plugin-user-settings';
 import {
   AddBrunoEntityPage,
   BrunoDashboardPage,
+  BrunoIconColor,
   BrunoKindIcon,
   brunoPlugin,
 } from '@usebruno/backstage-plugin-bruno';
@@ -73,6 +74,7 @@ const app = createApp({
   },
   icons: {
     'kind:bruno': BrunoKindIcon,
+    bruno: BrunoIconColor,
   },
   components: {
     SignInPage: props => (

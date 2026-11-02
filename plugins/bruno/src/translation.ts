@@ -80,9 +80,6 @@ export const brunoTranslationRef = createTranslationRef({
         description: 'Link a Bruno collection to this API to see it here.',
       },
     },
-    actionsCard: {
-      title: 'Bruno Collection',
-    },
     entityIconLinks: {
       openCollection: 'Open Collection',
       editEntity: 'Edit Entity',

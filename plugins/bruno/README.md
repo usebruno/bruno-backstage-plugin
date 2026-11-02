@@ -71,7 +71,7 @@ app:
 The same entry point exports two modules. Discovery only picks up default exports, so add them to
 `createApp` yourself:
 
-- `brunoAppModule` registers the `kind:bruno` icon.
+- `brunoAppModule` registers the `kind:bruno` and `bruno` icons.
 - `brunoCatalogModule` overrides the catalog's entity presentation API so `Bruno` entities show the
   Bruno icon.
 
@@ -192,6 +192,7 @@ Requirements:
    import {
      AddBrunoEntityPage,
      BrunoDashboardPage,
+     BrunoIconColor,
      BrunoKindIcon,
      brunoPlugin,
    } from '@usebruno/backstage-plugin-bruno';
@@ -205,6 +206,7 @@ Requirements:
      },
      icons: {
        'kind:bruno': BrunoKindIcon,
+       bruno: BrunoIconColor,
      },
      // ...
    });
@@ -267,13 +269,19 @@ Requirements:
    entity tab at `/collection`, because the collections card links to the Bruno entity's `/collection`.
 
    ```tsx
+   import { ReactNode, useMemo, useState } from 'react';
+   import DeleteIcon from '@material-ui/icons/Delete';
+   import EditIcon from '@material-ui/icons/Edit';
+   import { useAsyncEntity } from '@backstage/plugin-catalog-react';
    import {
-     EntityBrunoActionsCard,
      EntityBrunoApiCollectionsContent,
      EntityBrunoCollectionContent,
      EntityBrunoCollectionsCard,
+     EntityBrunoDeleteCollectionDialog,
+     EntityBrunoEditCollectionDialog,
      EntityBrunoRelatedApisCard,
      isBrunoEntity,
+     isUiBrunoEntity,
    } from '@usebruno/backstage-plugin-bruno';
 
    const apiPage = (
@@ -293,15 +301,55 @@ Requirements:
      </EntityLayout>
    );
 
+   const BrunoEntityLayout = ({ children }: { children?: ReactNode }) => {
+     const { entity } = useAsyncEntity();
+     const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null);
+     const extraMenuItems = useMemo(
+       () =>
+         entity && isUiBrunoEntity(entity)
+           ? [
+               {
+                 title: 'Edit Entity',
+                 Icon: EditIcon,
+                 onClick: () => setDialog('edit'),
+               },
+               {
+                 title: 'Delete entity',
+                 Icon: DeleteIcon,
+                 onClick: () => setDialog('delete'),
+               },
+             ]
+           : [],
+       [entity],
+     );
+     const close = () => setDialog(null);
+
+     return (
+       <>
+         <EntityLayout UNSTABLE_extraContextMenuItems={extraMenuItems}>
+           {children}
+         </EntityLayout>
+         <EntityBrunoEditCollectionDialog
+           open={dialog === 'edit'}
+           onClose={close}
+         />
+         <EntityBrunoDeleteCollectionDialog
+           open={dialog === 'delete'}
+           onClose={close}
+         />
+       </>
+     );
+   };
+
    const brunoPage = (
-     <EntityLayout>
+     <BrunoEntityLayout>
        <EntityLayout.Route path="/" title="Overview">
          <Grid container spacing={3}>
            <Grid item md={6}>
              <EntityAboutCard />
            </Grid>
            <Grid item md={6} xs={12}>
-             <EntityBrunoActionsCard />
+             <EntityLinksCard />
            </Grid>
            <Grid item xs={12}>
              <EntityBrunoRelatedApisCard />
@@ -311,7 +359,7 @@ Requirements:
        <EntityLayout.Route path="/collection" title="Collection">
          <EntityBrunoCollectionContent />
        </EntityLayout.Route>
-     </EntityLayout>
+     </BrunoEntityLayout>
    );
 
    export const entityPage = (
@@ -323,9 +371,15 @@ Requirements:
    );
    ```
 
-   The old frontend system has no entity icon-link or context-menu slots. Instead,
-   `EntityBrunoActionsCard` shows "Open in Bruno" and, for collections created in the UI, Edit and
-   Delete. `isUiBrunoEntity` matches those UI-created collections (`usebruno.com/origin: ui`).
+   The old frontend system has no entity icon-link or context-menu extension slots. Edit and Delete
+   for collections created in the UI go into the entity ⋮ menu through `EntityLayout`'s
+   `UNSTABLE_extraContextMenuItems`, with `EntityBrunoEditCollectionDialog` and
+   `EntityBrunoDeleteCollectionDialog` rendered next to the layout. This is the pattern the
+   [playlist](https://github.com/backstage/community-plugins/tree/main/workspaces/playlist/plugins/playlist#entity-pages)
+   and [badges](https://github.com/backstage/community-plugins/tree/main/workspaces/badges/plugins/badges#usage)
+   plugins document. `isUiBrunoEntity` matches those UI-created collections
+   (`usebruno.com/origin: ui`). "Open in Bruno" shows in `EntityLinksCard`, because the backend adds it
+   to the entity's `metadata.links`.
 
 4. Add a sidebar item in `packages/app/src/components/Root/Root.tsx`:
 
@@ -352,10 +406,10 @@ The backend reads the rest of the `bruno` config (`collections`, `cacheTtlSecond
 
 ## Exports
 
-| Entry point                              | Exports                                                                                                                                                                                                                                                                                                                                          |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@usebruno/backstage-plugin-bruno`       | `brunoPlugin`, `BrunoDashboardPage`, `AddBrunoEntityPage`, `EntityBrunoCollectionsCard`, `EntityBrunoRelatedApisCard`, `EntityBrunoCollectionContent`, `EntityBrunoApiCollectionsContent`, `EntityBrunoActionsCard`, `isBrunoEntity`, `isUiBrunoEntity`, `BrunoKindIcon`, `brunoApiRef`, `BrunoApi` (type), `BrunoClient`, `brunoTranslationRef` |
-| `@usebruno/backstage-plugin-bruno/alpha` | default (new frontend system plugin), `brunoAppModule`, `brunoCatalogModule`                                                                                                                                                                                                                                                                     |
+| Entry point                              | Exports                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@usebruno/backstage-plugin-bruno`       | `brunoPlugin`, `BrunoDashboardPage`, `AddBrunoEntityPage`, `EntityBrunoCollectionsCard`, `EntityBrunoRelatedApisCard`, `EntityBrunoCollectionContent`, `EntityBrunoApiCollectionsContent`, `EntityBrunoEditCollectionDialog`, `EntityBrunoDeleteCollectionDialog`, `EntityBrunoCollectionDialogProps` (type), `isBrunoEntity`, `isUiBrunoEntity`, `BrunoKindIcon`, `BrunoIconColor`, `brunoApiRef`, `BrunoApi` (type), `BrunoClient`, `brunoTranslationRef` |
+| `@usebruno/backstage-plugin-bruno/alpha` | default (new frontend system plugin), `brunoAppModule`, `brunoCatalogModule`                                                                                                                                                                                                                                                                                                                                                                                |
 
 ## Development
 

@@ -24,6 +24,14 @@ import {
 
 const URL = 'https://github.com/acme/apis/tree/main/collections/payments';
 const SOURCE_LOCATION = 'backstage.io/source-location';
+const OPEN_IN_BRUNO = {
+  url: `https://fetch.usebruno.com/?url=${encodeURIComponent(
+    'https://github.com/acme/apis',
+  )}`,
+  title: 'Open in Bruno',
+  icon: 'bruno',
+  type: 'bruno',
+};
 
 const urlLocation: LocationSpec = {
   type: 'url',
@@ -74,6 +82,7 @@ function enriched(): Entity {
         [SOURCE_LOCATION]: `url:${URL}/`,
         [ORIGIN_ANNOTATION]: 'descriptor',
       },
+      links: [OPEN_IN_BRUNO],
     },
   });
 }
@@ -324,6 +333,31 @@ describe('BrunoKindProcessor', () => {
       );
     });
 
+    it('keeps authored links and appends the Open in Bruno link', async () => {
+      const docs = { url: 'https://docs.example.com', title: 'Docs' };
+      const result = await preProcess(
+        collection({ metadata: { links: [docs] } }),
+        urlLocation,
+      );
+      expect(result.metadata.links).toEqual([docs, OPEN_IN_BRUNO]);
+    });
+
+    it('does not duplicate an Open in Bruno link that is already present', async () => {
+      const authored = { url: OPEN_IN_BRUNO.url, title: 'Bruno' };
+      const result = await preProcess(
+        collection({ metadata: { links: [authored] } }),
+        urlLocation,
+      );
+      expect(result.metadata.links).toEqual([authored]);
+    });
+
+    it('links the repository of a url location without spec.url', async () => {
+      const entity = collection();
+      delete (entity.spec as Record<string, unknown>).url;
+      const result = await preProcess(entity, urlLocation);
+      expect(result.metadata.links).toEqual([OPEN_IN_BRUNO]);
+    });
+
     it('keeps a declared origin', async () => {
       const result = await preProcess(
         collection({
@@ -377,6 +411,7 @@ describe('BrunoKindProcessor', () => {
           [SOURCE_LOCATION]: `url:${URL}/`,
           [ORIGIN_ANNOTATION]: 'descriptor',
         });
+        expect(result.metadata.links).toEqual([OPEN_IN_BRUNO]);
         expect(result.metadata).not.toHaveProperty('title');
         expect(logger.error).toHaveBeenCalledWith(
           `Bruno collection bruno:default/payments: could not read ${URL}: 403 from the host`,
@@ -398,6 +433,7 @@ describe('BrunoKindProcessor', () => {
           [SOURCE_LOCATION]: `url:${URL}/`,
           [ORIGIN_ANNOTATION]: 'descriptor',
         });
+        expect(result.metadata.links).toEqual([OPEN_IN_BRUNO]);
         expect(logger.error).toHaveBeenCalledWith(
           `Bruno collection bruno:default/payments: no bruno.json or ` +
             `opencollection.yml found at ${URL}; entity ingested without ` +
@@ -413,9 +449,25 @@ describe('BrunoKindProcessor', () => {
               [SOURCE_LOCATION]: 'url:https://elsewhere/',
               [ORIGIN_ANNOTATION]: 'descriptor',
             },
+            links: [OPEN_IN_BRUNO],
           },
         });
         await expect(preProcess(entity, urlLocation)).resolves.toBe(entity);
+      });
+
+      it('adds the Open in Bruno link when only the link is missing', async () => {
+        probe.readCollection.mockResolvedValue(read(null));
+        const entity = collection({
+          metadata: {
+            annotations: {
+              [SOURCE_LOCATION]: 'url:https://elsewhere/',
+              [ORIGIN_ANNOTATION]: 'descriptor',
+            },
+          },
+        });
+        const result = await preProcess(entity, urlLocation);
+        expect(result).not.toBe(entity);
+        expect(result.metadata.links).toEqual([OPEN_IN_BRUNO]);
       });
 
       it('still stamps the origin when the url cannot be normalized', async () => {
@@ -435,7 +487,10 @@ describe('BrunoKindProcessor', () => {
           throw new Error('bad url');
         });
         const entity = collection({
-          metadata: { annotations: { [ORIGIN_ANNOTATION]: 'descriptor' } },
+          metadata: {
+            annotations: { [ORIGIN_ANNOTATION]: 'descriptor' },
+            links: [OPEN_IN_BRUNO],
+          },
         });
         await expect(preProcess(entity, urlLocation)).resolves.toBe(entity);
       });

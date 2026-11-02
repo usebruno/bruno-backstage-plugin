@@ -1,4 +1,4 @@
-import { buildBrunoDeepLink } from '../lib/brunoLink';
+import { buildBrunoDeepLink } from '@usebruno/backstage-plugin-bruno-common';
 
 export interface OpenInBrunoActions {
   openDeepLink: () => void;
