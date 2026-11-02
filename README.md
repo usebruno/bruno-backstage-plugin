@@ -92,8 +92,10 @@ that generated file alongside the 17 `@backstage/*` frontend plugins. Adding a f
 
 When a package's `exports` contain `./alpha`, the bundler takes the default export of both `.` and
 `./alpha`. Bruno's `FrontendPlugin` is the default export of `@usebruno/backstage-plugin-bruno/alpha`;
-the package root has no default export and only carries the shared pieces (`brunoApiRef`,
-`BrunoClient`, `brunoTranslationRef`).
+the package root has no default export, so discovery only loads the `/alpha` plugin. The root
+carries the legacy frontend plugin (`brunoPlugin` with its page and entity components) and the
+shared pieces (`isBrunoEntity`, `isUiBrunoEntity`, `BrunoKindIcon`, `brunoApiRef`, `BrunoClient`,
+`brunoTranslationRef`).
 
 The `features` array in `src/App.tsx` is only needed for features the bundler cannot discover —
 modules that are not a package's default export. Here those are `navModule`, `homeModule` and `signInModule`
@@ -101,10 +103,14 @@ from `packages/app/src/modules/`, plus `brunoAppModule` and `brunoCatalogModule`
 `@usebruno/backstage-plugin-bruno/alpha`.
 
 **Backend — always explicit.** The backend system has no equivalent discovery, so every plugin is
-listed by hand in `packages/backend/src/index.ts`:
+listed by hand in `packages/backend/src/index.ts`. Bruno needs the plugin and its catalog module,
+which registers the `Bruno` kind processor and the collection entity provider:
 
 ```ts
+import { catalogModuleBruno } from '@usebruno/backstage-plugin-bruno-backend';
+
 backend.add(import('@usebruno/backstage-plugin-bruno-backend'));
+backend.add(catalogModuleBruno);
 ```
 
 Both plugins resolve through Yarn workspaces (`"workspace:^"`), so the demo always runs the local

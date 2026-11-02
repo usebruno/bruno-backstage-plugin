@@ -1,7 +1,7 @@
 {
   "name": "@usebruno/backstage-plugin-bruno",
   "version": "0.1.0",
-  "description": "Bruno frontend plugin for Backstage",
+  "description": "Browse, add and manage Bruno API collections in the Backstage catalog, on the new or legacy frontend system",
   "license": "MIT",
   "keywords": [
     "backstage",
