@@ -335,6 +335,10 @@ Requirements:
    <SidebarItem icon={BrunoKindIcon} to="bruno" text="Bruno" />;
    ```
 
+If the legacy app is served from a different origin than the backend's `app.baseUrl`, add that
+origin to `bruno.extraAllowedOrigins` and `backend.cors.origin` in the backend config. Otherwise the
+browser blocks the collection docs iframe. See the [backend README](../bruno-backend/README.md).
+
 ## Configuration
 
 | Key                             | Default             | Description                                                                                                      |
@@ -343,7 +347,7 @@ Requirements:
 | `catalog.import.entityFilename` | `catalog-info.yaml` | File name used for the descriptor in pull requests opened by the add page.                                       |
 
 The backend reads the rest of the `bruno` config (`collections`, `cacheTtlSeconds`,
-`failureTtlSeconds`). See the [backend README](../bruno-backend/README.md). For the permissions, see
+`failureTtlSeconds`, `extraAllowedOrigins`). See the [backend README](../bruno-backend/README.md). For the permissions, see
 [`@usebruno/backstage-plugin-bruno-common`](../bruno-common/README.md).
 
 ## Exports

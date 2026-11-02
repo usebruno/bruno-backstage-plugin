@@ -44,6 +44,7 @@ async function setup(
     app: { baseUrl: 'http://localhost:3000' },
     bruno: {
       allowRuntimeWrites: options.allowRuntimeWrites ?? true,
+      extraAllowedOrigins: ['http://localhost:3010'],
       collections: [
         { type: 'url', name: 'Configured', url: 'https://x/configured' },
         { type: 'url', name: 'other', url: 'https://x/other' },
@@ -698,7 +699,7 @@ describe('createRouter', () => {
       expect(res.status).toBe(404);
       expect(res.text).toContain('No Bruno collection named default/pets.');
       expect(res.headers['content-security-policy']).toContain(
-        "frame-ancestors 'self' http://localhost:3000",
+        "frame-ancestors 'self' http://localhost:3000 http://localhost:3010",
       );
     });
 
@@ -732,7 +733,10 @@ describe('createRouter', () => {
       expect(res.status).toBe(200);
       expect(res.headers['content-type']).toContain('text/html');
       expect(res.text).toContain('<title>Pets API - API Documentation</title>');
-      expect(res.text).toContain("theme: 'dark' });");
+      expect(res.text).toContain("mode: 'dark' }");
+      expect(res.text).toContain(
+        'const appOrigins = ["http://localhost:3000","http://localhost:3010"];',
+      );
       expect(catalog.getEntityByRef).toHaveBeenCalledWith(
         { kind: 'Bruno', namespace: 'default', name: 'pets' },
         expect.anything(),
@@ -744,7 +748,7 @@ describe('createRouter', () => {
       catalog.getEntityByRef.mockResolvedValue(bruno({ definition: 'x' }));
       const res = await request(app).get('/entities/default/pets/docs');
       expect(res.text).toContain('<title>pets - API Documentation</title>');
-      expect(res.text).toContain("theme: 'light' });");
+      expect(res.text).toContain("mode: 'light' }");
     });
   });
 });

@@ -13,9 +13,21 @@ export function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
-export function applyDocsEmbeddingHeaders(res: Response, config: Config): void {
-  const appBaseUrl = config.getOptionalString('app.baseUrl');
-  const frameAncestors = ["'self'", appBaseUrl].filter(Boolean).join(' ');
+export function readAllowedAppOrigins(config: Config): string[] {
+  const baseUrl = config.getOptionalString('app.baseUrl');
+  const extra =
+    config.getOptionalStringArray('bruno.extraAllowedOrigins') ?? [];
+  const origins = [...(baseUrl ? [baseUrl] : []), ...extra].map(
+    url => new URL(url).origin,
+  );
+  return [...new Set(origins)];
+}
+
+export function applyDocsEmbeddingHeaders(
+  res: Response,
+  appOrigins: string[],
+): void {
+  const frameAncestors = ["'self'", ...appOrigins].join(' ');
   res.removeHeader('X-Frame-Options');
   res.setHeader(
     'Content-Security-Policy',
@@ -69,8 +81,10 @@ export function missingDefinitionMessage(entity: Entity): string {
   );
 }
 
-function toScriptString(s: string): string {
-  return JSON.stringify(s).replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--');
+function toScriptString(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/<\//g, '<\\/')
+    .replace(/<!--/g, '<\\!--');
 }
 
 export function generateBrunoApiDocs(
@@ -78,7 +92,7 @@ export function generateBrunoApiDocs(
   yaml: string,
   title: string,
   theme: 'light' | 'dark',
-  appOrigin?: string,
+  appOrigins: string[] = [],
 ): string {
   const data = toScriptString(yaml);
   const repositoryUrl = url ? `repositoryUrl: ${toScriptString(url)},` : '';
@@ -92,14 +106,14 @@ export function generateBrunoApiDocs(
     '</head><body><div id="opencollection-container"></div>',
     '<script>',
     `const collectionData = ${data};`,
-    `const appOrigin = ${appOrigin ? toScriptString(appOrigin) : 'null'};`,
+    `const appOrigins = ${toScriptString(appOrigins)};`,
     "const docs = window.Bruno.apiDocs(document.getElementById('opencollection-container'), {",
     'content: collectionData,',
     repositoryUrl,
     `theme: { variant: 'backstage', mode: '${theme}' },`,
     'hideThemeSwitcher: true, hidePlayground: true });',
     "window.addEventListener('message', event => {",
-    'if (appOrigin && event.origin !== appOrigin) return;',
+    'if (appOrigins.length && !appOrigins.includes(event.origin)) return;',
     'const { type, mode } = event.data || {};',
     "if (type !== 'bruno:theme' || (mode !== 'light' && mode !== 'dark')) return;",
     "docs.updateOptions({ theme: { variant: 'backstage', mode } });",

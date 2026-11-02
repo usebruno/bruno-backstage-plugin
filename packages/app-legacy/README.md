@@ -21,6 +21,14 @@ loads `app-config.yaml` and then `app-config.legacy.yaml`, which only overrides 
 backend allows CORS from both port 3000 and port 3010, so this app and the new frontend system app
 can run against the same backend at the same time.
 
+The backend only loads `app-config.yaml`, so its `app.baseUrl` stays on port 3000. To let this app
+work against it, `app-config.yaml` also lists http://localhost:3010 in:
+
+- `bruno.extraAllowedOrigins`, so the backend lets this app frame the collection docs iframe and
+  send it theme changes.
+- `auth.experimentalExtraAllowedOrigins`, so OAuth sign-in (GitHub, GitLab, Bitbucket) works from
+  this app. Guest sign-in works without it.
+
 ## How the Bruno plugin is wired
 
 Everything comes from the root export of `@usebruno/backstage-plugin-bruno`:

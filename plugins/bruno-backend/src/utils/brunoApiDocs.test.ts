@@ -6,6 +6,7 @@ import {
   escapeHtml,
   generateBrunoApiDocs,
   missingDefinitionMessage,
+  readAllowedAppOrigins,
   sendDocsErrorPage,
 } from './brunoApiDocs';
 
@@ -38,13 +39,68 @@ describe('escapeHtml', () => {
   });
 });
 
+describe('readAllowedAppOrigins', () => {
+  it('returns the app origin', () => {
+    expect(
+      readAllowedAppOrigins(
+        new ConfigReader({ app: { baseUrl: 'http://localhost:3000' } }),
+      ),
+    ).toEqual(['http://localhost:3000']);
+  });
+
+  it('adds the extra origins without duplicates', () => {
+    expect(
+      readAllowedAppOrigins(
+        new ConfigReader({
+          app: { baseUrl: 'http://localhost:3000' },
+          bruno: {
+            extraAllowedOrigins: [
+              'http://localhost:3010',
+              'http://localhost:3000',
+            ],
+          },
+        }),
+      ),
+    ).toEqual(['http://localhost:3000', 'http://localhost:3010']);
+  });
+
+  it('normalises urls to their origin', () => {
+    expect(
+      readAllowedAppOrigins(
+        new ConfigReader({
+          app: { baseUrl: 'https://backstage.example.com/app/' },
+          bruno: { extraAllowedOrigins: ['https://legacy.example.com/'] },
+        }),
+      ),
+    ).toEqual(['https://backstage.example.com', 'https://legacy.example.com']);
+  });
+
+  it('uses only the extra origins without an app base url', () => {
+    expect(
+      readAllowedAppOrigins(
+        new ConfigReader({
+          bruno: { extraAllowedOrigins: ['http://localhost:3010'] },
+        }),
+      ),
+    ).toEqual(['http://localhost:3010']);
+    expect(readAllowedAppOrigins(new ConfigReader({}))).toEqual([]);
+  });
+
+  it('throws on an invalid origin', () => {
+    expect(() =>
+      readAllowedAppOrigins(
+        new ConfigReader({ bruno: { extraAllowedOrigins: ['not a url'] } }),
+      ),
+    ).toThrow();
+  });
+});
+
 describe('applyDocsEmbeddingHeaders', () => {
   it('allows framing by the app and drops X-Frame-Options', () => {
     const res = mockResponse();
-    applyDocsEmbeddingHeaders(
-      res as unknown as Response,
-      new ConfigReader({ app: { baseUrl: 'http://localhost:3000' } }),
-    );
+    applyDocsEmbeddingHeaders(res as unknown as Response, [
+      'http://localhost:3000',
+    ]);
     expect(res.removeHeader).toHaveBeenCalledWith('X-Frame-Options');
     expect(res.setHeader).toHaveBeenCalledWith(
       'Content-Security-Policy',
@@ -52,9 +108,20 @@ describe('applyDocsEmbeddingHeaders', () => {
     );
   });
 
-  it('allows only self without an app base url', () => {
+  it('allows framing by every app origin', () => {
     const res = mockResponse();
-    applyDocsEmbeddingHeaders(res as unknown as Response, new ConfigReader({}));
+    applyDocsEmbeddingHeaders(res as unknown as Response, [
+      'http://localhost:3000',
+      'http://localhost:3010',
+    ]);
+    expect(res.setHeader.mock.calls[0][1]).toMatch(
+      /frame-ancestors 'self' http:\/\/localhost:3000 http:\/\/localhost:3010$/,
+    );
+  });
+
+  it('allows only self without app origins', () => {
+    const res = mockResponse();
+    applyDocsEmbeddingHeaders(res as unknown as Response, []);
     expect(res.setHeader.mock.calls[0][1]).toMatch(/frame-ancestors 'self'$/);
   });
 });
@@ -102,7 +169,7 @@ describe('generateBrunoApiDocs', () => {
       'info: </script><script>x',
       'Pets & <Co>',
       'dark',
-      'http://localhost:3000',
+      ['http://localhost:3000'],
     );
     expect(html).toContain(
       '<title>Pets &amp; &lt;Co&gt; - API Documentation</title>',
@@ -114,7 +181,7 @@ describe('generateBrunoApiDocs', () => {
     expect(html).toContain('repositoryUrl: "https://github.com/acme/pets",');
     expect(html).toContain("theme: { variant: 'backstage', mode: 'dark' },");
     expect(html).toContain('hideThemeSwitcher: true');
-    expect(html).toContain('const appOrigin = "http://localhost:3000";');
+    expect(html).toContain('const appOrigins = ["http://localhost:3000"];');
     expect(html).toContain('docs.updateOptions(');
     expect(html).not.toContain('</script><script>x');
   });
@@ -125,6 +192,25 @@ describe('generateBrunoApiDocs', () => {
     ).toContain(`repositoryUrl: "https://x/'<\\/script>",`);
     const html = generateBrunoApiDocs(undefined, 'x', 't', 'light');
     expect(html).not.toContain('repositoryUrl');
-    expect(html).toContain('const appOrigin = null;');
+    expect(html).toContain('const appOrigins = [];');
+  });
+
+  it('checks theme messages against every app origin', () => {
+    const html = generateBrunoApiDocs(undefined, 'x', 't', 'light', [
+      'http://localhost:3000',
+      'http://localhost:3010',
+    ]);
+    expect(html).toContain(
+      'const appOrigins = ["http://localhost:3000","http://localhost:3010"];',
+    );
+    expect(html).toContain(
+      'if (appOrigins.length && !appOrigins.includes(event.origin)) return;',
+    );
+  });
+
+  it('escapes the app origins', () => {
+    expect(
+      generateBrunoApiDocs(undefined, 'x', 't', 'light', ['http://x</script>']),
+    ).toContain('const appOrigins = ["http://x<\\/script>"];');
   });
 });

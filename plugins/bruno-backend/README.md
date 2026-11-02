@@ -42,17 +42,19 @@ catalog:
 
 ## Configuration
 
-| Key                        | Default | Description                                                                                                               |
-| -------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `bruno.collections`        | `[]`    | Collections to add to the catalog. Each entry has `type: url`, `url`, `name`, and optional `title`, `owner` and `partOf`. |
-| `bruno.cacheTtlSeconds`    | `1800`  | How long a fetched collection is cached.                                                                                  |
-| `bruno.failureTtlSeconds`  | `60`    | How long a failed fetch is cached before it is retried.                                                                   |
-| `bruno.allowRuntimeWrites` | `false` | Allows adding, editing and deleting collections from the UI. Also read by the frontend.                                   |
+| Key                         | Default | Description                                                                                                                                                                                                                      |
+| --------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bruno.collections`         | `[]`    | Collections to add to the catalog. Each entry has `type: url`, `url`, `name`, and optional `title`, `owner` and `partOf`.                                                                                                        |
+| `bruno.cacheTtlSeconds`     | `1800`  | How long a fetched collection is cached.                                                                                                                                                                                         |
+| `bruno.failureTtlSeconds`   | `60`    | How long a failed fetch is cached before it is retried.                                                                                                                                                                          |
+| `bruno.allowRuntimeWrites`  | `false` | Allows adding, editing and deleting collections from the UI. Also read by the frontend.                                                                                                                                          |
+| `bruno.extraAllowedOrigins` | `[]`    | Extra frontend origins, besides `app.baseUrl`, allowed to embed the collection docs iframe (CSP `frame-ancestors`) and send it theme messages. Exact origins, no wildcards. Same idea as `auth.experimentalExtraAllowedOrigins`. |
 
 ```yaml
 # app-config.yaml
 bruno:
   allowRuntimeWrites: true
+  extraAllowedOrigins: [https://legacy-backstage.example.com]
   collections:
     - type: url
       name: my-collection
