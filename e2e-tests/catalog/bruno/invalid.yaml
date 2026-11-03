@@ -1,0 +1,82 @@
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-missing-type
+spec:
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+---
+apiVersion: usebruno.com/v1
+kind: Bruno
+metadata:
+  name: qa-wrong-api-version
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: QA Invalid Name
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-unknown-api-part-of
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+  partOf:
+    - api:default/does-not-exist
+    - 'api:'
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-unparseable-owner
+spec:
+  type: collection
+  owner: 'user:'
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-missing-path
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/does-not-exist
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-no-manifest-url
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/no-manifest
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-file-broken-manifest
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/broken-manifest
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-duplicate
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/opencollection%20demo

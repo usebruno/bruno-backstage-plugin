@@ -1,0 +1,71 @@
+app:
+  baseUrl: http://localhost:7007
+
+backend:
+  baseUrl: http://localhost:7007
+  listen:
+    port: 7007
+
+auth:
+  providers:
+    github: null
+    gitlab: null
+    bitbucket: null
+    oauth2Proxy:
+      signIn:
+        resolvers:
+          - resolver: forwardedUserMatchingUserEntityName
+
+catalog:
+  processingInterval:
+    minutes: 30
+  locations:
+    - type: file
+      target: ../../e2e-tests/catalog/org.yaml
+      rules:
+        - allow: [User, Group]
+    - type: file
+      target: ../../e2e-tests/catalog/apis.yaml
+      rules:
+        - allow: [API]
+    - type: file
+      target: ../../e2e-tests/catalog/bruno/valid.yaml
+      rules:
+        - allow: [Bruno]
+    - type: file
+      target: ../../e2e-tests/catalog/bruno/invalid.yaml
+      rules:
+        - allow: [Bruno]
+    - type: file
+      target: ../../e2e-tests/catalog/bruno/missing-url.yaml
+      rules:
+        - allow: [Bruno]
+    - type: url
+      target: https://github.com/usebruno/bruno-backstage-plugin/blob/${E2E_FIXTURE_REF:-e2e-unit-tests}/e2e-tests/catalog/github/catalog-info.yaml
+      rules:
+        - allow: [API, Bruno]
+
+bruno:
+  allowRuntimeWrites: true
+  collections:
+    - type: url
+      name: e2e-bru-collection
+      title: E2E Bru Collection (config)
+      url: https://github.com/usebruno/bruno-backstage-plugin/tree/${E2E_FIXTURE_REF:-e2e-unit-tests}/e2e-tests/collections/bru-collection
+      owner: guests
+      partOf:
+        - github-rest-api
+        - sarvam-ai
+    - type: url
+      name: e2e-opencollection
+      url: https://github.com/usebruno/bruno-backstage-plugin/tree/${E2E_FIXTURE_REF:-e2e-unit-tests}/e2e-tests/collections/opencollection%20demo
+      owner: bruno-editors
+      partOf: github-rest-api
+    - type: url
+      name: qa-broken-manifest
+      url: https://github.com/usebruno/bruno-backstage-plugin/tree/${E2E_FIXTURE_REF:-e2e-unit-tests}/e2e-tests/collections/broken-manifest
+      owner: guests
+    - type: url
+      name: qa-no-manifest
+      url: https://github.com/usebruno/bruno-backstage-plugin/tree/${E2E_FIXTURE_REF:-e2e-unit-tests}/e2e-tests/collections/no-manifest
+      owner: guests

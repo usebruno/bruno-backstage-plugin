@@ -1,0 +1,68 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: github-rest-api
+  title: GitHub REST API
+  description: Repository, user and search endpoints of the GitHub REST API.
+spec:
+  type: openapi
+  lifecycle: production
+  owner: guests
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: GitHub REST API
+      version: 1.0.0
+    paths:
+      /users/{username}:
+        get:
+          summary: Get a user
+          parameters:
+            - name: username
+              in: path
+              required: true
+              schema:
+                type: string
+          responses:
+            '200':
+              description: The user
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: sarvam-ai
+  title: Sarvam AI
+  description: Sarvam AI API for managing AI models and services.
+spec:
+  type: openapi
+  lifecycle: production
+  owner: guests
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: Sarvam AI
+      version: 1.0.0
+    paths:
+      /translate:
+        post:
+          summary: Translate text
+          responses:
+            '200':
+              description: The translation
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: e2e-api-without-collections
+  title: E2E API without collections
+  description: An API that no Bruno collection documents.
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: bruno-editors
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: E2E API without collections
+      version: 1.0.0
+    paths: {}

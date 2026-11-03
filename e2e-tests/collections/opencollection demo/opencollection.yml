@@ -1,0 +1,5 @@
+opencollection: 1.0.0
+info:
+  name: E2E OpenCollection Demo
+  version: 2.0.0
+  summary: OpenCollection fixture for the Bruno Backstage E2E suite.
