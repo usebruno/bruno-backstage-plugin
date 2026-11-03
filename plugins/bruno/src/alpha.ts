@@ -1,5 +1,4 @@
 import { createFrontendPlugin } from '@backstage/frontend-plugin-api';
-import pluralize from 'pluralize';
 
 import {
   brunoDashboardRouteRef,
@@ -18,10 +17,12 @@ import {
   relatedApisCardExtension,
 } from './extensions';
 import { brunoApi } from './api/extension';
+import { addBrunoPluralRule } from './lib/pluralRules';
 
 export { brunoAppModule, brunoCatalogModule } from './module';
+export { brunoTranslationRef } from './translation';
 
-pluralize.addIrregularRule('bruno', 'bruno collections');
+addBrunoPluralRule();
 
 export default createFrontendPlugin({
   pluginId: 'bruno',

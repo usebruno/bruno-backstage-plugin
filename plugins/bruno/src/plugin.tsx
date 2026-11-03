@@ -6,7 +6,7 @@ import {
   discoveryApiRef,
   fetchApiRef,
 } from '@backstage/core-plugin-api';
-import pluralize from 'pluralize';
+import { addBrunoPluralRule } from './lib/pluralRules';
 import { brunoApiRef } from './api/BrunoApi';
 import { BrunoClient } from './api/BrunoClient';
 import {
@@ -15,7 +15,7 @@ import {
   catalogIndexRouteRef,
 } from './routes';
 
-pluralize.addIrregularRule('bruno', 'bruno collections');
+addBrunoPluralRule();
 
 export const brunoPlugin = createPlugin({
   id: 'bruno',
@@ -73,7 +73,9 @@ export const EntityBrunoCollectionInfoCard = brunoPlugin.provide(
     name: 'EntityBrunoCollectionInfoCard',
     component: {
       lazy: () =>
-        import('./components/BrunoCollectionInfoCard').then(m => m.default),
+        import('./components/BrunoCollectionInfoCard').then(m => () => (
+          <m.default />
+        )),
     },
   }),
 );

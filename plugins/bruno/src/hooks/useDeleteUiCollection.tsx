@@ -35,7 +35,7 @@ export default function useDeleteUiCollection() {
   };
 
   return {
-    title: t('entityIconLinks.deleteEntity'),
+    title: t('contextMenu.deleteEntity'),
     disabled: !entity,
     onClick: remove,
   };

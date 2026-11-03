@@ -16,26 +16,24 @@ yarn start:legacy        # legacy frontend and backend together
 yarn start:legacy-app    # legacy frontend only, for when a backend is already running
 ```
 
-The app is served at http://localhost:3010 and expects the backend at http://localhost:7007. It
-loads `app-config.yaml` and then `app-config.legacy.yaml`, which only overrides `app.baseUrl`. The
-backend allows CORS from both port 3000 and port 3010, so this app and the new frontend system app
-can run against the same backend at the same time.
+The app is served at http://localhost:3010 and expects the backend at http://localhost:7007. Both
+load `app-config.yaml` and then `app-config.legacy.yaml`, which only overrides `app.baseUrl`, so the
+backend lets this app frame the collection docs.
 
-The backend only loads `app-config.yaml`, so its `app.baseUrl` stays on port 3000. To let this app
-work against it, `app-config.yaml` also lists http://localhost:3010 in
-`auth.experimentalExtraAllowedOrigins`, so OAuth sign-in (GitHub, GitLab, Bitbucket) works from this
-app. Guest sign-in works without it.
+`yarn start:legacy-app` against a backend started with `yarn start` leaves the backend's
+`app.baseUrl` on port 3000, so the Collection tab's docs are blocked in this app. Sign-in still works,
+because `app-config.yaml` lists http://localhost:3010 in `auth.experimentalExtraAllowedOrigins`.
 
 ## How the Bruno plugin is wired
 
 Everything comes from the root export of `@usebruno/backstage-plugin-bruno`:
 
-| File                                    | Bruno exports used                                                                                                                                                                                                                                                                                                     |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/App.tsx`                           | `BrunoDashboardPage` at `/bruno`, `AddBrunoEntityPage` at `/bruno/add`, `BrunoKindIcon` as the `kind:bruno` app icon, `BrunoIconColor` as the `bruno` app icon                                                                                                                                                         |
-| `src/apis.ts`                           | `BrunoKindIcon` in the `entityPresentationApiRef` factory                                                                                                                                                                                                                                                              |
-| `src/components/Root/Root.tsx`          | `BrunoKindIcon` for the Bruno sidebar item                                                                                                                                                                                                                                                                             |
-| `src/components/catalog/EntityPage.tsx` | `EntityBrunoCollectionsCard` and `EntityBrunoApiCollectionsContent` on API pages; `EntityBrunoRelatedApisCard` and `EntityBrunoCollectionContent` on Bruno pages, chosen with `isBrunoEntity`; `EntityBrunoEditCollectionDialog` and `EntityBrunoDeleteCollectionDialog` behind the ⋮ menu items for `isUiBrunoEntity` |
+| File                                    | Bruno exports used                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/App.tsx`                           | `BrunoDashboardPage` at `/bruno`, `AddBrunoEntityPage` at `/bruno/add`, `BrunoKindIcon` as the `kind:bruno` app icon                                                                                                                                                                                                                                    |
+| `src/apis.ts`                           | `BrunoKindIcon` in the `entityPresentationApiRef` factory                                                                                                                                                                                                                                                                                               |
+| `src/components/Root/Root.tsx`          | `BrunoKindIcon` for the Bruno sidebar item                                                                                                                                                                                                                                                                                                              |
+| `src/components/catalog/EntityPage.tsx` | `EntityBrunoCollectionsCard` and `EntityBrunoApiCollectionsContent` on API pages; `EntityBrunoCollectionInfoCard`, `EntityBrunoRelatedApisCard` and `EntityBrunoCollectionContent` on Bruno pages, chosen with `isBrunoEntity`; `EntityBrunoEditCollectionDialog` and `EntityBrunoDeleteCollectionDialog` behind the ⋮ menu items for `isUiBrunoEntity` |
 
 ## Testing
 

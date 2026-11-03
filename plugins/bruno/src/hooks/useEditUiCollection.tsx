@@ -30,7 +30,7 @@ export default function useEditUiCollection() {
   };
 
   return {
-    title: t('entityIconLinks.editEntity'),
+    title: t('contextMenu.editEntity'),
     disabled: !entity,
     onClick: edit,
   };

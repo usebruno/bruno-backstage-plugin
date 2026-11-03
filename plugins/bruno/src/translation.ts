@@ -90,7 +90,7 @@ export const brunoTranslationRef = createTranslationRef({
         description: 'Link a Bruno collection to this API to see it here.',
       },
     },
-    entityIconLinks: {
+    contextMenu: {
       editEntity: 'Edit Entity',
       deleteEntity: 'Delete entity',
     },
