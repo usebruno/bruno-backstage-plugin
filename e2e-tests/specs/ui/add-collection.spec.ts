@@ -6,7 +6,8 @@ import { entityPath } from '../../support/pages/BrunoEntityPage';
 const BRU_URL = collectionUrl('bru-collection');
 const OPENCOLLECTION_URL = collectionUrl('opencollection%20demo');
 const SARVAM_REPO = 'https://github.com/bruno-collections/bruno-sarvamai';
-const SARVAM_PINNED = `${SARVAM_REPO}/tree/b3addefa467b8328b74cb7d5f430460ecb2908dd`;
+const PINNED_URL =
+  'https://github.com/usebruno/bruno-backstage-plugin/tree/87c635db024d484dc42aa5024f5356034d7f3c90/e2e-tests/collections/bru-collection';
 
 test.describe('Add Bruno collection wizard', () => {
   test.describe('collection URL step', () => {
@@ -70,7 +71,7 @@ test.describe('Add Bruno collection wizard', () => {
 
     for (const { label, url } of [
       { label: 'a bare repository URL', url: SARVAM_REPO },
-      { label: 'a URL pinned to a commit', url: SARVAM_PINNED },
+      { label: 'a URL pinned to a commit', url: PINNED_URL },
       {
         label: 'a repository root with a branch',
         url: `${SARVAM_REPO}/tree/main`,
