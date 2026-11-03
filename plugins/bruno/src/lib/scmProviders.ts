@@ -1,4 +1,4 @@
-import { scmProviderFromUrl } from '@usebruno/backstage-plugin-bruno-common';
+import { scmProviderFromUrl } from './brunoLink';
 import { BrunoTranslationFunction } from '../translation';
 
 export function validateScmRepoUrl(

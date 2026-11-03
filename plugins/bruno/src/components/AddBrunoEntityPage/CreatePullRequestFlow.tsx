@@ -24,7 +24,7 @@ import { Alert } from '@backstage/ui';
 import {
   repoRootFromCollectionUrl,
   scmProviderFromUrl,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '../../lib/brunoLink';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import useCatalogInfo from '../../hooks/useCatalogInfo';
 import { downloadFile } from '../../lib/downloadFile';
