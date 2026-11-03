@@ -21,15 +21,15 @@ import { scmIntegrationsApiRef } from '@backstage/integration-react';
 import { catalogImportApiRef } from '@backstage/plugin-catalog-import';
 import { catalogApiRef } from '@backstage/plugin-catalog-react';
 import { Alert } from '@backstage/ui';
-import {
-  repoRootFromCollectionUrl,
-  scmProviderFromUrl,
-} from '../../lib/brunoLink';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import useCatalogInfo from '../../hooks/useCatalogInfo';
 import { downloadFile } from '../../lib/downloadFile';
 import { errorMessage } from '../../lib/errorMessage';
-import { collectionPathFromUrl } from '../../lib/scmUrl';
+import {
+  collectionPathFromUrl,
+  repoRootFromCollectionUrl,
+} from '../../lib/scmUrl';
+import { scmProviderFromUrl } from '../../lib/scmProviders';
 import {
   brunoTranslationRef,
   BrunoTranslationFunction,
