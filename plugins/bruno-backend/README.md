@@ -1,15 +1,6 @@
 # Bruno Backstage Backend Plugin
 
-Backend for [`@usebruno/backstage-plugin-bruno`](../bruno/README.md). It serves the Bruno API under
-`/api/bruno`, and its catalog module adds `Bruno` entities to the catalog.
-
-The package provides two features:
-
-- The default export, the `bruno` backend plugin: lists, adds, edits and deletes collections, and
-  serves the collection view.
-- `catalogModuleBruno`: a catalog module that registers the `Bruno` kind processor and an entity
-  provider that emits one `Bruno` entity per collection, from config and from collections added in
-  the UI.
+This plugin backend was templated using the Backstage CLI. You should replace this text with a description of your plugin backend.
 
 ## Installation
 
@@ -20,48 +11,13 @@ This plugin is installed via the `@usebruno/backstage-plugin-bruno-backend` pack
 yarn --cwd packages/backend add @usebruno/backstage-plugin-bruno-backend
 ```
 
-Then add the plugin and the catalog module to your backend in `packages/backend/src/index.ts`:
+Then add the plugin to your backend in `packages/backend/src/index.ts`:
 
 ```ts
-import { catalogModuleBruno } from '@usebruno/backstage-plugin-bruno-backend';
-
 const backend = createBackend();
 // ...
 backend.add(import('@usebruno/backstage-plugin-bruno-backend'));
-backend.add(catalogModuleBruno);
 ```
-
-The catalog must accept the `Bruno` kind:
-
-```yaml
-# app-config.yaml
-catalog:
-  rules:
-    - allow: [Component, System, API, Resource, Location, Bruno]
-```
-
-## Configuration
-
-| Key                        | Default | Description                                                                                                               |
-| -------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `bruno.collections`        | `[]`    | Collections to add to the catalog. Each entry has `type: url`, `url`, `name`, and optional `title`, `owner` and `partOf`. |
-| `bruno.cacheTtlSeconds`    | `1800`  | How long a fetched collection is cached.                                                                                  |
-| `bruno.failureTtlSeconds`  | `60`    | How long a failed fetch is cached before it is retried.                                                                   |
-| `bruno.allowRuntimeWrites` | `false` | Allows adding, editing and deleting collections from the UI. Also read by the frontend.                                   |
-
-```yaml
-# app-config.yaml
-bruno:
-  allowRuntimeWrites: true
-  collections:
-    - type: url
-      name: my-collection
-      url: https://github.com/my-org/my-repo/tree/main/collections/my-collection
-      owner: group:default/my-team
-```
-
-The routes are guarded by the permissions in
-[`@usebruno/backstage-plugin-bruno-common`](../bruno-common/README.md).
 
 ## Development
 

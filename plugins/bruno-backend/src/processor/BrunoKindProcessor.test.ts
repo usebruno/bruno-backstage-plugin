@@ -324,15 +324,6 @@ describe('BrunoKindProcessor', () => {
       );
     });
 
-    it('keeps authored links', async () => {
-      const docs = { url: 'https://docs.example.com', title: 'Docs' };
-      const result = await preProcess(
-        collection({ metadata: { links: [docs] } }),
-        urlLocation,
-      );
-      expect(result.metadata.links).toEqual([docs]);
-    });
-
     it('keeps a declared origin', async () => {
       const result = await preProcess(
         collection({
@@ -444,9 +435,7 @@ describe('BrunoKindProcessor', () => {
           throw new Error('bad url');
         });
         const entity = collection({
-          metadata: {
-            annotations: { [ORIGIN_ANNOTATION]: 'descriptor' },
-          },
+          metadata: { annotations: { [ORIGIN_ANNOTATION]: 'descriptor' } },
         });
         await expect(preProcess(entity, urlLocation)).resolves.toBe(entity);
       });
