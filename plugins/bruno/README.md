@@ -15,8 +15,9 @@ the old (legacy) frontend system.
   `bruno.collection.create` permission, directly.
 - **API entity page**: a card listing the collections linked to the API, and a **Collection** tab
   that renders them.
-- **Bruno entity page**: a card with the related APIs, a **Collection** tab that renders the
-  collection, and actions to open it in Bruno and to edit or delete collections created in the UI.
+- **Bruno entity page**: a **Bruno** card with an **Open in Bruno** button and the collection
+  docs, a card with the related APIs, a **Collection** tab that renders the
+  collection, and **Edit** and **Delete** in the entity ⋮ menu for collections created in the UI.
 - **Bruno kind icon**: used for `Bruno` entities across the catalog.
 
 The **Collection** tab places its full screen button at the end of the entity tab row. It finds the
@@ -122,10 +123,11 @@ All extensions are enabled by default.
 | `page:bruno/add-bruno-entity-page`                    | `/bruno/add`                |
 | `entity-card:bruno/collections`                       | API entity overview         |
 | `entity-content:bruno/api-collection`                 | API entity, `/collection`   |
+| `entity-card:bruno/collection-info`                   | Bruno entity overview       |
 | `entity-card:bruno/bruno-collection-related-apis`     | Bruno entity overview       |
 | `entity-content:bruno/collection`                     | Bruno entity, `/collection` |
 | `entity-icon-link:bruno/open-in-bruno`                | Bruno entity About card     |
-| `entity-icon-link:bruno/edit-ui-collection`           | UI-created Bruno entities   |
+| `entity-context-menu-item:bruno/edit-ui-collection`   | UI-created Bruno entities   |
 | `entity-context-menu-item:bruno/delete-ui-collection` | UI-created Bruno entities   |
 | `api:bruno/bruno`                                     | Bruno API client            |
 
@@ -281,6 +283,7 @@ Requirements:
    import {
      EntityBrunoApiCollectionsContent,
      EntityBrunoCollectionContent,
+     EntityBrunoCollectionInfoCard,
      EntityBrunoCollectionsCard,
      EntityBrunoDeleteCollectionDialog,
      EntityBrunoEditCollectionDialog,
@@ -314,7 +317,7 @@ Requirements:
          entity && isUiBrunoEntity(entity)
            ? [
                {
-                 title: 'Edit Entity',
+                 title: 'Edit entity',
                  Icon: EditIcon,
                  onClick: () => setDialog('edit'),
                },
@@ -331,7 +334,12 @@ Requirements:
 
      return (
        <>
-         <EntityLayout UNSTABLE_extraContextMenuItems={extraMenuItems}>
+         <EntityLayout
+           UNSTABLE_extraContextMenuItems={extraMenuItems}
+           UNSTABLE_contextMenuOptions={{
+             disableUnregister: entity ? isUiBrunoEntity(entity) : false,
+           }}
+         >
            {children}
          </EntityLayout>
          <EntityBrunoEditCollectionDialog
@@ -350,14 +358,13 @@ Requirements:
      <BrunoEntityLayout>
        <EntityLayout.Route path="/" title="Overview">
          <Grid container spacing={3}>
-           <Grid item md={6}>
-             <EntityAboutCard />
-           </Grid>
-           <Grid item md={6} xs={12}>
-             <EntityLinksCard />
-           </Grid>
-           <Grid item xs={12}>
+           <Grid item md={8}>
+             <EntityBrunoCollectionInfoCard />
              <EntityBrunoRelatedApisCard />
+           </Grid>
+           <Grid item md={4} xs={12}>
+             <EntityAboutCard />
+             <EntityLinksCard />
            </Grid>
          </Grid>
        </EntityLayout.Route>
@@ -411,10 +418,10 @@ The backend reads the rest of the `bruno` config (`collections`, `cacheTtlSecond
 
 ## Exports
 
-| Entry point                              | Exports                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@usebruno/backstage-plugin-bruno`       | `brunoPlugin`, `BrunoDashboardPage`, `AddBrunoEntityPage`, `EntityBrunoCollectionsCard`, `EntityBrunoRelatedApisCard`, `EntityBrunoCollectionContent`, `EntityBrunoApiCollectionsContent`, `EntityBrunoEditCollectionDialog`, `EntityBrunoDeleteCollectionDialog`, `EntityBrunoCollectionDialogProps` (type), `isBrunoEntity`, `isUiBrunoEntity`, `BrunoKindIcon`, `BrunoIconColor`, `brunoApiRef`, `BrunoApi` (type), `BrunoClient`, `brunoTranslationRef` |
-| `@usebruno/backstage-plugin-bruno/alpha` | default (new frontend system plugin), `brunoAppModule`, `brunoCatalogModule`                                                                                                                                                                                                                                                                                                                                                                                |
+| Entry point                              | Exports                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@usebruno/backstage-plugin-bruno`       | `brunoPlugin`, `BrunoDashboardPage`, `AddBrunoEntityPage`, `EntityBrunoCollectionsCard`, `EntityBrunoCollectionInfoCard`, `EntityBrunoRelatedApisCard`, `EntityBrunoCollectionContent`, `EntityBrunoApiCollectionsContent`, `EntityBrunoEditCollectionDialog`, `EntityBrunoDeleteCollectionDialog`, `EntityBrunoCollectionDialogProps` (type), `isBrunoEntity`, `isUiBrunoEntity`, `BrunoKindIcon`, `BrunoIconColor`, `brunoApiRef`, `BrunoApi` (type), `BrunoClient`, `brunoTranslationRef` |
+| `@usebruno/backstage-plugin-bruno/alpha` | default (new frontend system plugin), `brunoAppModule`, `brunoCatalogModule`                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ## Development
 

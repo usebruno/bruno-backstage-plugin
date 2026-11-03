@@ -1,6 +1,6 @@
 import { mockServices } from '@backstage/backend-test-utils';
 import yaml from 'js-yaml';
-import { buildDefinition } from './definitionBuilder';
+import { buildDefinition, extractDocs } from './definitionBuilder';
 import type { CollectionManifest } from './types';
 
 const URL = 'https://github.com/acme/payments/tree/main/collection';
@@ -116,6 +116,7 @@ describe('buildDefinition', () => {
 
     expect(result.definitionOmitted).toBeUndefined();
     expect(result.requestCount).toBe(3);
+    expect(result.docs).toBeUndefined();
 
     const doc = yaml.load(result.definition!) as any;
     expect(doc.info.name).toBe('Payments');
@@ -180,6 +181,28 @@ http:
     expect(doc.items[0].info.name).toBe('charges');
   });
 
+  it('extracts the collection docs from a bru collection', () => {
+    const tree = bruTree();
+    tree.set('collection.bru', 'docs {\n  # Payments\n}\n');
+
+    expect(buildDefinition(tree, bruManifest, URL, logger).docs).toBe(
+      '# Payments',
+    );
+  });
+
+  it('extracts the collection docs from an OpenCollection yml collection', () => {
+    const tree = new Map([
+      [
+        'opencollection.yml',
+        'opencollection: 1.0.0\ninfo:\n  name: Payments\ndocs:\n  content: "# Payments"\n  type: text/markdown\n',
+      ],
+    ]);
+
+    expect(buildDefinition(tree, ymlManifest, URL, logger).docs).toBe(
+      '# Payments',
+    );
+  });
+
   it('degrades to an omitted definition when the collection cannot be read', () => {
     const result = buildDefinition(
       new Map([['bruno.json', '{']]),
@@ -192,5 +215,27 @@ http:
     expect(logger.warn).toHaveBeenCalledWith(
       expect.stringContaining('could not generate the OpenCollection'),
     );
+  });
+});
+
+describe('extractDocs', () => {
+  it('reads string docs', () => {
+    expect(extractDocs('# Docs')).toBe('# Docs');
+  });
+
+  it('reads the content of markdown docs', () => {
+    expect(extractDocs({ content: '# Docs', type: 'text/markdown' })).toBe(
+      '# Docs',
+    );
+  });
+
+  it('skips blank or missing docs', () => {
+    expect(extractDocs('  \n')).toBeUndefined();
+    expect(
+      extractDocs({ content: ' ', type: 'text/markdown' }),
+    ).toBeUndefined();
+    expect(extractDocs({ type: 'text/markdown' })).toBeUndefined();
+    expect(extractDocs(null)).toBeUndefined();
+    expect(extractDocs(undefined)).toBeUndefined();
   });
 });

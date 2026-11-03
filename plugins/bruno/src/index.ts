@@ -7,6 +7,7 @@ export {
   BrunoDashboardPage,
   AddBrunoEntityPage,
   EntityBrunoCollectionsCard,
+  EntityBrunoCollectionInfoCard,
   EntityBrunoRelatedApisCard,
   EntityBrunoCollectionContent,
   EntityBrunoApiCollectionsContent,

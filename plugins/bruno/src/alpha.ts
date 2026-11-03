@@ -9,6 +9,7 @@ import {
 import {
   addBrunoEntityPage,
   brunoCardExtension,
+  collectionInfoCardExtension,
   brunoDashboardPage,
   brunoCollectionContent,
   apiCollectionsContent,
@@ -27,6 +28,7 @@ export default createFrontendPlugin({
   pluginId: 'bruno',
   extensions: [
     brunoCardExtension,
+    collectionInfoCardExtension,
     relatedApisCardExtension,
     brunoCollectionContent,
     apiCollectionsContent,

@@ -9,6 +9,7 @@ import {
   ExtensionDefinition,
   PageBlueprint,
 } from '@backstage/frontend-plugin-api';
+import EditIcon from '@material-ui/icons/Edit';
 import DeleteBinIcon from '../components/DeleteBinIcon';
 import { BrunoKindIcon } from '../components/BrunoLogo';
 import useOpenInBrunoIconLinkProps from '../hooks/useOpenInBrunoIconLinkProps';
@@ -26,6 +27,19 @@ export const brunoCardExtension: ExtensionDefinition = EntityCardBlueprint.make(
     },
   },
 );
+
+export const collectionInfoCardExtension: ExtensionDefinition =
+  EntityCardBlueprint.make({
+    name: 'collection-info',
+    params: {
+      type: 'content',
+      filter: isBrunoEntity,
+      loader: () =>
+        import('../components/BrunoCollectionInfoCard').then(m => (
+          <m.default />
+        )),
+    },
+  });
 
 export const relatedApisCardExtension: ExtensionDefinition =
   EntityCardBlueprint.make({
@@ -96,9 +110,10 @@ export const openInBrunoIconLink: ExtensionDefinition =
   });
 
 export const editUiCollectionMenuItem: ExtensionDefinition =
-  EntityIconLinkBlueprint.make({
+  EntityContextMenuItemBlueprint.make({
     name: 'edit-ui-collection',
     params: {
+      icon: <EditIcon style={{ width: 16, height: 16 }} />,
       filter: isUiBrunoEntity,
       useProps: useEditUiCollection,
     },

@@ -1,4 +1,4 @@
-import { MouseEvent, ReactElement, ReactNode } from 'react';
+import { ReactElement, ReactNode } from 'react';
 import { render, renderHook } from '@testing-library/react';
 import { Entity } from '@backstage/catalog-model';
 import { dialogApiRef } from '@backstage/frontend-plugin-api';
@@ -37,14 +37,11 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 
 const clickAndRenderDialog = () => {
   const { result } = renderHook(() => useEditUiCollection(), { wrapper });
-  const preventDefault = jest.fn();
-  result.current.onClick?.({
-    preventDefault,
-  } as unknown as MouseEvent<HTMLAnchorElement>);
+  result.current.onClick();
   const dialog = { close: jest.fn() };
   const [renderDialog] = dialogApi.open.mock.calls[0];
   render(renderDialog({ dialog }) as ReactElement);
-  return { dialog, preventDefault };
+  return { dialog };
 };
 
 describe('useEditUiCollection', () => {
@@ -54,8 +51,7 @@ describe('useEditUiCollection', () => {
   });
 
   it('opens the edit dialog for the entity', () => {
-    const { preventDefault } = clickAndRenderDialog();
-    expect(preventDefault).toHaveBeenCalled();
+    clickAndRenderDialog();
     expect(mockDialogProps).toMatchObject({ open: true, entity: mockEntity });
   });
 
@@ -79,12 +75,8 @@ describe('useEditUiCollection', () => {
   it('is disabled and does nothing without an entity', () => {
     mockEntity = undefined;
     const { result } = renderHook(() => useEditUiCollection(), { wrapper });
-    const preventDefault = jest.fn();
-    result.current.onClick?.({
-      preventDefault,
-    } as unknown as MouseEvent<HTMLAnchorElement>);
+    result.current.onClick();
     expect(result.current.disabled).toBe(true);
-    expect(preventDefault).toHaveBeenCalled();
     expect(dialogApi.open).not.toHaveBeenCalled();
   });
 });

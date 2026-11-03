@@ -24,6 +24,7 @@ import { BRUNO_API_VERSION, brunoEntityValidator } from './BrunoEntitySchema';
 import {
   BrunoOrigin,
   DEFINITION_OMITTED_ANNOTATION,
+  DOCS_ANNOTATION,
   ORIGIN_ANNOTATION,
 } from '@usebruno/backstage-plugin-bruno-common';
 import {
@@ -134,6 +135,12 @@ export class BrunoKindProcessor implements CatalogProcessor {
       nextAnnotations[DEFINITION_OMITTED_ANNOTATION] = omitted;
     } else {
       delete nextAnnotations[DEFINITION_OMITTED_ANNOTATION];
+    }
+
+    if (manifest.docs) {
+      nextAnnotations[DOCS_ANNOTATION] = manifest.docs;
+    } else {
+      delete nextAnnotations[DOCS_ANNOTATION];
     }
 
     const links = withOpenInBrunoLink(url, meta.links);

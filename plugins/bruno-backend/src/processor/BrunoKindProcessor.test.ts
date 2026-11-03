@@ -14,6 +14,7 @@ import { BrunoKindProcessor } from './BrunoKindProcessor';
 import { BRUNO_API_VERSION } from './BrunoEntitySchema';
 import {
   DEFINITION_OMITTED_ANNOTATION,
+  DOCS_ANNOTATION,
   ORIGIN_ANNOTATION,
 } from '@usebruno/backstage-plugin-bruno-common';
 import {
@@ -333,6 +334,38 @@ describe('BrunoKindProcessor', () => {
       );
     });
 
+    it('stamps the collection docs', async () => {
+      probe.readCollection.mockResolvedValue(
+        read({ ...snapshot, docs: '# Payments' }),
+      );
+      const result = await preProcess(enriched(), urlLocation);
+      expect(result.metadata.annotations).toMatchObject({
+        [DOCS_ANNOTATION]: '# Payments',
+      });
+    });
+
+    it('returns the same entity when the docs are unchanged', async () => {
+      probe.readCollection.mockResolvedValue(
+        read({ ...snapshot, docs: '# Payments' }),
+      );
+      const entity = enriched();
+      entity.metadata.annotations = {
+        ...entity.metadata.annotations,
+        [DOCS_ANNOTATION]: '# Payments',
+      };
+      await expect(preProcess(entity, urlLocation)).resolves.toBe(entity);
+    });
+
+    it('clears the docs annotation once the collection has no docs', async () => {
+      const entity = enriched();
+      entity.metadata.annotations = {
+        ...entity.metadata.annotations,
+        [DOCS_ANNOTATION]: '# Old',
+      };
+      const result = await preProcess(entity, urlLocation);
+      expect(result.metadata.annotations).not.toHaveProperty(DOCS_ANNOTATION);
+    });
+
     it('keeps authored links and appends the Open in Bruno link', async () => {
       const docs = { url: 'https://docs.example.com', title: 'Docs' };
       const result = await preProcess(
@@ -377,7 +410,7 @@ describe('BrunoKindProcessor', () => {
 
         await preProcess(collection(), urlLocation);
         expect(probe.readCollection).toHaveBeenCalledWith(URL, previous);
-        expect(cache.set).toHaveBeenCalledWith('v1', next);
+        expect(cache.set).toHaveBeenCalledWith('v2', next);
       });
 
       it('keeps the last read when the probe fails', async () => {
@@ -387,7 +420,7 @@ describe('BrunoKindProcessor', () => {
 
         const result = await preProcess(collection(), urlLocation);
         expect(result.metadata.title).toBe('Cached');
-        expect(cache.set).toHaveBeenCalledWith('v1', previous);
+        expect(cache.set).toHaveBeenCalledWith('v2', previous);
         expect(logger.warn).toHaveBeenCalledWith(
           expect.stringMatching(/keeping the last read: github down$/),
         );

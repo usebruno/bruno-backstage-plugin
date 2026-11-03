@@ -62,6 +62,7 @@ import {
 import {
   EntityBrunoApiCollectionsContent,
   EntityBrunoCollectionContent,
+  EntityBrunoCollectionInfoCard,
   EntityBrunoCollectionsCard,
   EntityBrunoDeleteCollectionDialog,
   EntityBrunoEditCollectionDialog,
@@ -303,7 +304,7 @@ const BrunoEntityLayout = ({ children }: { children?: ReactNode }) => {
       entity && isUiBrunoEntity(entity)
         ? [
             {
-              title: 'Edit Entity',
+              title: 'Edit entity',
               Icon: EditIcon,
               onClick: () => setDialog('edit'),
             },
@@ -320,7 +321,12 @@ const BrunoEntityLayout = ({ children }: { children?: ReactNode }) => {
 
   return (
     <>
-      <EntityLayout UNSTABLE_extraContextMenuItems={extraMenuItems}>
+      <EntityLayout
+        UNSTABLE_extraContextMenuItems={extraMenuItems}
+        UNSTABLE_contextMenuOptions={{
+          disableUnregister: entity ? isUiBrunoEntity(entity) : false,
+        }}
+      >
         {children}
       </EntityLayout>
       <EntityBrunoEditCollectionDialog
@@ -340,14 +346,13 @@ const brunoPage = (
     <EntityLayout.Route path="/" title="Overview">
       <Grid container spacing={3} alignItems="stretch">
         {entityWarningContent}
-        <Grid item md={6}>
-          <EntityAboutCard />
-        </Grid>
-        <Grid item md={6} xs={12}>
-          <EntityLinksCard />
-        </Grid>
-        <Grid item xs={12}>
+        <Grid item md={8}>
+          <EntityBrunoCollectionInfoCard />
           <EntityBrunoRelatedApisCard />
+        </Grid>
+        <Grid item md={4} xs={12}>
+          <EntityAboutCard />
+          <EntityLinksCard />
         </Grid>
       </Grid>
     </EntityLayout.Route>

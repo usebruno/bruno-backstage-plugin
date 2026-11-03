@@ -7,6 +7,7 @@ export interface BuiltDefinition {
   definition?: string;
   definitionOmitted?: 'error';
   requestCount?: number;
+  docs?: string;
 }
 
 export interface CollectionSnapshot

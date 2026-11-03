@@ -68,6 +68,16 @@ export const EntityBrunoCollectionsCard = brunoPlugin.provide(
   }),
 );
 
+export const EntityBrunoCollectionInfoCard = brunoPlugin.provide(
+  createComponentExtension({
+    name: 'EntityBrunoCollectionInfoCard',
+    component: {
+      lazy: () =>
+        import('./components/BrunoCollectionInfoCard').then(m => m.default),
+    },
+  }),
+);
+
 export const EntityBrunoRelatedApisCard = brunoPlugin.provide(
   createComponentExtension({
     name: 'EntityBrunoRelatedApisCard',

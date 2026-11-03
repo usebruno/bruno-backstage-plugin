@@ -16,6 +16,10 @@ catalog's Links card opens the collection in Bruno. The link uses the `bruno` ic
 register a `bruno` icon (the frontend plugin does this through `brunoAppModule`, or legacy apps pass
 `BrunoIconColor`); otherwise the Links card shows the default link icon.
 
+When the collection has docs, the processor writes them to the `usebruno.com/docs` annotation, which
+the frontend's **Bruno** card renders as Markdown. The annotation is removed when the collection has
+no docs.
+
 ## Installation
 
 This plugin is installed via the `@usebruno/backstage-plugin-bruno-backend` package. To install it to your backend package, run the following command:
