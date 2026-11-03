@@ -15,7 +15,6 @@ import {
   apiCollectionsContent,
   editUiCollectionMenuItem,
   deleteUiCollectionMenuItem,
-  openInBrunoIconLink,
   relatedApisCardExtension,
 } from './extensions';
 import { brunoApi } from './api/extension';
@@ -32,7 +31,6 @@ export default createFrontendPlugin({
     relatedApisCardExtension,
     brunoCollectionContent,
     apiCollectionsContent,
-    openInBrunoIconLink,
     editUiCollectionMenuItem,
     deleteUiCollectionMenuItem,
     brunoDashboardPage,

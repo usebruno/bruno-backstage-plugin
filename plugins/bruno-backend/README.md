@@ -11,11 +11,6 @@ The package provides two features:
   provider that emits one `Bruno` entity per collection, from config and from collections added in
   the UI.
 
-The processor also adds an "Open in Bruno" entry to each `Bruno` entity's `metadata.links`, so the
-catalog's Links card opens the collection in Bruno. The link uses the `bruno` icon key, so the app must
-register a `bruno` icon (the frontend plugin does this through `brunoAppModule`, or legacy apps pass
-`BrunoIconColor`); otherwise the Links card shows the default link icon.
-
 When the collection has docs, the processor writes them to the `usebruno.com/docs` annotation, which
 the frontend's **Bruno** card renders as Markdown. The annotation is removed when the collection has
 no docs.

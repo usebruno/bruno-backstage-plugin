@@ -2,7 +2,6 @@ import {
   EntityCardBlueprint,
   EntityContentBlueprint,
   EntityContextMenuItemBlueprint,
-  EntityIconLinkBlueprint,
 } from '@backstage/plugin-catalog-react/alpha';
 import { isApiEntity, isBrunoEntity, isUiBrunoEntity } from './utils';
 import {
@@ -12,7 +11,6 @@ import {
 import EditIcon from '@material-ui/icons/Edit';
 import DeleteBinIcon from '../components/DeleteBinIcon';
 import { BrunoKindIcon } from '../components/BrunoLogo';
-import useOpenInBrunoIconLinkProps from '../hooks/useOpenInBrunoIconLinkProps';
 import useEditUiCollection from '../hooks/useEditUiCollection';
 import useDeleteUiCollection from '../hooks/useDeleteUiCollection';
 import { addBrunoEntityRouteRef, brunoDashboardRouteRef } from '../routes';
@@ -99,15 +97,6 @@ export const addBrunoEntityPage = PageBlueprint.make({
       import('../components/AddBrunoEntityPage').then(m => <m.default />),
   },
 });
-
-export const openInBrunoIconLink: ExtensionDefinition =
-  EntityIconLinkBlueprint.make({
-    name: 'open-in-bruno',
-    params: {
-      filter: isBrunoEntity,
-      useProps: useOpenInBrunoIconLinkProps,
-    },
-  });
 
 export const editUiCollectionMenuItem: ExtensionDefinition =
   EntityContextMenuItemBlueprint.make({

@@ -27,12 +27,7 @@ import {
   DOCS_ANNOTATION,
   ORIGIN_ANNOTATION,
 } from '@usebruno/backstage-plugin-bruno-common';
-import {
-  deriveOrigin,
-  keep,
-  sameAnnotations,
-  withOpenInBrunoLink,
-} from './utils';
+import { deriveOrigin, keep, sameAnnotations } from './utils';
 import { BrunoManifestProbe, CachedCollection } from '../manifest/types';
 import { isNotFound } from '../manifest/utils';
 import { BrunoEntity } from '../types';
@@ -143,8 +138,6 @@ export class BrunoKindProcessor implements CatalogProcessor {
       delete nextAnnotations[DOCS_ANNOTATION];
     }
 
-    const links = withOpenInBrunoLink(url, meta.links);
-
     if (
       title === meta.title &&
       description === meta.description &&
@@ -152,7 +145,6 @@ export class BrunoKindProcessor implements CatalogProcessor {
       sourceLocation === existingSourceLocation &&
       definition === spec.definition &&
       requestCount === spec.requestCount &&
-      links === meta.links &&
       sameAnnotations(annotations, nextAnnotations)
     ) {
       return entity;
@@ -166,7 +158,6 @@ export class BrunoKindProcessor implements CatalogProcessor {
         ...(description && { description }),
         ...(version && { version }),
         annotations: nextAnnotations,
-        links,
       },
       spec: {
         ...spec,
@@ -294,12 +285,9 @@ export class BrunoKindProcessor implements CatalogProcessor {
       }
     }
 
-    const links = withOpenInBrunoLink(url, entity.metadata.links);
-
     if (
       annotations[ORIGIN_ANNOTATION] === origin &&
-      sourceLocation === annotations[SOURCE_LOCATION_ANNOTATION] &&
-      links === entity.metadata.links
+      sourceLocation === annotations[SOURCE_LOCATION_ANNOTATION]
     ) {
       return entity;
     }
@@ -317,7 +305,6 @@ export class BrunoKindProcessor implements CatalogProcessor {
       metadata: {
         ...entity.metadata,
         annotations: nextAnnotations,
-        links,
       },
     };
   }

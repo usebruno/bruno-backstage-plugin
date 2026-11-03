@@ -77,7 +77,7 @@ app:
 The same entry point exports two modules. Discovery only picks up default exports, so add them to
 `createApp` yourself:
 
-- `brunoAppModule` registers the `kind:bruno` and `bruno` icons.
+- `brunoAppModule` registers the `kind:bruno` icon.
 - `brunoCatalogModule` overrides the catalog's entity presentation API so `Bruno` entities show the
   Bruno icon.
 
@@ -126,7 +126,6 @@ All extensions are enabled by default.
 | `entity-card:bruno/collection-info`                   | Bruno entity overview       |
 | `entity-card:bruno/bruno-collection-related-apis`     | Bruno entity overview       |
 | `entity-content:bruno/collection`                     | Bruno entity, `/collection` |
-| `entity-icon-link:bruno/open-in-bruno`                | Bruno entity About card     |
 | `entity-context-menu-item:bruno/edit-ui-collection`   | UI-created Bruno entities   |
 | `entity-context-menu-item:bruno/delete-ui-collection` | UI-created Bruno entities   |
 | `api:bruno/bruno`                                     | Bruno API client            |
@@ -199,7 +198,6 @@ Requirements:
    import {
      AddBrunoEntityPage,
      BrunoDashboardPage,
-     BrunoIconColor,
      BrunoKindIcon,
      brunoPlugin,
    } from '@usebruno/backstage-plugin-bruno';
@@ -213,7 +211,6 @@ Requirements:
      },
      icons: {
        'kind:bruno': BrunoKindIcon,
-       bruno: BrunoIconColor,
      },
      // ...
    });
@@ -383,15 +380,14 @@ Requirements:
    );
    ```
 
-   The old frontend system has no entity icon-link or context-menu extension slots. Edit and Delete
+   The old frontend system has no entity context-menu extension slot. Edit and Delete
    for collections created in the UI go into the entity ⋮ menu through `EntityLayout`'s
    `UNSTABLE_extraContextMenuItems`, with `EntityBrunoEditCollectionDialog` and
    `EntityBrunoDeleteCollectionDialog` rendered next to the layout. This is the pattern the
    [playlist](https://github.com/backstage/community-plugins/tree/main/workspaces/playlist/plugins/playlist#entity-pages)
    and [badges](https://github.com/backstage/community-plugins/tree/main/workspaces/badges/plugins/badges#usage)
    plugins document. `isUiBrunoEntity` matches those UI-created collections
-   (`usebruno.com/origin: ui`). "Open in Bruno" shows in `EntityLinksCard`, because the backend adds it
-   to the entity's `metadata.links`.
+   (`usebruno.com/origin: ui`).
 
 4. Add a sidebar item in `packages/app/src/components/Root/Root.tsx`:
 
@@ -400,10 +396,6 @@ Requirements:
 
    <SidebarItem icon={BrunoKindIcon} to="bruno" text="Bruno" />;
    ```
-
-If the legacy app is served from a different origin than the backend's `app.baseUrl`, add that
-origin to `bruno.extraAllowedOrigins` and `backend.cors.origin` in the backend config. Otherwise the
-browser blocks the collection docs iframe. See the [backend README](../bruno-backend/README.md).
 
 ## Configuration
 

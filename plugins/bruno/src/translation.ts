@@ -91,7 +91,6 @@ export const brunoTranslationRef = createTranslationRef({
       },
     },
     entityIconLinks: {
-      openCollection: 'Open Collection',
       editEntity: 'Edit Entity',
       deleteEntity: 'Delete entity',
     },
