@@ -15,6 +15,7 @@ const FullScreenButton: React.FC<FullScreenButtonProps> = ({ onClick }) => {
     <Tooltip title={t('collection.fullScreen.open')}>
       <IconButton
         size="small"
+        data-testid="bruno-collection-full-screen-open"
         aria-label={t('collection.fullScreen.open')}
         onClick={onClick}
       >

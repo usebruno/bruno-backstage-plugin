@@ -66,6 +66,7 @@ const DeleteCollectionDialog: React.FC<DeleteCollectionDialogProps> = ({
 
   return (
     <Dialog
+      data-testid="bruno-delete-dialog"
       open={open}
       fullWidth
       maxWidth="xs"
@@ -75,16 +76,26 @@ const DeleteCollectionDialog: React.FC<DeleteCollectionDialogProps> = ({
       <DialogContent>
         <Typography variant="body2">{t('deleteDialog.description')}</Typography>
         {error && (
-          <Typography variant="body2" color="error" className={classes.error}>
+          <Typography
+            variant="body2"
+            color="error"
+            className={classes.error}
+            data-testid="bruno-delete-dialog-error"
+          >
             {t('deleteDialog.deleteError', { error })}
           </Typography>
         )}
       </DialogContent>
       <DialogActions>
-        <Button disabled={deleting} onClick={onClose}>
+        <Button
+          data-testid="bruno-delete-dialog-cancel"
+          disabled={deleting}
+          onClick={onClose}
+        >
           {t('deleteDialog.cancel')}
         </Button>
         <Button
+          data-testid="bruno-delete-dialog-confirm"
           variant="contained"
           color="secondary"
           disabled={deleting}

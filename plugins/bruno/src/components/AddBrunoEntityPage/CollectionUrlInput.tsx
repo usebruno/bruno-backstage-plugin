@@ -94,6 +94,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
       </Typography>
       <Box className={classes.field}>
         <TextField
+          data-testid="bruno-add-url-input"
           fullWidth
           variant="outlined"
           label={t('addCollectionPage.urlInput.label')}
@@ -108,7 +109,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
         <ProbeVerdict probe={probe} />
       </Box>
       {probe.status === 'found' && (
-        <Box className={classes.field}>
+        <Box className={classes.field} data-testid="bruno-add-manifest-details">
           <DetailsTable
             rows={{
               [t('addCollectionPage.urlInput.manifest.name')]:
@@ -136,6 +137,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
       )}
       <Box className={classes.actions}>
         <Button
+          data-testid="bruno-add-url-analyze"
           variant={probe.status === 'found' ? 'outlined' : 'contained'}
           disabled={probe.status === 'probing'}
           color="primary"
@@ -144,6 +146,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
           {t('addCollectionPage.urlInput.analyze')}
         </Button>
         <Button
+          data-testid="bruno-add-url-next"
           variant={probe.status === 'found' ? 'contained' : 'outlined'}
           disabled={probe.status !== 'found'}
           color="primary"

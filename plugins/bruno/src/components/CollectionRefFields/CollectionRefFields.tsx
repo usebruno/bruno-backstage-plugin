@@ -126,6 +126,7 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
     <>
       <TextField
         id="bruno-collection-name"
+        data-testid="bruno-fields-name"
         fullWidth
         required
         variant="outlined"
@@ -143,6 +144,7 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
       <Box className={classes.field}>
         <TextField
           id="bruno-collection-title"
+          data-testid="bruno-fields-title"
           fullWidth
           required
           variant="outlined"
@@ -158,6 +160,7 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
       <Box className={classes.field}>
         <Autocomplete<Entity, true>
           id="bruno-collection-part-of"
+          data-testid="bruno-fields-part-of"
           multiple
           disableCloseOnSelect
           options={apiOptions}
@@ -183,6 +186,7 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
           variant="body2"
           color={apis.error ? 'error' : 'textSecondary'}
           className={classes.hint}
+          data-testid="bruno-fields-part-of-hint"
         >
           {apis.error
             ? t('collectionFields.partOf.loadError', { error: apis.error })
@@ -192,6 +196,7 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
       <Box className={classes.field}>
         <Autocomplete<Entity>
           id="bruno-collection-owner"
+          data-testid="bruno-fields-owner"
           options={ownerOptions}
           value={owner}
           loading={owners.loading}
@@ -216,6 +221,7 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
           variant="body2"
           color={owners.error ? 'error' : 'textSecondary'}
           className={classes.hint}
+          data-testid="bruno-fields-owner-hint"
         >
           {owners.error
             ? t('collectionFields.owner.loadError', { error: owners.error })
