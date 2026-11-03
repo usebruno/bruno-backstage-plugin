@@ -21,6 +21,7 @@
     "fix": "backstage-cli repo fix",
     "lint": "backstage-cli repo lint --since origin/main",
     "lint:all": "backstage-cli repo lint",
+    "lint:e2e": "eslint e2e-tests",
     "prettier:check": "prettier --check .",
     "new": "backstage-cli new",
     "prepare": "husky"
@@ -43,9 +44,11 @@
     "@backstage/cli-defaults": "^0.1.5",
     "@backstage/e2e-test-utils": "^0.1.2",
     "@jest/environment-jsdom-abstract": "~30.2.0",
-    "@playwright/test": "^1.32.3",
+    "@playwright/test": "^1.63.0",
     "@types/jest": "^30.0.0",
     "dotenv-cli": "^11.0.0",
+    "eslint": "^8.57.1",
+    "eslint-plugin-playwright": "2.12.1",
     "husky": "^9.1.7",
     "jest": "~30.2.0",
     "jsdom": "^27.1.0",
@@ -68,5 +71,27 @@
       "prettier --write"
     ]
   },
-  "packageManager": "yarn@4.13.0"
+  "packageManager": "yarn@4.13.0",
+  "jest": {
+    "coverageThreshold": {
+      "./plugins/bruno/src/": {
+        "statements": 97,
+        "branches": 93,
+        "functions": 96,
+        "lines": 97
+      },
+      "./plugins/bruno-backend/src/": {
+        "statements": 97,
+        "branches": 94,
+        "functions": 96,
+        "lines": 97
+      },
+      "./plugins/bruno-common/src/": {
+        "statements": 90,
+        "branches": 93,
+        "functions": 98,
+        "lines": 98
+      }
+    }
+  }
 }
