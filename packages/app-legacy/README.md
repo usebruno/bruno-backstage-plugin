@@ -42,5 +42,5 @@ yarn test          # unit tests for this package
 yarn lint          # lint this package
 ```
 
-The Playwright end-to-end tests in `e2e-tests/` run against the new frontend system app and do not
-cover this app.
+The Playwright end-to-end tests in `e2e-tests/` cover this app through the `legacy` target, served on
+`http://localhost:7008` (`E2E_TARGETS=legacy yarn test:e2e`).

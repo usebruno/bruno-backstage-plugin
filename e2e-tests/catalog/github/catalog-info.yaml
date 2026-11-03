@@ -1,0 +1,26 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: e2e-url-location-api
+  title: E2E URL location API
+  description: Read from GitHub through a url location.
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: guests
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: E2E URL location API
+      version: 1.0.0
+    paths: {}
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: e2e-url-location-collection
+spec:
+  type: collection
+  owner: guests
+  partOf:
+    - e2e-url-location-api

@@ -1,0 +1,8 @@
+app:
+  packageName: '@usebruno/backstage-app-legacy'
+  baseUrl: http://localhost:7008
+
+backend:
+  baseUrl: http://localhost:7008
+  listen:
+    port: 7008
