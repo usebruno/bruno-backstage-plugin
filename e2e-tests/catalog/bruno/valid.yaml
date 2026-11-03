@@ -64,7 +64,7 @@ metadata:
 spec:
   type: collection
   owner: guests
-  url: https://github.com/bruno-collections/bruno-sarvamai/tree/b3addefa467b8328b74cb7d5f430460ecb2908dd
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/7945a3724946a70d88c26f4ed128bf6d9069a6ca/e2e-tests/collections/bru-collection
 ---
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno
