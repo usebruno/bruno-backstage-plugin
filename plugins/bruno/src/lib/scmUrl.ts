@@ -50,11 +50,3 @@ export function collectionPathFromUrl(url: string): string {
     return '';
   }
 }
-
-export function descriptorPathForCollection(
-  collectionUrl: string,
-  filename: string,
-): string {
-  const folder = collectionPathFromUrl(collectionUrl);
-  return folder ? `${folder}/${filename}` : filename;
-}
