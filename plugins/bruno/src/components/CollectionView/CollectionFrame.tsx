@@ -99,7 +99,7 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
     if (!fullScreen) {
       recompute();
     }
-  }, [fullScreen, recompute, src, isIframeLoading]);
+  });
 
   if (error) {
     return (

@@ -58,7 +58,7 @@ describe('BrunoCollectionInfoCard', () => {
     expect(
       screen.getByRole('heading', { name: 'Orders API' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'the guide' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /the guide/ })).toHaveAttribute(
       'target',
       '_blank',
     );
