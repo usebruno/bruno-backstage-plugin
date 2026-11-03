@@ -49,6 +49,7 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
   return (
     <>
       <RadioGroup
+        data-testid="bruno-add-flow-picker"
         aria-label={t('addCollectionPage.flowPicker.ariaLabel')}
         name="ingestion-flow"
         value={ingestionFlow}
@@ -62,6 +63,11 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
           return (
             <Box key={flow}>
               <FormControlLabel
+                data-testid={
+                  flow === 'PULL_REQUEST_CREATION'
+                    ? 'bruno-add-flow-pull-request'
+                    : 'bruno-add-flow-add-to-catalog'
+                }
                 value={flow}
                 control={<Radio />}
                 label={
@@ -74,6 +80,11 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
                 variant="body2"
                 color="textSecondary"
                 className={classes.description}
+                data-testid={
+                  flow === 'PULL_REQUEST_CREATION'
+                    ? 'bruno-add-flow-pull-request-description'
+                    : 'bruno-add-flow-add-to-catalog-description'
+                }
               >
                 {flow === 'PULL_REQUEST_CREATION'
                   ? t('addCollectionPage.flowPicker.pullRequestDescription', {
@@ -86,10 +97,15 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
         })}
       </RadioGroup>
       <Box className={classes.actions}>
-        <Button onClick={onBack}>
+        <Button data-testid="bruno-add-flow-back" onClick={onBack}>
           {t('addCollectionPage.flowPicker.back')}
         </Button>
-        <Button variant="contained" color="primary" onClick={onNext}>
+        <Button
+          data-testid="bruno-add-flow-next"
+          variant="contained"
+          color="primary"
+          onClick={onNext}
+        >
           {t('addCollectionPage.flowPicker.next')}
         </Button>
       </Box>

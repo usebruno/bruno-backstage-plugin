@@ -122,6 +122,7 @@ const EditCollectionDialog: React.FC<EditCollectionDialogProps> = ({
 
   return (
     <Dialog
+      data-testid="bruno-edit-dialog"
       open={open}
       fullWidth
       maxWidth="sm"
@@ -143,16 +144,26 @@ const EditCollectionDialog: React.FC<EditCollectionDialogProps> = ({
           disabled={saving}
         />
         {error && (
-          <Typography variant="body2" color="error" className={classes.error}>
+          <Typography
+            variant="body2"
+            color="error"
+            className={classes.error}
+            data-testid="bruno-edit-dialog-error"
+          >
             {t('editDialog.saveError', { error })}
           </Typography>
         )}
       </DialogContent>
       <DialogActions>
-        <Button disabled={saving} onClick={onClose}>
+        <Button
+          data-testid="bruno-edit-dialog-cancel"
+          disabled={saving}
+          onClick={onClose}
+        >
           {t('editDialog.cancel')}
         </Button>
         <Button
+          data-testid="bruno-edit-dialog-save"
           variant="contained"
           color="primary"
           disabled={!canSave}

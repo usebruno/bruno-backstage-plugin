@@ -169,6 +169,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
       <Box className={classes.section}>
         <TextField
           id="bruno-pr-title"
+          data-testid="bruno-pr-title"
           fullWidth
           required
           variant="outlined"
@@ -183,6 +184,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
       <Box className={classes.fields}>
         <TextField
           id="bruno-pr-body"
+          data-testid="bruno-pr-body"
           fullWidth
           multiline
           minRows={3}
@@ -195,12 +197,12 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
       </Box>
 
       <Box className={classes.fields}>
-        <Card variant="outlined">
+        <Card variant="outlined" data-testid="bruno-pr-preview">
           <CardHeader
             titleTypographyProps={{ variant: 'subtitle2' }}
             title={<code>{`${repoUrl}/${filename}`}</code>}
           />
-          <CardContent className={classes.preview}>
+          <CardContent className={classes.preview} data-testid="bruno-pr-yaml">
             <CodeSnippet text={yaml} language="yaml" />
           </CardContent>
         </Card>
@@ -223,16 +225,26 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
       )}
 
       {error && (
-        <Typography variant="body2" color="error" className={classes.section}>
+        <Typography
+          variant="body2"
+          color="error"
+          className={classes.section}
+          data-testid="bruno-pr-error"
+        >
           {t('addCollectionPage.pullRequestFlow.error', { error })}
         </Typography>
       )}
 
       <Box className={classes.actions}>
-        <Button disabled={submitting} onClick={onBack}>
+        <Button
+          data-testid="bruno-pr-back"
+          disabled={submitting}
+          onClick={onBack}
+        >
           {t('addCollectionPage.pullRequestFlow.back')}
         </Button>
         <Button
+          data-testid="bruno-pr-download"
           variant="outlined"
           color="primary"
           startIcon={<GetAppIcon />}
@@ -242,6 +254,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
           {t('addCollectionPage.pullRequestFlow.download')}
         </Button>
         <Button
+          data-testid="bruno-pr-submit"
           variant="contained"
           color="primary"
           disabled={

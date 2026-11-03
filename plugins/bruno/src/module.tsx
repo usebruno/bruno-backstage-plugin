@@ -10,7 +10,7 @@ import {
 } from '@backstage/plugin-catalog-react';
 import { BrunoKindIcon } from './components/BrunoLogo';
 
-const brunoIconBundle = IconBundleBlueprint.make({
+export const brunoIconBundle = IconBundleBlueprint.make({
   name: 'bruno',
   params: {
     icons: {
@@ -19,7 +19,7 @@ const brunoIconBundle = IconBundleBlueprint.make({
   },
 });
 
-const brunoEntityPresentationApi = ApiBlueprint.make({
+export const brunoEntityPresentationApi = ApiBlueprint.make({
   name: 'entity-presentation',
   params: defineParams =>
     defineParams({

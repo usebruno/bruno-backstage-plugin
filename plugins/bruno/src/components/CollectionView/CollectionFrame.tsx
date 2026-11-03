@@ -147,6 +147,7 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
       )}
       <iframe
         ref={frameRef}
+        data-testid="bruno-collection-frame"
         title={t('collection.frameTitle')}
         src={src}
         sandbox="allow-scripts allow-same-origin allow-popups"

@@ -48,7 +48,7 @@ const PullRequestSummary: React.FC<{
   return (
     <>
       <Box className={classes.section}>
-        <Typography variant="body2">
+        <Typography variant="body2" data-testid="bruno-review-pull-request">
           {t('addCollectionPage.review.pullRequestOpened', {
             link: <Link to={pullRequest.link}>{pullRequest.link}</Link>,
           })}
@@ -58,6 +58,7 @@ const PullRequestSummary: React.FC<{
         <Typography
           variant="body2"
           color={pullRequest.locationRegistered ? 'textSecondary' : 'error'}
+          data-testid="bruno-review-location"
         >
           {locationMessage()}
         </Typography>
@@ -75,7 +76,7 @@ const EntitySummary: React.FC<{ entity: AddCollectionResponse }> = ({
   return (
     <>
       <Box className={classes.section}>
-        <Typography variant="body2">
+        <Typography variant="body2" data-testid="bruno-review-entity-created">
           {t('addCollectionPage.review.entityCreated', {
             entity: (
               <EntityRefLink
@@ -87,7 +88,11 @@ const EntitySummary: React.FC<{ entity: AddCollectionResponse }> = ({
         </Typography>
       </Box>
       <Box className={classes.section}>
-        <Typography variant="body2" color="textSecondary">
+        <Typography
+          variant="body2"
+          color="textSecondary"
+          data-testid="bruno-review-entity-appears-soon"
+        >
           {t('addCollectionPage.review.entityAppearsSoon')}
         </Typography>
       </Box>
@@ -116,10 +121,20 @@ const CreationReview: React.FC<CreationReviewProps> = ({
         <EntitySummary entity={outcome.entity} />
       )}
       <Box className={classes.actions}>
-        <Button variant="outlined" color="secondary" onClick={onStartOver}>
+        <Button
+          data-testid="bruno-review-start-over"
+          variant="outlined"
+          color="secondary"
+          onClick={onStartOver}
+        >
           {t('addCollectionPage.review.startOver')}
         </Button>
-        <LinkButton variant="contained" color="primary" to={dashboardLink()}>
+        <LinkButton
+          data-testid="bruno-review-go-to-dashboard"
+          variant="contained"
+          color="primary"
+          to={dashboardLink()}
+        >
           {t('addCollectionPage.review.goToDashboard')}
         </LinkButton>
       </Box>

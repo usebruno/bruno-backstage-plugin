@@ -43,7 +43,12 @@ const ProbeVerdict: React.FC<ProbeVerdictProps> = ({ probe }) => {
   switch (probe.status) {
     case 'invalid':
       return (
-        <Typography variant="body2" color="error" className={classes.hint}>
+        <Typography
+          variant="body2"
+          color="error"
+          className={classes.hint}
+          data-testid="bruno-add-probe-verdict"
+        >
           {probe.message}
         </Typography>
       );
@@ -53,6 +58,7 @@ const ProbeVerdict: React.FC<ProbeVerdictProps> = ({ probe }) => {
           variant="body2"
           color="textSecondary"
           className={classes.hint}
+          data-testid="bruno-add-probe-verdict"
         >
           {t('addCollectionPage.probe.probing')}
         </Typography>
@@ -62,6 +68,7 @@ const ProbeVerdict: React.FC<ProbeVerdictProps> = ({ probe }) => {
         <Typography
           variant="body2"
           className={`${classes.hint} ${classes.found}`}
+          data-testid="bruno-add-probe-verdict"
         >
           {probe.manifest.version
             ? t('addCollectionPage.probe.foundWithVersion', {
@@ -75,7 +82,12 @@ const ProbeVerdict: React.FC<ProbeVerdictProps> = ({ probe }) => {
       );
     case 'no-manifest':
       return (
-        <Typography variant="body2" color="error" className={classes.hint}>
+        <Typography
+          variant="body2"
+          color="error"
+          className={classes.hint}
+          data-testid="bruno-add-probe-verdict"
+        >
           {t('addCollectionPage.probe.noManifest', {
             brunoJson: <code>bruno.json</code>,
             openCollection: <code>opencollection.yaml</code>,
@@ -84,7 +96,12 @@ const ProbeVerdict: React.FC<ProbeVerdictProps> = ({ probe }) => {
       );
     case 'unreadable':
       return (
-        <Typography variant="body2" color="error" className={classes.hint}>
+        <Typography
+          variant="body2"
+          color="error"
+          className={classes.hint}
+          data-testid="bruno-add-probe-verdict"
+        >
           {t('addCollectionPage.probe.unreadable', { error: probe.message })}
         </Typography>
       );

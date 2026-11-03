@@ -30,6 +30,7 @@ const CollectionActions: React.FC<CollectionActionsProps> = ({
         <span>
           <IconButton
             size="small"
+            data-testid={`bruno-card-open-in-bruno-${name}`}
             aria-label={t('collectionActions.openInBruno.ariaLabel', { name })}
             disabled={!url}
             onClick={() => openInBruno.openDeepLink()}
@@ -41,6 +42,7 @@ const CollectionActions: React.FC<CollectionActionsProps> = ({
       <Tooltip title={t('collectionActions.viewCollection.tooltip')}>
         <IconButton
           size="small"
+          data-testid={`bruno-card-view-collection-${name}`}
           aria-label={t('collectionActions.viewCollection.ariaLabel', { name })}
           onClick={() => navigate(`${entityLink(collection)}/collection`)}
         >
