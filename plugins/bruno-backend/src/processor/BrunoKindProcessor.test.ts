@@ -352,7 +352,7 @@ describe('BrunoKindProcessor', () => {
 
         await preProcess(collection(), urlLocation);
         expect(probe.readCollection).toHaveBeenCalledWith(URL, previous);
-        expect(cache.set).toHaveBeenCalledWith('v2', next);
+        expect(cache.set).toHaveBeenCalledWith('v1', next);
       });
 
       it('keeps the last read when the probe fails', async () => {
@@ -362,7 +362,7 @@ describe('BrunoKindProcessor', () => {
 
         const result = await preProcess(collection(), urlLocation);
         expect(result.metadata.title).toBe('Cached');
-        expect(cache.set).toHaveBeenCalledWith('v2', previous);
+        expect(cache.set).toHaveBeenCalledWith('v1', previous);
         expect(logger.warn).toHaveBeenCalledWith(
           expect.stringMatching(/keeping the last read: github down$/),
         );
