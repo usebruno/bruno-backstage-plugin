@@ -13063,6 +13063,7 @@ __metadata:
     msw: "npm:^1.0.0"
     pluralize: "npm:^8.0.0"
     react: "npm:^16.13.1 || ^17.0.0 || ^18.0.0"
+    yaml: "npm:^2.9.0"
   peerDependencies:
     react: ^16.13.1 || ^17.0.0 || ^18.0.0
     react-router-dom: ^6.0.0

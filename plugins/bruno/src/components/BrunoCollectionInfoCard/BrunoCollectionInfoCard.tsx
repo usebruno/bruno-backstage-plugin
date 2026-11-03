@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import Button from '@material-ui/core/Button';
 import Divider from '@material-ui/core/Divider';
 import Typography from '@material-ui/core/Typography';
@@ -6,10 +7,9 @@ import OpenInNewIcon from '@material-ui/icons/OpenInNew';
 import { MarkdownContent } from '@backstage/core-components';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { EntityInfoCard, useEntity } from '@backstage/plugin-catalog-react';
-import { DOCS_ANNOTATION } from '@usebruno/backstage-plugin-bruno-common';
 import { BrunoIconColor } from '../BrunoLogo';
 import useOpenInBruno from '../../hooks/useOpenInBruno';
-import { sourceUrl } from '../../lib/brunoEntity';
+import { collectionDocs, sourceUrl } from '../../lib/brunoEntity';
 import { brunoTranslationRef } from '../../translation';
 
 const BRUNO_PRIMARY_BUTTON = {
@@ -117,7 +117,7 @@ const BrunoCollectionInfoCard = () => {
   const url = sourceUrl(entity);
   const { openDeepLink } = useOpenInBruno(url);
 
-  const docs = entity.metadata.annotations?.[DOCS_ANNOTATION];
+  const docs = useMemo(() => collectionDocs(entity), [entity]);
 
   return (
     <EntityInfoCard

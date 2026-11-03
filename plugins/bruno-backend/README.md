@@ -11,10 +11,6 @@ The package provides two features:
   provider that emits one `Bruno` entity per collection, from config and from collections added in
   the UI.
 
-When the collection has docs, the processor writes them to the `usebruno.com/docs` annotation, which
-the frontend's **Bruno** card renders as Markdown. The annotation is removed when the collection has
-no docs.
-
 ## Installation
 
 This plugin is installed via the `@usebruno/backstage-plugin-bruno-backend` package. To install it to your backend package, run the following command:

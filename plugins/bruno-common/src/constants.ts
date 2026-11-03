@@ -4,4 +4,3 @@ export const BRUNO_API_VERSION = 'usebruno.com/v1alpha1';
 export const BRUNO_COLLECTION_TYPE = 'collection';
 export const ORIGIN_ANNOTATION = 'usebruno.com/origin';
 export const DEFINITION_OMITTED_ANNOTATION = 'usebruno.com/definition-omitted';
-export const DOCS_ANNOTATION = 'usebruno.com/docs';

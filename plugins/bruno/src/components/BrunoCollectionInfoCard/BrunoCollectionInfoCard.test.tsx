@@ -2,7 +2,6 @@ import { fireEvent, screen } from '@testing-library/react';
 import { Entity } from '@backstage/catalog-model';
 import { renderInTestApp } from '@backstage/test-utils';
 import { EntityProvider } from '@backstage/plugin-catalog-react';
-import { DOCS_ANNOTATION } from '@usebruno/backstage-plugin-bruno-common';
 import { makeEntity } from '../testUtils';
 import BrunoCollectionInfoCard from './BrunoCollectionInfoCard';
 
@@ -48,12 +47,13 @@ describe('BrunoCollectionInfoCard', () => {
 
   it('renders the collection docs as markdown', async () => {
     await renderCard(
-      collection({
-        annotations: {
-          [DOCS_ANNOTATION]:
-            '# Orders API\n\nSee [the guide](https://example.com).',
+      collection(
+        {},
+        {
+          definition:
+            'opencollection: 1.0.0\ndocs:\n  content: "# Orders API\\n\\nSee [the guide](https://example.com)."\n  type: text/markdown\n',
         },
-      }),
+      ),
     );
     expect(
       screen.getByRole('heading', { name: 'Orders API' }),

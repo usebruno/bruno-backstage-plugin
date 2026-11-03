@@ -85,12 +85,9 @@ export function buildDefinition(
       },
     };
 
-    const docs = extractDocs(openCollection.docs);
-
     return {
       definition: yaml.dump(openCollection, YAML_DUMP_OPTIONS),
       requestCount: countRequests(items),
-      ...(docs && { docs }),
     };
   } catch (e) {
     logger.warn(
@@ -99,14 +96,6 @@ export function buildDefinition(
     );
     return { definitionOmitted: 'error' };
   }
-}
-
-export function extractDocs(docs: unknown): string | undefined {
-  const content =
-    docs && typeof docs === 'object'
-      ? (docs as { content?: unknown }).content
-      : docs;
-  return typeof content === 'string' && content.trim() ? content : undefined;
 }
 
 function readCollectionConfig(tree: Map<string, string>, format: Format) {
