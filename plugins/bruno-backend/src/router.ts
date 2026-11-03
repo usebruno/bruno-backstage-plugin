@@ -50,7 +50,6 @@ import {
   applyDocsEmbeddingHeaders,
   generateBrunoApiDocs,
   missingDefinitionMessage,
-  readAllowedAppOrigins,
   sendDocsErrorPage,
 } from './utils/brunoApiDocs';
 import { BRUNO_COLLECTIONS_TOPIC } from './constants';
@@ -74,7 +73,6 @@ export async function createRouter(
 ): Promise<express.Router> {
   const integrations = ScmIntegrations.fromConfig(config);
   const providers = createScmProviderRegistry(integrations);
-  const appOrigins = readAllowedAppOrigins(config);
   const requireRuntimeWrites = (what: string): void => {
     if (!isRuntimeWritesAllowed(config)) {
       throw new NotAllowedError(
@@ -434,7 +432,7 @@ export async function createRouter(
   });
 
   router.get('/entities/:namespace/:name/docs', async (req, res) => {
-    applyDocsEmbeddingHeaders(res, appOrigins);
+    applyDocsEmbeddingHeaders(res, config);
     const credentials = await httpAuth.credentials(req, {
       allow: ['user', 'service'],
       allowLimitedAccess: true,
@@ -480,10 +478,12 @@ export async function createRouter(
 
     const theme = req.query.theme === 'dark' ? 'dark' : 'light';
     const title = entity.metadata.title ?? entity.metadata.name;
+    const appBaseUrl = config.getOptionalString('app.baseUrl');
+    const appOrigin = appBaseUrl ? new URL(appBaseUrl).origin : undefined;
 
     res
       .type('text/html')
-      .send(generateBrunoApiDocs(repoRootUrl, yaml, title, theme, appOrigins));
+      .send(generateBrunoApiDocs(repoRootUrl, yaml, title, theme, appOrigin));
   });
 
   const middleware = MiddlewareFactory.create({ logger, config });

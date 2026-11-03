@@ -287,4 +287,3 @@ mcpActions:
 
 bruno:
   allowRuntimeWrites: true
-  extraAllowedOrigins: [http://localhost:3010]

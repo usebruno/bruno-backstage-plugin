@@ -413,7 +413,7 @@ browser blocks the collection docs iframe. See the [backend README](../bruno-bac
 | `catalog.import.entityFilename` | `catalog-info.yaml` | File name used for the descriptor in pull requests opened by the add page.                                       |
 
 The backend reads the rest of the `bruno` config (`collections`, `cacheTtlSeconds`,
-`failureTtlSeconds`, `extraAllowedOrigins`). See the [backend README](../bruno-backend/README.md). For the permissions, see
+`failureTtlSeconds`). See the [backend README](../bruno-backend/README.md). For the permissions, see
 [`@usebruno/backstage-plugin-bruno-common`](../bruno-common/README.md).
 
 ## Exports
