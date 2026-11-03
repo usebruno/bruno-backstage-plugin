@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
 import { Probe } from '../../api/types';
 import CollectionUrlInput from './CollectionUrlInput';
@@ -46,14 +46,14 @@ const renderInput = (collectionUrl: string | null = null) => {
 };
 
 const urlField = () =>
-  screen.getByPlaceholderText(
-    'https://github.com/owner/repo/tree/main/collection',
-  );
-const button = (name: string) => screen.getByRole('button', { name });
+  within(screen.getByTestId('bruno-add-url-input')).getByRole('textbox');
+const analyzeButton = () => screen.getByTestId('bruno-add-url-analyze');
+const nextButton = () => screen.getByTestId('bruno-add-url-next');
+const verdict = () => screen.getByTestId('bruno-add-probe-verdict');
 
 const typeAndAnalyze = (url: string) => {
   fireEvent.change(urlField(), { target: { value: url } });
-  fireEvent.click(button('Analyze'));
+  fireEvent.click(analyzeButton());
 };
 
 describe('CollectionUrlInput', () => {
@@ -77,18 +77,18 @@ describe('CollectionUrlInput', () => {
 
   it('does not probe an empty url', () => {
     renderInput();
-    fireEvent.click(button('Analyze'));
+    fireEvent.click(analyzeButton());
     expect(mockInitiateUrlProbe).not.toHaveBeenCalled();
   });
 
   it('disables Analyze and shows progress while probing', () => {
     mockProbe = { status: 'probing' };
     renderInput(URL);
-    expect(button('Analyze')).toBeDisabled();
-    expect(screen.getByRole('progressbar')).toBeInTheDocument();
-    expect(
-      screen.getByText('Looking for a Bruno collection at this URL…'),
-    ).toBeInTheDocument();
+    expect(analyzeButton()).toBeDisabled();
+    expect(screen.getByTestId('bruno-add-probe-progress')).toBeInTheDocument();
+    expect(verdict()).toHaveTextContent(
+      'Looking for a Bruno collection at this URL…',
+    );
   });
 
   it.each<Probe['status']>(['empty', 'probing', 'no-manifest'])(
@@ -96,15 +96,19 @@ describe('CollectionUrlInput', () => {
     status => {
       mockProbe = { status } as Probe;
       renderInput(URL);
-      expect(button('Next')).toBeDisabled();
+      expect(nextButton()).toBeDisabled();
     },
   );
 
   it('describes a found collection', () => {
     mockProbe = { status: 'found', manifest };
     renderInput(URL);
-    expect(screen.getByText(/version 1\.0/)).toBeInTheDocument();
-    expect(screen.getByText('orders/bruno.json')).toBeInTheDocument();
+    expect(verdict()).toHaveTextContent(/version 1\.0/);
+    expect(verdict()).toHaveTextContent('orders/bruno.json');
+    expect(screen.getByTestId('bruno-add-probe-found')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('bruno-add-manifest-details'),
+    ).toBeInTheDocument();
     expect(mockMetadataTable).toHaveBeenCalledWith({
       Name: 'Orders',
       Format: 'Bruno (bruno.json)',
@@ -136,7 +140,7 @@ describe('CollectionUrlInput', () => {
     mockProbe = { status: 'found', manifest };
     const props = renderInput();
     typeAndAnalyze(URL);
-    fireEvent.click(button('Next'));
+    fireEvent.click(nextButton());
     expect(props.setCollectionUrl).toHaveBeenCalledWith(URL);
     expect(props.setCollectionManifest).toHaveBeenCalledWith(manifest);
     expect(props.onNext).toHaveBeenCalled();
@@ -160,7 +164,7 @@ describe('CollectionUrlInput', () => {
     const props = renderInput();
     typeAndAnalyze(URL);
     fireEvent.change(urlField(), { target: { value: `${URL}-v2` } });
-    fireEvent.click(button('Next'));
+    fireEvent.click(nextButton());
     expect(props.onNext).not.toHaveBeenCalled();
   });
 
@@ -178,7 +182,7 @@ describe('CollectionUrlInput', () => {
     mockProbe = probe;
     renderInput(URL);
     expect(urlField()).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByText(message)).toBeInTheDocument();
+    expect(verdict()).toHaveTextContent(message);
   });
 
   it('does not mark a found url invalid', () => {

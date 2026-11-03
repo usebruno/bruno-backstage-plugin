@@ -14,7 +14,7 @@ jest.mock('@backstage/plugin-catalog-react', () => ({
 jest.mock('../CollectionView', () => ({
   __esModule: true,
   default: ({ entity, parentEntity }: any) => (
-    <div>
+    <div data-testid="stub-collection-view">
       collection {entity.metadata.name}
       {parentEntity ? ' with parent' : ''}
     </div>
@@ -25,6 +25,8 @@ describe('BrunoCollectionContent', () => {
   it('renders the current Bruno entity without a parent', () => {
     render(<BrunoCollectionContent />);
 
-    expect(screen.getByText('collection payments')).toBeInTheDocument();
+    expect(screen.getByTestId('stub-collection-view')).toHaveTextContent(
+      /^collection payments$/,
+    );
   });
 });

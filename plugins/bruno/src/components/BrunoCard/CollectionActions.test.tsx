@@ -33,7 +33,7 @@ describe('CollectionActions', () => {
     render(
       <CollectionActions collection={collection('https://github.com/o/r')} />,
     );
-    fireEvent.click(screen.getByLabelText('Fetch orders in Bruno'));
+    fireEvent.click(screen.getByTestId('bruno-card-open-in-bruno-orders'));
     expect(open).toHaveBeenCalledWith(
       expect.stringContaining(encodeURIComponent('https://github.com/o/r')),
       '_blank',
@@ -41,14 +41,26 @@ describe('CollectionActions', () => {
     );
   });
 
-  it('disables Fetch in Bruno when the collection has no source url', () => {
+  it('disables Open in Bruno when the collection has no source url', () => {
     render(<CollectionActions collection={collection()} />);
-    expect(screen.getByLabelText('Fetch orders in Bruno')).toBeDisabled();
+    expect(
+      screen.getByTestId('bruno-card-open-in-bruno-orders'),
+    ).toBeDisabled();
+  });
+
+  it('labels the actions with the collection name', () => {
+    render(<CollectionActions collection={collection()} />);
+    expect(
+      screen.getByTestId('bruno-card-open-in-bruno-orders'),
+    ).toHaveAttribute('aria-label', 'Open orders in Bruno');
+    expect(
+      screen.getByTestId('bruno-card-view-collection-orders'),
+    ).toHaveAttribute('aria-label', 'View Bruno Collection orders');
   });
 
   it('navigates to the collection tab', () => {
     render(<CollectionActions collection={collection()} />);
-    fireEvent.click(screen.getByLabelText('View Bruno Collection orders'));
+    fireEvent.click(screen.getByTestId('bruno-card-view-collection-orders'));
     expect(navigate).toHaveBeenCalledWith(
       '/catalog/default/bruno/orders/collection',
     );

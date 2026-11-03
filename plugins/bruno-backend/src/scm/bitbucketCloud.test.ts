@@ -5,6 +5,7 @@ import {
 } from '@backstage/integration';
 import { JsonObject } from '@backstage/types';
 import { createBitbucketCloudScmProvider } from './bitbucketCloud';
+import { respond } from './testUtils';
 
 jest.mock('@backstage/integration', () => ({
   ...jest.requireActual('@backstage/integration'),
@@ -23,15 +24,6 @@ function setup(bitbucketCloud: JsonObject[] = []) {
     integrations,
     fetchMock,
   };
-}
-
-function respond(status: number, body: unknown = {}) {
-  return {
-    ok: status >= 200 && status < 300,
-    status,
-    statusText: `status ${status}`,
-    json: async () => body,
-  } as Response;
 }
 
 afterEach(() => jest.restoreAllMocks());

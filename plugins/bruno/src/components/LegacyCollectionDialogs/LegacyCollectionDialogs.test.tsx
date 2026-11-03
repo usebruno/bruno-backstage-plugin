@@ -24,9 +24,13 @@ const mockDialogProps: Record<string, DialogProps | undefined> = {};
 const MockDialog = ({ name, ...props }: DialogProps & { name: string }) => {
   mockDialogProps[name] = props;
   return (
-    <div data-testid={`${name}-dialog`}>
-      <button onClick={props.onClose}>{`${name} close`}</button>
-      <button onClick={props.onConfirm}>{`${name} confirm`}</button>
+    <div data-testid={`stub-${name}-dialog`}>
+      <button data-testid={`stub-${name}-close`} onClick={props.onClose}>
+        close
+      </button>
+      <button data-testid={`stub-${name}-confirm`} onClick={props.onConfirm}>
+        confirm
+      </button>
     </div>
   );
 };
@@ -38,7 +42,9 @@ jest.mock('../DeleteCollectionDialog', () => (props: DialogProps) => (
   <MockDialog name="delete" {...props} />
 ));
 
-const Location = () => <div data-testid="path">{useLocation().pathname}</div>;
+const Location = () => (
+  <div data-testid="stub-location">{useLocation().pathname}</div>
+);
 
 const url = 'https://github.com/o/r/tree/main/orders';
 
@@ -75,7 +81,7 @@ describe('EditCollectionDialogFromContext', () => {
       <EditCollectionDialogFromContext open={false} onClose={jest.fn()} />,
       uiEntity(),
     );
-    expect(screen.queryByTestId('edit-dialog')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('stub-edit-dialog')).not.toBeInTheDocument();
   });
 
   it('renders nothing for entities not created in the UI', async () => {
@@ -83,7 +89,7 @@ describe('EditCollectionDialogFromContext', () => {
       <EditCollectionDialogFromContext open onClose={jest.fn()} />,
       makeEntity('Bruno', { name: 'orders' }, { url }),
     );
-    expect(screen.queryByTestId('edit-dialog')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('stub-edit-dialog')).not.toBeInTheDocument();
   });
 
   it('opens the dialog for the entity and closes it', async () => {
@@ -94,7 +100,7 @@ describe('EditCollectionDialogFromContext', () => {
       entity,
     );
     expect(mockDialogProps.edit).toMatchObject({ open: true, entity });
-    fireEvent.click(screen.getByText('edit close'));
+    fireEvent.click(screen.getByTestId('stub-edit-close'));
     expect(onClose).toHaveBeenCalled();
   });
 
@@ -104,7 +110,7 @@ describe('EditCollectionDialogFromContext', () => {
       <EditCollectionDialogFromContext open onClose={onClose} />,
       uiEntity(),
     );
-    fireEvent.click(screen.getByText('edit confirm'));
+    fireEvent.click(screen.getByTestId('stub-edit-confirm'));
     expect(onClose).toHaveBeenCalled();
     expect(refresh).toHaveBeenCalled();
   });
@@ -120,7 +126,7 @@ describe('DeleteCollectionDialogFromContext', () => {
       <DeleteCollectionDialogFromContext open={false} onClose={jest.fn()} />,
       uiEntity(),
     );
-    expect(screen.queryByTestId('delete-dialog')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('stub-delete-dialog')).not.toBeInTheDocument();
   });
 
   it('renders nothing for entities not created in the UI', async () => {
@@ -128,7 +134,7 @@ describe('DeleteCollectionDialogFromContext', () => {
       <DeleteCollectionDialogFromContext open onClose={jest.fn()} />,
       makeEntity('Bruno', { name: 'orders' }, { url }),
     );
-    expect(screen.queryByTestId('delete-dialog')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('stub-delete-dialog')).not.toBeInTheDocument();
   });
 
   it('opens the dialog for the entity and closes it', async () => {
@@ -139,9 +145,9 @@ describe('DeleteCollectionDialogFromContext', () => {
       entity,
     );
     expect(mockDialogProps.delete).toMatchObject({ open: true, entity });
-    fireEvent.click(screen.getByText('delete close'));
+    fireEvent.click(screen.getByTestId('stub-delete-close'));
     expect(onClose).toHaveBeenCalled();
-    expect(screen.getByTestId('path')).toHaveTextContent(
+    expect(screen.getByTestId('stub-location')).toHaveTextContent(
       '/catalog/default/bruno/orders',
     );
   });
@@ -154,9 +160,11 @@ describe('DeleteCollectionDialogFromContext', () => {
       jest.fn(),
       { mountedRoutes: { '/catalog': catalogIndexRouteRef } },
     );
-    fireEvent.click(screen.getByText('delete confirm'));
+    fireEvent.click(screen.getByTestId('stub-delete-confirm'));
     expect(onClose).toHaveBeenCalled();
-    expect(screen.getByTestId('path')).toHaveTextContent(/^\/catalog$/);
+    expect(screen.getByTestId('stub-location')).toHaveTextContent(
+      /^\/catalog$/,
+    );
   });
 
   it('navigates home on confirm when the catalog index is not bound', async () => {
@@ -164,7 +172,7 @@ describe('DeleteCollectionDialogFromContext', () => {
       <DeleteCollectionDialogFromContext open onClose={jest.fn()} />,
       uiEntity(),
     );
-    fireEvent.click(screen.getByText('delete confirm'));
-    expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/);
+    fireEvent.click(screen.getByTestId('stub-delete-confirm'));
+    expect(screen.getByTestId('stub-location')).toHaveTextContent(/^\/$/);
   });
 });

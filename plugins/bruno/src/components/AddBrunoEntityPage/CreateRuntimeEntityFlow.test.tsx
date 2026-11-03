@@ -47,11 +47,12 @@ const renderFlow = () => {
   return { onBack, onCreated };
 };
 
-const button = (name: string | RegExp) => screen.getByRole('button', { name });
+const submitButton = () => screen.getByTestId('bruno-runtime-submit');
+const backButton = () => screen.getByTestId('bruno-runtime-back');
 
 const submit = () =>
   act(async () => {
-    fireEvent.click(button('Create Bruno Entity'));
+    fireEvent.click(submitButton());
   });
 
 describe('CreateRuntimeEntityFlow', () => {
@@ -71,17 +72,20 @@ describe('CreateRuntimeEntityFlow', () => {
       partOf: ['api:default/orders-api'],
     });
     expect(onCreated).toHaveBeenCalledWith(created);
+    expect(screen.getByTestId('bruno-runtime-summary')).toHaveTextContent(
+      'bruno:default/orders',
+    );
   });
 
   it('shows a failure and lets the user retry', async () => {
     mockAddCollection.mockRejectedValue(new Error('name taken'));
     const { onCreated } = renderFlow();
     await submit();
-    expect(
-      screen.getByText('Could not create the Bruno entity: name taken'),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('bruno-runtime-error')).toHaveTextContent(
+      'Could not create the Bruno entity: name taken',
+    );
     expect(onCreated).not.toHaveBeenCalled();
-    expect(button('Create Bruno Entity')).toBeEnabled();
+    expect(submitButton()).toBeEnabled();
   });
 
   it('shows progress while the entity is created', async () => {
@@ -89,8 +93,9 @@ describe('CreateRuntimeEntityFlow', () => {
     mockAddCollection.mockReturnValue(new Promise(r => (resolve = r)));
     renderFlow();
     await submit();
-    expect(button(/Creating Bruno entity/)).toBeDisabled();
-    expect(button('Back')).toBeDisabled();
+    expect(submitButton()).toBeDisabled();
+    expect(submitButton()).toHaveTextContent(/Creating Bruno entity/);
+    expect(backButton()).toBeDisabled();
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
     await act(async () => resolve(created));
   });
@@ -102,7 +107,7 @@ describe('CreateRuntimeEntityFlow', () => {
 
   it('goes back', () => {
     const { onBack } = renderFlow();
-    fireEvent.click(button('Back'));
+    fireEvent.click(backButton());
     expect(onBack).toHaveBeenCalled();
   });
 });
