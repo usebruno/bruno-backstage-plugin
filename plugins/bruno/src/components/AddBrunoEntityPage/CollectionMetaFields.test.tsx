@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { Entity } from '@backstage/catalog-model';
 import { CatalogOptions } from '../../hooks/useCatalogOptions';
 import { CollectionDetailsState } from '../../hooks/useCollectionDetails';
@@ -67,6 +67,12 @@ const autocomplete = (name: string) =>
     .filter(props => props.id === `bruno-collection-${name}`)
     .pop();
 
+const nameField = () =>
+  within(screen.getByTestId('bruno-fields-name')).getByRole('textbox');
+const titleField = () =>
+  within(screen.getByTestId('bruno-fields-title')).getByRole('textbox');
+const nextButton = () => screen.getByTestId('bruno-add-describe-next');
+
 const renderFields = (details: CollectionDetailsState) => {
   const onBack = jest.fn();
   const onNext = jest.fn();
@@ -92,17 +98,17 @@ describe('CollectionMetaFields', () => {
 
   it('shows the current name and title', () => {
     renderFields(makeDetails());
-    expect(screen.getByLabelText(/Entity name/)).toHaveValue('orders');
-    expect(screen.getByLabelText(/Display title/)).toHaveValue('Orders');
+    expect(nameField()).toHaveValue('orders');
+    expect(titleField()).toHaveValue('Orders');
   });
 
   it('forwards edits to the details', () => {
     const details = makeDetails();
     renderFields(details);
-    fireEvent.change(screen.getByLabelText(/Entity name/), {
+    fireEvent.change(nameField(), {
       target: { value: 'orders-v2' },
     });
-    fireEvent.change(screen.getByLabelText(/Display title/), {
+    fireEvent.change(titleField(), {
       target: { value: 'Orders v2' },
     });
     expect(details.setName).toHaveBeenCalledWith('orders-v2');
@@ -111,7 +117,7 @@ describe('CollectionMetaFields', () => {
 
   it('continues when the name, title and owner are valid', () => {
     const { onNext } = renderFields(makeDetails());
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(nextButton());
     expect(onNext).toHaveBeenCalled();
   });
 
@@ -122,19 +128,21 @@ describe('CollectionMetaFields', () => {
     ['no owner', { owner: null }],
   ])('blocks Next for %s', (_label, overrides) => {
     renderFields(makeDetails(overrides));
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(nextButton()).toBeDisabled();
   });
 
   it('shows the name error once a name is typed', () => {
     renderFields(makeDetails({ name: 'bad name' }));
-    expect(screen.getByText(/Use up to 63 letters/)).toBeInTheDocument();
+    expect(screen.getByTestId('bruno-fields-name')).toHaveTextContent(
+      /Use up to 63 letters/,
+    );
   });
 
   it('shows the title error', () => {
     renderFields(makeDetails({ title: '' }));
-    expect(
-      screen.getByText('A display title is required.'),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('bruno-fields-title')).toHaveTextContent(
+      'A display title is required.',
+    );
   });
 
   it('marks the owner as required', () => {
@@ -147,7 +155,7 @@ describe('CollectionMetaFields', () => {
 
   it('goes back', () => {
     const { onBack } = renderFields(makeDetails());
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    fireEvent.click(screen.getByTestId('bruno-add-describe-back'));
     expect(onBack).toHaveBeenCalled();
   });
 
@@ -247,11 +255,11 @@ describe('CollectionMetaFields', () => {
       'Group,User': { entities: [], loading: false, error: 'Timeout' },
     };
     renderFields(makeDetails());
-    expect(
-      screen.getByText('Could not load API entities: Forbidden'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('Could not load owners: Timeout'),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('bruno-fields-part-of-hint')).toHaveTextContent(
+      'Could not load API entities: Forbidden',
+    );
+    expect(screen.getByTestId('bruno-fields-owner-hint')).toHaveTextContent(
+      'Could not load owners: Timeout',
+    );
   });
 });

@@ -23,7 +23,7 @@ jest.mock('./IngestionFlowPicker', () => ({
   __esModule: true,
   default: (props: unknown) => {
     mockFlowPicker(props);
-    return <div>flow picker</div>;
+    return <div data-testid="stub-flow-picker">flow picker</div>;
   },
 }));
 
@@ -31,7 +31,7 @@ jest.mock('./EntityCreation', () => ({
   __esModule: true,
   default: (props: unknown) => {
     mockEntityCreation(props);
-    return <div>entity creation</div>;
+    return <div data-testid="stub-entity-creation">entity creation</div>;
   },
 }));
 
@@ -39,7 +39,7 @@ jest.mock('./CreationReview', () => ({
   __esModule: true,
   default: (props: unknown) => {
     mockCreationReview(props);
-    return <div>creation review</div>;
+    return <div data-testid="stub-creation-review">creation review</div>;
   },
 }));
 
@@ -56,7 +56,7 @@ jest.mock('./CollectionUrlInput', () => ({
   __esModule: true,
   default: (props: unknown) => {
     mockUrlInput(props);
-    return <div>url input</div>;
+    return <div data-testid="stub-url-input">url input</div>;
   },
 }));
 
@@ -64,7 +64,7 @@ jest.mock('./CollectionMetaFields', () => ({
   __esModule: true,
   default: (props: unknown) => {
     mockMetaFields(props);
-    return <div>meta fields</div>;
+    return <div data-testid="stub-meta-fields">meta fields</div>;
   },
 }));
 
@@ -106,15 +106,17 @@ describe('AddBrunoEntityPage', () => {
     expect(
       screen.getByRole('heading', { name: 'Add Bruno Collection' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('url input')).toBeInTheDocument();
+    expect(screen.getByTestId('stub-url-input')).toBeInTheDocument();
     expect(lastProps(mockUrlInput).collectionUrl).toBeNull();
   });
 
   it('moves to the details step with fields seeded from the manifest', () => {
     renderPage();
     completeUrlStep();
-    expect(screen.getByText('meta fields')).toBeInTheDocument();
-    expect(screen.getByText(URL)).toBeInTheDocument();
+    expect(screen.getByTestId('stub-meta-fields')).toBeInTheDocument();
+    expect(screen.getByTestId('bruno-add-step-url-summary')).toHaveTextContent(
+      URL,
+    );
     expect(lastProps(mockMetaFields).collectionDetails).toMatchObject({
       name: 'orders',
       title: 'Orders',
@@ -125,7 +127,7 @@ describe('AddBrunoEntityPage', () => {
     renderPage();
     completeUrlStep();
     act(() => lastProps(mockMetaFields).onBack());
-    expect(screen.getByText('url input')).toBeInTheDocument();
+    expect(screen.getByTestId('stub-url-input')).toBeInTheDocument();
     expect(lastProps(mockUrlInput).collectionUrl).toBe(URL);
   });
 
@@ -133,7 +135,9 @@ describe('AddBrunoEntityPage', () => {
     renderPage();
     completeUrlStep();
     act(() => lastProps(mockMetaFields).onNext());
-    expect(screen.getByText('Orders (orders)')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('bruno-add-step-describe-summary'),
+    ).toHaveTextContent('Orders (orders)');
   });
 
   const completeDetailsStep = () =>
@@ -143,12 +147,16 @@ describe('AddBrunoEntityPage', () => {
     renderPage();
     completeUrlStep();
     completeDetailsStep();
-    expect(screen.getByText('Choose how to add')).toBeInTheDocument();
-    expect(screen.getByText('flow picker')).toBeInTheDocument();
+    expect(screen.getByTestId('bruno-add-step-register')).toHaveTextContent(
+      'Choose how to register',
+    );
+    expect(screen.getByTestId('stub-flow-picker')).toBeInTheDocument();
     expect(lastProps(mockFlowPicker).ingestionFlow).toBe(
       'PULL_REQUEST_CREATION',
     );
-    expect(screen.getByText('Review Pull Request')).toBeInTheDocument();
+    expect(screen.getByTestId('bruno-add-step-create')).toHaveTextContent(
+      'Review Pull Request',
+    );
   });
 
   it('carries the picked flow to the entity creation step', () => {
@@ -159,15 +167,17 @@ describe('AddBrunoEntityPage', () => {
       lastProps(mockFlowPicker).setIngestionFlow('ADD_DIRECTLY_TO_CATALOG'),
     );
     act(() => lastProps(mockFlowPicker).onNext());
-    expect(screen.getByText('entity creation')).toBeInTheDocument();
+    expect(screen.getByTestId('stub-entity-creation')).toBeInTheDocument();
     expect(lastProps(mockEntityCreation)).toMatchObject({
       collectionUrl: URL,
       ingestionFlow: 'ADD_DIRECTLY_TO_CATALOG',
     });
     expect(
-      screen.getByText('Add Entity directly to catalog'),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Review Details')).toBeInTheDocument();
+      screen.getByTestId('bruno-add-step-register-summary'),
+    ).toHaveTextContent('Add Entity directly to catalog');
+    expect(screen.getByTestId('bruno-add-step-create')).toHaveTextContent(
+      'Review Details',
+    );
   });
 
   it('goes back from the flow picker to the details step', () => {
@@ -175,7 +185,7 @@ describe('AddBrunoEntityPage', () => {
     completeUrlStep();
     completeDetailsStep();
     act(() => lastProps(mockFlowPicker).onBack());
-    expect(screen.getByText('meta fields')).toBeInTheDocument();
+    expect(screen.getByTestId('stub-meta-fields')).toBeInTheDocument();
   });
 
   it('goes back from the entity creation step to the flow picker', () => {
@@ -184,7 +194,7 @@ describe('AddBrunoEntityPage', () => {
     completeDetailsStep();
     act(() => lastProps(mockFlowPicker).onNext());
     act(() => lastProps(mockEntityCreation).onBack());
-    expect(screen.getByText('flow picker')).toBeInTheDocument();
+    expect(screen.getByTestId('stub-flow-picker')).toBeInTheDocument();
   });
 
   it.each([
@@ -199,13 +209,13 @@ describe('AddBrunoEntityPage', () => {
     renderPage();
     completeUrlStep();
     completeDetailsStep();
-    expect(screen.queryByText('Choose how to add')).toBeNull();
-    expect(screen.getByText('entity creation')).toBeInTheDocument();
+    expect(screen.queryByTestId('bruno-add-step-register')).toBeNull();
+    expect(screen.getByTestId('stub-entity-creation')).toBeInTheDocument();
     expect(lastProps(mockEntityCreation).ingestionFlow).toBe(
       'PULL_REQUEST_CREATION',
     );
     act(() => lastProps(mockEntityCreation).onBack());
-    expect(screen.getByText('meta fields')).toBeInTheDocument();
+    expect(screen.getByTestId('stub-meta-fields')).toBeInTheDocument();
   });
 
   const pullRequest = {
@@ -224,22 +234,28 @@ describe('AddBrunoEntityPage', () => {
 
   it('shows the opened pull request in a final step', () => {
     openPullRequest();
-    expect(screen.getByText('Finish')).toBeInTheDocument();
-    expect(screen.getByText('creation review')).toBeInTheDocument();
+    expect(screen.getByTestId('bruno-add-step-review')).toHaveTextContent(
+      'Finish',
+    );
+    expect(screen.getByTestId('stub-creation-review')).toBeInTheDocument();
     expect(lastProps(mockCreationReview).outcome).toEqual({
       kind: 'pullRequest',
       pullRequest,
     });
-    expect(screen.getByText('Create Pull Request')).toBeInTheDocument();
-    expect(screen.getByText('Review Pull Request')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('bruno-add-step-register-summary'),
+    ).toHaveTextContent('Create Pull Request');
+    expect(screen.getByTestId('bruno-add-step-create')).toHaveTextContent(
+      'Review Pull Request',
+    );
   });
 
   it('starts over from the first step with cleared details', () => {
     openPullRequest();
     act(() => lastProps(mockCreationReview).onStartOver());
-    expect(screen.getByText('url input')).toBeInTheDocument();
+    expect(screen.getByTestId('stub-url-input')).toBeInTheDocument();
     expect(lastProps(mockUrlInput).collectionUrl).toBeNull();
-    expect(screen.queryByText(URL)).toBeNull();
+    expect(screen.queryByTestId('bruno-add-step-url-summary')).toBeNull();
     completeUrlStep();
     completeDetailsStep();
     expect(lastProps(mockFlowPicker).ingestionFlow).toBe(
@@ -268,8 +284,10 @@ describe('AddBrunoEntityPage', () => {
 
   it('shows the created entity in the review step', () => {
     createEntity();
-    expect(screen.getByText('Finish')).toBeInTheDocument();
-    expect(screen.getByText('creation review')).toBeInTheDocument();
+    expect(screen.getByTestId('bruno-add-step-review')).toHaveTextContent(
+      'Finish',
+    );
+    expect(screen.getByTestId('stub-creation-review')).toBeInTheDocument();
     expect(lastProps(mockCreationReview).outcome).toEqual({
       kind: 'entity',
       entity: createdEntity,
@@ -279,7 +297,7 @@ describe('AddBrunoEntityPage', () => {
   it('starts over after creating an entity', () => {
     createEntity();
     act(() => lastProps(mockCreationReview).onStartOver());
-    expect(screen.getByText('url input')).toBeInTheDocument();
-    expect(screen.queryByText('creation review')).toBeNull();
+    expect(screen.getByTestId('stub-url-input')).toBeInTheDocument();
+    expect(screen.queryByTestId('stub-creation-review')).toBeNull();
   });
 });

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { Entity } from '@backstage/catalog-model';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import CreatePullRequestFlow from './CreatePullRequestFlow';
@@ -95,12 +95,17 @@ const renderFlow = (
   return { onBack, onCreated };
 };
 
-const button = (name: string | RegExp) => screen.getByRole('button', { name });
-const field = (label: RegExp) => screen.getByLabelText(label);
+const submitButton = () => screen.getByTestId('bruno-pr-submit');
+const backButton = () => screen.getByTestId('bruno-pr-back');
+const downloadButton = () => screen.getByTestId('bruno-pr-download');
+const preview = () => screen.getByTestId('bruno-pr-preview');
+const yamlBlock = () => screen.getByTestId('bruno-pr-yaml');
+const titleField = () =>
+  within(screen.getByTestId('bruno-pr-title')).getByRole('textbox');
 
 const submit = async () => {
   await act(async () => {
-    fireEvent.click(button('Create pull request'));
+    fireEvent.click(submitButton());
   });
 };
 
@@ -114,10 +119,11 @@ describe('CreatePullRequestFlow', () => {
 
   it('previews the descriptor at the repository root', () => {
     renderFlow();
-    expect(
-      screen.getByText('https://github.com/o/r/catalog-info.yaml'),
-    ).toBeInTheDocument();
-    const yaml = screen.getByText(/apiVersion: usebruno.com\/v1alpha1/);
+    expect(preview()).toHaveTextContent(
+      'https://github.com/o/r/catalog-info.yaml',
+    );
+    const yaml = yamlBlock();
+    expect(yaml).toHaveTextContent('apiVersion: usebruno.com/v1alpha1');
     expect(yaml).toHaveTextContent('owner: group:default/team');
     expect(yaml).toHaveTextContent('- api:default/orders-api');
     expect(yaml).toHaveTextContent(`url: ${COLLECTION_URL}`);
@@ -126,19 +132,17 @@ describe('CreatePullRequestFlow', () => {
   it('uses the configured entity file name', () => {
     mockEntityFilename = 'bruno.yaml';
     renderFlow();
-    expect(
-      screen.getByText('https://github.com/o/r/bruno.yaml'),
-    ).toBeInTheDocument();
+    expect(preview()).toHaveTextContent('https://github.com/o/r/bruno.yaml');
   });
 
   it('omits the collection url when the collection is the repository root', () => {
     renderFlow({}, 'https://github.com/o/r');
-    expect(screen.getByText(/apiVersion/)).not.toHaveTextContent('url:');
+    expect(yamlBlock()).not.toHaveTextContent('url:');
   });
 
   it('omits the owner from the descriptor when none is set', () => {
     renderFlow({ owner: null });
-    expect(screen.getByText(/apiVersion/)).not.toHaveTextContent('owner:');
+    expect(yamlBlock()).not.toHaveTextContent('owner:');
   });
 
   it('has no file name field', () => {
@@ -149,12 +153,15 @@ describe('CreatePullRequestFlow', () => {
   it('opens the pull request through catalog import and registers the location', async () => {
     mockSubmitPullRequest.mockResolvedValue(opened);
     const { onCreated } = renderFlow();
-    fireEvent.change(field(/Pull request title/), {
+    fireEvent.change(titleField(), {
       target: { value: ' Add orders ' },
     });
-    fireEvent.change(field(/Pull request body/), {
-      target: { value: 'Please review' },
-    });
+    fireEvent.change(
+      within(screen.getByTestId('bruno-pr-body')).getByRole('textbox'),
+      {
+        target: { value: 'Please review' },
+      },
+    );
     await submit();
     expect(mockSubmitPullRequest).toHaveBeenCalledWith({
       repositoryUrl: 'https://github.com/o/r',
@@ -192,10 +199,10 @@ describe('CreatePullRequestFlow', () => {
     mockSubmitPullRequest.mockRejectedValue(failure);
     renderFlow();
     await submit();
-    expect(
-      screen.getByText(`Could not open the pull request: ${message}`),
-    ).toBeInTheDocument();
-    expect(button('Create pull request')).toBeEnabled();
+    expect(screen.getByTestId('bruno-pr-error')).toHaveTextContent(
+      `Could not open the pull request: ${message}`,
+    );
+    expect(submitButton()).toBeEnabled();
     expect(mockAddLocation).not.toHaveBeenCalled();
   });
 
@@ -204,8 +211,9 @@ describe('CreatePullRequestFlow', () => {
     mockSubmitPullRequest.mockReturnValue(new Promise(r => (resolve = r)));
     renderFlow();
     await submit();
-    expect(button(/Opening pull request/)).toBeDisabled();
-    expect(button('Back')).toBeDisabled();
+    expect(submitButton()).toBeDisabled();
+    expect(submitButton()).toHaveTextContent(/Opening pull request/);
+    expect(backButton()).toBeDisabled();
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
     await act(async () => resolve(opened));
   });
@@ -219,8 +227,8 @@ describe('CreatePullRequestFlow', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       `Pull requests are not supported for ${label}`,
     );
-    expect(button('Create pull request')).toBeDisabled();
-    expect(button('Download')).toBeEnabled();
+    expect(submitButton()).toBeDisabled();
+    expect(downloadButton()).toBeEnabled();
   });
 
   it.each([
@@ -230,7 +238,7 @@ describe('CreatePullRequestFlow', () => {
   ])('allows pull requests for %s', (_label, url) => {
     renderFlow({}, url);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(button('Create pull request')).toBeEnabled();
+    expect(submitButton()).toBeEnabled();
   });
 
   it.each([
@@ -238,9 +246,9 @@ describe('CreatePullRequestFlow', () => {
     ['x'.repeat(256), 'The title must be at most 255 characters.'],
   ])('rejects the pull request title %#', (value, message) => {
     renderFlow();
-    fireEvent.change(field(/Pull request title/), { target: { value } });
-    expect(screen.getByText(message)).toBeInTheDocument();
-    expect(button('Create pull request')).toBeDisabled();
+    fireEvent.change(titleField(), { target: { value } });
+    expect(screen.getByTestId('bruno-pr-title')).toHaveTextContent(message);
+    expect(submitButton()).toBeDisabled();
   });
 
   it('downloads the descriptor under the entity file name', () => {
@@ -254,7 +262,7 @@ describe('CreatePullRequestFlow', () => {
         expect(this.href).toBe('blob:descriptor');
       });
     renderFlow();
-    fireEvent.click(button('Download'));
+    fireEvent.click(downloadButton());
     expect(click).toHaveBeenCalledTimes(1);
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:descriptor');
     click.mockRestore();
@@ -262,7 +270,7 @@ describe('CreatePullRequestFlow', () => {
 
   it('goes back', () => {
     const { onBack } = renderFlow();
-    fireEvent.click(button('Back'));
+    fireEvent.click(backButton());
     expect(onBack).toHaveBeenCalled();
   });
 });

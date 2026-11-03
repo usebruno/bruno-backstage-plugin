@@ -49,7 +49,7 @@ describe('LegacyBrunoDashboardPage', () => {
       mountedRoutes: { '/bruno/add': addBrunoEntityRouteRef },
     });
     expect(
-      screen.getByRole('link', { name: 'Add Bruno Collection' }),
+      screen.getByRole('button', { name: 'Add Bruno Collection' }),
     ).toHaveAttribute('href', '/bruno/add');
   });
 });

@@ -11,16 +11,23 @@ jest.mock(
     ({
       title,
       setTitle,
+      setOwner,
     }: {
       title: string;
       setTitle: (title: string) => void;
+      setOwner: (owner: null) => void;
     }) =>
       (
-        <input
-          aria-label="title"
-          value={title}
-          onChange={e => setTitle(e.target.value)}
-        />
+        <>
+          <input
+            data-testid="stub-title"
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+          />
+          <button data-testid="stub-clear-owner" onClick={() => setOwner(null)}>
+            clear owner
+          </button>
+        </>
       ),
 );
 
@@ -53,8 +60,10 @@ const renderDialog = () => {
   return { brunoApi, toastApi, onClose, onConfirm };
 };
 
+const saveButton = () => screen.getByTestId('bruno-edit-dialog-save');
+
 const changeTitle = (title: string) =>
-  fireEvent.change(screen.getByLabelText('title'), {
+  fireEvent.change(screen.getByTestId('stub-title'), {
     target: { value: title },
   });
 
@@ -62,7 +71,7 @@ describe('EditCollectionDialog', () => {
   it('saves only the changed fields, posts a toast and confirms', async () => {
     const { brunoApi, toastApi, onConfirm, onClose } = renderDialog();
     changeTitle('Order Service');
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(saveButton());
     await waitFor(() => expect(onConfirm).toHaveBeenCalled());
     expect(brunoApi.updateCollection).toHaveBeenCalledWith('orders', {
       title: 'Order Service',
@@ -79,20 +88,20 @@ describe('EditCollectionDialog', () => {
 
   it('disables save until something changes', () => {
     renderDialog();
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(saveButton()).toBeDisabled();
     changeTitle('Order Service');
-    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+    expect(saveButton()).toBeEnabled();
   });
 
   it('shows the error and does not confirm when saving fails', async () => {
     const { brunoApi, toastApi, onConfirm } = renderDialog();
     brunoApi.updateCollection.mockRejectedValue(new Error('boom'));
     changeTitle('Order Service');
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(saveButton());
     expect(
-      await screen.findByText('Could not save the collection: boom'),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+      await screen.findByTestId('bruno-edit-dialog-error'),
+    ).toHaveTextContent('Could not save the collection: boom');
+    expect(saveButton()).toBeEnabled();
     expect(onConfirm).not.toHaveBeenCalled();
     expect(toastApi.post).not.toHaveBeenCalled();
   });
@@ -101,25 +110,45 @@ describe('EditCollectionDialog', () => {
     const { brunoApi, onClose } = renderDialog();
     brunoApi.updateCollection.mockReturnValue(new Promise(() => {}));
     changeTitle('Order Service');
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(
-      await screen.findByRole('button', { name: 'Saving…' }),
-    ).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(saveButton()).toHaveTextContent('Saving…'));
+    expect(saveButton()).toBeDisabled();
+    expect(screen.getByTestId('bruno-edit-dialog-cancel')).toBeDisabled();
+    fireEvent.keyDown(screen.getByTestId('bruno-edit-dialog'), {
+      key: 'Escape',
+    });
     expect(onClose).not.toHaveBeenCalled();
   });
 
   it('closes on escape', () => {
     const { onClose } = renderDialog();
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    fireEvent.keyDown(screen.getByTestId('bruno-edit-dialog'), {
+      key: 'Escape',
+    });
     expect(onClose).toHaveBeenCalled();
   });
 
   it('closes on cancel', () => {
     const { onClose, brunoApi } = renderDialog();
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByTestId('bruno-edit-dialog-cancel'));
     expect(onClose).toHaveBeenCalled();
     expect(brunoApi.updateCollection).not.toHaveBeenCalled();
+  });
+
+  it('disables save with an invalid title', () => {
+    renderDialog();
+    changeTitle('Order Service');
+    expect(saveButton()).toBeEnabled();
+    changeTitle(' ');
+    expect(saveButton()).toBeDisabled();
+    changeTitle('x'.repeat(256));
+    expect(saveButton()).toBeDisabled();
+  });
+
+  it('disables save when the owner is cleared', () => {
+    renderDialog();
+    changeTitle('Order Service');
+    fireEvent.click(screen.getByTestId('stub-clear-owner'));
+    expect(saveButton()).toBeDisabled();
   });
 });

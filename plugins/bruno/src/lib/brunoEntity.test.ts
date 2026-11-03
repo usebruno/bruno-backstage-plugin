@@ -1,5 +1,5 @@
 import { Entity } from '@backstage/catalog-model';
-import { sourceUrl, version } from './brunoEntity';
+import { collectionDocs, entityTitle, sourceUrl, version } from './brunoEntity';
 
 const bruno = (metadata: object = {}, spec: object = {}): Entity => ({
   apiVersion: 'usebruno.com/v1alpha1',
@@ -33,5 +33,35 @@ describe('version', () => {
 
   it('returns an empty string when no version is set', () => {
     expect(version(bruno())).toBe('');
+  });
+});
+
+describe('entityTitle', () => {
+  it('returns the title', () => {
+    expect(entityTitle(bruno({ title: 'Orders' }))).toBe('Orders');
+  });
+
+  it('falls back to the name', () => {
+    expect(entityTitle(bruno())).toBe('collection');
+  });
+});
+
+describe('collectionDocs', () => {
+  it.each([
+    ['a docs string', 'docs: "# Orders"\n', '# Orders'],
+    ['docs content', 'docs:\n  content: "# Orders"\n', '# Orders'],
+  ])('reads %s from the definition', (_label, definition, docs) => {
+    expect(collectionDocs(bruno({}, { definition }))).toBe(docs);
+  });
+
+  it.each([
+    ['no definition', undefined],
+    ['no docs', 'opencollection: 1.0.0\n'],
+    ['blank docs', 'docs: "   "\n'],
+    ['blank docs content', 'docs:\n  content: ""\n'],
+    ['non-string docs', 'docs: 42\n'],
+    ['invalid YAML', 'docs: [unclosed\n'],
+  ])('returns undefined for %s', (_label, definition) => {
+    expect(collectionDocs(bruno({}, { definition }))).toBeUndefined();
   });
 });

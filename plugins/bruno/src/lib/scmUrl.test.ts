@@ -1,4 +1,4 @@
-import { repoRootFromCollectionUrl } from './scmUrl';
+import { collectionPathFromUrl, repoRootFromCollectionUrl } from './scmUrl';
 
 describe('repoRootFromCollectionUrl', () => {
   it('keeps a bare repository url', () => {
@@ -34,5 +34,34 @@ describe('repoRootFromCollectionUrl', () => {
       'https://github.com/o',
     );
     expect(repoRootFromCollectionUrl('not a url')).toBe('not a url');
+  });
+});
+
+describe('collectionPathFromUrl', () => {
+  it.each([
+    [
+      'https://github.com/o/r/tree/main/collections/orders',
+      'collections/orders',
+    ],
+    ['https://github.com/o/r/blob/main/orders/bruno.json', 'orders/bruno.json'],
+    ['https://bitbucket.org/o/r/src/main/orders', 'orders'],
+    [
+      'https://gitlab.com/group/sub/project/-/tree/main/api/orders',
+      'api/orders',
+    ],
+    ['https://github.com/o/r/tree/main/my%20orders', 'my orders'],
+  ])('reads the collection path from %s', (url, path) => {
+    expect(collectionPathFromUrl(url)).toBe(path);
+  });
+
+  it.each([
+    'https://github.com/o/r',
+    'https://github.com/o/r/tree/main',
+    'https://github.com/o/r/issues/main/x',
+    'https://gitlab.com/group/project',
+    'https://gitlab.com/group/project/-/issues/1',
+    'not a url',
+  ])('returns an empty path for %s', url => {
+    expect(collectionPathFromUrl(url)).toBe('');
   });
 });

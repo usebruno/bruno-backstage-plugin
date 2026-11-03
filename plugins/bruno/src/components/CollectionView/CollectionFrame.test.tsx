@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import CollectionFrame from './CollectionFrame';
 
 const mockGetDocsUrl = jest.fn();
@@ -17,7 +17,7 @@ jest.mock('@backstage/frontend-plugin-api', () => ({
 }));
 jest.mock('@backstage/core-components', () => ({
   ...jest.requireActual('@backstage/core-components'),
-  Progress: () => <span>loading</span>,
+  Progress: () => <span data-testid="stub-progress">loading</span>,
 }));
 
 const SRC = 'http://backend/api/bruno/entities/team-a/payments/docs';
@@ -38,7 +38,7 @@ describe('CollectionFrame', () => {
       .mockReturnValue({ top: 300 } as DOMRect);
 
     render(<CollectionFrame namespace="team-a" name="payments" />);
-    const frame = await screen.findByTitle('Bruno collection');
+    const frame = await screen.findByTestId('bruno-collection-frame');
     expect(frame).toHaveStyle({ height: '576px' });
 
     top.mockReturnValue({ top: 700 } as DOMRect);
@@ -59,7 +59,7 @@ describe('CollectionFrame', () => {
     const { rerender } = render(
       <CollectionFrame namespace="team-a" name="payments" />,
     );
-    const frame = await screen.findByTitle('Bruno collection');
+    const frame = await screen.findByTestId('bruno-collection-frame');
     expect(frame).toHaveStyle({ height: '576px' });
 
     top.mockReturnValue({ top: 252 } as DOMRect);
@@ -74,7 +74,7 @@ describe('CollectionFrame', () => {
 
     render(<CollectionFrame namespace="team-a" name="payments" fullScreen />);
 
-    const frame = await screen.findByTitle('Bruno collection');
+    const frame = await screen.findByTestId('bruno-collection-frame');
     expect(frame.style.height).toBe('');
   });
 
@@ -84,9 +84,9 @@ describe('CollectionFrame', () => {
     const { rerender } = render(
       <CollectionFrame namespace="team-a" name="payments" />,
     );
-    await screen.findByTitle('Bruno collection');
+    await screen.findByTestId('bruno-collection-frame');
     rerender(<CollectionFrame namespace="team-a" name="refunds" />);
-    await screen.findByTitle('Bruno collection');
+    await screen.findByTestId('bruno-collection-frame');
 
     expect(mockGetDocsUrl).toHaveBeenNthCalledWith(
       1,
@@ -100,5 +100,23 @@ describe('CollectionFrame', () => {
       'refunds',
       'light',
     );
+  });
+
+  it('sandboxes the frame and shows progress until it loads', async () => {
+    mockGetDocsUrl.mockResolvedValue(SRC);
+
+    render(<CollectionFrame namespace="team-a" name="payments" />);
+    const frame = await screen.findByTestId('bruno-collection-frame');
+
+    expect(frame).toHaveAttribute(
+      'sandbox',
+      'allow-scripts allow-same-origin allow-popups',
+    );
+    expect(frame).toHaveAttribute('src', SRC);
+    expect(screen.getByTestId('stub-progress')).toBeInTheDocument();
+
+    fireEvent.load(frame);
+
+    expect(screen.queryByTestId('stub-progress')).not.toBeInTheDocument();
   });
 });

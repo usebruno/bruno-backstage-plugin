@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import CreationReview, { CreationOutcome } from './CreationReview';
 
 jest.mock('@backstage/frontend-plugin-api', () =>
@@ -15,8 +15,18 @@ jest.mock('@backstage/core-components', () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => (
     <a href={to}>{children}</a>
   ),
-  LinkButton: ({ to, children }: { to: string; children: ReactNode }) => (
-    <a href={to}>{children}</a>
+  LinkButton: ({
+    to,
+    children,
+    'data-testid': testId,
+  }: {
+    to: string;
+    children: ReactNode;
+    'data-testid'?: string;
+  }) => (
+    <a href={to} data-testid={testId}>
+      {children}
+    </a>
   ),
 }));
 
@@ -55,20 +65,17 @@ const prOutcome = (overrides = {}): CreationOutcome => ({
   pullRequest: { ...pullRequest, ...overrides },
 });
 
-const dashboardLink = () =>
-  screen.getByRole('link', { name: 'Go to Bruno Dashboard' });
+const dashboardLink = () => screen.getByTestId('bruno-review-go-to-dashboard');
 
 describe('CreationReview', () => {
   it('links to the pull request and the watched location', () => {
     renderReview(prOutcome());
     expect(
-      screen.getByRole('link', { name: pullRequest.link }),
+      within(screen.getByTestId('bruno-review-pull-request')).getByRole('link'),
     ).toHaveAttribute('href', pullRequest.link);
-    expect(
-      screen.getByText(
-        new RegExp(`Backstage is watching ${pullRequest.location}`),
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('bruno-review-location')).toHaveTextContent(
+      `Backstage is watching ${pullRequest.location}`,
+    );
   });
 
   it.each([
@@ -82,18 +89,22 @@ describe('CreationReview', () => {
     ],
   ])('explains an unregistered location %#', (extra, message) => {
     renderReview(prOutcome({ locationRegistered: false, ...extra }));
-    expect(screen.getByText(message)).toBeInTheDocument();
+    expect(screen.getByTestId('bruno-review-location')).toHaveTextContent(
+      message,
+    );
   });
 
   it('links to the created entity and explains when it appears', () => {
     renderReview({ kind: 'entity', entity });
-    expect(screen.getByRole('link', { name: 'Orders' })).toHaveAttribute(
+    const created = screen.getByTestId('bruno-review-entity-created');
+    expect(created).toHaveTextContent('Orders');
+    expect(within(created).getByRole('link')).toHaveAttribute(
       'href',
       '/catalog/bruno:default/orders',
     );
     expect(
-      screen.getByText('It appears in the catalog shortly.'),
-    ).toBeInTheDocument();
+      screen.getByTestId('bruno-review-entity-appears-soon'),
+    ).toHaveTextContent('It appears in the catalog shortly.');
   });
 
   it('links to the Bruno dashboard', () => {
@@ -103,7 +114,7 @@ describe('CreationReview', () => {
 
   it('starts over', () => {
     const { onStartOver } = renderReview({ kind: 'entity', entity });
-    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    fireEvent.click(screen.getByTestId('bruno-review-start-over'));
     expect(onStartOver).toHaveBeenCalled();
   });
 });
