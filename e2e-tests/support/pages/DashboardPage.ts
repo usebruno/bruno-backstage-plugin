@@ -45,4 +45,8 @@ export class DashboardPage {
   collectionLink(title: string) {
     return this.page.getByRole('link', { name: title, exact: true });
   }
+
+  entityLink(name: string) {
+    return this.page.locator(`a[href$="/catalog/default/bruno/${name}"]`);
+  }
 }

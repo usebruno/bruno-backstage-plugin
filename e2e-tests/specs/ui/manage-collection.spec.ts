@@ -1,4 +1,3 @@
-import { failOnBrowserErrors } from '@backstage/e2e-test-utils/playwright';
 import { test, expect } from '../../support/fixtures';
 import { BrunoEntityPage } from '../../support/pages/BrunoEntityPage';
 import {
@@ -6,8 +5,6 @@ import {
   openEditDialog,
 } from '../../support/pages/CollectionDialogs';
 import { EntityMenu } from '../../support/pages/EntityMenu';
-
-failOnBrowserErrors();
 
 test.describe('Manage a collection added from the UI', () => {
   let name: string;

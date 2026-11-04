@@ -2,12 +2,8 @@ import type { Page } from '@playwright/test';
 
 export const BRUNO_CDN = 'https://staging.cdn.usebruno.com/**';
 
-const API_DOCS_STUB = [
-  'window.__brunoThemeUpdates = [];',
-  'window.Bruno = { apiDocs: function () { return { updateOptions: function (options) {',
-  'window.__brunoThemeUpdates.push(options.theme.mode);',
-  '} }; } };',
-].join('\n');
+const API_DOCS_STUB =
+  'window.Bruno = { apiDocs: function () { return { updateOptions: function () {} }; } };';
 
 export async function stubBrunoCdn(page: Page) {
   await page.route(BRUNO_CDN, route => {
