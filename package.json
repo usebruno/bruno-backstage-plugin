@@ -8,7 +8,7 @@
   "scripts": {
     "start": "dotenv -e .env -- backstage-cli repo start",
     "start:legacy-app": "dotenv -e .env -- backstage-cli repo start @usebruno/backstage-app-legacy",
-    "start:legacy": "dotenv -e .env -- backstage-cli repo start --config app-config.yaml --config app-config.legacy.yaml @usebruno/backstage-app-legacy @usebruno/backstage-backend",
+    "start:legacy": "dotenv -e .env -- backstage-cli repo start --config ../../app-config.yaml --config ../../app-config.legacy.yaml @usebruno/backstage-app-legacy @usebruno/backstage-backend",
     "build:backend": "yarn workspace @usebruno/backstage-backend build",
     "build:all": "backstage-cli repo build --all",
     "build-image": "yarn workspace @usebruno/backstage-backend build-image",
