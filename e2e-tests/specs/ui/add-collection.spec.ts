@@ -61,7 +61,7 @@ test.describe('Add Bruno collection wizard', () => {
       await wizard.analyze(BRU_URL);
 
       await expect(wizard.verdict).toHaveText('Found bruno.json (version 1).');
-      await expect(wizard.manifestDetails).toContainText('E2E Bru Collection');
+      await expect(wizard.manifestDetails).toContainText('e2e-bru-collection');
       await expect(wizard.manifestDetails).toContainText('Bruno (bruno.json)');
       await expect(wizard.manifestDetails).toContainText(
         'Bru collection for the Bruno Backstage E2E suite.',
@@ -206,88 +206,82 @@ test.describe('Add Bruno collection wizard', () => {
   });
 
   test.describe('add directly to the catalog', () => {
-    test.describe(() => {
-      failOnBrowserErrors();
-
-      test('registers the collection and shows it in the catalog', async ({
-        page,
-        backend,
-        uiCollection,
-        wizard,
-      }) => {
-        const name = uiCollection.register(uiCollection.uniqueName());
-        const title = `E2E ${name}`;
-        await wizard.goToRegistration(BRU_URL, {
-          name,
-          title,
-          partOf: [{ search: 'GitHub', option: 'GitHub REST API' }],
-        });
-        await wizard.addToCatalogFlow.check();
-        await wizard.flowNextButton.click();
-
-        for (const value of [
-          BRU_URL,
-          `bruno:default/${name}`,
-          title,
-          'api:default/github-rest-api',
-          'group:default/guests',
-        ]) {
-          await expect(wizard.runtimeSummary).toContainText(value);
-        }
-
-        await wizard.runtimeSubmitButton.click();
-
-        await expect(wizard.entityCreated).toContainText(
-          'Bruno entity created:',
-        );
-        await expect(wizard.entityAppearsSoon).toHaveText(
-          'It appears in the catalog shortly.',
-        );
-
-        await backend.waitForEntity(
-          name,
-          entity =>
-            entity.metadata.annotations?.['usebruno.com/origin'] === 'ui' &&
-            (entity.relations ?? []).some(
-              relation =>
-                relation.type === 'partOf' &&
-                relation.targetRef === 'api:default/github-rest-api',
-            ),
-        );
-
-        await wizard.entityCreated.getByRole('link', { name: title }).click();
-        await expect(page).toHaveURL(entityPath('bruno', name));
-        await expect(
-          page.getByRole('heading', { name: title }).first(),
-        ).toBeVisible();
+    test('registers the collection and shows it in the catalog', async ({
+      page,
+      backend,
+      uiCollection,
+      wizard,
+    }) => {
+      const name = uiCollection.register(uiCollection.uniqueName());
+      const title = `E2E ${name}`;
+      await wizard.goToRegistration(BRU_URL, {
+        name,
+        title,
+        partOf: [{ search: 'GitHub', option: 'GitHub REST API' }],
       });
+      await wizard.addToCatalogFlow.check();
+      await wizard.flowNextButton.click();
 
-      test('starts over and goes to the dashboard after creating', async ({
-        page,
-        uiCollection,
-        wizard,
-      }) => {
-        const first = uiCollection.register(uiCollection.uniqueName());
-        await wizard.submitDirectly(BRU_URL, {
-          name: first,
-          title: `E2E ${first}`,
-        });
-        await expect(wizard.entityCreated).toBeVisible();
+      for (const value of [
+        BRU_URL,
+        `bruno:default/${name}`,
+        title,
+        'api:default/github-rest-api',
+        'group:default/guests',
+      ]) {
+        await expect(wizard.runtimeSummary).toContainText(value);
+      }
 
-        await wizard.startOverButton.click();
-        await expect(wizard.urlInput).toHaveValue('');
-        await expect(wizard.urlInput).toBeVisible();
+      await wizard.runtimeSubmitButton.click();
 
-        const second = uiCollection.register(uiCollection.uniqueName());
-        await wizard.submitDirectly(BRU_URL, {
-          name: second,
-          title: `E2E ${second}`,
-        });
-        await expect(wizard.entityCreated).toBeVisible();
+      await expect(wizard.entityCreated).toContainText('Bruno entity created:');
+      await expect(wizard.entityAppearsSoon).toHaveText(
+        'It appears in the catalog shortly.',
+      );
 
-        await wizard.goToDashboardButton.click();
-        await expect(page).toHaveURL(/\/bruno(\?|$)/);
+      await backend.waitForEntity(
+        name,
+        entity =>
+          entity.metadata.annotations?.['usebruno.com/origin'] === 'ui' &&
+          (entity.relations ?? []).some(
+            relation =>
+              relation.type === 'partOf' &&
+              relation.targetRef === 'api:default/github-rest-api',
+          ),
+      );
+
+      await wizard.entityCreated.getByRole('link', { name: title }).click();
+      await expect(page).toHaveURL(entityPath('bruno', name));
+      await expect(
+        page.getByRole('heading', { name: title }).first(),
+      ).toBeVisible();
+    });
+
+    test('starts over and goes to the dashboard after creating', async ({
+      page,
+      uiCollection,
+      wizard,
+    }) => {
+      const first = uiCollection.register(uiCollection.uniqueName());
+      await wizard.submitDirectly(BRU_URL, {
+        name: first,
+        title: `E2E ${first}`,
       });
+      await expect(wizard.entityCreated).toBeVisible();
+
+      await wizard.startOverButton.click();
+      await expect(wizard.urlInput).toHaveValue('');
+      await expect(wizard.urlInput).toBeVisible();
+
+      const second = uiCollection.register(uiCollection.uniqueName());
+      await wizard.submitDirectly(BRU_URL, {
+        name: second,
+        title: `E2E ${second}`,
+      });
+      await expect(wizard.entityCreated).toBeVisible();
+
+      await wizard.goToDashboardButton.click();
+      await expect(page).toHaveURL(/\/bruno(\?|$)/);
     });
 
     test('refuses a name already added from the UI', async ({

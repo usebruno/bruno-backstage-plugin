@@ -1,4 +1,4 @@
-import { expect, type Frame, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export const FULL_SCREEN_PARAM = 'fullscreen-collection';
 
@@ -39,19 +39,5 @@ export class CollectionView {
         return `${src.pathname}?theme=${src.searchParams.get('theme')}`;
       })
       .toBe(`/api/bruno/entities/default/${name}/docs?theme=${theme}`);
-  }
-
-  docsFrame(): Frame {
-    const frame = this.page.frame({ url: /\/api\/bruno\/entities\// });
-    if (!frame) {
-      throw new Error('The Bruno collection frame is not loaded');
-    }
-    return frame;
-  }
-
-  async themeUpdates(): Promise<string[]> {
-    return this.docsFrame().evaluate(
-      () => (window as any).__brunoThemeUpdates ?? [],
-    );
   }
 }

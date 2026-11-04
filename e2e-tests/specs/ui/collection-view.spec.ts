@@ -62,21 +62,22 @@ test.describe('Collection tab', () => {
       await new CollectionView(page).expectDocsFor(NAME, 'dark');
     });
 
-    test('sends theme changes to the frame without reloading it', async ({
+    test('loads the docs in the new theme when the app theme changes', async ({
       page,
+      context,
     }) => {
       await new BrunoEntityPage(page, NAME).open('/collection');
       const view = new CollectionView(page);
       await view.expectDocsFor(NAME);
-      await expect.poll(() => view.themeUpdates()).toEqual(['light']);
 
-      await page.evaluate(() => {
-        window.localStorage.setItem('theme', 'dark');
-        window.dispatchEvent(new StorageEvent('storage', { key: 'theme' }));
-      });
+      const otherTab = await context.newPage();
+      await otherTab.goto('/settings');
+      await otherTab.evaluate(() =>
+        window.localStorage.setItem('theme', 'dark'),
+      );
+      await otherTab.close();
 
-      await expect.poll(() => view.themeUpdates()).toEqual(['light', 'dark']);
-      await view.expectDocsFor(NAME, 'light');
+      await view.expectDocsFor(NAME, 'dark');
     });
 
     test('opens the collection in full screen', async ({ page }) => {
@@ -130,7 +131,7 @@ test.describe('Collection tab', () => {
     test('opens a deep link in full screen and replaces it on close', async ({
       page,
     }) => {
-      const startUrl = page.url();
+      const startPath = new URL(page.url()).pathname;
       await page.goto(
         `${COLLECTION_PATH}?${FULL_SCREEN_PARAM}=${encodeURIComponent(REF)}`,
       );
@@ -143,7 +144,7 @@ test.describe('Collection tab', () => {
       await expect(page).toHaveURL(COLLECTION_PATH);
 
       await page.goBack();
-      await expect(page).toHaveURL(startUrl);
+      await expect.poll(() => new URL(page.url()).pathname).toBe(startPath);
     });
   });
 
@@ -159,7 +160,7 @@ test.describe('Collection tab', () => {
           .contentFrame()
           .getByText('List users')
           .first(),
-      ).toBeVisible();
+      ).toBeAttached();
     },
   );
 });

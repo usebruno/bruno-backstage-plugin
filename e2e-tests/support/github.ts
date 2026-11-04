@@ -11,7 +11,9 @@ export function collectionUrl(folder: string, ref: string = FIXTURE_REF) {
   return fixtureUrl(`e2e-tests/collections/${folder}`, ref);
 }
 
-export const URL_LOCATION_TARGET = `${FIXTURE_REPO}/blob/${FIXTURE_REF}/e2e-tests/catalog/github/catalog-info.yaml`;
+export const URL_LOCATION_TARGET = fixtureUrl(
+  'e2e-tests/catalog/github/catalog-info.yaml',
+);
 
 export function brunoDeepLink(repoUrl: string) {
   return `https://fetch.usebruno.com/?url=${encodeURIComponent(repoUrl)}`;

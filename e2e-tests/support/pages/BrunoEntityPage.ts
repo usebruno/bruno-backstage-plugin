@@ -18,7 +18,13 @@ export class BrunoEntityPage {
   }
 
   tab(name: string) {
-    return this.page.getByRole('tab', { name, exact: true });
+    return this.page
+      .getByRole('tab', { name, exact: true })
+      .or(
+        this.page
+          .getByRole('navigation', { name: 'Content navigation' })
+          .getByRole('link', { name, exact: true }),
+      );
   }
 
   heading(title: string) {

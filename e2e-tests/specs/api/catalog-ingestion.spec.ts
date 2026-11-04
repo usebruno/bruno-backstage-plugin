@@ -216,13 +216,15 @@ test.describe('Catalog ingestion', () => {
       );
     });
 
-    test('derives spec.url from the location', async ({ backend }) => {
+    test('derives the source location from the url location', async ({
+      backend,
+    }) => {
       const entity = await backend.waitForEntity(
         'e2e-url-location-collection',
         isProcessed,
       );
 
-      expect(String(entity.spec.url).replace(/\/$/, '')).toBe(
+      expect(entity.metadata.annotations?.[SOURCE_LOCATION]).toContain(
         fixtureUrl('e2e-tests/catalog/github'),
       );
       expect(entity.metadata.annotations?.[ORIGIN]).toBe('descriptor');

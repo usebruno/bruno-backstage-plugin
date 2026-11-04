@@ -6,7 +6,7 @@ import { entityPath } from '../../support/pages/BrunoEntityPage';
 failOnBrowserErrors();
 
 const CONFIG_TITLE = 'E2E Bru Collection (config)';
-const OPENCOLLECTION_TITLE = 'E2E OpenCollection Demo';
+const OPENCOLLECTION_NAME = 'e2e-opencollection';
 const AUTHORED_TITLE = 'QA Authored Metadata (title from descriptor)';
 
 test.describe('Bruno dashboard', () => {
@@ -22,7 +22,7 @@ test.describe('Bruno dashboard', () => {
       dashboard.tableTitle(/All Bruno Collections \(\d+\)/),
     ).toBeVisible();
     await expect(dashboard.collectionLink(CONFIG_TITLE)).toBeVisible();
-    await expect(dashboard.collectionLink(OPENCOLLECTION_TITLE)).toBeVisible();
+    await expect(dashboard.entityLink(OPENCOLLECTION_NAME)).toBeVisible();
     await expect(dashboard.collectionLink('GitHub REST API')).toHaveCount(0);
     await expect(page.getByText('Kind', { exact: true })).toHaveCount(0);
   });
@@ -65,19 +65,19 @@ test.describe('Bruno dashboard', () => {
   });
 
   test('filters by owner and tag', async ({ page }) => {
-    await page.getByRole('combobox', { name: 'Owner' }).click();
+    await page.getByRole('textbox', { name: 'Owner' }).click();
     await page.getByRole('option', { name: /bruno-editors/ }).click();
     await page.keyboard.press('Escape');
 
-    await expect(dashboard.collectionLink(OPENCOLLECTION_TITLE)).toBeVisible();
+    await expect(dashboard.entityLink(OPENCOLLECTION_NAME)).toBeVisible();
     await expect(dashboard.collectionLink(CONFIG_TITLE)).toHaveCount(0);
 
-    await page.getByRole('combobox', { name: 'Tags' }).click();
+    await page.getByRole('textbox', { name: 'Tags' }).click();
     await page.getByRole('option', { name: /payments/ }).click();
     await page.keyboard.press('Escape');
 
     await expect(dashboard.collectionLink(AUTHORED_TITLE)).toBeVisible();
-    await expect(dashboard.collectionLink(OPENCOLLECTION_TITLE)).toHaveCount(0);
+    await expect(dashboard.entityLink(OPENCOLLECTION_NAME)).toHaveCount(0);
   });
 
   test('opens the entity page of a collection', async ({ page }) => {
