@@ -40,11 +40,15 @@ async function waitForTarget(target: Target) {
       )
       .toBe(200);
 
-    const refresh = await context.get(
-      `${baseURL}/api/auth/oauth2Proxy/refresh`,
-      { headers: refreshHeaders('alice') },
-    );
-    if (refresh.status() === 404) {
+    const refreshStatus = () =>
+      context
+        .get(`${baseURL}/api/auth/oauth2Proxy/refresh`, {
+          headers: refreshHeaders('alice'),
+        })
+        .then(response => response.status())
+        .catch(() => 0);
+
+    if ((await refreshStatus()) === 404) {
       throw new Error(
         `The backend on ${baseURL} has no oauth2Proxy sign-in, so it was not ` +
           `started with ${TARGET_CONFIG_FILES[target].join(
@@ -53,12 +57,21 @@ async function waitForTarget(target: Target) {
       );
     }
 
+    await expect
+      .poll(refreshStatus, {
+        timeout: 120_000,
+        message: `user:default/alice was not ingested on ${baseURL}.`,
+      })
+      .toBe(200);
+
     const backend = new BrunoBackend(context, baseURL, 'alice');
     for (const { kind, name, ready } of FIXTURES) {
       await expect
         .poll(
           async () => {
-            const entity = await backend.catalogEntity(kind, name);
+            const entity = await backend
+              .catalogEntity(kind, name)
+              .catch(() => undefined);
             return entity ? ready(entity) : false;
           },
           {
