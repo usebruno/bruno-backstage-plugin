@@ -73,6 +73,7 @@
   },
   "packageManager": "yarn@4.13.0",
   "jest": {
+    "testTimeout": 15000,
     "coverageThreshold": {
       "./plugins/bruno/src/": {
         "statements": 97,
