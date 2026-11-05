@@ -1,7 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-export const FULL_SCREEN_PARAM = 'fullscreen-collection';
-
 export class CollectionView {
   readonly frameElement: Locator;
   readonly openFullScreenButton: Locator;
