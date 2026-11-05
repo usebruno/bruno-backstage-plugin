@@ -4,19 +4,11 @@ import {
   BrunoEntityPage,
   entityPath,
 } from '../../support/pages/BrunoEntityPage';
-import {
-  CollectionView,
-  FULL_SCREEN_PARAM,
-} from '../../support/pages/CollectionView';
+import { CollectionView } from '../../support/pages/CollectionView';
 
 const NAME = 'e2e-bru-collection';
 const TITLE = 'E2E Bru Collection (config)';
-const REF = `bruno:default/${NAME}`;
 const COLLECTION_PATH = `${entityPath('bruno', NAME)}/collection`;
-
-function fullScreenParam(url: string) {
-  return new URL(url).searchParams.get(FULL_SCREEN_PARAM);
-}
 
 test.describe('Collection tab', () => {
   test.describe(() => {
@@ -86,7 +78,7 @@ test.describe('Collection tab', () => {
 
       await view.openFullScreenButton.click();
 
-      await expect.poll(() => fullScreenParam(page.url())).toBe(REF);
+      await expect(page).toHaveURL(COLLECTION_PATH);
       await expect(view.dialog(TITLE)).toBeVisible();
       await expect(view.breadcrumbs).toHaveAttribute(
         'aria-label',
@@ -107,12 +99,6 @@ test.describe('Collection tab', () => {
         how: 'Escape',
         close: (view: CollectionView) => view.page.keyboard.press('Escape'),
       },
-      {
-        how: 'the browser back button',
-        close: async (view: CollectionView) => {
-          await view.page.goBack();
-        },
-      },
     ]) {
       test(`closes full screen with ${how}`, async ({ page }) => {
         await new BrunoEntityPage(page, NAME).open('/collection');
@@ -123,29 +109,9 @@ test.describe('Collection tab', () => {
         await close(view);
 
         await expect(view.dialog(TITLE)).toHaveCount(0);
-        await expect.poll(() => fullScreenParam(page.url())).toBeNull();
         await expect(page).toHaveURL(COLLECTION_PATH);
       });
     }
-
-    test('opens a deep link in full screen and replaces it on close', async ({
-      page,
-    }) => {
-      const startPath = new URL(page.url()).pathname;
-      await page.goto(
-        `${COLLECTION_PATH}?${FULL_SCREEN_PARAM}=${encodeURIComponent(REF)}`,
-      );
-      const view = new CollectionView(page);
-      await expect(view.dialog(TITLE)).toBeVisible();
-
-      await view.closeFullScreenButton.click();
-
-      await expect(view.dialog(TITLE)).toHaveCount(0);
-      await expect(page).toHaveURL(COLLECTION_PATH);
-
-      await page.goBack();
-      await expect.poll(() => new URL(page.url()).pathname).toBe(startPath);
-    });
   });
 
   test(

@@ -3,10 +3,7 @@ import { test, expect } from '../../support/fixtures';
 import { FIXTURE_REPO, brunoDeepLink } from '../../support/github';
 import { ApiEntityPage } from '../../support/pages/ApiEntityPage';
 import { entityPath } from '../../support/pages/BrunoEntityPage';
-import {
-  CollectionView,
-  FULL_SCREEN_PARAM,
-} from '../../support/pages/CollectionView';
+import { CollectionView } from '../../support/pages/CollectionView';
 
 failOnBrowserErrors();
 
@@ -113,38 +110,12 @@ test.describe('API entity page', () => {
 
     await view.openFullScreenButton.click();
     await expect(view.dialog(OPENCOLLECTION_TITLE)).toBeVisible();
-    await expect
-      .poll(() => new URL(page.url()).searchParams.get(FULL_SCREEN_PARAM))
-      .toBe(`bruno:default/${OPENCOLLECTION_NAME}`);
 
     await view.closeFullScreenButton.click();
     await expect(api.collectionTab(OPENCOLLECTION_NAME)).toHaveAttribute(
       'aria-selected',
       'true',
     );
-  });
-
-  test('keeps the tab of a full screen deep link', async ({ page }) => {
-    await page.goto(
-      `${entityPath(
-        'api',
-        'github-rest-api',
-      )}/collection?${FULL_SCREEN_PARAM}=${encodeURIComponent(
-        `bruno:default/${OPENCOLLECTION_NAME}`,
-      )}`,
-    );
-    const api = new ApiEntityPage(page, 'github-rest-api');
-    const view = new CollectionView(page);
-    await expect(view.dialog(OPENCOLLECTION_TITLE)).toBeVisible();
-
-    await view.closeFullScreenButton.click();
-
-    await expect(view.dialog(OPENCOLLECTION_TITLE)).toHaveCount(0);
-    await expect(api.collectionTab(OPENCOLLECTION_NAME)).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
-    await view.expectDocsFor(OPENCOLLECTION_NAME);
   });
 
   test('shows the collection tab empty state', async ({ page }) => {
