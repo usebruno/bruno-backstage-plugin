@@ -88,6 +88,7 @@ export function generateBrunoApiDocs(
     `<title>${escapeHtml(title)} - API Documentation</title>`,
     '<style>html,body{margin:0;padding:0;height:100%}#opencollection-container{width:100vw;height:100vh}</style>',
     `<link rel="stylesheet" href="${CDN}/api-docs.css"/>`,
+    '<style>:root{--font-sans:system-ui,sans-serif}#opencollection-container{zoom:1.1;width:calc(100vw / 1.1);height:calc(100vh / 1.1)}</style>',
     `<script src="${CDN}/api-docs.js"></script>`,
     '</head><body><div id="opencollection-container"></div>',
     '<script>',
