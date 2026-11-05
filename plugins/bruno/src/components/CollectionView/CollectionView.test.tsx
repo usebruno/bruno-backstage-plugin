@@ -292,7 +292,7 @@ describe('CollectionView', () => {
     expect(mockPinState.toggleSidebarPinState).not.toHaveBeenCalled();
   });
 
-  it('adds the collection to the url and closes on browser back', async () => {
+  it('opens and closes full screen without changing the url', async () => {
     mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
     mockGetDocsUrl.mockResolvedValue('http://backend/docs');
 
@@ -301,53 +301,18 @@ describe('CollectionView', () => {
 
     fireEvent.click(screen.getByLabelText('View full screen'));
 
-    expect(screen.getByTestId('location')).toHaveTextContent(
-      '/catalog/team-a/bruno/payments?fullscreen-collection=bruno%3Ateam-a%2Fpayments',
-    );
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      /^\/catalog\/team-a\/bruno\/payments$/,
+    );
 
-    fireEvent.click(screen.getByText('browser back'));
+    fireEvent.click(screen.getByLabelText('Close full screen'));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent(
       /^\/catalog\/team-a\/bruno\/payments$/,
     );
     expect(screen.getByTitle('Bruno collection')).toBe(frame);
-  });
-
-  it('goes back in history when closed after opening', async () => {
-    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
-    mockGetDocsUrl.mockResolvedValue('http://backend/docs');
-
-    renderCollection(<CollectionView entity={mockEntity} />);
-    await screen.findByTitle('Bruno collection');
-
-    fireEvent.click(screen.getByLabelText('View full screen'));
-    fireEvent.click(screen.getByLabelText('Close full screen'));
-
-    expect(screen.getByTestId('location')).toHaveTextContent(
-      /^\/catalog\/team-a\/bruno\/payments$/,
-    );
-  });
-
-  it('opens full screen from a shared link and drops the param on close', async () => {
-    mockEntity = bruno({ definition: 'opencollection: 1.0.0\n' });
-    mockGetDocsUrl.mockResolvedValue('http://backend/docs');
-
-    renderCollection(
-      <CollectionView entity={mockEntity} />,
-      '/catalog/team-a/bruno/payments?fullscreen-collection=bruno%3Ateam-a%2Fpayments',
-    );
-    await screen.findByTitle('Bruno collection');
-
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByLabelText('Close full screen'));
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByTestId('location')).toHaveTextContent(
-      /^\/catalog\/team-a\/bruno\/payments$/,
-    );
   });
 
   it('moves focus into full screen and back to the trigger', async () => {

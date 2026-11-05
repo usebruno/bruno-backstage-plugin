@@ -1,8 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import ApiCollections from './ApiCollections';
 
-let mockFullScreenRef: string | undefined;
-const mockOpen = jest.fn();
 let mockRelated: { loading: boolean; entities?: any[]; error?: Error };
 const mockUseRelatedEntities = jest.fn(
   (_entity: any, _filter: any) => mockRelated,
@@ -34,22 +32,20 @@ jest.mock('@backstage/core-components', () => ({
 }));
 jest.mock('../CollectionView', () => ({
   __esModule: true,
-  default: ({ entity, parentEntity }: any) => (
+  default: ({ entity, parentEntity, fullScreen, onFullScreenChange }: any) => (
     <div>
       collection {entity.metadata.name} from {parentEntity.metadata.name}
+      {fullScreen && (
+        <button onClick={() => onFullScreenChange(false)}>
+          close {entity.metadata.name}
+        </button>
+      )}
     </div>
   ),
 }));
 jest.mock('../CollectionView/FullScreenButton', () => ({
   __esModule: true,
   default: ({ onClick }: any) => <button onClick={onClick}>full screen</button>,
-}));
-jest.mock('../../hooks/useFullScreenCollection', () => ({
-  __esModule: true,
-  default: () => ({
-    fullScreenRef: mockFullScreenRef,
-    open: mockOpen,
-  }),
 }));
 
 const bruno = (name: string, title?: string, definition = true) => ({
@@ -63,11 +59,6 @@ const bruno = (name: string, title?: string, definition = true) => ({
 });
 
 describe('ApiCollections', () => {
-  beforeEach(() => {
-    mockFullScreenRef = undefined;
-    mockOpen.mockClear();
-  });
-
   it('looks up the Bruno collections that are part of the API', () => {
     mockRelated = { loading: true };
 
@@ -138,49 +129,12 @@ describe('ApiCollections', () => {
 
     fireEvent.click(screen.getByText('full screen'));
 
-    expect(mockOpen).toHaveBeenCalledWith(
-      expect.objectContaining({
-        metadata: expect.objectContaining({ name: 'refunds' }),
-      }),
-    );
-  });
+    expect(screen.getByText('close refunds')).toBeInTheDocument();
+    expect(screen.queryByText('close payments')).not.toBeInTheDocument();
 
-  it('selects the collection named in the full screen link', () => {
-    mockFullScreenRef = 'bruno:default/refunds';
-    mockRelated = {
-      loading: false,
-      entities: [bruno('payments'), bruno('refunds')],
-    };
+    fireEvent.click(screen.getByText('close refunds'));
 
-    render(<ApiCollections />);
-
-    expect(screen.getAllByRole('tab')[1]).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
-    expect(
-      screen.getByText('collection refunds from orders'),
-    ).toBeInTheDocument();
-  });
-
-  it('keeps the shared-link collection selected after leaving full screen', () => {
-    mockFullScreenRef = 'bruno:default/refunds';
-    mockRelated = {
-      loading: false,
-      entities: [bruno('payments'), bruno('refunds')],
-    };
-
-    const { rerender } = render(<ApiCollections />);
-    mockFullScreenRef = undefined;
-    rerender(<ApiCollections />);
-
-    expect(screen.getAllByRole('tab')[1]).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
-    expect(
-      screen.getByText('collection refunds from orders'),
-    ).toBeInTheDocument();
+    expect(screen.queryByText('close refunds')).not.toBeInTheDocument();
   });
 
   it('hides the full screen button when the selected collection has no definition', () => {

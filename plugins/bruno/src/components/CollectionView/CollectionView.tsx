@@ -1,16 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { makeStyles } from '@material-ui/core/styles';
 import { EmptyState } from '@backstage/core-components';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { CookieAuthRefreshProvider } from '@backstage/plugin-auth-react';
-import { Entity, stringifyEntityRef } from '@backstage/catalog-model';
+import { Entity } from '@backstage/catalog-model';
 import {
   DEFINITION_OMITTED_ANNOTATION,
   BRUNO_PLUGIN_ID,
   BrunoEntity,
 } from '@usebruno/backstage-plugin-bruno-common';
 import useContentAreaBounds from '../../hooks/useContentAreaBounds';
-import useFullScreenCollection from '../../hooks/useFullScreenCollection';
 import useUnpinnedSidebar from '../../hooks/useUnpinnedSidebar';
 import { entityTitle } from '../../lib/brunoEntity';
 import { brunoTranslationRef } from '../../translation';
@@ -35,17 +34,23 @@ interface CollectionViewProps {
   entity: BrunoEntity;
   parentEntity?: Entity;
   showFullScreenButton?: boolean;
+  fullScreen?: boolean;
+  onFullScreenChange?: (fullScreen: boolean) => void;
 }
 
 const CollectionView: React.FC<CollectionViewProps> = ({
   entity,
   parentEntity,
   showFullScreenButton = true,
+  fullScreen,
+  onFullScreenChange,
 }) => {
   const { t } = useTranslationRef(brunoTranslationRef);
   const classes = useStyles();
-  const { fullScreenRef, open, close } = useFullScreenCollection();
-  const isFullScreen = fullScreenRef === stringifyEntityRef(entity);
+  const [ownFullScreen, setOwnFullScreen] = useState(false);
+  const isFullScreen = fullScreen || ownFullScreen;
+  const setFullScreen = onFullScreenChange ?? setOwnFullScreen;
+  const close = useCallback(() => setFullScreen(false), [setFullScreen]);
   const { namespace = 'default', name } = entity.metadata;
   const title = entityTitle(entity);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -106,7 +111,7 @@ const CollectionView: React.FC<CollectionViewProps> = ({
   return (
     <>
       {showFullScreenButton && (
-        <FullScreenButton onClick={() => open(entity)} />
+        <FullScreenButton onClick={() => setFullScreen(true)} />
       )}
       <div
         ref={containerRef}

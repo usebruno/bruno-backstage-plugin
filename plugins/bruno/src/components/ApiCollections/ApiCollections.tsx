@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { makeStyles } from '@material-ui/core/styles';
 import {
   RELATION_HAS_PART,
@@ -13,7 +13,6 @@ import { BRUNO_KIND } from '../../constants';
 import { entityTitle } from '../../lib/brunoEntity';
 import { errorMessage } from '../../lib/errorMessage';
 import { brunoTranslationRef } from '../../translation';
-import useFullScreenCollection from '../../hooks/useFullScreenCollection';
 import CollectionView from '../CollectionView';
 import FullScreenButton from '../CollectionView/FullScreenButton';
 
@@ -34,14 +33,8 @@ const ApiCollections: React.FC = () => {
     type: RELATION_HAS_PART,
     kind: BRUNO_KIND,
   });
-  const { fullScreenRef, open } = useFullScreenCollection();
-  const [selectedEntityRef, setSelectedEntityRef] = useState(fullScreenRef);
-
-  useEffect(() => {
-    if (fullScreenRef) {
-      setSelectedEntityRef(fullScreenRef);
-    }
-  }, [fullScreenRef]);
+  const [selectedEntityRef, setSelectedEntityRef] = useState<string>();
+  const [fullScreen, setFullScreen] = useState(false);
 
   if (loading) {
     return <Progress />;
@@ -70,7 +63,6 @@ const ApiCollections: React.FC = () => {
   }
 
   const selected =
-    collections.find(c => stringifyEntityRef(c) === fullScreenRef) ??
     collections.find(c => stringifyEntityRef(c) === selectedEntityRef) ??
     collections[0];
 
@@ -91,7 +83,7 @@ const ApiCollections: React.FC = () => {
           ))}
         </TabList>
         {selected.spec?.definition && (
-          <FullScreenButton inline onClick={() => open(selected)} />
+          <FullScreenButton inline onClick={() => setFullScreen(true)} />
         )}
       </div>
       {collections.map(collection => (
@@ -103,6 +95,8 @@ const ApiCollections: React.FC = () => {
             entity={collection}
             parentEntity={entity}
             showFullScreenButton={false}
+            fullScreen={fullScreen && collection === selected}
+            onFullScreenChange={setFullScreen}
           />
         </TabPanel>
       ))}
