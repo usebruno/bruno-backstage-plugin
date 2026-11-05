@@ -21,6 +21,7 @@ spec:
   url: https://github.com/bruno-collections/bruno-scim-api-collection/tree/main/scim-collection
   partOf:
     - api:default/scim-provisioning-api
+    - api:default/github-rest-api
 ---
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno
@@ -31,6 +32,8 @@ spec:
   type: collection
   owner: guests
   url: https://github.com/bruno-collections/openapi-sync-ws/tree/main/collections/Orders%20API
+  partOf:
+    - api:default/github-rest-api
 ---
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno
