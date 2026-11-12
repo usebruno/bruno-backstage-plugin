@@ -39,7 +39,7 @@ describe('CollectionFrame', () => {
 
     render(<CollectionFrame namespace="team-a" name="payments" />);
     const frame = await screen.findByTestId('bruno-collection-frame');
-    expect(frame).toHaveStyle({ height: '576px' });
+    expect(frame).toHaveStyle({ height: '600px' });
 
     top.mockReturnValue({ top: 700 } as DOMRect);
     act(() => {
@@ -60,12 +60,12 @@ describe('CollectionFrame', () => {
       <CollectionFrame namespace="team-a" name="payments" />,
     );
     const frame = await screen.findByTestId('bruno-collection-frame');
-    expect(frame).toHaveStyle({ height: '576px' });
+    expect(frame).toHaveStyle({ height: '600px' });
 
     top.mockReturnValue({ top: 252 } as DOMRect);
     rerender(<CollectionFrame namespace="team-a" name="payments" />);
 
-    expect(frame).toHaveStyle({ height: '624px' });
+    expect(frame).toHaveStyle({ height: '648px' });
     top.mockRestore();
   });
 

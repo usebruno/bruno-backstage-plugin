@@ -15,6 +15,22 @@ import { brunoTranslationRef } from '../../translation';
 const MIN_FRAME_HEIGHT = 320;
 
 const useStyles = makeStyles({
+  container: {
+    position: 'relative',
+  },
+  fullScreenContainer: {
+    flex: 1,
+    minHeight: 0,
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  progress: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+  },
   frame: {
     display: 'block',
     width: '100%',
@@ -41,7 +57,6 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
   const brunoApi = useApi(brunoApiRef);
   const theme = useTheme();
   const classes = useStyles();
-  const bottomGutter = theme.spacing(3);
   const mode: 'light' | 'dark' =
     theme.palette.type === 'dark' ? 'dark' : 'light';
   const modeRef = useRef(mode);
@@ -81,11 +96,11 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
       setHeight(
         Math.max(
           MIN_FRAME_HEIGHT,
-          window.innerHeight - node.getBoundingClientRect().top - bottomGutter,
+          window.innerHeight - node.getBoundingClientRect().top,
         ),
       );
     }
-  }, [bottomGutter]);
+  }, []);
 
   useLayoutEffect(() => {
     if (fullScreen) {
@@ -114,8 +129,18 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
     return <Progress />;
   }
   return (
-    <>
-      {isIframeLoading && <Progress />}
+    <div
+      className={
+        fullScreen
+          ? `${classes.container} ${classes.fullScreenContainer}`
+          : classes.container
+      }
+    >
+      {isIframeLoading && (
+        <div className={classes.progress}>
+          <Progress />
+        </div>
+      )}
       <iframe
         ref={frameRef}
         data-testid="bruno-collection-frame"
@@ -130,7 +155,7 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
         style={fullScreen ? undefined : { height }}
         onLoad={() => setIsFrameLoading(false)}
       />
-    </>
+    </div>
   );
 };
 
