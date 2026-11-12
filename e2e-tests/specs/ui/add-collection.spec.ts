@@ -7,7 +7,7 @@ const BRU_URL = collectionUrl('bru-collection');
 const OPENCOLLECTION_URL = collectionUrl('opencollection%20demo');
 const SARVAM_REPO = 'https://github.com/bruno-collections/bruno-sarvamai';
 const PINNED_URL =
-  'https://github.com/usebruno/bruno-backstage-plugin/tree/c304f51eacf3fadce0c6b34b2ce0a3a002eaebf1/e2e-tests/collections/bru-collection';
+  'https://github.com/usebruno/bruno-backstage-plugin/tree/8494a5419f3419538fdba4dc5dbf3e177f3da837/e2e-tests/collections/bru-collection';
 
 test.describe('Add Bruno collection wizard', () => {
   test.describe('collection URL step', () => {
