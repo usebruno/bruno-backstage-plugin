@@ -355,13 +355,25 @@ Requirements:
      <BrunoEntityLayout>
        <EntityLayout.Route path="/" title="Overview">
          <Grid container spacing={3}>
-           <Grid item md={8}>
-             <EntityBrunoCollectionInfoCard />
-             <EntityBrunoRelatedApisCard />
+           <Grid item md={8} xs={12}>
+             <Grid container spacing={3} direction="column">
+               <Grid item>
+                 <EntityBrunoCollectionInfoCard />
+               </Grid>
+               <Grid item>
+                 <EntityBrunoRelatedApisCard />
+               </Grid>
+             </Grid>
            </Grid>
            <Grid item md={4} xs={12}>
-             <EntityAboutCard />
-             <EntityLinksCard />
+             <Grid container spacing={3} direction="column">
+               <Grid item>
+                 <EntityAboutCard />
+               </Grid>
+               <Grid item>
+                 <EntityLinksCard />
+               </Grid>
+             </Grid>
            </Grid>
          </Grid>
        </EntityLayout.Route>
