@@ -9,6 +9,7 @@ spec:
   url: https://github.com/bruno-collections/github-rest-api-collection
   partOf:
     - api:default/github-rest-api
+    - api:default/sarvam-ai
 ---
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno

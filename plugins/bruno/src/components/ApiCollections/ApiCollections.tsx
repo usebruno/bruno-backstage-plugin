@@ -18,11 +18,37 @@ import EntityTabRowAction from '../CollectionView/EntityTabRowAction';
 import FullScreenButton from '../CollectionView/FullScreenButton';
 
 const useStyles = makeStyles(theme => ({
+  '@global': {
+    // Matches the entity tab edges: the BUI container padding minus the -8px
+    // margin-left on .bui-HeaderTabsWrapper in @backstage/ui's Header styles.
+    '.bui-Container [data-bruno-collection-tabs]': {
+      '--bruno-collection-tabs-inset': 'calc(var(--bui-space-4) - 8px)',
+      '@media (min-width: 640px)': {
+        '--bruno-collection-tabs-inset': 'calc(var(--bui-space-5) - 8px)',
+      },
+    },
+    'main > article [data-bruno-collection-tabs]': {
+      '--bruno-collection-tabs-inset': `${theme.spacing(2)}px`,
+      [theme.breakpoints.up('sm')]: {
+        '--bruno-collection-tabs-inset': `${theme.spacing(3)}px`,
+      },
+    },
+    '[data-bruno-collection-tabs]': {
+      paddingInlineEnd: 'var(--bruno-collection-tabs-inset)',
+    },
+    '[data-bruno-collection-tabs] .bui-TabList': {
+      paddingInlineStart: 'var(--bruno-collection-tabs-inset)',
+    },
+  },
   tabsRow: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: theme.spacing(1),
+  },
+  tabPanel: {
+    paddingTop: theme.spacing(1.5),
+    paddingInline: 0,
   },
 }));
 
@@ -72,7 +98,7 @@ const ApiCollections: React.FC = () => {
       selectedKey={stringifyEntityRef(selected)}
       onSelectionChange={key => setSelectedEntityRef(String(key))}
     >
-      <div className={classes.tabsRow}>
+      <div className={classes.tabsRow} data-bruno-collection-tabs>
         <TabList aria-label={t('apiCollections.tabsLabel')}>
           {collections.map(collection => (
             <Tab
@@ -93,6 +119,7 @@ const ApiCollections: React.FC = () => {
         <TabPanel
           key={stringifyEntityRef(collection)}
           id={stringifyEntityRef(collection)}
+          className={classes.tabPanel}
         >
           <CollectionView
             entity={collection}

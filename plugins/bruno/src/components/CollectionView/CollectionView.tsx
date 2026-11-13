@@ -19,6 +19,21 @@ import FullScreenButton from './FullScreenButton';
 import FullScreenHeader from './FullScreenHeader';
 
 const useStyles = makeStyles(theme => ({
+  '@global': {
+    '.bui-Container:has([data-bruno-collection-view])': {
+      paddingInline: 0,
+      paddingBottom: 0,
+      marginBottom: 0,
+    },
+    'main > article:has([data-bruno-collection-view])': {
+      paddingTop: theme.spacing(1.5),
+      paddingInline: 0,
+      paddingBottom: 0,
+    },
+    'main:has([data-bruno-collection-view]) .bui-HeaderBottom': {
+      marginBottom: theme.spacing(1.5),
+    },
+  },
   fullScreen: {
     position: 'fixed',
     top: 0,
@@ -127,6 +142,7 @@ const CollectionView: React.FC<CollectionViewProps> = ({
       )}
       <div
         ref={containerRef}
+        data-bruno-collection-view
         className={isFullScreen ? classes.fullScreen : undefined}
         style={
           isFullScreen
