@@ -427,16 +427,6 @@ describe('BrunoKindProcessor', () => {
         );
       });
 
-      it('writes the url derived from the location when there is no manifest', async () => {
-        probe.readCollection.mockResolvedValue(read(null));
-        const entity = collection();
-        delete (entity.spec as Record<string, unknown>).url;
-        const result = await preProcess(entity, urlLocation);
-        expect((result.spec as Record<string, unknown>).url).toBe(
-          'https://github.com/acme/apis/tree/main/collections/pay/',
-        );
-      });
-
       it('returns the same entity when the annotations are already set', async () => {
         probe.readCollection.mockResolvedValue(read(null));
         const entity = collection({

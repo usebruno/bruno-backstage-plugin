@@ -139,7 +139,6 @@ export class BrunoKindProcessor implements CatalogProcessor {
       description === meta.description &&
       version === meta.version &&
       sourceLocation === existingSourceLocation &&
-      url === spec.url &&
       definition === spec.definition &&
       requestCount === spec.requestCount &&
       sameAnnotations(annotations, nextAnnotations)
@@ -286,8 +285,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
     if (
       spec?.url === url &&
       annotations[ORIGIN_ANNOTATION] === origin &&
-      sourceLocation === annotations[SOURCE_LOCATION_ANNOTATION] &&
-      spec?.url === url
+      sourceLocation === annotations[SOURCE_LOCATION_ANNOTATION]
     ) {
       return entity;
     }
