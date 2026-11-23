@@ -5,7 +5,7 @@ import {
   PageBlueprint,
 } from '@backstage/frontend-plugin-api';
 import { BrunoIconMono } from '../components/BrunoLogo';
-import { rootRouteRef } from '../routes';
+import { brunoDashbaordRouteRef } from '../routes';
 
 export const brunoCardExtension: ExtensionDefinition = EntityCardBlueprint.make(
   {
@@ -29,13 +29,14 @@ export const relatedApisCardExtension: ExtensionDefinition =
     },
   });
 
-export const brunoCollectionsPage: ExtensionDefinition = PageBlueprint.make({
+export const brunoDashboardPage: ExtensionDefinition = PageBlueprint.make({
+  name: 'bruno-dashboard-page',
   params: {
     path: '/bruno',
-    routeRef: rootRouteRef,
+    routeRef: brunoDashbaordRouteRef,
     title: 'Bruno',
     icon: <BrunoIconMono fontSize="inherit" />,
     loader: () =>
-      import('../components/BrunoCollectionsPage').then(m => <m.default />),
+      import('../components/BrunoDashboardPage').then(m => <m.default />),
   },
 });

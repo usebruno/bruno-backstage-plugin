@@ -43,7 +43,7 @@ const BrunoCollectionsTable: React.FC = () => {
   );
 };
 
-const BrunoCollectionsPage: React.FC = () => {
+const BrunoDashboardPage: React.FC = () => {
   const registerCollectionLink = useRouteRef(registerCollectionRouteRef);
 
   return (
@@ -76,4 +76,4 @@ const BrunoCollectionsPage: React.FC = () => {
   );
 };
 
-export default BrunoCollectionsPage;
+export default BrunoDashboardPage;
