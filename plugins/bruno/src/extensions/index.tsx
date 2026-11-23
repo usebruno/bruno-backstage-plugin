@@ -2,19 +2,18 @@ import {
   EntityCardBlueprint,
   EntityContentBlueprint,
   EntityContextMenuItemBlueprint,
-  EntityIconLinkBlueprint,
 } from '@backstage/plugin-catalog-react/alpha';
 import { isApiEntity, isBrunoEntity, isUiBrunoEntity } from './utils';
 import {
   ExtensionDefinition,
   PageBlueprint,
 } from '@backstage/frontend-plugin-api';
+import EditIcon from '@material-ui/icons/Edit';
 import DeleteBinIcon from '../components/DeleteBinIcon';
-import { BrunoIconMono } from '../components/BrunoLogo';
-import useOpenInBrunoIconLinkProps from '../hooks/useOpenInBrunoIconLinkProps';
+import { BrunoKindIcon } from '../components/BrunoLogo';
 import useEditUiCollection from '../hooks/useEditUiCollection';
 import useDeleteUiCollection from '../hooks/useDeleteUiCollection';
-import { addBrunoEntityRouteRef, brunoDashbaordRouteRef } from '../routes';
+import { addBrunoEntityRouteRef, brunoDashboardRouteRef } from '../routes';
 
 export const brunoCardExtension: ExtensionDefinition = EntityCardBlueprint.make(
   {
@@ -26,6 +25,19 @@ export const brunoCardExtension: ExtensionDefinition = EntityCardBlueprint.make(
     },
   },
 );
+
+export const collectionInfoCardExtension: ExtensionDefinition =
+  EntityCardBlueprint.make({
+    name: 'collection-info',
+    params: {
+      type: 'content',
+      filter: isBrunoEntity,
+      loader: () =>
+        import('../components/BrunoCollectionInfoCard').then(m => (
+          <m.default />
+        )),
+    },
+  });
 
 export const relatedApisCardExtension: ExtensionDefinition =
   EntityCardBlueprint.make({
@@ -66,9 +78,9 @@ export const brunoDashboardPage: ExtensionDefinition = PageBlueprint.make({
   name: 'bruno-dashboard-page',
   params: {
     path: '/bruno',
-    routeRef: brunoDashbaordRouteRef,
+    routeRef: brunoDashboardRouteRef,
     title: 'Bruno',
-    icon: <BrunoIconMono fontSize="inherit" />,
+    icon: <BrunoKindIcon fontSize="inherit" />,
     loader: () =>
       import('../components/BrunoDashboardPage').then(m => <m.default />),
   },
@@ -86,19 +98,11 @@ export const addBrunoEntityPage = PageBlueprint.make({
   },
 });
 
-export const openInBrunoIconLink: ExtensionDefinition =
-  EntityIconLinkBlueprint.make({
-    name: 'open-in-bruno',
-    params: {
-      filter: isBrunoEntity,
-      useProps: useOpenInBrunoIconLinkProps,
-    },
-  });
-
 export const editUiCollectionMenuItem: ExtensionDefinition =
-  EntityIconLinkBlueprint.make({
+  EntityContextMenuItemBlueprint.make({
     name: 'edit-ui-collection',
     params: {
+      icon: <EditIcon style={{ width: 16, height: 16 }} />,
       filter: isUiBrunoEntity,
       useProps: useEditUiCollection,
     },

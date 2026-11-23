@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { makeStyles, useTheme } from '@material-ui/core/styles';
 import { Progress, WarningPanel } from '@backstage/core-components';
 import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
@@ -6,27 +12,37 @@ import { brunoApiRef } from '../../api/BrunoApi';
 import { errorMessage } from '../../lib/errorMessage';
 import { brunoTranslationRef } from '../../translation';
 
-const BOTTOM_GUTTER = 24;
 const MIN_FRAME_HEIGHT = 320;
 
 const useStyles = makeStyles(theme => ({
-  frame: {
-    display: 'block',
-    width: `calc(100% + ${theme.spacing(4)}px)`,
-    margin: theme.spacing(0, -2),
-    boxSizing: 'border-box',
-    border: 'none',
-    '@media (min-width: 640px)': {
-      width: `calc(100% + ${theme.spacing(5)}px)`,
-      margin: theme.spacing(0, -2.5),
-    },
+  container: {
+    position: 'relative',
   },
-  fullScreenFrame: {
-    display: 'block',
+  fullScreenContainer: {
     flex: 1,
     minHeight: 0,
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  progress: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+  },
+  frame: {
+    display: 'block',
     width: '100%',
+    boxSizing: 'border-box',
     border: 'none',
+    borderTop: `1px solid ${
+      theme.palette.type === 'dark' ? '#4D4D4D' : '#F0F0F0'
+    }`,
+  },
+  fullScreenFrame: {
+    flex: 1,
+    minHeight: 0,
   },
 }));
 
@@ -78,27 +94,31 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
     );
   }, [src, isIframeLoading, mode]);
 
+  const recompute = useCallback(() => {
+    const node = frameRef.current;
+    if (node) {
+      setHeight(
+        Math.max(
+          MIN_FRAME_HEIGHT,
+          window.innerHeight - node.getBoundingClientRect().top,
+        ),
+      );
+    }
+  }, []);
+
   useLayoutEffect(() => {
     if (fullScreen) {
       return undefined;
     }
-    const recompute = () => {
-      const node = frameRef.current;
-      if (node) {
-        setHeight(
-          Math.max(
-            MIN_FRAME_HEIGHT,
-            window.innerHeight -
-              node.getBoundingClientRect().top -
-              BOTTOM_GUTTER,
-          ),
-        );
-      }
-    };
-    recompute();
     window.addEventListener('resize', recompute);
     return () => window.removeEventListener('resize', recompute);
-  }, [src, fullScreen]);
+  }, [fullScreen, recompute]);
+
+  useLayoutEffect(() => {
+    if (!fullScreen) {
+      recompute();
+    }
+  });
 
   if (error) {
     return (
@@ -113,18 +133,32 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
     return <Progress />;
   }
   return (
-    <>
-      {isIframeLoading && <Progress />}
+    <div
+      className={
+        fullScreen
+          ? `${classes.container} ${classes.fullScreenContainer}`
+          : classes.container
+      }
+    >
+      {isIframeLoading && (
+        <div className={classes.progress}>
+          <Progress />
+        </div>
+      )}
       <iframe
         ref={frameRef}
         title={t('collection.frameTitle')}
         src={src}
         sandbox="allow-scripts allow-same-origin allow-popups"
-        className={fullScreen ? classes.fullScreenFrame : classes.frame}
+        className={
+          fullScreen
+            ? `${classes.frame} ${classes.fullScreenFrame}`
+            : classes.frame
+        }
         style={fullScreen ? undefined : { height }}
         onLoad={() => setIsFrameLoading(false)}
       />
-    </>
+    </div>
   );
 };
 

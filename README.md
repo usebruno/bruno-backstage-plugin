@@ -52,6 +52,7 @@ mounted at `/` rather than `/catalog` (see `app.extensions` in `app-config.yaml`
 ```
 packages/
   app/              Demo frontend  (private, not published)
+  app-legacy/       Demo frontend on the legacy frontend system (private, not published)
   backend/          Demo backend   (private, not published)
 plugins/
   bruno/            @usebruno/backstage-plugin-bruno           (frontend, published)
@@ -60,11 +61,13 @@ examples/
   common/           Catalog entities served by the demo
 e2e-tests/          Playwright tests for the whole app
 app-config.yaml     Main config for local development
+app-config.legacy.yaml  Port override for the legacy frontend
 ```
 
 Each package has its own README covering its specifics:
-[app](./packages/app/README.md) · [backend](./packages/backend/README.md) ·
-[bruno](./plugins/bruno/README.md) · [bruno-backend](./plugins/bruno-backend/README.md)
+[app](./packages/app/README.md) · [app-legacy](./packages/app-legacy/README.md) ·
+[backend](./packages/backend/README.md) · [bruno](./plugins/bruno/README.md) ·
+[bruno-backend](./plugins/bruno-backend/README.md)
 
 ## How the plugins reach the demo
 
@@ -87,15 +90,27 @@ app:
 that generated file alongside the 17 `@backstage/*` frontend plugins. Adding a frontend plugin to
 `packages/app/package.json` is therefore the entire installation step.
 
+When a package's `exports` contain `./alpha`, the bundler takes the default export of both `.` and
+`./alpha`. Bruno's `FrontendPlugin` is the default export of `@usebruno/backstage-plugin-bruno/alpha`;
+the package root has no default export, so discovery only loads the `/alpha` plugin. The root
+carries the legacy frontend plugin (`brunoPlugin` with its page and entity components) and the
+shared pieces (`isBrunoEntity`, `isUiBrunoEntity`, `BrunoKindIcon`, `brunoApiRef`, `BrunoClient`,
+`brunoTranslationRef`).
+
 The `features` array in `src/App.tsx` is only needed for features the bundler cannot discover —
-in practice, modules defined inside the app package itself, which here are `navModule` and
-`homeModule` from `packages/app/src/modules/`.
+modules that are not a package's default export. Here those are `navModule`, `homeModule` and `signInModule`
+from `packages/app/src/modules/`, plus `brunoAppModule` and `brunoCatalogModule` from
+`@usebruno/backstage-plugin-bruno/alpha`.
 
 **Backend — always explicit.** The backend system has no equivalent discovery, so every plugin is
-listed by hand in `packages/backend/src/index.ts`:
+listed by hand in `packages/backend/src/index.ts`. Bruno needs the plugin and its catalog module,
+which registers the `Bruno` kind processor and the collection entity provider:
 
 ```ts
+import { catalogModuleBruno } from '@usebruno/backstage-plugin-bruno-backend';
+
 backend.add(import('@usebruno/backstage-plugin-bruno-backend'));
+backend.add(catalogModuleBruno);
 ```
 
 Both plugins resolve through Yarn workspaces (`"workspace:^"`), so the demo always runs the local
@@ -130,18 +145,20 @@ curl -s "http://localhost:7007/api/catalog/entities?filter=kind=location" -H "Au
 
 ## Common tasks
 
-| Command            | Purpose                                      |
-| ------------------ | -------------------------------------------- |
-| `yarn start`       | Run frontend and backend together            |
-| `yarn test`        | Run tests for changed packages               |
-| `yarn test:all`    | Run all tests with coverage                  |
-| `yarn test:e2e`    | Run Playwright end-to-end tests              |
-| `yarn lint:all`    | Lint every package                           |
-| `yarn tsc`         | Type-check the repository                    |
-| `yarn fix`         | Apply Backstage CLI fixes and formatting     |
-| `yarn build:all`   | Build every package                          |
-| `yarn build-image` | Build the backend Docker image               |
-| `yarn new`         | Scaffold a new package via the Backstage CLI |
+| Command                 | Purpose                                                 |
+| ----------------------- | ------------------------------------------------------- |
+| `yarn start`            | Run frontend and backend together                       |
+| `yarn start:legacy`     | Run the legacy frontend (port 3010) and backend         |
+| `yarn start:legacy-app` | Run only the legacy frontend, against a running backend |
+| `yarn test`             | Run tests for changed packages                          |
+| `yarn test:all`         | Run all tests with coverage                             |
+| `yarn test:e2e`         | Run Playwright end-to-end tests                         |
+| `yarn lint:all`         | Lint every package                                      |
+| `yarn tsc`              | Type-check the repository                               |
+| `yarn fix`              | Apply Backstage CLI fixes and formatting                |
+| `yarn build:all`        | Build every package                                     |
+| `yarn build-image`      | Build the backend Docker image                          |
+| `yarn new`              | Scaffold a new package via the Backstage CLI            |
 
 To work on a single plugin in isolation with faster reloads, run `yarn start` inside that plugin's
 directory. See the plugin READMEs for what that standalone harness does and does not include.

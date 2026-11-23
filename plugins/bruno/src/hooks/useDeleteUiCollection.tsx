@@ -1,51 +1,41 @@
 import { useNavigate } from 'react-router-dom';
+import { useRouteRef } from '@backstage/core-plugin-api';
 import {
   dialogApiRef,
-  toastApiRef,
   useApi,
-  useRouteRef,
   useTranslationRef,
 } from '@backstage/frontend-plugin-api';
 import { useAsyncEntity } from '@backstage/plugin-catalog-react';
 import DeleteCollectionDialog from '../components/DeleteCollectionDialog';
-import { brunoDashbaordRouteRef } from '../routes';
+import { catalogIndexRouteRef } from '../routes';
 import { brunoTranslationRef } from '../translation';
 
 export default function useDeleteUiCollection() {
   const { t } = useTranslationRef(brunoTranslationRef);
   const { entity } = useAsyncEntity();
   const dialogApi = useApi(dialogApiRef);
-  const toastApi = useApi(toastApiRef);
   const navigate = useNavigate();
-  const brunoDashboard = useRouteRef(brunoDashbaordRouteRef);
+  const catalogIndexLink = useRouteRef(catalogIndexRouteRef);
 
-  const remove = async () => {
+  const remove = () => {
     if (!entity) {
       return;
     }
-    const deleted = await dialogApi
-      .open<boolean>(({ dialog }) => (
-        <DeleteCollectionDialog dialog={dialog} entity={entity} />
-      ))
-      .result();
-    if (!deleted) {
-      return;
-    }
-    toastApi.post({
-      title: t('deleteDialog.deletedToast.title', {
-        name: entity.metadata.name,
-      }),
-      description: t('deleteDialog.deletedToast.description'),
-      status: 'success',
-      timeout: 5000,
-    });
-    if (brunoDashboard) {
-      navigate(brunoDashboard());
-    }
+    dialogApi.open(({ dialog }) => (
+      <DeleteCollectionDialog
+        open
+        entity={entity}
+        onClose={() => dialog.close()}
+        onConfirm={() => {
+          dialog.close();
+          navigate(catalogIndexLink ? catalogIndexLink() : '/');
+        }}
+      />
+    ));
   };
 
   return {
-    title: t('entityIconLinks.deleteEntity'),
+    title: t('contextMenu.deleteEntity'),
     disabled: !entity,
     onClick: remove,
   };

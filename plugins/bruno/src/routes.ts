@@ -1,5 +1,16 @@
-import { createRouteRef } from '@backstage/frontend-plugin-api';
+import {
+  createExternalRouteRef,
+  createRouteRef,
+} from '@backstage/core-plugin-api';
 
-export const brunoDashbaordRouteRef = createRouteRef();
+export const brunoDashboardRouteRef = createRouteRef({ id: 'bruno:dashboard' });
 
-export const addBrunoEntityRouteRef = createRouteRef();
+export const addBrunoEntityRouteRef = createRouteRef({
+  id: 'bruno:add-entity',
+});
+
+export const catalogIndexRouteRef = createExternalRouteRef({
+  id: 'bruno:catalog-index',
+  optional: true,
+  defaultTarget: 'catalog.catalogIndex',
+});

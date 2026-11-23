@@ -732,7 +732,8 @@ describe('createRouter', () => {
       expect(res.status).toBe(200);
       expect(res.headers['content-type']).toContain('text/html');
       expect(res.text).toContain('<title>Pets API - API Documentation</title>');
-      expect(res.text).toContain("theme: 'dark' });");
+      expect(res.text).toContain("mode: 'dark' }");
+      expect(res.text).toContain('const appOrigin = "http://localhost:3000";');
       expect(catalog.getEntityByRef).toHaveBeenCalledWith(
         { kind: 'Bruno', namespace: 'default', name: 'pets' },
         expect.anything(),
@@ -744,7 +745,7 @@ describe('createRouter', () => {
       catalog.getEntityByRef.mockResolvedValue(bruno({ definition: 'x' }));
       const res = await request(app).get('/entities/default/pets/docs');
       expect(res.text).toContain('<title>pets - API Documentation</title>');
-      expect(res.text).toContain("theme: 'light' });");
+      expect(res.text).toContain("mode: 'light' }");
     });
   });
 });

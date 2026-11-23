@@ -2,11 +2,13 @@ import { ReactNode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import CreationReview, { CreationOutcome } from './CreationReview';
 
-let mockDashboardLink: (() => string) | undefined;
+jest.mock('@backstage/frontend-plugin-api', () =>
+  jest.requireActual('../testUtils').frontendPluginApiMock(),
+);
 
-jest.mock('@backstage/frontend-plugin-api', () => ({
-  ...jest.requireActual('../testUtils').frontendPluginApiMock(),
-  useRouteRef: () => mockDashboardLink,
+jest.mock('@backstage/core-plugin-api', () => ({
+  ...jest.requireActual('@backstage/core-plugin-api'),
+  useRouteRef: () => () => '/bruno',
 }));
 
 jest.mock('@backstage/core-components', () => ({
@@ -57,10 +59,6 @@ const dashboardLink = () =>
   screen.getByRole('link', { name: 'Go to Bruno Dashboard' });
 
 describe('CreationReview', () => {
-  beforeEach(() => {
-    mockDashboardLink = () => '/bruno';
-  });
-
   it('links to the pull request and the watched location', () => {
     renderReview(prOutcome());
     expect(
@@ -101,12 +99,6 @@ describe('CreationReview', () => {
   it('links to the Bruno dashboard', () => {
     renderReview(prOutcome());
     expect(dashboardLink()).toHaveAttribute('href', '/bruno');
-  });
-
-  it('falls back to the root without a dashboard route', () => {
-    mockDashboardLink = undefined;
-    renderReview(prOutcome());
-    expect(dashboardLink()).toHaveAttribute('href', '/');
   });
 
   it('starts over', () => {

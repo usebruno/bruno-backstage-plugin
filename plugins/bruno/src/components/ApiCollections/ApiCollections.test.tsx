@@ -123,9 +123,13 @@ describe('ApiCollections', () => {
       screen.getByText('collection refunds from orders'),
     ).toBeInTheDocument();
 
-    expect(screen.getByText('full screen').parentElement).toContainElement(
+    const fallback = screen
+      .getByText('full screen')
+      .closest('[data-bruno-tab-action-content]')!.parentElement!;
+    expect(fallback.parentElement).toContainElement(
       screen.getByRole('tablist'),
     );
+    expect(document.querySelector('[data-bruno-tab-actions]')).toBeNull();
 
     fireEvent.click(screen.getByText('full screen'));
 
@@ -146,5 +150,51 @@ describe('ApiCollections', () => {
     render(<ApiCollections />);
 
     expect(screen.queryByText('full screen')).not.toBeInTheDocument();
+  });
+
+  it('moves the full screen button to the entity tab row when there is one', () => {
+    mockRelated = {
+      loading: false,
+      entities: [bruno('payments'), bruno('refunds')],
+    };
+    const main = document.createElement('main');
+    const row = document.createElement('div');
+    row.className = 'bui-HeaderTabsWrapper';
+    row.appendChild(document.createElement('nav'));
+    const content = document.createElement('div');
+    main.append(row, content);
+    document.body.appendChild(main);
+
+    render(<ApiCollections />, { container: content });
+
+    expect(row.querySelector('[data-bruno-tab-actions]')).toContainElement(
+      screen.getByText('full screen'),
+    );
+    expect(content).not.toContainElement(screen.getByText('full screen'));
+
+    fireEvent.click(screen.getByText('full screen'));
+    expect(screen.getByText('close payments')).toBeInTheDocument();
+    main.remove();
+  });
+
+  it('makes the tab row button inert while its collection is full screen', () => {
+    mockRelated = {
+      loading: false,
+      entities: [bruno('payments'), bruno('refunds')],
+    };
+    const main = document.createElement('main');
+    const row = document.createElement('div');
+    row.className = 'bui-HeaderTabsWrapper';
+    const content = document.createElement('div');
+    main.append(row, content);
+    document.body.appendChild(main);
+
+    render(<ApiCollections />, { container: content });
+    fireEvent.click(screen.getByText('full screen'));
+
+    expect(row.querySelector('[data-bruno-tab-actions]')).toHaveAttribute(
+      'inert',
+    );
+    main.remove();
   });
 });

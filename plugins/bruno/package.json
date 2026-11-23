@@ -1,7 +1,7 @@
 {
   "name": "@usebruno/backstage-plugin-bruno",
   "version": "0.1.0",
-  "description": "Bruno frontend plugin for Backstage",
+  "description": "Browse, add and manage Bruno API collections in the Backstage catalog, on the new or legacy frontend system",
   "license": "MIT",
   "keywords": [
     "backstage",
@@ -77,7 +77,8 @@
     "@material-ui/icons": "^4.11.3",
     "@material-ui/lab": "4.0.0-alpha.61",
     "@usebruno/backstage-plugin-bruno-common": "workspace:^",
-    "pluralize": "^8.0.0"
+    "pluralize": "^8.0.0",
+    "yaml": "^2.9.0"
   },
   "peerDependencies": {
     "react": "^16.13.1 || ^17.0.0 || ^18.0.0",
@@ -88,6 +89,7 @@
     "@backstage/frontend-defaults": "^0.5.5",
     "@backstage/frontend-dev-utils": "^0.1.5",
     "@backstage/frontend-test-utils": "^0.6.3",
+    "@backstage/test-utils": "^1.7.21",
     "@testing-library/jest-dom": "^6.0.0",
     "@testing-library/react": "^14.0.0",
     "@testing-library/user-event": "^14.0.0",

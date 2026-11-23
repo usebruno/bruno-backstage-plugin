@@ -14,10 +14,26 @@ import useUnpinnedSidebar from '../../hooks/useUnpinnedSidebar';
 import { entityTitle } from '../../lib/brunoEntity';
 import { brunoTranslationRef } from '../../translation';
 import CollectionFrame from './CollectionFrame';
+import EntityTabRowAction from './EntityTabRowAction';
 import FullScreenButton from './FullScreenButton';
 import FullScreenHeader from './FullScreenHeader';
 
 const useStyles = makeStyles(theme => ({
+  '@global': {
+    '.bui-Container:has([data-bruno-collection-view])': {
+      paddingInline: 0,
+      paddingBottom: 0,
+      marginBottom: 0,
+    },
+    'main > article:has([data-bruno-collection-view])': {
+      paddingTop: theme.spacing(1.5),
+      paddingInline: 0,
+      paddingBottom: 0,
+    },
+    'main:has([data-bruno-collection-view]) .bui-HeaderBottom': {
+      marginBottom: theme.spacing(1.5),
+    },
+  },
   fullScreen: {
     position: 'fixed',
     top: 0,
@@ -27,6 +43,12 @@ const useStyles = makeStyles(theme => ({
     flexDirection: 'column',
     backgroundColor: theme.palette.background.default,
     outline: 'none',
+  },
+  toolbar: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    marginBottom: theme.spacing(1),
   },
 }));
 
@@ -111,10 +133,16 @@ const CollectionView: React.FC<CollectionViewProps> = ({
   return (
     <>
       {showFullScreenButton && (
-        <FullScreenButton onClick={() => setFullScreen(true)} />
+        <EntityTabRowAction
+          fallbackClassName={classes.toolbar}
+          inert={isFullScreen}
+        >
+          <FullScreenButton onClick={() => setFullScreen(true)} />
+        </EntityTabRowAction>
       )}
       <div
         ref={containerRef}
+        data-bruno-collection-view
         className={isFullScreen ? classes.fullScreen : undefined}
         style={
           isFullScreen

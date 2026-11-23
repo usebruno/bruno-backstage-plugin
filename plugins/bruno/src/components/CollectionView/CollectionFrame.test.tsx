@@ -6,7 +6,10 @@ const mockBrunoApi = { getDocsUrl: mockGetDocsUrl };
 
 jest.mock('@material-ui/core/styles', () => ({
   ...jest.requireActual('@material-ui/core/styles'),
-  useTheme: () => ({ palette: { type: 'light' } }),
+  useTheme: () => ({
+    palette: { type: 'light' },
+    spacing: (n: number) => n * 8,
+  }),
 }));
 jest.mock('@backstage/frontend-plugin-api', () => ({
   ...jest.requireActual('../testUtils').frontendPluginApiMock(),
@@ -36,7 +39,7 @@ describe('CollectionFrame', () => {
 
     render(<CollectionFrame namespace="team-a" name="payments" />);
     const frame = await screen.findByTitle('Bruno collection');
-    expect(frame).toHaveStyle({ height: '576px' });
+    expect(frame).toHaveStyle({ height: '600px' });
 
     top.mockReturnValue({ top: 700 } as DOMRect);
     act(() => {
@@ -44,6 +47,25 @@ describe('CollectionFrame', () => {
     });
 
     expect(frame).toHaveStyle({ height: '320px' });
+    top.mockRestore();
+  });
+
+  it('recomputes the height when it renders again after moving', async () => {
+    mockGetDocsUrl.mockResolvedValue(SRC);
+    const top = jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ top: 300 } as DOMRect);
+
+    const { rerender } = render(
+      <CollectionFrame namespace="team-a" name="payments" />,
+    );
+    const frame = await screen.findByTitle('Bruno collection');
+    expect(frame).toHaveStyle({ height: '600px' });
+
+    top.mockReturnValue({ top: 252 } as DOMRect);
+    rerender(<CollectionFrame namespace="team-a" name="payments" />);
+
+    expect(frame).toHaveStyle({ height: '648px' });
     top.mockRestore();
   });
 

@@ -36,6 +36,16 @@ export const brunoTranslationRef = createTranslationRef({
         actions: 'Actions',
       },
     },
+    collectionInfoCard: {
+      title: 'Bruno',
+      actions: {
+        openInBruno: 'Open in Bruno',
+      },
+      docs: {
+        title: 'Overview',
+        empty: 'This collection has no docs.',
+      },
+    },
     collectionActions: {
       openInBruno: {
         tooltip: 'Open in Bruno',
@@ -80,8 +90,7 @@ export const brunoTranslationRef = createTranslationRef({
         description: 'Link a Bruno collection to this API to see it here.',
       },
     },
-    entityIconLinks: {
-      openCollection: 'Open Collection',
+    contextMenu: {
       editEntity: 'Edit Entity',
       deleteEntity: 'Delete entity',
     },

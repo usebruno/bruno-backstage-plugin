@@ -41,10 +41,13 @@ The backend listens on **port 7007**. Local configuration overrides, including s
 Plugins are registered explicitly in `src/index.ts` using the
 [new backend system](https://backstage.io/docs/backend-system/index). Alongside the standard set —
 catalog, scaffolder, techdocs, auth, permissions, search, kubernetes, notifications, signals, and
-MCP actions — the demo adds:
+MCP actions — the demo adds the Bruno plugin and its catalog module:
 
 ```ts
+import { catalogModuleBruno } from '@usebruno/backstage-plugin-bruno-backend';
+
 backend.add(import('@usebruno/backstage-plugin-bruno-backend'));
+backend.add(catalogModuleBruno);
 ```
 
 That resolves through Yarn workspaces (`"workspace:^"`), so the backend always runs the local plugin
@@ -52,12 +55,16 @@ source rather than a published version. It is served under `/api/bruno`.
 
 ## Configuration
 
-| Concern     | Local (`app-config.yaml`)    | Production (`app-config.production.yaml`) |
-| ----------- | ---------------------------- | ----------------------------------------- |
-| Database    | `better-sqlite3`, `:memory:` | PostgreSQL via `POSTGRES_*` env vars      |
-| Auth        | Guest provider               | Guest provider                            |
-| Permissions | Enabled, allow-all policy    | Same                                      |
-| Base URL    | `http://localhost:7007`      | `http://localhost:7007`                   |
+| Concern     | Local (`app-config.yaml`)               | Production (`app-config.production.yaml`) |
+| ----------- | --------------------------------------- | ----------------------------------------- |
+| Database    | `better-sqlite3`, `:memory:`            | PostgreSQL via `POSTGRES_*` env vars      |
+| Auth        | Guest provider                          | Guest provider                            |
+| Permissions | Demo policy (`src/permissionPolicy.ts`) | Same                                      |
+| Base URL    | `http://localhost:7007`                 | `http://localhost:7007`                   |
+
+The demo policy allows everything except the Bruno permissions, which it grants by user or group membership:
+`user:default/guest` and `group:default/bruno-admins` get all of them, `group:default/bruno-editors`
+only `bruno.collection.update`, and `group:default/bruno-viewers` none.
 
 Because the development database is **in-memory**, the catalog is rebuilt from scratch on every
 restart. Nothing persists between runs.
