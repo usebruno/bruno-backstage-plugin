@@ -6,7 +6,7 @@
     "node": "22 || 24"
   },
   "scripts": {
-    "start": "backstage-cli repo start",
+    "start": "dotenv -e .env -- backstage-cli repo start",
     "build:backend": "yarn workspace @usebruno/backstage-backend build",
     "build:all": "backstage-cli repo build --all",
     "build-image": "yarn workspace @usebruno/backstage-backend build-image",
@@ -43,6 +43,7 @@
     "@jest/environment-jsdom-abstract": "~30.2.0",
     "@playwright/test": "^1.32.3",
     "@types/jest": "^30.0.0",
+    "dotenv-cli": "^11.0.0",
     "husky": "^9.1.7",
     "jest": "~30.2.0",
     "jsdom": "^27.1.0",

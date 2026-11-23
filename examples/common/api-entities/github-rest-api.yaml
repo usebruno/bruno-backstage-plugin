@@ -10,10 +10,6 @@ metadata:
     - bruno
     - rest
     - github
-  links:
-    - url: https://github.com/bruno-collections/github-rest-api-collection
-      title: Bruno collection (source)
-      icon: github
 spec:
   type: openapi
   lifecycle: production
