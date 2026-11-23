@@ -1,0 +1,57 @@
+auth:
+  providers:
+    oauth2Proxy:
+      signIn:
+        resolvers:
+          - resolver: forwardedUserMatchingUserEntityName
+
+catalog:
+  locations:
+    - type: file
+      target: ../../examples/common/system/demo-system.yaml
+      rules:
+        - allow: [System]
+    - type: file
+      target: ../../examples/common/template/template.yaml
+      rules:
+        - allow: [Template]
+    - type: file
+      target: ../../examples/common/org.yaml
+      rules:
+        - allow: [User, Group]
+    - type: file
+      target: ../../examples/common/api-entities/aws-secret-manager.yaml
+      rules:
+        - allow: [API]
+    - type: file
+      target: ../../examples/common/api-entities/github-rest-api.yaml
+      rules:
+        - allow: [API]
+    - type: file
+      target: ../../examples/common/api-entities/google-cloud-secret-manager.yaml
+      rules:
+        - allow: [API]
+    - type: file
+      target: ../../examples/common/api-entities/sarvam-ai.yaml
+      rules:
+        - allow: [API]
+    - type: file
+      target: ../../examples/common/api-entities/scm-integration.yaml
+      rules:
+        - allow: [API]
+    - type: file
+      target: ../../examples/common/bruno-entities/bruno-collections.yaml
+      rules:
+        - allow: [Bruno]
+    - type: file
+      target: ../../examples/common/component-entities/components.yaml
+      rules:
+        - allow: [Component]
+    - type: file
+      target: ../../e2e-tests/fixtures/catalog/valid.yaml
+    - type: file
+      target: ../../e2e-tests/fixtures/catalog/invalid.yaml
+    - type: file
+      target: ../../e2e-tests/fixtures/catalog/missing-url.yaml
+    - type: url
+      target: https://github.com/vasharma05-bruno/bruno-collections/blob/main/bruno-scim-api-collection/scim-collection/catalog-info.yaml

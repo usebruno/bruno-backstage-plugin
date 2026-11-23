@@ -32,18 +32,17 @@ export default defineConfig({
     ? []
     : [
         {
-          command: 'yarn start @usebruno/backstage-app',
-          url: 'http://localhost:3000',
+          command:
+            'printf "bruno:\\n  allowRuntimeWrites: true\\n" > e2e-tests/app-config.runtime-writes.yaml && yarn workspace @usebruno/backstage-app build && yarn start @usebruno/backstage-backend --config ../../app-config.yaml --config ../../e2e-tests/app-config.e2e.yaml --config ../../e2e-tests/app-config.runtime-writes.yaml',
+          url: 'http://localhost:7007/api/bruno/health',
           reuseExistingServer: true,
-          timeout: 120_000,
-        },
-        {
-          command: 'yarn start @usebruno/backstage-backend',
-          port: 7007,
-          reuseExistingServer: true,
-          timeout: 60_000,
+          timeout: 180_000,
         },
       ],
+
+  globalSetup: require.resolve('./e2e-tests/globalSetup'),
+
+  workers: 1,
 
   forbidOnly: !!process.env.CI,
 
@@ -53,9 +52,7 @@ export default defineConfig({
 
   use: {
     actionTimeout: 0,
-    baseURL:
-      process.env.PLAYWRIGHT_URL ??
-      (process.env.CI ? 'http://localhost:7007' : 'http://localhost:3000'),
+    baseURL: process.env.PLAYWRIGHT_URL ?? 'http://localhost:7007',
     screenshot: 'only-on-failure',
     trace: 'on-first-retry',
   },

@@ -58,6 +58,7 @@ plugins/
   bruno-backend/    @usebruno/backstage-plugin-bruno-backend   (backend, published)
 examples/
   common/           Catalog entities served by the demo
+e2e-tests/          Playwright tests for the whole app
 app-config.yaml     Main config for local development
 ```
 
@@ -144,6 +145,48 @@ curl -s "http://localhost:7007/api/catalog/entities?filter=kind=location" -H "Au
 
 To work on a single plugin in isolation with faster reloads, run `yarn start` inside that plugin's
 directory. See the plugin READMEs for what that standalone harness does and does not include.
+
+## End-to-end tests
+
+`e2e-tests/` exercises the whole app — frontend, backend, catalog and both Bruno plugins — rather
+than a single plugin, so the same specs can run against an app built on the legacy frontend system.
+`generateProjects()` from `@backstage/e2e-test-utils` picks the folder up from the root package, and
+every spec calls `failOnBrowserErrors()`.
+
+```sh
+GITHUB_TOKEN=$(gh auth token) yarn test:e2e
+```
+
+- The tests run against the production bundle served by the backend on `http://localhost:7007`.
+  Outside CI, Playwright builds the app and starts the backend unless one is already running. The
+  dev server on port 3000 is not used, because React development warnings fail
+  `failOnBrowserErrors()`.
+- Set `PLAYWRIGHT_URL` to point the specs at another frontend, and `PLAYWRIGHT_BACKEND_URL` when the
+  backend used for setup and cleanup is not on port 7007.
+- The specs read real public collections from
+  [github.com/bruno-collections](https://github.com/bruno-collections). Without `GITHUB_TOKEN`, the
+  anonymous GitHub rate limit of 60 requests per hour runs out within a couple of runs.
+- Tests run on a single worker. Every write through the Bruno UI makes the entity provider replace
+  its whole set of entities, and while that happens other entity pages briefly receive 404s from the
+  catalog, which `failOnBrowserErrors()` reports as failures.
+- Permissions are enabled with a demo policy in `packages/backend/src/permissionPolicy.ts`. The
+  sample users in `examples/common/org.yaml` cover each role: `guest` and `alice` (`bruno-admins`)
+  can do everything, `bob` (`bruno-editors`) can edit and link but not add or delete, and `carol`
+  (`bruno-viewers`) can only view. People using the demo still sign in as `guest`. The e2e backend also loads
+  `e2e-tests/app-config.e2e.yaml`, which enables the `oauth2Proxy` provider so a spec can run as
+  another user with `test.use({ user: SAMPLE_USERS.editor })`.
+- `e2e-tests/app-config.e2e.yaml` repeats the demo's `catalog.locations`, because config arrays
+  replace each other instead of merging, and adds the QA descriptors in `e2e-tests/fixtures/catalog/`.
+  Their collections live in
+  [vasharma05-bruno/bruno-collections](https://github.com/vasharma05-bruno/bruno-collections).
+- `runtime-writes.test.ts` switches `bruno.allowRuntimeWrites` off by rewriting
+  `e2e-tests/app-config.runtime-writes.yaml`, which the backend reloads while it runs, and switches it
+  back on afterwards. The file is gitignored; Playwright writes it before starting the backend, and
+  the global setup sets it back to `true` and checks that the backend loaded the e2e configs.
+- Rejected descriptors are checked through the catalog's unprocessed-entities endpoint, so each test
+  waits for its own processing error.
+- Collections created by the tests are named `e2e-*` and are deleted after each test. The demo
+  database is in memory, so restarting the backend also clears them.
 
 ## Publishing
 
