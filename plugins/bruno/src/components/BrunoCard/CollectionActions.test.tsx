@@ -17,7 +17,7 @@ const collection = (url?: string): BrunoEntity => ({
   apiVersion: 'usebruno.com/v1alpha1',
   kind: 'Bruno',
   metadata: { name: 'orders' },
-  spec: { type: 'bruno-collection', ...(url && { url }) },
+  spec: { type: 'collection', ...(url && { url }) },
 });
 
 describe('CollectionActions', () => {

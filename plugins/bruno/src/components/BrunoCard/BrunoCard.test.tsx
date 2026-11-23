@@ -85,7 +85,7 @@ describe('BrunoCard', () => {
     const full = makeEntity(
       'Bruno',
       { version: '2.0', description: 'Orders API' },
-      { type: 'bruno-collection' },
+      { type: 'collection' },
     ) as any;
     const empty = makeEntity('Bruno') as any;
 
@@ -96,7 +96,7 @@ describe('BrunoCard', () => {
       return value;
     };
 
-    expect(text('type', full)).toBe('bruno-collection');
+    expect(text('type', full)).toBe('collection');
     expect(text('version', full)).toBe('2.0');
     expect(text('description', full)).toBe('Orders API');
     expect(text('type', empty)).toBe('--');

@@ -13,7 +13,7 @@ const collection = (url?: string): Entity => ({
   apiVersion: 'usebruno.com/v1alpha1',
   kind: 'Bruno',
   metadata: { name: 'orders' },
-  spec: { type: 'bruno-collection', ...(url && { url }) },
+  spec: { type: 'collection', ...(url && { url }) },
 });
 
 describe('useFetchInBrunoIconLinkProps', () => {

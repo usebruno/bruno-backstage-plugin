@@ -14,7 +14,7 @@ describe('buildBrunoEntity', () => {
       kind: 'Bruno',
       metadata: { name: 'orders', title: 'Orders' },
       spec: {
-        type: 'bruno-collection',
+        type: 'collection',
         owner: 'group:default/team',
         partOf: ['api:default/orders'],
       },
@@ -42,7 +42,7 @@ describe('buildBrunoEntity', () => {
       apiVersion: 'usebruno.com/v1alpha1',
       kind: 'Bruno',
       metadata: { name: 'orders' },
-      spec: { type: 'bruno-collection' },
+      spec: { type: 'collection' },
     });
   });
 });
