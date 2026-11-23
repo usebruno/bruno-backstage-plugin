@@ -43,6 +43,9 @@ site
 # Local configuration files
 *.local.yaml
 
+# Claude Code
+.claude/
+
 # Sensitive credentials
 *-credentials.yaml
 
