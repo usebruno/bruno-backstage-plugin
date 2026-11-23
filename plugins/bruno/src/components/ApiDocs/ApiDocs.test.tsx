@@ -6,7 +6,7 @@ const mockBrunoApi = { getDocsUrl: mockGetDocsUrl };
 let mockEntity: any;
 
 jest.mock('@backstage/frontend-plugin-api', () => ({
-  ...jest.requireActual('@backstage/frontend-plugin-api'),
+  ...jest.requireActual('../testUtils').frontendPluginApiMock(),
   useApi: () => mockBrunoApi,
 }));
 jest.mock('@backstage/plugin-catalog-react', () => ({

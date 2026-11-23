@@ -106,7 +106,7 @@ describe('CollectionUrlInput', () => {
     expect(screen.getByText(/version 1\.0/)).toBeInTheDocument();
     expect(screen.getByText('orders/bruno.json')).toBeInTheDocument();
     expect(mockMetadataTable).toHaveBeenCalledWith({
-      Collection: 'Orders',
+      Name: 'Orders',
       Format: 'Bruno (bruno.json)',
       Manifest: 'orders/bruno.json',
       Version: '1.0',
@@ -125,7 +125,7 @@ describe('CollectionUrlInput', () => {
     };
     renderInput(URL);
     expect(mockMetadataTable).toHaveBeenCalledWith({
-      Collection: '(unnamed)',
+      Name: '(unnamed)',
       Format: 'OpenCollection (YAML)',
       Manifest: 'opencollection.yml',
       Description: 'All orders',

@@ -9,7 +9,11 @@ import {
   makeStyles,
   Typography,
 } from '@material-ui/core';
-import { DialogApiDialog, useApi } from '@backstage/frontend-plugin-api';
+import {
+  DialogApiDialog,
+  useApi,
+  useTranslationRef,
+} from '@backstage/frontend-plugin-api';
 import {
   Entity,
   parseEntityRef,
@@ -23,6 +27,7 @@ import { brunoApiRef } from '../../api/BrunoApi';
 import { validateEntityTitle } from '../../lib/entityName';
 import { errorMessage } from '../../lib/errorMessage';
 import CollectionRefFields from '../CollectionRefFields';
+import { brunoTranslationRef } from '../../translation';
 
 const useStyles = makeStyles(theme => ({
   error: {
@@ -57,6 +62,7 @@ const EditCollectionDialog: React.FC<EditCollectionDialogProps> = ({
   entity,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslationRef(brunoTranslationRef);
   const brunoApi = useApi(brunoApiRef);
   const { spec } = entity as BrunoEntity;
 
@@ -86,8 +92,8 @@ const EditCollectionDialog: React.FC<EditCollectionDialogProps> = ({
     ...(!sameRefs(partOfRefs, initial.partOfRefs) && { partOf: partOfRefs }),
   };
 
-  const titleError = validateEntityTitle(title);
-  const ownerError = owner ? undefined : 'An owner is required.';
+  const titleError = validateEntityTitle(title, t);
+  const ownerError = owner ? undefined : t('editDialog.ownerRequired');
   const canSave =
     !titleError && !ownerError && !saving && Object.keys(changes).length > 0;
 
@@ -105,7 +111,9 @@ const EditCollectionDialog: React.FC<EditCollectionDialogProps> = ({
 
   return (
     <Dialog open fullWidth maxWidth="sm" onClose={() => dialog.close(false)}>
-      <DialogTitle>Edit {entity.metadata.name}</DialogTitle>
+      <DialogTitle>
+        {t('editDialog.title', { name: entity.metadata.name })}
+      </DialogTitle>
       <DialogContent>
         <CollectionRefFields
           name={entity.metadata.name}
@@ -120,13 +128,13 @@ const EditCollectionDialog: React.FC<EditCollectionDialogProps> = ({
         />
         {error && (
           <Typography variant="body2" color="error" className={classes.error}>
-            Could not save the collection: {error}
+            {t('editDialog.saveError', { error })}
           </Typography>
         )}
       </DialogContent>
       <DialogActions>
         <Button disabled={saving} onClick={() => dialog.close(false)}>
-          Cancel
+          {t('editDialog.cancel')}
         </Button>
         <Button
           variant="contained"
@@ -135,7 +143,7 @@ const EditCollectionDialog: React.FC<EditCollectionDialogProps> = ({
           startIcon={saving ? <CircularProgress size={16} /> : undefined}
           onClick={() => void save()}
         >
-          {saving ? 'Saving…' : 'Save'}
+          {saving ? t('editDialog.saving') : t('editDialog.save')}
         </Button>
       </DialogActions>
     </Dialog>

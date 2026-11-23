@@ -6,7 +6,7 @@ import CreateRuntimeEntityFlow from './CreateRuntimeEntityFlow';
 const mockAddCollection = jest.fn();
 
 jest.mock('@backstage/frontend-plugin-api', () => ({
-  ...jest.requireActual('@backstage/frontend-plugin-api'),
+  ...jest.requireActual('../testUtils').frontendPluginApiMock(),
   useApi: () => ({ addCollection: mockAddCollection }),
 }));
 

@@ -1,10 +1,11 @@
 import { Box, Button, makeStyles, Typography } from '@material-ui/core';
 import { Link, LinkButton } from '@backstage/core-components';
-import { useRouteRef } from '@backstage/frontend-plugin-api';
+import { useRouteRef, useTranslationRef } from '@backstage/frontend-plugin-api';
 import { EntityRefLink } from '@backstage/plugin-catalog-react';
 import { AddCollectionResponse } from '@usebruno/backstage-plugin-bruno-common';
 import { PullRequestOutcome } from './CreatePullRequestFlow';
 import { brunoDashbaordRouteRef } from '../../routes';
+import { brunoTranslationRef } from '../../translation';
 
 export type CreationOutcome =
   | { kind: 'pullRequest'; pullRequest: PullRequestOutcome }
@@ -27,13 +28,29 @@ const PullRequestSummary: React.FC<{
   pullRequest: PullRequestOutcome;
 }> = ({ pullRequest }) => {
   const classes = useStyles();
+  const { t } = useTranslationRef(brunoTranslationRef);
+  const { location, locationError } = pullRequest;
+
+  const locationMessage = (): string => {
+    if (pullRequest.locationRegistered) {
+      return t('addCollectionPage.review.locationWatched', { location });
+    }
+    if (locationError) {
+      return t('addCollectionPage.review.locationFailedWithError', {
+        location,
+        error: locationError,
+      });
+    }
+    return t('addCollectionPage.review.locationFailed', { location });
+  };
 
   return (
     <>
       <Box className={classes.section}>
         <Typography variant="body2">
-          Pull request opened:{' '}
-          <Link to={pullRequest.link}>{pullRequest.link}</Link>
+          {t('addCollectionPage.review.pullRequestOpened', {
+            link: <Link to={pullRequest.link}>{pullRequest.link}</Link>,
+          })}
         </Typography>
       </Box>
       <Box className={classes.section}>
@@ -41,15 +58,7 @@ const PullRequestSummary: React.FC<{
           variant="body2"
           color={pullRequest.locationRegistered ? 'textSecondary' : 'error'}
         >
-          {pullRequest.locationRegistered
-            ? `Backstage is watching ${pullRequest.location}, so the collection is ingested once the pull request merges.`
-            : `The catalog location could not be registered${
-                pullRequest.locationError
-                  ? ` (${pullRequest.locationError})`
-                  : ''
-              }. Register ${
-                pullRequest.location
-              } as a catalog location once the pull request merges.`}
+          {locationMessage()}
         </Typography>
       </Box>
     </>
@@ -60,18 +69,25 @@ const EntitySummary: React.FC<{ entity: AddCollectionResponse }> = ({
   entity,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslationRef(brunoTranslationRef);
 
   return (
     <>
       <Box className={classes.section}>
         <Typography variant="body2">
-          Bruno entity created:{' '}
-          <EntityRefLink entityRef={entity.entityRef} title={entity.title} />
+          {t('addCollectionPage.review.entityCreated', {
+            entity: (
+              <EntityRefLink
+                entityRef={entity.entityRef}
+                title={entity.title}
+              />
+            ),
+          })}
         </Typography>
       </Box>
       <Box className={classes.section}>
         <Typography variant="body2" color="textSecondary">
-          It appears in the catalog shortly.
+          {t('addCollectionPage.review.entityAppearsSoon')}
         </Typography>
       </Box>
     </>
@@ -88,6 +104,7 @@ const CreationReview: React.FC<CreationReviewProps> = ({
   onStartOver,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslationRef(brunoTranslationRef);
   const dashboardLink = useRouteRef(brunoDashbaordRouteRef);
 
   return (
@@ -99,14 +116,14 @@ const CreationReview: React.FC<CreationReviewProps> = ({
       )}
       <Box className={classes.actions}>
         <Button variant="outlined" color="secondary" onClick={onStartOver}>
-          Start over
+          {t('addCollectionPage.review.startOver')}
         </Button>
         <LinkButton
           variant="contained"
           color="primary"
           to={dashboardLink?.() ?? '/'}
         >
-          Go to Bruno Dashboard
+          {t('addCollectionPage.review.goToDashboard')}
         </LinkButton>
       </Box>
     </>

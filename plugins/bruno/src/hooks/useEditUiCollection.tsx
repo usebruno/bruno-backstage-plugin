@@ -4,15 +4,18 @@ import {
   dialogApiRef,
   toastApiRef,
   useApi,
+  useTranslationRef,
 } from '@backstage/frontend-plugin-api';
 import { useAsyncEntity } from '@backstage/plugin-catalog-react';
 import EditIcon from '@material-ui/icons/Edit';
 import EditCollectionDialog from '../components/EditCollectionDialog';
+import { brunoTranslationRef } from '../translation';
 
 export default function useEditUiCollection(): Omit<
   IconLinkVerticalProps,
   'color'
 > {
+  const { t } = useTranslationRef(brunoTranslationRef);
   const { entity, refresh } = useAsyncEntity();
   const dialogApi = useApi(dialogApiRef);
   const toastApi = useApi(toastApiRef);
@@ -30,9 +33,8 @@ export default function useEditUiCollection(): Omit<
       return;
     }
     toastApi.post({
-      title: `Saved ${entity.metadata.name}`,
-      description:
-        'The catalog shows the changes once it has reprocessed the collection.',
+      title: t('editDialog.savedToast.title', { name: entity.metadata.name }),
+      description: t('editDialog.savedToast.description'),
       status: 'success',
       timeout: 5000,
     });
@@ -40,7 +42,7 @@ export default function useEditUiCollection(): Omit<
   };
 
   return {
-    label: 'Edit Entity',
+    label: t('entityIconLinks.editEntity'),
     icon: <EditIcon />,
     disabled: !entity,
     onClick: (event: MouseEvent<HTMLAnchorElement>) => {

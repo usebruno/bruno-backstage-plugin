@@ -59,7 +59,7 @@ jest.mock('@backstage/core-components', () => ({
 }));
 
 jest.mock('@backstage/frontend-plugin-api', () => ({
-  ...jest.requireActual('@backstage/frontend-plugin-api'),
+  ...jest.requireActual('../testUtils').frontendPluginApiMock(),
   useRouteRef: () => registerLink,
 }));
 
@@ -104,11 +104,20 @@ describe('BrunoDashboardPage', () => {
     expect(screen.getByText('All Bruno Collections (4)')).toBeInTheDocument();
   });
 
-  it('uses the selected user filter in the title', () => {
+  it('uses the singular title for a single collection', () => {
     entityList.filters = { user: { value: 'owned' } };
     entityList.totalItems = 1;
     render(<BrunoDashboardPage />);
-    expect(screen.getByText('Owned Bruno Collections (1)')).toBeInTheDocument();
+    expect(screen.getByText('Owned Bruno Collection (1)')).toBeInTheDocument();
+  });
+
+  it('uses the plural title for the selected user filter', () => {
+    entityList.filters = { user: { value: 'starred' } };
+    entityList.totalItems = 2;
+    render(<BrunoDashboardPage />);
+    expect(
+      screen.getByText('Starred Bruno Collections (2)'),
+    ).toBeInTheDocument();
   });
 
   it('omits the count while loading', () => {

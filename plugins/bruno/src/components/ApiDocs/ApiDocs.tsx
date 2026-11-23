@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTheme } from '@material-ui/core/styles';
 import { EmptyState, Progress, WarningPanel } from '@backstage/core-components';
-import { useApi } from '@backstage/frontend-plugin-api';
+import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
 import { useEntity } from '@backstage/plugin-catalog-react';
 import { CookieAuthRefreshProvider } from '@backstage/plugin-auth-react';
 import {
@@ -11,6 +11,7 @@ import {
 } from '@usebruno/backstage-plugin-bruno-common';
 import { brunoApiRef } from '../../api/BrunoApi';
 import { errorMessage } from '../../lib/errorMessage';
+import { brunoTranslationRef } from '../../translation';
 
 const BOTTOM_GUTTER = 24;
 const MIN_FRAME_HEIGHT = 320;
@@ -22,6 +23,7 @@ const DocsFrame = ({
   namespace: string;
   name: string;
 }) => {
+  const { t } = useTranslationRef(brunoTranslationRef);
   const brunoApi = useApi(brunoApiRef);
   const theme = useTheme();
   const mode = theme.palette.type === 'dark' ? 'dark' : 'light';
@@ -67,7 +69,7 @@ const DocsFrame = ({
     return (
       <WarningPanel
         severity="error"
-        title="Could not load the collection docs"
+        title={t('apiDocs.loadError')}
         message={errorMessage(error)}
       />
     );
@@ -80,7 +82,7 @@ const DocsFrame = ({
       {isIframeLoading && <Progress />}
       <iframe
         ref={frameRef}
-        title="Collection Docs"
+        title={t('apiDocs.frameTitle')}
         src={src}
         sandbox="allow-scripts allow-same-origin allow-popups"
         style={{ display: 'block', width: '100%', border: 0, height }}
@@ -91,6 +93,7 @@ const DocsFrame = ({
 };
 
 const ApiDocs = () => {
+  const { t } = useTranslationRef(brunoTranslationRef);
   const { entity } = useEntity<BrunoEntity>();
   const { namespace = 'default', name } = entity.metadata;
 
@@ -102,13 +105,13 @@ const ApiDocs = () => {
         missing="data"
         title={
           failed
-            ? 'Collection docs could not be generated'
-            : 'No collection docs yet'
+            ? t('apiDocs.emptyState.failedTitle')
+            : t('apiDocs.emptyState.pendingTitle')
         }
         description={
           failed
-            ? "The collection could not be read. Check the entity's processing errors."
-            : 'Docs are generated the first time Backstage reads the collection from source control. Check back in a minute.'
+            ? t('apiDocs.emptyState.failedDescription')
+            : t('apiDocs.emptyState.pendingDescription')
         }
       />
     );

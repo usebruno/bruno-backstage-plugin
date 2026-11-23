@@ -148,7 +148,7 @@ describe('AddBrunoEntityPage', () => {
     expect(lastProps(mockFlowPicker).ingestionFlow).toBe(
       'PULL_REQUEST_CREATION',
     );
-    expect(screen.getAllByText('Create Pull Request')).toHaveLength(1);
+    expect(screen.getByText('Review Pull Request')).toBeInTheDocument();
   });
 
   it('carries the picked flow to the entity creation step', () => {
@@ -165,7 +165,7 @@ describe('AddBrunoEntityPage', () => {
       ingestionFlow: 'ADD_DIRECTLY_TO_CATALOG',
     });
     expect(
-      screen.getByText('Add Entity Directly to Catalog'),
+      screen.getByText('Add Entity directly to catalog'),
     ).toBeInTheDocument();
     expect(screen.getByText('Review Details')).toBeInTheDocument();
   });
@@ -230,7 +230,8 @@ describe('AddBrunoEntityPage', () => {
       kind: 'pullRequest',
       pullRequest,
     });
-    expect(screen.getAllByText('Create Pull Request')).toHaveLength(2);
+    expect(screen.getByText('Create Pull Request')).toBeInTheDocument();
+    expect(screen.getByText('Review Pull Request')).toBeInTheDocument();
   });
 
   it('starts over from the first step with cleared details', () => {

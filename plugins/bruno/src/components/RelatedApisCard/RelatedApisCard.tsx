@@ -6,12 +6,15 @@ import {
   EntityRelationCard,
 } from '@backstage/plugin-catalog-react/alpha';
 import { Cell, CellText } from '@backstage/ui';
+import { useTranslationRef } from '@backstage/frontend-plugin-api';
+import { brunoTranslationRef } from '../../translation';
 
 const RelatedApisCard: React.FC = () => {
+  const { t } = useTranslationRef(brunoTranslationRef);
   const columns: EntityColumnConfig[] = [
     {
       id: 'name',
-      label: 'Name',
+      label: t('relatedApisCard.columns.name'),
       isRowHeader: true,
       isSortable: true,
       cell: row => {
@@ -29,7 +32,7 @@ const RelatedApisCard: React.FC = () => {
     },
     {
       id: 'type',
-      label: 'Type',
+      label: t('relatedApisCard.columns.type'),
       cell: row => <CellText title={(row.spec?.type as string) ?? '--'} />,
     },
     {
@@ -37,19 +40,19 @@ const RelatedApisCard: React.FC = () => {
     },
     {
       id: 'description',
-      label: 'Description',
+      label: t('relatedApisCard.columns.description'),
       cell: row => <CellText title={row.metadata.description ?? '--'} />,
     },
   ];
 
   return (
     <EntityRelationCard
-      title="Associated APIs"
+      title={t('relatedApisCard.title')}
       relationType={RELATION_PART_OF}
       entityKind="API"
       columnConfig={columns}
       emptyState={{
-        message: 'No Bruno collection documents this API yet.',
+        message: t('relatedApisCard.emptyState'),
       }}
     />
   );

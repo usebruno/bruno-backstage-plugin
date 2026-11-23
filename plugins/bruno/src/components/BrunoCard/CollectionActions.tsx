@@ -2,11 +2,13 @@ import { useNavigate } from 'react-router-dom';
 import IconButton from '@material-ui/core/IconButton';
 import Tooltip from '@material-ui/core/Tooltip';
 import ImportContactsIcon from '@material-ui/icons/ImportContacts';
+import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { useEntityRefLink } from '@backstage/plugin-catalog-react';
 import { BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
 import { sourceUrl } from '../../lib/brunoEntity';
 import useOpenInBruno from '../../hooks/useOpenInBruno';
 import { BrunoIconColor } from '../BrunoLogo';
+import { brunoTranslationRef } from '../../translation';
 
 interface CollectionActionsProps {
   collection: BrunoEntity;
@@ -15,18 +17,20 @@ interface CollectionActionsProps {
 const CollectionActions: React.FC<CollectionActionsProps> = ({
   collection,
 }) => {
+  const { t } = useTranslationRef(brunoTranslationRef);
   const navigate = useNavigate();
+  const { name } = collection.metadata;
   const entityLink = useEntityRefLink();
   const url = sourceUrl(collection);
   const openInBruno = useOpenInBruno(url);
 
   return (
     <>
-      <Tooltip title="Open in Bruno">
+      <Tooltip title={t('collectionActions.openInBruno.tooltip')}>
         <span>
           <IconButton
             size="small"
-            aria-label={`Open ${collection.metadata.name} in Bruno`}
+            aria-label={t('collectionActions.openInBruno.ariaLabel', { name })}
             disabled={!url}
             onClick={() => openInBruno.openDeepLink()}
           >
@@ -34,10 +38,10 @@ const CollectionActions: React.FC<CollectionActionsProps> = ({
           </IconButton>
         </span>
       </Tooltip>
-      <Tooltip title="View Bruno API Docs">
+      <Tooltip title={t('collectionActions.viewDocs.tooltip')}>
         <IconButton
           size="small"
-          aria-label={`View Bruno API Docs for ${collection.metadata.name}`}
+          aria-label={t('collectionActions.viewDocs.ariaLabel', { name })}
           onClick={() => navigate(`${entityLink(collection)}/collection-docs`)}
         >
           <ImportContactsIcon fontSize="small" />
