@@ -1,7 +1,7 @@
 export const FIXTURE_REPO =
   'https://github.com/usebruno/bruno-backstage-plugin';
 
-export const FIXTURE_REF = process.env.E2E_FIXTURE_REF || 'e2e-unit-tests';
+export const FIXTURE_REF = process.env.E2E_FIXTURE_REF || 'main';
 
 export function fixtureUrl(path: string, ref: string = FIXTURE_REF) {
   return `${FIXTURE_REPO}/tree/${ref}/${path}`;

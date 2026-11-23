@@ -15,7 +15,7 @@ const OMITTED = 'usebruno.com/definition-omitted';
 const SOURCE_LOCATION = 'backstage.io/source-location';
 const MANAGED_BY_LOCATION = 'backstage.io/managed-by-location';
 const MAIN_COLLECTIONS =
-  'https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections';
+  'https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections';
 
 function relations(entity: CatalogEntity, type: string) {
   return (entity.relations ?? [])

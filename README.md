@@ -197,9 +197,9 @@ yarn test:e2e --grep @external
   user with `test.use({ user: 'bob' })`.
 - The suite reads Bruno collections in `e2e-tests/collections/` from this repository on GitHub, through
   `bruno.collections` and a url location for `e2e-tests/catalog/github/catalog-info.yaml`. The
-  repository is private, so `GITHUB_TOKEN` must be able to read it. `E2E_FIXTURE_REF` (default `e2e-unit-tests`)
-  picks the branch or commit to read; push a branch and set it to test fixture changes. File descriptors
-  in `e2e-tests/catalog/bruno/` always read the `e2e-unit-tests` branch.
+  repository is private, so `GITHUB_TOKEN` must be able to read it. `E2E_FIXTURE_REF` (default `main`) picks
+  the branch or commit to read; push a branch and set it to test fixture changes. File descriptors in
+  `e2e-tests/catalog/bruno/` always read `main`, except `qa-pinned-ref`, which reads a fixed commit.
 - Permissions are enabled with a demo policy in `packages/backend/src/permissionPolicy.ts`. The
   e2e users in `e2e-tests/catalog/org.yaml` cover each role: `guest` and `alice` (`bruno-admins`) can
   do everything, `bob` (`bruno-editors`) can edit but not add or delete, and `carol` (`bruno-viewers`)

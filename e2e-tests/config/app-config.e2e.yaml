@@ -41,7 +41,7 @@ catalog:
       rules:
         - allow: [Bruno]
     - type: url
-      target: https://github.com/usebruno/bruno-backstage-plugin/blob/${E2E_FIXTURE_REF:-e2e-unit-tests}/e2e-tests/catalog/github/catalog-info.yaml
+      target: https://github.com/usebruno/bruno-backstage-plugin/blob/${E2E_FIXTURE_REF:-main}/e2e-tests/catalog/github/catalog-info.yaml
       rules:
         - allow: [API, Bruno]
 
@@ -51,21 +51,21 @@ bruno:
     - type: url
       name: e2e-bru-collection
       title: E2E Bru Collection (config)
-      url: https://github.com/usebruno/bruno-backstage-plugin/tree/${E2E_FIXTURE_REF:-e2e-unit-tests}/e2e-tests/collections/bru-collection
+      url: https://github.com/usebruno/bruno-backstage-plugin/tree/${E2E_FIXTURE_REF:-main}/e2e-tests/collections/bru-collection
       owner: guests
       partOf:
         - github-rest-api
         - sarvam-ai
     - type: url
       name: e2e-opencollection
-      url: https://github.com/usebruno/bruno-backstage-plugin/tree/${E2E_FIXTURE_REF:-e2e-unit-tests}/e2e-tests/collections/opencollection%20demo
+      url: https://github.com/usebruno/bruno-backstage-plugin/tree/${E2E_FIXTURE_REF:-main}/e2e-tests/collections/opencollection%20demo
       owner: bruno-editors
       partOf: github-rest-api
     - type: url
       name: qa-broken-manifest
-      url: https://github.com/usebruno/bruno-backstage-plugin/tree/${E2E_FIXTURE_REF:-e2e-unit-tests}/e2e-tests/collections/broken-manifest
+      url: https://github.com/usebruno/bruno-backstage-plugin/tree/${E2E_FIXTURE_REF:-main}/e2e-tests/collections/broken-manifest
       owner: guests
     - type: url
       name: qa-no-manifest
-      url: https://github.com/usebruno/bruno-backstage-plugin/tree/${E2E_FIXTURE_REF:-e2e-unit-tests}/e2e-tests/collections/no-manifest
+      url: https://github.com/usebruno/bruno-backstage-plugin/tree/${E2E_FIXTURE_REF:-main}/e2e-tests/collections/no-manifest
       owner: guests

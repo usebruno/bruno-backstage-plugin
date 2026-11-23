@@ -4,7 +4,7 @@ metadata:
   name: qa-missing-type
 spec:
   owner: guests
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections/bru-collection
 ---
 apiVersion: usebruno.com/v1
 kind: Bruno
@@ -13,7 +13,7 @@ metadata:
 spec:
   type: collection
   owner: guests
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections/bru-collection
 ---
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno
@@ -22,7 +22,7 @@ metadata:
 spec:
   type: collection
   owner: guests
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections/bru-collection
 ---
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno
@@ -31,7 +31,7 @@ metadata:
 spec:
   type: collection
   owner: guests
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections/bru-collection
   partOf:
     - api:default/does-not-exist
     - 'api:'
@@ -43,7 +43,7 @@ metadata:
 spec:
   type: collection
   owner: 'user:'
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections/bru-collection
 ---
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno
@@ -52,7 +52,7 @@ metadata:
 spec:
   type: collection
   owner: guests
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/does-not-exist
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections/does-not-exist
 ---
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno
@@ -61,7 +61,7 @@ metadata:
 spec:
   type: collection
   owner: guests
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/no-manifest
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections/no-manifest
 ---
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno
@@ -70,7 +70,7 @@ metadata:
 spec:
   type: collection
   owner: guests
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/broken-manifest
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections/broken-manifest
 ---
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno
@@ -79,4 +79,4 @@ metadata:
 spec:
   type: collection
   owner: guests
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/opencollection%20demo
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections/opencollection%20demo
