@@ -104,6 +104,7 @@ const ApiCollections: React.FC = () => {
             <Tab
               key={stringifyEntityRef(collection)}
               id={stringifyEntityRef(collection)}
+              data-testid={`bruno-api-collections-tab-${collection.metadata.name}`}
             >
               {entityTitle(collection)}
             </Tab>

@@ -64,7 +64,8 @@ source rather than a published version. It is served under `/api/bruno`.
 
 The demo policy allows everything except the Bruno permissions, which it grants by user or group membership:
 `user:default/guest` and `group:default/bruno-admins` get all of them, `group:default/bruno-editors`
-only `bruno.collection.update`, and `group:default/bruno-viewers` none.
+only `bruno.collection.update`, and `group:default/bruno-viewers` none. These groups and their users exist only in the end-to-end catalog
+(`e2e-tests/catalog/org.yaml`); the demo catalog has `guest` alone.
 
 Because the development database is **in-memory**, the catalog is rebuilt from scratch on every
 restart. Nothing persists between runs.

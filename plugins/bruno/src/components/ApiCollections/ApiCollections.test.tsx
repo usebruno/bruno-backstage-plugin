@@ -33,7 +33,7 @@ jest.mock('@backstage/core-components', () => ({
 jest.mock('../CollectionView', () => ({
   __esModule: true,
   default: ({ entity, parentEntity, fullScreen, onFullScreenChange }: any) => (
-    <div>
+    <div data-testid={`stub-collection-view-${entity.metadata.name}`}>
       collection {entity.metadata.name} from {parentEntity.metadata.name}
       {fullScreen && (
         <button onClick={() => onFullScreenChange(false)}>
@@ -45,7 +45,11 @@ jest.mock('../CollectionView', () => ({
 }));
 jest.mock('../CollectionView/FullScreenButton', () => ({
   __esModule: true,
-  default: ({ onClick }: any) => <button onClick={onClick}>full screen</button>,
+  default: ({ onClick }: any) => (
+    <button data-testid="stub-full-screen-button" onClick={onClick}>
+      full screen
+    </button>
+  ),
 }));
 
 const bruno = (name: string, title?: string, definition = true) => ({
@@ -97,8 +101,8 @@ describe('ApiCollections', () => {
     render(<ApiCollections />);
 
     expect(
-      screen.getByText('collection payments from orders'),
-    ).toBeInTheDocument();
+      screen.getByTestId('stub-collection-view-payments'),
+    ).toHaveTextContent('collection payments from orders');
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
   });
 
@@ -112,26 +116,28 @@ describe('ApiCollections', () => {
 
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map(tab => tab.textContent)).toEqual(['Payments', 'refunds']);
-    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
     expect(
-      screen.getByText('collection payments from orders'),
-    ).toBeInTheDocument();
+      screen.getByTestId('bruno-api-collections-tab-payments'),
+    ).toHaveAttribute('aria-selected', 'true');
+    expect(
+      screen.getByTestId('stub-collection-view-payments'),
+    ).toHaveTextContent('collection payments from orders');
 
-    fireEvent.click(tabs[1]);
+    fireEvent.click(screen.getByTestId('bruno-api-collections-tab-refunds'));
 
     expect(
-      screen.getByText('collection refunds from orders'),
-    ).toBeInTheDocument();
+      screen.getByTestId('stub-collection-view-refunds'),
+    ).toHaveTextContent('collection refunds from orders');
 
     const fallback = screen
-      .getByText('full screen')
+      .getByTestId('stub-full-screen-button')
       .closest('[data-bruno-tab-action-content]')!.parentElement!;
     expect(fallback.parentElement).toContainElement(
       screen.getByRole('tablist'),
     );
     expect(document.querySelector('[data-bruno-tab-actions]')).toBeNull();
 
-    fireEvent.click(screen.getByText('full screen'));
+    fireEvent.click(screen.getByTestId('stub-full-screen-button'));
 
     expect(screen.getByText('close refunds')).toBeInTheDocument();
     expect(screen.queryByText('close payments')).not.toBeInTheDocument();
@@ -149,7 +155,9 @@ describe('ApiCollections', () => {
 
     render(<ApiCollections />);
 
-    expect(screen.queryByText('full screen')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('stub-full-screen-button'),
+    ).not.toBeInTheDocument();
   });
 
   it('moves the full screen button to the entity tab row when there is one', () => {
@@ -168,11 +176,13 @@ describe('ApiCollections', () => {
     render(<ApiCollections />, { container: content });
 
     expect(row.querySelector('[data-bruno-tab-actions]')).toContainElement(
-      screen.getByText('full screen'),
+      screen.getByTestId('stub-full-screen-button'),
     );
-    expect(content).not.toContainElement(screen.getByText('full screen'));
+    expect(content).not.toContainElement(
+      screen.getByTestId('stub-full-screen-button'),
+    );
 
-    fireEvent.click(screen.getByText('full screen'));
+    fireEvent.click(screen.getByTestId('stub-full-screen-button'));
     expect(screen.getByText('close payments')).toBeInTheDocument();
     main.remove();
   });
@@ -190,7 +200,7 @@ describe('ApiCollections', () => {
     document.body.appendChild(main);
 
     render(<ApiCollections />, { container: content });
-    fireEvent.click(screen.getByText('full screen'));
+    fireEvent.click(screen.getByTestId('stub-full-screen-button'));
 
     expect(row.querySelector('[data-bruno-tab-actions]')).toHaveAttribute(
       'inert',

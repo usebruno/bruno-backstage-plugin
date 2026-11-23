@@ -21,14 +21,18 @@ const ProbeAdornment: React.FC<ProbeAdornmentProps> = ({ probe }) => {
   if (probe.status === 'probing') {
     return (
       <InputAdornment position="end">
-        <CircularProgress size={16} />
+        <CircularProgress size={16} data-testid="bruno-add-probe-progress" />
       </InputAdornment>
     );
   }
   if (probe.status === 'found') {
     return (
       <InputAdornment position="end">
-        <CheckCircleIcon fontSize="small" className={classes.found} />
+        <CheckCircleIcon
+          fontSize="small"
+          className={classes.found}
+          data-testid="bruno-add-probe-found"
+        />
       </InputAdornment>
     );
   }

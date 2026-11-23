@@ -130,6 +130,7 @@ const BrunoCollectionInfoCard = () => {
       headerActions={
         <div className={classes.headerAction}>
           <Button
+            data-testid="bruno-info-card-open-in-bruno"
             className={classes.openInBruno}
             variant="contained"
             disableElevation
@@ -158,7 +159,11 @@ const BrunoCollectionInfoCard = () => {
           linkTarget="_blank"
         />
       ) : (
-        <Typography variant="body2" color="textSecondary">
+        <Typography
+          variant="body2"
+          color="textSecondary"
+          data-testid="bruno-info-card-docs-empty"
+        >
           {t('collectionInfoCard.docs.empty')}
         </Typography>
       )}

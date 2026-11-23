@@ -52,7 +52,10 @@ const FullScreenHeader: React.FC<FullScreenHeaderProps> = ({
 
   return (
     <header className={classes.header}>
-      <nav aria-label={t('collection.fullScreen.breadcrumbs')}>
+      <nav
+        aria-label={t('collection.fullScreen.breadcrumbs')}
+        data-testid="bruno-collection-breadcrumbs"
+      >
         <ol className={classes.crumbs}>
           {parentEntity && (
             <>
@@ -68,6 +71,7 @@ const FullScreenHeader: React.FC<FullScreenHeaderProps> = ({
       <Tooltip title={t('collection.fullScreen.close')}>
         <IconButton
           size="small"
+          data-testid="bruno-collection-full-screen-close"
           aria-label={t('collection.fullScreen.close')}
           onClick={onClose}
         >

@@ -1,63 +1,99 @@
-/*
- * Copyright 2023 The Backstage Authors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+import {
+  defineConfig,
+  devices,
+  type PlaywrightTestOptions,
+  type PlaywrightWorkerOptions,
+  type Project,
+} from '@playwright/test';
+import {
+  TARGETS,
+  TARGET_CONFIG_FILES,
+  selectedTargets,
+  type Target,
+} from './e2e-tests/support/targets';
 
-import { defineConfig } from '@playwright/test';
-import { generateProjects } from '@backstage/e2e-test-utils/playwright';
+type Options = { target: Target };
 
-/**
- * See https://playwright.dev/docs/test-configuration.
- */
-export default defineConfig({
+type TargetProject = Project<
+  PlaywrightTestOptions & Options,
+  PlaywrightWorkerOptions
+>;
+
+const CI = !!process.env.CI;
+
+const BUILD: Record<Target, string> = {
+  new: 'yarn workspace @usebruno/backstage-app build',
+  legacy: 'yarn workspace @usebruno/backstage-app-legacy build',
+};
+
+function startCommand(target: Target) {
+  const configs = TARGET_CONFIG_FILES[target]
+    .map(config => `--config ../../${config}`)
+    .join(' ');
+  return `yarn workspace @usebruno/backstage-backend start ${configs}`;
+}
+
+const targets = selectedTargets();
+
+const external = CI ? [/@external/] : [];
+
+function uiProject(target: Target, skipTag: RegExp): TargetProject {
+  return {
+    name: target,
+    testDir: 'e2e-tests/specs/ui',
+    grepInvert: [skipTag, ...external],
+    use: {
+      ...devices['Desktop Chrome'],
+      baseURL: TARGETS[target].baseURL,
+      target,
+    },
+  };
+}
+
+const projects: TargetProject[] = [];
+if (targets.includes('new')) {
+  projects.push(uiProject('new', /@legacy-only/), {
+    name: 'api',
+    testDir: 'e2e-tests/specs/api',
+    grepInvert: external,
+    use: { baseURL: TARGETS.new.baseURL, target: 'new' },
+  });
+}
+if (targets.includes('legacy')) {
+  projects.push(uiProject('legacy', /@new-only/));
+}
+
+export default defineConfig<Options>({
+  testDir: 'e2e-tests/specs',
+  testMatch: '**/*.spec.ts',
   timeout: 60_000,
-
-  expect: {
-    timeout: 30_000,
-  },
-
-  // Run your local dev server before starting the tests
-  webServer: process.env.CI
-    ? []
-    : [
-        {
-          command:
-            'printf "bruno:\\n  allowRuntimeWrites: true\\n" > e2e-tests/app-config.runtime-writes.yaml && yarn workspace @usebruno/backstage-app build && yarn start @usebruno/backstage-backend --config ../../app-config.yaml --config ../../e2e-tests/app-config.e2e.yaml --config ../../e2e-tests/app-config.runtime-writes.yaml',
-          url: 'http://localhost:7007/api/bruno/health',
-          reuseExistingServer: true,
-          timeout: 180_000,
-        },
-      ],
-
-  globalSetup: require.resolve('./e2e-tests/globalSetup'),
-
+  expect: { timeout: 15_000 },
+  fullyParallel: false,
   workers: 1,
-
-  forbidOnly: !!process.env.CI,
-
-  retries: process.env.CI ? 2 : 0,
-
-  reporter: [['html', { open: 'never', outputFolder: 'e2e-test-report' }]],
-
+  forbidOnly: CI,
+  retries: CI ? 2 : 0,
+  globalSetup: require.resolve('./e2e-tests/support/globalSetup'),
+  reporter: CI
+    ? [
+        ['list'],
+        ['html', { open: 'never', outputFolder: 'e2e-test-report' }],
+        ['github'],
+      ]
+    : [['html', { open: 'never', outputFolder: 'e2e-test-report' }]],
   use: {
-    actionTimeout: 0,
-    baseURL: process.env.PLAYWRIGHT_URL ?? 'http://localhost:7007',
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    trace: 'on-first-retry',
+    video: CI ? 'retain-on-failure' : 'off',
   },
-
   outputDir: 'node_modules/.cache/e2e-test-results',
-
-  projects: generateProjects(), // Find all packages with e2e-test folders
+  webServer: targets.map(target => ({
+    command: CI
+      ? startCommand(target)
+      : `${BUILD[target]} && ${startCommand(target)}`,
+    url: `${TARGETS[target].baseURL}/api/bruno/health`,
+    reuseExistingServer: !CI,
+    timeout: 180_000,
+    stdout: CI ? ('pipe' as const) : ('ignore' as const),
+  })),
+  projects,
 });

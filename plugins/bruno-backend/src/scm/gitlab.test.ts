@@ -2,6 +2,7 @@ import { ConfigReader } from '@backstage/config';
 import { ScmIntegrations } from '@backstage/integration';
 import { JsonObject } from '@backstage/types';
 import { createGitlabScmProvider, stripInstanceRelativePath } from './gitlab';
+import { respond } from './testUtils';
 
 function setup(gitlab: JsonObject[] = []) {
   const integrations = ScmIntegrations.fromConfig(
@@ -9,15 +10,6 @@ function setup(gitlab: JsonObject[] = []) {
   );
   const fetchMock = jest.spyOn(global, 'fetch');
   return { provider: createGitlabScmProvider(integrations), fetchMock };
-}
-
-function respond(status: number, body: unknown = {}) {
-  return {
-    ok: status >= 200 && status < 300,
-    status,
-    statusText: `status ${status}`,
-    json: async () => body,
-  } as Response;
 }
 
 afterEach(() => jest.restoreAllMocks());

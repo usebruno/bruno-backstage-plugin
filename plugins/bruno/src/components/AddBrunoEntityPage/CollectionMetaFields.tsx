@@ -50,10 +50,11 @@ const CollectionMetaFields: React.FC<CollectionMetaFieldsProps> = ({
         setOwner={setOwner}
       />
       <Box className={classes.actions}>
-        <Button onClick={onBack}>
+        <Button data-testid="bruno-add-describe-back" onClick={onBack}>
           {t('addCollectionPage.metaFields.back')}
         </Button>
         <Button
+          data-testid="bruno-add-describe-next"
           variant="contained"
           color="primary"
           disabled={!canContinue}

@@ -25,6 +25,12 @@ const element = (tag: string, className?: string) => {
   return node;
 };
 
+const setWidth = (
+  node: HTMLElement,
+  property: 'clientWidth' | 'scrollWidth',
+  value: number,
+) => Object.defineProperty(node, property, { configurable: true, value });
+
 const buiPage = () => {
   const main = element('main');
   const header = element('div', 'bui-HeaderBottom');
@@ -51,6 +57,7 @@ const legacyPage = () => {
   const content = element('article');
   main.append(row, content);
   document.body.appendChild(main);
+  setWidth(row, 'clientWidth', 1000);
   return { main, row, tabs, content };
 };
 
@@ -75,12 +82,6 @@ const renderAction = (content: HTMLElement, inert = false) =>
 const action = () => document.querySelector('button')!;
 const hostOf = (row: HTMLElement) =>
   row.querySelector<HTMLElement>(':scope > [data-bruno-tab-actions]');
-
-const setWidth = (
-  node: HTMLElement,
-  property: 'clientWidth' | 'scrollWidth',
-  value: number,
-) => Object.defineProperty(node, property, { configurable: true, value });
 
 const ACTION_WIDTH = 40;
 
@@ -119,7 +120,7 @@ describe('useEntityTabRow', () => {
     jest
       .spyOn(window, 'requestAnimationFrame')
       .mockImplementation((callback: FrameRequestCallback) => {
-        callback(0);
+        act(() => callback(0));
         return 0;
       });
     jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});

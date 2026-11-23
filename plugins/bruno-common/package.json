@@ -54,5 +54,15 @@
   },
   "files": [
     "dist"
-  ]
+  ],
+  "jest": {
+    "coverageThreshold": {
+      "global": {
+        "statements": 82,
+        "branches": 93,
+        "functions": 98,
+        "lines": 98
+      }
+    }
+  }
 }

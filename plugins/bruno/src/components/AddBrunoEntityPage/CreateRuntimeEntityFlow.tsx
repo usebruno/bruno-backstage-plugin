@@ -81,7 +81,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
           {t('addCollectionPage.runtimeFlow.description')}
         </Typography>
       </Box>
-      <Box className={classes.section}>
+      <Box className={classes.section} data-testid="bruno-runtime-summary">
         <DetailsTable
           rows={{
             [t('addCollectionPage.summary.url')]: collectionUrl ?? EMPTY_VALUE,
@@ -103,16 +103,26 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
         />
       </Box>
       {error && (
-        <Typography variant="body2" color="error" className={classes.section}>
+        <Typography
+          variant="body2"
+          color="error"
+          className={classes.section}
+          data-testid="bruno-runtime-error"
+        >
           {t('addCollectionPage.runtimeFlow.error', { error })}
         </Typography>
       )}
 
       <Box className={classes.actions}>
-        <Button disabled={submitting} onClick={onBack}>
+        <Button
+          data-testid="bruno-runtime-back"
+          disabled={submitting}
+          onClick={onBack}
+        >
           {t('addCollectionPage.runtimeFlow.back')}
         </Button>
         <Button
+          data-testid="bruno-runtime-submit"
           variant="contained"
           color="primary"
           disabled={submitting}

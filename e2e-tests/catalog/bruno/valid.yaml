@@ -1,0 +1,76 @@
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-github-rest-api
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+  partOf:
+    - api:default/github-rest-api
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-authored-metadata
+  title: QA Authored Metadata (title from descriptor)
+  description: Description set in catalog-info.yaml, overriding the collection manifest.
+  version: 9.9.9
+  tags:
+    - payments
+    - qa
+  links:
+    - url: https://docs.usebruno.com
+      title: Bruno Docs
+spec:
+  type: collection
+  owner: bruno-editors
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+  partOf:
+    - api:default/github-rest-api
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-no-relations
+spec:
+  type: collection
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/opencollection%20demo
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-authored-definition
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+  definition: authored-definition
+  requestCount: 9999
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-duplicate
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-pinned-ref
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/7945a3724946a70d88c26f4ed128bf6d9069a6ca/e2e-tests/collections/bru-collection
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: qa-repo-root-ref
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/bruno-collections/bruno-sarvamai/tree/main

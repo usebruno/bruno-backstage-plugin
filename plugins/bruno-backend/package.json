@@ -78,5 +78,15 @@
     "dist",
     "config.d.ts"
   ],
-  "configSchema": "config.d.ts"
+  "configSchema": "config.d.ts",
+  "jest": {
+    "coverageThreshold": {
+      "global": {
+        "statements": 97,
+        "branches": 94,
+        "functions": 96,
+        "lines": 97
+      }
+    }
+  }
 }

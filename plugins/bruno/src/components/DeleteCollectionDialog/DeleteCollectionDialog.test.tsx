@@ -33,12 +33,15 @@ const renderDialog = (open = true) => {
 describe('DeleteCollectionDialog', () => {
   it('renders nothing when closed', () => {
     renderDialog(false);
-    expect(screen.queryByText('Delete orders?')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('bruno-delete-dialog')).not.toBeInTheDocument();
   });
 
   it('deletes the collection, posts a toast and confirms', async () => {
     const { brunoApi, toastApi, onConfirm, onClose } = renderDialog();
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.getByTestId('bruno-delete-dialog')).toHaveTextContent(
+      'Delete orders?',
+    );
+    fireEvent.click(screen.getByTestId('bruno-delete-dialog-confirm'));
     await waitFor(() => expect(onConfirm).toHaveBeenCalled());
     expect(brunoApi.deleteCollection).toHaveBeenCalledWith('orders');
     expect(toastApi.post).toHaveBeenCalledWith({
@@ -54,19 +57,19 @@ describe('DeleteCollectionDialog', () => {
   it('shows the error and keeps the dialog open when deleting fails', async () => {
     const { brunoApi, toastApi, onConfirm } = renderDialog();
     brunoApi.deleteCollection.mockRejectedValue(new Error('boom'));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByTestId('bruno-delete-dialog-confirm'));
     expect(
-      await screen.findByText('Could not delete the collection: boom'),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+      await screen.findByTestId('bruno-delete-dialog-error'),
+    ).toHaveTextContent('Could not delete the collection: boom');
+    expect(screen.getByTestId('bruno-delete-dialog-confirm')).toBeEnabled();
+    expect(screen.getByTestId('bruno-delete-dialog-cancel')).toBeEnabled();
     expect(onConfirm).not.toHaveBeenCalled();
     expect(toastApi.post).not.toHaveBeenCalled();
   });
 
   it('closes on cancel', () => {
     const { onClose, brunoApi } = renderDialog();
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByTestId('bruno-delete-dialog-cancel'));
     expect(onClose).toHaveBeenCalled();
     expect(brunoApi.deleteCollection).not.toHaveBeenCalled();
   });

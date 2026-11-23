@@ -87,7 +87,10 @@ const AddBrunoEntityPage: React.FC = () => {
                   <StepLabel
                     optional={
                       activeStep > 0 && (
-                        <Typography variant="caption">
+                        <Typography
+                          variant="caption"
+                          data-testid="bruno-add-step-url-summary"
+                        >
                           {collectionUrl}
                         </Typography>
                       )
@@ -108,7 +111,10 @@ const AddBrunoEntityPage: React.FC = () => {
                   <StepLabel
                     optional={
                       activeStep > 1 && (
-                        <Typography variant="caption">
+                        <Typography
+                          variant="caption"
+                          data-testid="bruno-add-step-describe-summary"
+                        >
                           {`${collectionDetails.title} (${collectionDetails.name})`}
                         </Typography>
                       )
@@ -128,9 +134,13 @@ const AddBrunoEntityPage: React.FC = () => {
                 {canUserDecideIngestionFlow && (
                   <Step>
                     <StepLabel
+                      data-testid="bruno-add-step-register"
                       optional={
                         activeStep > 2 && (
-                          <Typography variant="caption">
+                          <Typography
+                            variant="caption"
+                            data-testid="bruno-add-step-register-summary"
+                          >
                             {ingestionFlowLabel}
                           </Typography>
                         )
@@ -150,7 +160,7 @@ const AddBrunoEntityPage: React.FC = () => {
                 )}
 
                 <Step>
-                  <StepLabel>
+                  <StepLabel data-testid="bruno-add-step-create">
                     {t(
                       `addCollectionPage.ingestionFlowSteps.${INGESTION_FLOW_KEYS[ingestionFlow]}`,
                     )}
@@ -172,7 +182,9 @@ const AddBrunoEntityPage: React.FC = () => {
                 </Step>
 
                 <Step>
-                  <StepLabel>{t('addCollectionPage.steps.review')}</StepLabel>
+                  <StepLabel data-testid="bruno-add-step-review">
+                    {t('addCollectionPage.steps.review')}
+                  </StepLabel>
                   <StepContent>
                     {outcome && (
                       <CreationReview

@@ -112,7 +112,7 @@ describe('CollectionView', () => {
 
     renderCollection(<CollectionView entity={mockEntity} />);
 
-    const frame = await screen.findByTitle('Bruno collection');
+    const frame = await screen.findByTestId('bruno-collection-frame');
     expect(frame).toHaveAttribute(
       'src',
       'http://backend/api/bruno/entities/team-a/payments/docs?theme=light',
@@ -130,8 +130,8 @@ describe('CollectionView', () => {
     const { rerender } = renderCollection(
       <CollectionView entity={mockEntity} />,
     );
-    const frame = (await screen.findByTitle(
-      'Bruno collection',
+    const frame = (await screen.findByTestId(
+      'bruno-collection-frame',
     )) as HTMLIFrameElement;
     const postMessage = jest.spyOn(frame.contentWindow!, 'postMessage');
     fireEvent.load(frame);
@@ -158,20 +158,20 @@ describe('CollectionView', () => {
     );
 
     renderCollection(<CollectionView entity={mockEntity} />);
-    const frame = await screen.findByTitle('Bruno collection');
+    const frame = await screen.findByTestId('bruno-collection-frame');
 
-    fireEvent.click(screen.getByLabelText('View full screen'));
+    fireEvent.click(screen.getByTestId('bruno-collection-full-screen-open'));
 
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveTextContent('payments');
     expect(dialog).toContainElement(frame);
-    expect(screen.getAllByTitle('Bruno collection')).toEqual([frame]);
+    expect(screen.getAllByTestId('bruno-collection-frame')).toEqual([frame]);
     expect(mockGetDocsUrl).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByLabelText('Close full screen'));
+    fireEvent.click(screen.getByTestId('bruno-collection-full-screen-close'));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByTitle('Bruno collection')).toBe(frame);
+    expect(screen.getByTestId('bruno-collection-frame')).toBe(frame);
   });
 
   it('leaves full screen on escape', async () => {
@@ -181,9 +181,9 @@ describe('CollectionView', () => {
     );
 
     renderCollection(<CollectionView entity={mockEntity} />);
-    await screen.findByTitle('Bruno collection');
+    await screen.findByTestId('bruno-collection-frame');
 
-    fireEvent.click(screen.getByLabelText('View full screen'));
+    fireEvent.click(screen.getByTestId('bruno-collection-full-screen-open'));
     expect(document.body.style.overflow).toBe('hidden');
 
     fireEvent.keyDown(window, { key: 'Escape' });
@@ -197,8 +197,8 @@ describe('CollectionView', () => {
     mockGetDocsUrl.mockResolvedValue('http://backend/docs');
 
     renderCollection(<CollectionView entity={mockEntity} />);
-    await screen.findByTitle('Bruno collection');
-    fireEvent.click(screen.getByLabelText('View full screen'));
+    await screen.findByTestId('bruno-collection-frame');
+    fireEvent.click(screen.getByTestId('bruno-collection-full-screen-open'));
 
     const links = screen.getAllByRole('link');
     expect(links.map(link => link.getAttribute('href'))).toEqual([
@@ -218,8 +218,8 @@ describe('CollectionView', () => {
     };
 
     renderCollection(<CollectionView entity={mockEntity} parentEntity={api} />);
-    await screen.findByTitle('Bruno collection');
-    fireEvent.click(screen.getByLabelText('View full screen'));
+    await screen.findByTestId('bruno-collection-frame');
+    fireEvent.click(screen.getByTestId('bruno-collection-full-screen-open'));
 
     const links = screen.getAllByRole('link');
     expect(
@@ -248,13 +248,13 @@ describe('CollectionView', () => {
         <CollectionView entity={mockEntity} />
       </main>,
     );
-    await screen.findByTitle('Bruno collection');
+    await screen.findByTestId('bruno-collection-frame');
     const main = document.querySelector('main')!;
     jest
       .spyOn(main, 'getBoundingClientRect')
       .mockReturnValue({ left: 72, right: 1000 } as DOMRect);
 
-    fireEvent.click(screen.getByLabelText('View full screen'));
+    fireEvent.click(screen.getByTestId('bruno-collection-full-screen-open'));
 
     expect(screen.getByRole('dialog')).toHaveStyle({
       left: '72px',
@@ -269,13 +269,13 @@ describe('CollectionView', () => {
     const { rerender } = renderCollection(
       <CollectionView entity={mockEntity} />,
     );
-    await screen.findByTitle('Bruno collection');
+    await screen.findByTestId('bruno-collection-frame');
 
-    fireEvent.click(screen.getByLabelText('View full screen'));
+    fireEvent.click(screen.getByTestId('bruno-collection-full-screen-open'));
     expect(mockPinState.isPinned).toBe(false);
 
     rerender(<CollectionView entity={mockEntity} />);
-    fireEvent.click(screen.getByLabelText('Close full screen'));
+    fireEvent.click(screen.getByTestId('bruno-collection-full-screen-close'));
 
     expect(mockPinState.isPinned).toBe(true);
     expect(mockPinState.toggleSidebarPinState).toHaveBeenCalledTimes(2);
@@ -287,10 +287,10 @@ describe('CollectionView', () => {
     mockPinState.isPinned = false;
 
     renderCollection(<CollectionView entity={mockEntity} />);
-    await screen.findByTitle('Bruno collection');
+    await screen.findByTestId('bruno-collection-frame');
 
-    fireEvent.click(screen.getByLabelText('View full screen'));
-    fireEvent.click(screen.getByLabelText('Close full screen'));
+    fireEvent.click(screen.getByTestId('bruno-collection-full-screen-open'));
+    fireEvent.click(screen.getByTestId('bruno-collection-full-screen-close'));
 
     expect(mockPinState.toggleSidebarPinState).not.toHaveBeenCalled();
   });
@@ -300,9 +300,9 @@ describe('CollectionView', () => {
     mockGetDocsUrl.mockResolvedValue('http://backend/docs');
 
     renderCollection(<CollectionView entity={mockEntity} />);
-    const frame = await screen.findByTitle('Bruno collection');
+    const frame = await screen.findByTestId('bruno-collection-frame');
 
-    fireEvent.click(screen.getByLabelText('View full screen'));
+    fireEvent.click(screen.getByTestId('bruno-collection-full-screen-open'));
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent(
@@ -315,7 +315,7 @@ describe('CollectionView', () => {
     expect(screen.getByTestId('location')).toHaveTextContent(
       /^\/catalog\/team-a\/bruno\/payments$/,
     );
-    expect(screen.getByTitle('Bruno collection')).toBe(frame);
+    expect(screen.getByTestId('bruno-collection-frame')).toBe(frame);
   });
 
   it('moves focus into full screen and back to the trigger', async () => {
@@ -323,16 +323,22 @@ describe('CollectionView', () => {
     mockGetDocsUrl.mockResolvedValue('http://backend/docs');
 
     renderCollection(<CollectionView entity={mockEntity} />);
-    await screen.findByTitle('Bruno collection');
-    const trigger = screen.getByLabelText('View full screen');
+    await screen.findByTestId('bruno-collection-frame');
+    const trigger = screen.getByTestId('bruno-collection-full-screen-open');
+    expect(trigger).toHaveAttribute('aria-label', 'View full screen');
     trigger.focus();
 
     fireEvent.click(trigger);
+    expect(
+      screen.getByTestId('bruno-collection-full-screen-close'),
+    ).toHaveAttribute('aria-label', 'Close full screen');
     expect(screen.getByRole('dialog')).toHaveFocus();
     expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-modal');
 
-    fireEvent.click(screen.getByLabelText('Close full screen'));
-    expect(screen.getByLabelText('View full screen')).toHaveFocus();
+    fireEvent.click(screen.getByTestId('bruno-collection-full-screen-close'));
+    expect(
+      screen.getByTestId('bruno-collection-full-screen-open'),
+    ).toHaveFocus();
   });
 
   const pageWith = (row: HTMLElement) => {
@@ -351,7 +357,7 @@ describe('CollectionView', () => {
       </MemoryRouter>,
       { container: page.content },
     );
-    await screen.findByTitle('Bruno collection');
+    await screen.findByTestId('bruno-collection-frame');
     return page;
   };
 
@@ -365,7 +371,7 @@ describe('CollectionView', () => {
     const { main } = await renderInPage(row);
 
     const host = row.querySelector('[data-bruno-tab-actions]');
-    const trigger = screen.getByLabelText('View full screen');
+    const trigger = screen.getByTestId('bruno-collection-full-screen-open');
     expect(host).toContainElement(trigger);
 
     trigger.focus();
@@ -376,8 +382,12 @@ describe('CollectionView', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(host).not.toHaveAttribute('inert');
-    expect(host).toContainElement(screen.getByLabelText('View full screen'));
-    expect(screen.getByLabelText('View full screen')).toHaveFocus();
+    expect(host).toContainElement(
+      screen.getByTestId('bruno-collection-full-screen-open'),
+    );
+    expect(
+      screen.getByTestId('bruno-collection-full-screen-open'),
+    ).toHaveFocus();
     main.remove();
   });
 
@@ -391,14 +401,18 @@ describe('CollectionView', () => {
     tablist.setAttribute('role', 'tablist');
     tabs.appendChild(tablist);
     row.appendChild(tabs);
+    Object.defineProperty(row, 'clientWidth', {
+      configurable: true,
+      value: 1000,
+    });
 
     const { main } = await renderInPage(row);
 
     expect(row.querySelector('[data-bruno-tab-actions]')).toContainElement(
-      screen.getByLabelText('View full screen'),
+      screen.getByTestId('bruno-collection-full-screen-open'),
     );
 
-    fireEvent.click(screen.getByLabelText('View full screen'));
+    fireEvent.click(screen.getByTestId('bruno-collection-full-screen-open'));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     main.remove();
   });
@@ -410,9 +424,11 @@ describe('CollectionView', () => {
     renderCollection(
       <CollectionView entity={mockEntity} showFullScreenButton={false} />,
     );
-    await screen.findByTitle('Bruno collection');
+    await screen.findByTestId('bruno-collection-frame');
 
-    expect(screen.queryByLabelText('View full screen')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('bruno-collection-full-screen-open'),
+    ).not.toBeInTheDocument();
   });
 
   it('shows an error when the collection url cannot be resolved', async () => {

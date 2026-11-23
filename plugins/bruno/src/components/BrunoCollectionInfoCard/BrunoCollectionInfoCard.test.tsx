@@ -23,13 +23,16 @@ describe('BrunoCollectionInfoCard', () => {
   it('renders the Bruno title and the Open in Bruno button', async () => {
     await renderCard(collection());
     expect(screen.getByText('Bruno')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Open in Bruno' })).toBeEnabled();
+    expect(screen.getByTestId('bruno-info-card-open-in-bruno')).toBeEnabled();
+    expect(
+      screen.getByTestId('bruno-info-card-open-in-bruno'),
+    ).toHaveTextContent('Open in Bruno');
   });
 
   it('opens the collection in Bruno', async () => {
     const open = jest.spyOn(window, 'open').mockImplementation(() => null);
     await renderCard(collection());
-    fireEvent.click(screen.getByRole('button', { name: 'Open in Bruno' }));
+    fireEvent.click(screen.getByTestId('bruno-info-card-open-in-bruno'));
     expect(open).toHaveBeenCalledWith(
       expect.stringContaining('fetch.usebruno.com'),
       expect.anything(),
@@ -40,9 +43,7 @@ describe('BrunoCollectionInfoCard', () => {
 
   it('disables Open in Bruno without a source url', async () => {
     await renderCard(collection({}, { url: undefined }));
-    expect(
-      screen.getByRole('button', { name: 'Open in Bruno' }),
-    ).toBeDisabled();
+    expect(screen.getByTestId('bruno-info-card-open-in-bruno')).toBeDisabled();
   });
 
   it('renders the collection docs as markdown', async () => {
@@ -63,14 +64,14 @@ describe('BrunoCollectionInfoCard', () => {
       '_blank',
     );
     expect(
-      screen.queryByText('This collection has no docs.'),
+      screen.queryByTestId('bruno-info-card-docs-empty'),
     ).not.toBeInTheDocument();
   });
 
   it('shows an empty state without docs', async () => {
     await renderCard(collection());
-    expect(
-      screen.getByText('This collection has no docs.'),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('bruno-info-card-docs-empty')).toHaveTextContent(
+      'This collection has no docs.',
+    );
   });
 });
