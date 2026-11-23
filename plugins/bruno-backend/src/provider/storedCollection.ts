@@ -1,8 +1,10 @@
 import { AuthService, DiscoveryService } from '@backstage/backend-plugin-api';
-import { BRUNO_PLUGIN_ID } from '../constants';
+import {
+  BRUNO_PLUGIN_ID,
+  ListCollectionsResponse,
+} from '@usebruno/backstage-plugin-bruno-common';
+import { HTTP_TIMEOUT_MS } from '../constants';
 import { StoredCollection, StoredCollectionReader } from './types';
-
-const FETCH_TIMEOUT_MS = 10_000;
 
 export function createStoreCollectionReader(options: {
   discovery: DiscoveryService;
@@ -22,7 +24,7 @@ export function createStoreCollectionReader(options: {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
       });
       if (!res.ok) {
         throw new Error(
@@ -30,10 +32,9 @@ export function createStoreCollectionReader(options: {
         );
       }
 
-      // TODO: Type the GET /collections response
-      const body = (await res.json()) as { collections?: unknown } | null;
-      const collections =
-        typeof body === 'object' && body !== null ? body.collections : null;
+      const body =
+        (await res.json()) as Partial<ListCollectionsResponse> | null;
+      const collections = body?.collections;
 
       if (!Array.isArray(collections)) {
         throw new Error(
@@ -42,16 +43,16 @@ export function createStoreCollectionReader(options: {
       }
 
       const rows: StoredCollection[] = [];
-      for (const rawCollection of collections) {
-        if (typeof rawCollection !== 'object' || rawCollection === null)
-          continue;
+      for (const row of collections) {
+        if (typeof row !== 'object' || row === null) continue;
 
-        const row = rawCollection as Record<string, unknown>;
         if (
           typeof row.name !== 'string' ||
           !row.name ||
           typeof row.url !== 'string' ||
-          !row.url
+          !row.url ||
+          typeof row.owner !== 'string' ||
+          !row.owner
         )
           continue;
         rows.push({
@@ -60,16 +61,12 @@ export function createStoreCollectionReader(options: {
             ? { title: row.title }
             : {}),
           url: row.url,
-          ...(typeof row.owner === 'string' && row.owner
-            ? { owner: row.owner }
-            : {}),
+          owner: row.owner,
           partOf:
             Array.isArray(row.partOf) &&
             row.partOf.every(v => typeof v === 'string')
-              ? (row.partOf as string[])
+              ? row.partOf
               : [],
-          createdBy: typeof row.createdBy === 'string' ? row.createdBy : '',
-          createdAt: typeof row.createdAt === 'string' ? row.createdAt : '',
         });
       }
       return rows;

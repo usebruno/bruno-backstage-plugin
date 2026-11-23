@@ -7,7 +7,7 @@ export const brunoTranslationRef = createTranslationRef({
   id: 'plugin.bruno',
   messages: {
     dashboardPage: {
-      title: 'My Company Collection Explorer',
+      title: '{{orgName}} Collection Explorer',
       createButtonTitle: 'Add Bruno Collection',
       table: {
         versionColumn: 'Version',
@@ -30,7 +30,6 @@ export const brunoTranslationRef = createTranslationRef({
       title: 'Bruno Collections',
       emptyState: 'No Bruno collection documents this API yet.',
       columns: {
-        name: 'Name',
         version: 'Version',
         description: 'Description',
         actions: 'Actions',
@@ -58,9 +57,8 @@ export const brunoTranslationRef = createTranslationRef({
     },
     relatedApisCard: {
       title: 'Associated APIs',
-      emptyState: 'No Bruno collection documents this API yet.',
+      emptyState: 'This collection is not part of any API yet.',
       columns: {
-        name: 'Name',
         type: 'Type',
         description: 'Description',
       },
@@ -199,6 +197,7 @@ export const brunoTranslationRef = createTranslationRef({
         description:
           'Paste the URL of the folder that holds the collection. Backstage reads it and looks for a {{brunoJson}} or {{openCollection}}.',
         label: 'Collection URL',
+        placeholder: 'https://github.com/owner/repo/tree/main/collection',
         analyze: 'Analyze',
         next: 'Next',
         manifest: {

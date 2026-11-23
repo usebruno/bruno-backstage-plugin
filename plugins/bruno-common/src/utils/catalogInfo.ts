@@ -1,8 +1,12 @@
 import { Entity } from '@backstage/catalog-model';
 import { stringify } from 'yaml';
-import { BRUNO_API_VERSION, BRUNO_COLLECTION_TYPE } from '../constants';
+import {
+  BRUNO_API_VERSION,
+  BRUNO_COLLECTION_TYPE,
+  BRUNO_KIND,
+} from '../constants';
 
-export interface BrunoEntityInput {
+interface BrunoEntityInput {
   name: string;
   title: string;
   owner?: string;
@@ -20,7 +24,7 @@ export function buildBrunoEntity({
   const trimmedTitle = title.trim();
   return {
     apiVersion: BRUNO_API_VERSION,
-    kind: 'Bruno',
+    kind: BRUNO_KIND,
     metadata: {
       name: name.trim(),
       ...(trimmedTitle && { title: trimmedTitle }),

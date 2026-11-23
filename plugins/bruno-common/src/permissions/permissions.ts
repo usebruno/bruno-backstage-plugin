@@ -1,6 +1,6 @@
 import { createPermission } from '@backstage/plugin-permission-common';
 
-export const RESOURCE_TYPE_CATALOG_ENTITY = 'catalog-entity';
+const RESOURCE_TYPE_CATALOG_ENTITY = 'catalog-entity';
 
 export const catalogEntityReadPermission = createPermission({
   name: 'catalog.entity.read',

@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { renderHook } from '@testing-library/react';
 import { configApiRef } from '@backstage/frontend-plugin-api';
 import { TestApiProvider, mockApis } from '@backstage/frontend-test-utils';
-import { useRuntimeWritesEnabled } from './useRuntimeWritesEnabled';
+import useRuntimeWritesEnabled from './useRuntimeWritesEnabled';
 
 const renderWith = (apis: any[]) =>
   renderHook(() => useRuntimeWritesEnabled(), {

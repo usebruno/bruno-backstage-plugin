@@ -20,8 +20,8 @@ import {
 } from './types';
 import { TreeIdentity } from '../types';
 import { joinPosix } from '../posixPath';
-
-const DEFAULT_TIMEOUT_MS = 10_000;
+import { HTTP_TIMEOUT_MS } from '../constants';
+import { errorMessage } from '../utils/errors';
 
 async function githubApiHeaders(
   githubCredentials: GithubCredentialsProvider,
@@ -173,7 +173,6 @@ export function createGithubScmProvider(
 
   return {
     type: 'github',
-    label: 'GitHub',
     normalizeUrl: normalizePathStyleUrl,
     parseRepoUrl,
     composeCollectionUrl,
@@ -234,9 +233,8 @@ export async function conditionalGetJson<T = Commit[]>(args: {
   url: string;
   headers: Record<string, string>;
   ifNoneMatch: string | null;
-  timeoutMs?: number;
 }): Promise<ConditionalGetResult<T>> {
-  const { url, headers, ifNoneMatch, timeoutMs = DEFAULT_TIMEOUT_MS } = args;
+  const { url, headers, ifNoneMatch } = args;
   try {
     const response = await fetch(url, {
       method: 'GET',
@@ -244,7 +242,7 @@ export async function conditionalGetJson<T = Commit[]>(args: {
         ...headers,
         ...(ifNoneMatch && { 'if-none-match': ifNoneMatch }),
       },
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
     });
 
     if (response.status === 304) {
@@ -263,6 +261,6 @@ export async function conditionalGetJson<T = Commit[]>(args: {
       body: await response.json(),
     };
   } catch (e) {
-    return { kind: 'failed', message: String((e as Error)?.message ?? e) };
+    return { kind: 'failed', message: errorMessage(e) };
   }
 }

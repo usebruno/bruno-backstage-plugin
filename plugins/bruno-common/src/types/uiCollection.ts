@@ -2,7 +2,7 @@ export interface UiCollectionRow {
   name: string;
   title: string;
   url: string;
-  owner?: string | null;
+  owner: string;
   partOf: string[];
   createdBy: string;
   createdAt: string;

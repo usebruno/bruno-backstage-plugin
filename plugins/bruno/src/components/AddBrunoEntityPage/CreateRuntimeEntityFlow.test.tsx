@@ -33,13 +33,13 @@ const created = {
   url: COLLECTION_URL,
 };
 
-const renderFlow = () => {
+const renderFlow = (collectionDetails: CollectionDetails = details) => {
   const onBack = jest.fn();
   const onCreated = jest.fn();
   render(
     <CreateRuntimeEntityFlow
       collectionUrl={COLLECTION_URL}
-      collectionDetails={details}
+      collectionDetails={collectionDetails}
       onBack={onBack}
       onCreated={onCreated}
     />,
@@ -98,6 +98,13 @@ describe('CreateRuntimeEntityFlow', () => {
     expect(backButton()).toBeDisabled();
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
     await act(async () => resolve(created));
+  });
+
+  it('cannot submit without an owner', async () => {
+    renderFlow({ ...details, owner: null });
+    expect(submitButton()).toBeDisabled();
+    await submit();
+    expect(mockAddCollection).not.toHaveBeenCalled();
   });
 
   it('offers no download', () => {

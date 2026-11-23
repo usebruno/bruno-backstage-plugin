@@ -11,8 +11,8 @@ import {
 import { JsonValue } from '@backstage/types';
 import { NotFoundError } from '@backstage/errors';
 import { BrunoKindProcessor } from './BrunoKindProcessor';
-import { BRUNO_API_VERSION } from './BrunoEntitySchema';
 import {
+  BRUNO_API_VERSION,
   DEFINITION_OMITTED_ANNOTATION,
   ORIGIN_ANNOTATION,
 } from '@usebruno/backstage-plugin-bruno-common';
@@ -189,6 +189,28 @@ describe('BrunoKindProcessor', () => {
         'https://github.com/acme/apis/tree/main/collections/pay/',
         undefined,
       );
+    });
+
+    it.each([
+      ['the read succeeds', () => undefined],
+      [
+        'the read fails',
+        () => probe.readCollection.mockRejectedValue(new Error('403')),
+      ],
+      [
+        'there is no manifest',
+        () => probe.readCollection.mockResolvedValue(read(null)),
+      ],
+    ])('writes the resolved url to spec.url when %s', async (_case, setup) => {
+      setup();
+      const entity = enriched();
+      delete (entity.spec as Record<string, unknown>).url;
+
+      const result = await preProcess(entity, urlLocation);
+      expect(result).not.toBe(entity);
+      expect(result.spec).toMatchObject({
+        url: 'https://github.com/acme/apis/tree/main/collections/pay/',
+      });
     });
 
     it('requires spec.url for a file location', async () => {

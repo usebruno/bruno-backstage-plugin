@@ -39,8 +39,15 @@ export function createScmProviderRegistry(
 
   return {
     byUrl(url: string): ScmProvider {
+      const { host } = new URL(url);
       const type = integrations.byUrl(url)?.type ?? inferTypeFromHost(url);
-      return (type && byType.get(type)) || github;
+      const provider = type ? byType.get(type) : undefined;
+      if (!provider) {
+        throw new Error(
+          `Bruno cannot read repositories on ${host}. Configure a GitHub, GitLab or Bitbucket Cloud integration for it.`,
+        );
+      }
+      return provider;
     },
   };
 }

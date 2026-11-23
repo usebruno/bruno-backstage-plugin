@@ -138,6 +138,13 @@ describe('CollectionMetaFields', () => {
     );
   });
 
+  it('shows the name helper for an empty name', () => {
+    renderFields(makeDetails({ name: '' }));
+    expect(screen.getByTestId('bruno-fields-name')).toHaveTextContent(
+      'Permanent: renaming the entity later creates a new one.',
+    );
+  });
+
   it('shows the title error', () => {
     renderFields(makeDetails({ title: '' }));
     expect(screen.getByTestId('bruno-fields-title')).toHaveTextContent(
@@ -227,10 +234,27 @@ describe('CollectionMetaFields', () => {
     ]);
   });
 
-  it('leaves selected entities out of the options', () => {
-    renderFields(makeDetails({ partOf: [ordersApi], owner: team }));
-    expect(autocomplete('part-of').options).toEqual([paymentsApi]);
-    expect(autocomplete('owner').options).toEqual([]);
+  it('keeps selected entities in the options once and hides them in the dropdown', () => {
+    const otherApi = entity('API', 'other');
+    mockOptions = {
+      API: { entities: [{ ...ordersApi }, paymentsApi], loading: false },
+      'Group,User': { entities: [{ ...team }], loading: false },
+    };
+    renderFields(makeDetails({ partOf: [ordersApi, otherApi], owner: team }));
+    expect(autocomplete('part-of').options).toEqual([
+      ordersApi,
+      otherApi,
+      paymentsApi,
+    ]);
+    expect(autocomplete('owner').options).toEqual([team]);
+    expect(autocomplete('part-of').filterSelectedOptions).toBe(true);
+    expect(autocomplete('owner').filterSelectedOptions).toBe(true);
+  });
+
+  it('adds a selected owner missing from the server results', () => {
+    const otherTeam = entity('Group', 'other');
+    renderFields(makeDetails({ owner: otherTeam }));
+    expect(autocomplete('owner').options).toEqual([otherTeam, team]);
   });
 
   it('shows the pickers as loading', () => {

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import type { TargetConfig } from '../targets';
 
 export class EntityMenu {
@@ -18,6 +18,10 @@ export class EntityMenu {
 
   deleteItem() {
     return this.item(this.target.deleteMenuLabel);
+  }
+
+  enabled(item: Locator) {
+    return item.and(this.page.locator(':not([aria-disabled="true"])'));
   }
 
   unregisterItem() {

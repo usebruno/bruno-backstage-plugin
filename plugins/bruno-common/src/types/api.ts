@@ -9,7 +9,7 @@ export interface AddCollectionRequest {
   name: string;
   title: string;
   url: string;
-  owner?: string;
+  owner: string;
   partOf?: string[];
 }
 
@@ -36,7 +36,7 @@ export interface DeleteCollectionResponse {
 
 export interface UpdateCollectionRequest {
   title?: string;
-  owner?: string | null;
+  owner?: string;
   partOf?: string[];
 }
 
@@ -45,6 +45,6 @@ export interface UpdateCollectionResponse {
   name: string;
   entityRef: string;
   title: string;
-  owner?: string;
+  owner: string;
   partOf: string[];
 }

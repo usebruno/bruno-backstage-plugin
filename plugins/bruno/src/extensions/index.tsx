@@ -41,7 +41,7 @@ export const collectionInfoCardExtension: ExtensionDefinition =
 
 export const relatedApisCardExtension: ExtensionDefinition =
   EntityCardBlueprint.make({
-    name: 'bruno-collection-related-apis',
+    name: 'related-apis',
     params: {
       type: 'content',
       filter: isBrunoEntity,
@@ -75,7 +75,6 @@ export const apiCollectionsContent: ExtensionDefinition =
   });
 
 export const brunoDashboardPage: ExtensionDefinition = PageBlueprint.make({
-  name: 'bruno-dashboard-page',
   params: {
     path: '/bruno',
     routeRef: brunoDashboardRouteRef,
@@ -87,7 +86,7 @@ export const brunoDashboardPage: ExtensionDefinition = PageBlueprint.make({
 });
 
 export const addBrunoEntityPage = PageBlueprint.make({
-  name: 'add-bruno-entity-page',
+  name: 'add',
   params: {
     path: '/bruno/add',
     routeRef: addBrunoEntityRouteRef,

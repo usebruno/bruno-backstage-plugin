@@ -3,6 +3,7 @@ import { CollectionManifest, ManifestMetadata } from './types';
 import { BRUNO_JSON, OPEN_COLLECTION_YML } from '../scm/treeFilter';
 import yaml from 'js-yaml';
 import { NotFoundError, NotModifiedError } from '@backstage/errors';
+import { errorMessage } from '../utils/errors';
 
 const MAX_DESCRIPTION_LENGTH = 1000;
 const MAX_LABEL_LENGTH = 255;
@@ -47,9 +48,7 @@ function extractOpenCollection(
     parsed = (yaml.load(raw) ?? {}) as typeof parsed;
   } catch (e) {
     logger.warn(
-      `Could not parse opencollection.yml at ${url}: ${String(
-        (e as Error)?.message ?? e,
-      )}`,
+      `Could not parse opencollection.yml at ${url}: ${errorMessage(e)}`,
     );
     return {};
   }
@@ -71,11 +70,7 @@ function extractBrunoJson(
   try {
     parsed = JSON.parse(raw);
   } catch (e) {
-    logger.warn(
-      `Could not parse bruno.json at ${url}: ${String(
-        (e as Error)?.message ?? e,
-      )}`,
-    );
+    logger.warn(`Could not parse bruno.json at ${url}: ${errorMessage(e)}`);
     return {};
   }
   if (!parsed || typeof parsed !== 'object') {

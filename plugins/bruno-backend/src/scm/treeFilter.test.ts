@@ -1,8 +1,4 @@
-import {
-  isBrunoManifest,
-  isOpenCollectionManifest,
-  selectCollectionFiles,
-} from './treeFilter';
+import { isBrunoManifest, selectCollectionFiles } from './treeFilter';
 
 describe('selectCollectionFiles', () => {
   it('keeps collection files, drops the rest and sorts', () => {
@@ -30,7 +26,7 @@ describe('selectCollectionFiles', () => {
     ]);
   });
 
-  it('keeps yaml files at or below OpenCollection folders', () => {
+  it('keeps every yaml file', () => {
     expect(
       selectCollectionFiles(
         new Set([
@@ -53,13 +49,6 @@ describe('selectCollectionFiles', () => {
 });
 
 describe('manifest matchers', () => {
-  it('matches root and nested OpenCollection manifests only', () => {
-    expect(isOpenCollectionManifest('opencollection.yml')).toBe(true);
-    expect(isOpenCollectionManifest('a/b/opencollection.yml')).toBe(true);
-    expect(isOpenCollectionManifest('xopencollection.yml')).toBe(false);
-    expect(isOpenCollectionManifest('opencollection.yaml')).toBe(false);
-  });
-
   it('matches root and nested bruno.json only', () => {
     expect(isBrunoManifest('bruno.json')).toBe(true);
     expect(isBrunoManifest('a/bruno.json')).toBe(true);

@@ -69,6 +69,7 @@ import {
   EntityBrunoRelatedApisCard,
   isBrunoEntity,
   isUiBrunoEntity,
+  useUiCollectionPermissions,
 } from '@usebruno/backstage-plugin-bruno';
 
 const techdocsContent = (
@@ -298,25 +299,33 @@ const apiPage = (
 
 const BrunoEntityLayout = ({ children }: { children?: ReactNode }) => {
   const { entity } = useAsyncEntity();
+  const { canEdit, canDelete } = useUiCollectionPermissions(entity);
   const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null);
-  const extraMenuItems = useMemo(
-    () =>
-      entity && isUiBrunoEntity(entity)
+  const extraMenuItems = useMemo(() => {
+    if (!entity || !isUiBrunoEntity(entity)) {
+      return [];
+    }
+    return [
+      ...(canEdit
         ? [
             {
               title: 'Edit entity',
               Icon: EditIcon,
               onClick: () => setDialog('edit'),
             },
+          ]
+        : []),
+      ...(canDelete
+        ? [
             {
               title: 'Delete entity',
               Icon: DeleteIcon,
               onClick: () => setDialog('delete'),
             },
           ]
-        : [],
-    [entity],
-  );
+        : []),
+    ];
+  }, [entity, canEdit, canDelete]);
   const close = () => setDialog(null);
 
   return (

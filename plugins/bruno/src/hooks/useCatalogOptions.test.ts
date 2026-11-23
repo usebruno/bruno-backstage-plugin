@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { ResponseError } from '@backstage/errors';
 import useCatalogOptions, {
   OPTION_FIELDS,
   OPTION_LIMIT,
@@ -8,6 +9,18 @@ import useCatalogOptions, {
 
 const mockQueryEntities = jest.fn();
 const mockCatalogApi = { queryEntities: mockQueryEntities };
+
+const responseError = () =>
+  ResponseError.fromResponse(
+    new Response(
+      JSON.stringify({
+        error: { name: 'NotAllowedError', message: 'Server says no.' },
+        request: { method: 'GET', url: '/' },
+        response: { statusCode: 403 },
+      }),
+      { status: 403, headers: { 'Content-Type': 'application/json' } },
+    ),
+  );
 
 jest.mock('@backstage/frontend-plugin-api', () => ({
   ...jest.requireActual('../components/testUtils').frontendPluginApiMock(),
@@ -115,6 +128,18 @@ describe('useCatalogOptions', () => {
         entities: [orders],
         loading: false,
         error: 'Forbidden',
+      }),
+    );
+  });
+
+  it('surfaces the server message of a ResponseError', async () => {
+    mockQueryEntities.mockRejectedValue(await responseError());
+    const { result } = renderHook(() => useCatalogOptions(['API'], ''));
+    await waitFor(() =>
+      expect(result.current).toEqual({
+        entities: [],
+        loading: false,
+        error: 'Server says no.',
       }),
     );
   });

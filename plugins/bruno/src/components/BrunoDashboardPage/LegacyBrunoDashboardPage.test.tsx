@@ -1,5 +1,7 @@
 import { screen } from '@testing-library/react';
-import { renderInTestApp } from '@backstage/test-utils';
+import { renderInTestApp, TestApiProvider } from '@backstage/test-utils';
+import { configApiRef } from '@backstage/frontend-plugin-api';
+import { mockApis } from '@backstage/frontend-test-utils';
 import { addBrunoEntityRouteRef } from '../../routes';
 import LegacyBrunoDashboardPage from './LegacyBrunoDashboardPage';
 
@@ -35,12 +37,31 @@ jest.mock('@backstage/plugin-catalog-react', () => {
 });
 
 describe('LegacyBrunoDashboardPage', () => {
-  it('renders the page title in the legacy header', async () => {
+  it('titles the page with the organization name', async () => {
+    await renderInTestApp(
+      <TestApiProvider
+        apis={[
+          [
+            configApiRef,
+            mockApis.config({ data: { organization: { name: 'Acme' } } }),
+          ],
+        ]}
+      >
+        <LegacyBrunoDashboardPage />
+      </TestApiProvider>,
+      { mountedRoutes: { '/bruno/add': addBrunoEntityRouteRef } },
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Acme Collection Explorer' }),
+    ).toBeInTheDocument();
+  });
+
+  it('falls back to Backstage without an organization name', async () => {
     await renderInTestApp(<LegacyBrunoDashboardPage />, {
       mountedRoutes: { '/bruno/add': addBrunoEntityRouteRef },
     });
     expect(
-      screen.getByRole('heading', { name: 'My Company Collection Explorer' }),
+      screen.getByRole('heading', { name: 'Backstage Collection Explorer' }),
     ).toBeInTheDocument();
   });
 

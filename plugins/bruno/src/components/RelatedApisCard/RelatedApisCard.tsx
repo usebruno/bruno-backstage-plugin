@@ -1,33 +1,20 @@
 import { RELATION_PART_OF } from '@backstage/catalog-model';
-import { EntityRefLink } from '@backstage/plugin-catalog-react';
 import {
   EntityColumnConfig,
   entityDataTableColumns,
   EntityRelationCard,
 } from '@backstage/plugin-catalog-react/alpha';
-import { Cell, CellText } from '@backstage/ui';
+import { CellText } from '@backstage/ui';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { brunoTranslationRef } from '../../translation';
 
 const RelatedApisCard: React.FC = () => {
   const { t } = useTranslationRef(brunoTranslationRef);
   const columns: EntityColumnConfig[] = [
-    {
-      id: 'name',
-      label: t('relatedApisCard.columns.name'),
-      isRowHeader: true,
-      isSortable: true,
-      cell: row => {
-        return (
-          <Cell>
-            <EntityRefLink entityRef={row} defaultKind="bruno" />
-          </Cell>
-        );
-      },
-      sortValue: row => row.metadata.name,
-    },
+    entityDataTableColumns.createEntityRefColumn({ defaultKind: 'api' }),
     {
       ...entityDataTableColumns.createOwnerColumn(),
+      header: undefined,
       isSortable: false,
     },
     {

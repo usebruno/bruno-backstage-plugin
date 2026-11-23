@@ -8,20 +8,15 @@ import {
   Typography,
 } from '@material-ui/core';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
+import useCatalogFilename from '../../hooks/useCatalogFilename';
 import { INGESTION_FLOW, INGESTION_FLOW_KEYS } from '../../constants';
 import { brunoTranslationRef } from '../../translation';
+import StepActions from './StepActions';
 
 const useStyles = makeStyles(theme => ({
   description: {
     marginLeft: theme.spacing(4),
     marginBottom: theme.spacing(1),
-  },
-  actions: {
-    display: 'flex',
-    marginTop: theme.spacing(3),
-    '& > * + *': {
-      marginLeft: theme.spacing(1),
-    },
   },
 }));
 
@@ -45,6 +40,7 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
 }) => {
   const classes = useStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
+  const filename = useCatalogFilename();
 
   return (
     <>
@@ -88,7 +84,7 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
               >
                 {flow === 'PULL_REQUEST_CREATION'
                   ? t('addCollectionPage.flowPicker.pullRequestDescription', {
-                      catalogInfo: <code>catalog-info.yaml</code>,
+                      catalogInfo: <code>{filename}</code>,
                     })
                   : t('addCollectionPage.flowPicker.addToCatalogDescription')}
               </Typography>
@@ -96,7 +92,7 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
           );
         })}
       </RadioGroup>
-      <Box className={classes.actions}>
+      <StepActions>
         <Button data-testid="bruno-add-flow-back" onClick={onBack}>
           {t('addCollectionPage.flowPicker.back')}
         </Button>
@@ -108,7 +104,7 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
         >
           {t('addCollectionPage.flowPicker.next')}
         </Button>
-      </Box>
+      </StepActions>
     </>
   );
 };

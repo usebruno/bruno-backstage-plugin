@@ -12,30 +12,24 @@ import {
 } from '@material-ui/core';
 import GetAppIcon from '@material-ui/icons/GetApp';
 import { CodeSnippet } from '@backstage/core-components';
-import {
-  configApiRef,
-  useApi,
-  useTranslationRef,
-} from '@backstage/frontend-plugin-api';
+import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
 import { scmIntegrationsApiRef } from '@backstage/integration-react';
 import { catalogImportApiRef } from '@backstage/plugin-catalog-import';
 import { catalogApiRef } from '@backstage/plugin-catalog-react';
 import { Alert } from '@backstage/ui';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
+import useCatalogFilename from '../../hooks/useCatalogFilename';
 import useCatalogInfo from '../../hooks/useCatalogInfo';
 import { downloadFile } from '../../lib/downloadFile';
 import { errorMessage } from '../../lib/errorMessage';
-import {
-  collectionPathFromUrl,
-  repoRootFromCollectionUrl,
-} from '../../lib/scmUrl';
+import { repoRootFromCollectionUrl } from '../../lib/scmUrl';
 import { scmProviderFromUrl } from '../../lib/scmProviders';
 import {
   brunoTranslationRef,
   BrunoTranslationFunction,
 } from '../../translation';
+import StepActions from './StepActions';
 
-const DEFAULT_CATALOG_FILENAME = 'catalog-info.yaml';
 const SUPPORTED_INTEGRATIONS = ['github', 'azure'];
 const MAX_PR_TITLE_LENGTH = 255;
 
@@ -49,14 +43,6 @@ const useStyles = makeStyles(theme => ({
   preview: {
     maxHeight: 300,
     overflow: 'auto',
-  },
-  actions: {
-    display: 'flex',
-    alignItems: 'center',
-    marginTop: theme.spacing(3),
-    '& > * + *': {
-      marginLeft: theme.spacing(1),
-    },
   },
 }));
 
@@ -72,6 +58,15 @@ interface CreatePullRequestFlowProps {
   collectionDetails: CollectionDetails;
   onBack: () => void;
   onCreated: (pullRequest: PullRequestOutcome) => void;
+}
+
+function isRepoRoot(collectionUrl: string, repoUrl: string): boolean {
+  try {
+    const url = new URL(collectionUrl);
+    return `${url.origin}${url.pathname}`.replace(/\/$/, '') === repoUrl;
+  } catch {
+    return collectionUrl.replace(/\/$/, '') === repoUrl;
+  }
 }
 
 function validatePrTitle(
@@ -99,13 +94,10 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   const { t } = useTranslationRef(brunoTranslationRef);
   const catalogImportApi = useApi(catalogImportApiRef);
   const catalogApi = useApi(catalogApiRef);
-  const configApi = useApi(configApiRef);
   const scmIntegrationsApi = useApi(scmIntegrationsApiRef);
   const { name } = collectionDetails;
   const repoUrl = repoRootFromCollectionUrl(collectionUrl).replace(/\/$/, '');
-  const filename =
-    configApi.getOptionalString('catalog.import.entityFilename') ??
-    DEFAULT_CATALOG_FILENAME;
+  const filename = useCatalogFilename();
   const integration = scmIntegrationsApi.byUrl(repoUrl);
   const pullRequestsSupported = SUPPORTED_INTEGRATIONS.includes(
     integration?.type ?? '',
@@ -124,7 +116,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
 
   const { yaml } = useCatalogInfo(
     collectionDetails,
-    collectionPathFromUrl(collectionUrl) ? collectionUrl : undefined,
+    isRepoRoot(collectionUrl, repoUrl) ? undefined : collectionUrl,
   );
   const prTitleError = validatePrTitle(prTitle, t);
 
@@ -162,7 +154,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
       <Box>
         <Typography variant="body2">
           {t('addCollectionPage.pullRequestFlow.description', {
-            catalogInfo: <code>catalog-info.yaml</code>,
+            catalogInfo: <code>{filename}</code>,
           })}
         </Typography>
       </Box>
@@ -235,7 +227,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
         </Typography>
       )}
 
-      <Box className={classes.actions}>
+      <StepActions>
         <Button
           data-testid="bruno-pr-back"
           disabled={submitting}
@@ -267,7 +259,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
             ? t('addCollectionPage.pullRequestFlow.submitting')
             : t('addCollectionPage.pullRequestFlow.submit')}
         </Button>
-      </Box>
+      </StepActions>
     </>
   );
 };

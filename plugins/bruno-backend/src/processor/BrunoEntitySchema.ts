@@ -1,8 +1,10 @@
 import { entityKindSchemaValidator } from '@backstage/catalog-model';
-import { BRUNO_COLLECTION_TYPE } from '@usebruno/backstage-plugin-bruno-common';
+import {
+  BRUNO_API_VERSION,
+  BRUNO_COLLECTION_TYPE,
+  BRUNO_KIND,
+} from '@usebruno/backstage-plugin-bruno-common';
 import type { BrunoEntity } from '../types';
-
-export const BRUNO_API_VERSION = 'usebruno.com/v1alpha1';
 
 export const brunoEntityV1alpha1Schema = {
   $schema: 'http://json-schema.org/draft-07/schema',
@@ -12,7 +14,7 @@ export const brunoEntityV1alpha1Schema = {
   examples: [
     {
       apiVersion: BRUNO_API_VERSION,
-      kind: 'Bruno',
+      kind: BRUNO_KIND,
       metadata: {
         name: 'my-bruno-collection',
         description: 'My sample Bruno Collection Entity',
@@ -33,7 +35,7 @@ export const brunoEntityV1alpha1Schema = {
       required: ['spec'],
       properties: {
         apiVersion: { enum: [BRUNO_API_VERSION] },
-        kind: { enum: ['Bruno'] },
+        kind: { enum: [BRUNO_KIND] },
         spec: {
           type: 'object',
           required: ['type'],

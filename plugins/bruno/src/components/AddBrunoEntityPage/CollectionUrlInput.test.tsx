@@ -75,6 +75,30 @@ describe('CollectionUrlInput', () => {
     expect(mockInitiateUrlProbe).toHaveBeenCalledWith(URL);
   });
 
+  it('starts empty without a previous url', () => {
+    renderInput(null);
+    expect(urlField()).toHaveValue('');
+    expect(urlField()).toHaveAttribute(
+      'placeholder',
+      'https://github.com/owner/repo/tree/main/collection',
+    );
+  });
+
+  it('probes and saves the trimmed url', () => {
+    mockProbe = { status: 'found', manifest };
+    const props = renderInput();
+    typeAndAnalyze(`  ${URL} `);
+    expect(mockInitiateUrlProbe).toHaveBeenCalledWith(URL);
+    fireEvent.click(nextButton());
+    expect(props.setCollectionUrl).toHaveBeenCalledWith(URL);
+  });
+
+  it('does not probe a whitespace-only url', () => {
+    renderInput();
+    typeAndAnalyze('   ');
+    expect(mockInitiateUrlProbe).not.toHaveBeenCalled();
+  });
+
   it('does not probe an empty url', () => {
     renderInput();
     fireEvent.click(analyzeButton());
@@ -173,7 +197,10 @@ describe('CollectionUrlInput', () => {
       { status: 'invalid', message: 'Enter a valid URL.' },
       /Enter a valid URL\./,
     ],
-    [{ status: 'no-manifest' }, /found at this URL/],
+    [
+      { status: 'no-manifest' },
+      /No bruno\.json or opencollection\.yml found at this URL/,
+    ],
     [
       { status: 'unreadable', message: 'Not Found' },
       /could not read this URL: Not Found/,

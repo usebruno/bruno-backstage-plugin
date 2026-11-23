@@ -114,6 +114,7 @@ const validBody = {
   name: 'pets',
   title: 'Pets',
   url: 'https://github.com/o/r/tree/main/pets/',
+  owner: 'group:default/team',
 };
 
 describe('createRouter', () => {
@@ -239,14 +240,21 @@ describe('createRouter', () => {
       ],
       [{ ...validBody, owner: 5 }, 'An owner entity reference is required.'],
       [
+        { ...validBody, owner: undefined },
+        'An owner entity reference is required.',
+      ],
+      [{ ...validBody, owner: null }, 'An owner entity reference is required.'],
+      [{ ...validBody, owner: '' }, 'An owner entity reference is required.'],
+      [
         { ...validBody, partOf: 'api:a' },
         '`partOf` must be a list of API entity references.',
       ],
     ])('rejects invalid input %#', async (body, message) => {
-      const { app } = await setup();
+      const { app, uiCollectionStore } = await setup();
       const res = await request(app).post('/collections').send(body);
       expect(res.status).toBe(400);
       expect(res.body.error.message).toEqual(message);
+      expect(uiCollectionStore.insert).not.toHaveBeenCalled();
     });
 
     it('rejects a url that cannot be normalized', async () => {
@@ -396,7 +404,7 @@ describe('createRouter', () => {
       expect(res.status).toBe(201);
       expect(catalog.getEntitiesByRefs).not.toHaveBeenCalled();
       expect(uiCollectionStore.insert).toHaveBeenCalledWith(
-        expect.objectContaining({ owner: undefined, partOf: [] }),
+        expect.objectContaining({ owner: 'group:default/team', partOf: [] }),
       );
     });
   });
@@ -625,6 +633,18 @@ describe('createRouter', () => {
       expect(uiCollectionStore.update).not.toHaveBeenCalled();
     });
 
+    it.each([null, ''])('rejects an owner of %p', async owner => {
+      const { app, uiCollectionStore } = await setupStored();
+      const res = await request(app)
+        .post('/collections/pets/update')
+        .send({ owner });
+      expect(res.status).toBe(400);
+      expect(res.body.error.message).toBe(
+        'An owner entity reference is required.',
+      );
+      expect(uiCollectionStore.update).not.toHaveBeenCalled();
+    });
+
     it('writes only the fields that were sent and changed', async () => {
       const { app, uiCollectionStore, events } = await setupStored();
       const res = await request(app)
@@ -702,14 +722,6 @@ describe('createRouter', () => {
       );
     });
 
-    it('returns 400 for an entity that is not a Bruno collection', async () => {
-      const { app, catalog } = await setup();
-      catalog.getEntityByRef.mockResolvedValue(api('pets'));
-      const res = await request(app).get('/entities/default/pets/docs');
-      expect(res.status).toBe(400);
-      expect(res.text).toContain('is a API entity, not a Bruno collection');
-    });
-
     it.each([undefined, { definition: 5 }, { definition: '' }])(
       'returns 404 without a definition: %p',
       async spec => {
@@ -746,6 +758,36 @@ describe('createRouter', () => {
       const res = await request(app).get('/entities/default/pets/docs');
       expect(res.text).toContain('<title>pets - API Documentation</title>');
       expect(res.text).toContain("mode: 'light' }");
+    });
+
+    it('links the repository of a collection on a known host', async () => {
+      const { app, catalog } = await setup();
+      catalog.getEntityByRef.mockResolvedValue(
+        bruno({
+          definition: 'x',
+          url: 'https://github.com/acme/pets/tree/main',
+        }),
+      );
+      const res = await request(app).get('/entities/default/pets/docs');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain(
+        'repositoryUrl: "https://github.com/acme/pets",',
+      );
+    });
+
+    it('renders the docs without a repository on an unknown host', async () => {
+      const { app, catalog, logger } = await setup();
+      catalog.getEntityByRef.mockResolvedValue(
+        bruno({ definition: 'x', url: 'https://git.other.io/acme/pets' }),
+      );
+      const res = await request(app).get('/entities/default/pets/docs');
+      expect(res.status).toBe(200);
+      expect(res.text).not.toContain('repositoryUrl');
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'Bruno cannot read repositories on git.other.io.',
+        ),
+      );
     });
   });
 });

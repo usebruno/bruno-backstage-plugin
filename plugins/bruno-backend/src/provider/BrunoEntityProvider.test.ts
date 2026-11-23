@@ -14,9 +14,8 @@ function row(overrides: Partial<StoredCollection> = {}): StoredCollection {
   return {
     name: 'ui-pets',
     url: 'https://github.com/o/r/tree/main/ui-pets/',
+    owner: 'group:default/team',
     partOf: [],
-    createdBy: 'user:default/a',
-    createdAt: '2026-01-01T00:00:00Z',
     ...overrides,
   };
 }

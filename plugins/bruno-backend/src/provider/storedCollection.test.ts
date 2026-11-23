@@ -68,10 +68,14 @@ describe('createStoreCollectionReader', () => {
       url: 'https://x/pets',
       owner: 'group:team',
       partOf: ['api:pets'],
-      createdBy: 'user:default/a',
-      createdAt: '2026-01-01T00:00:00Z',
     };
-    const { reader } = setup({ body: { collections: [row] } });
+    const { reader } = setup({
+      body: {
+        collections: [
+          { ...row, createdBy: 'user:default/a', createdAt: '2026-01-01' },
+        ],
+      },
+    });
     await expect(reader.list()).resolves.toEqual([row]);
   });
 
@@ -83,12 +87,15 @@ describe('createStoreCollectionReader', () => {
             name: 'pets',
             url: 'https://x/pets',
             title: '',
-            owner: 5,
+            owner: 'group:team',
             partOf: ['api:a', 1],
-            createdBy: 1,
-            createdAt: null,
           },
-          { name: 'cats', url: 'https://x/cats', partOf: 'api:a' },
+          {
+            name: 'cats',
+            url: 'https://x/cats',
+            owner: 'group:team',
+            partOf: 'api:a',
+          },
         ],
       },
     });
@@ -96,31 +103,32 @@ describe('createStoreCollectionReader', () => {
       {
         name: 'pets',
         url: 'https://x/pets',
+        owner: 'group:team',
         partOf: [],
-        createdBy: '',
-        createdAt: '',
       },
       {
         name: 'cats',
         url: 'https://x/cats',
+        owner: 'group:team',
         partOf: [],
-        createdBy: '',
-        createdAt: '',
       },
     ]);
   });
 
-  it('drops rows without a usable name or url', async () => {
+  it('drops rows without a usable name, url or owner', async () => {
     const { reader } = setup({
       body: {
         collections: [
           null,
           'x',
-          { url: 'https://x' },
-          { name: '', url: 'https://x' },
-          { name: 'a' },
-          { name: 'a', url: '' },
-          { name: 'ok', url: 'https://x/ok' },
+          { url: 'https://x', owner: 'group:team' },
+          { name: '', url: 'https://x', owner: 'group:team' },
+          { name: 'a', owner: 'group:team' },
+          { name: 'a', url: '', owner: 'group:team' },
+          { name: 'a', url: 'https://x/a' },
+          { name: 'a', url: 'https://x/a', owner: '' },
+          { name: 'a', url: 'https://x/a', owner: 5 },
+          { name: 'ok', url: 'https://x/ok', owner: 'group:team' },
         ],
       },
     });

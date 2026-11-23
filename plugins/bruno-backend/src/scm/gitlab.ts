@@ -15,8 +15,7 @@ import {
 } from './normalize';
 import { ParsedRepoUrl, ScmProvider } from './types';
 import { joinPosix } from '../posixPath';
-
-const DEFAULT_TIMEOUT_MS = 10_000;
+import { HTTP_TIMEOUT_MS } from '../constants';
 
 function projectSegmentsOf(segments: string[]): string[] {
   const dash = segments.indexOf('-');
@@ -113,13 +112,12 @@ export function createGitlabScmProvider(
   ): Promise<Response> {
     return integration.fetch(endpoint, {
       ...getGitLabRequestOptions(integration.config),
-      signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
+      signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
     });
   }
 
   return {
     type: 'gitlab',
-    label: 'GitLab',
     normalizeUrl: normalizePathStyleUrl,
     parseRepoUrl,
     composeCollectionUrl(normalizedRepoUrl, rootPrefixWithinInput, ref) {

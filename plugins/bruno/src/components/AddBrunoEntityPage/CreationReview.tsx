@@ -7,6 +7,7 @@ import { AddCollectionResponse } from '@usebruno/backstage-plugin-bruno-common';
 import { PullRequestOutcome } from './CreatePullRequestFlow';
 import { brunoDashboardRouteRef } from '../../routes';
 import { brunoTranslationRef } from '../../translation';
+import StepActions from './StepActions';
 
 export type CreationOutcome =
   | { kind: 'pullRequest'; pullRequest: PullRequestOutcome }
@@ -15,13 +16,6 @@ export type CreationOutcome =
 const useStyles = makeStyles(theme => ({
   section: {
     marginTop: theme.spacing(2),
-  },
-  actions: {
-    display: 'flex',
-    marginTop: theme.spacing(3),
-    '& > * + *': {
-      marginLeft: theme.spacing(1),
-    },
   },
 }));
 
@@ -109,7 +103,6 @@ const CreationReview: React.FC<CreationReviewProps> = ({
   outcome,
   onStartOver,
 }) => {
-  const classes = useStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
   const dashboardLink = useRouteRef(brunoDashboardRouteRef);
 
@@ -120,7 +113,7 @@ const CreationReview: React.FC<CreationReviewProps> = ({
       ) : (
         <EntitySummary entity={outcome.entity} />
       )}
-      <Box className={classes.actions}>
+      <StepActions>
         <Button
           data-testid="bruno-review-start-over"
           variant="outlined"
@@ -137,7 +130,7 @@ const CreationReview: React.FC<CreationReviewProps> = ({
         >
           {t('addCollectionPage.review.goToDashboard')}
         </LinkButton>
-      </Box>
+      </StepActions>
     </>
   );
 };

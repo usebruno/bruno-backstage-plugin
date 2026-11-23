@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
+import { renderInTestApp } from '@backstage/test-utils';
 import { EntityColumnConfig } from '@backstage/plugin-catalog-react/alpha';
-import { entityRefLinkMock, makeEntity } from '../testUtils';
+import { entityRouteRef } from '@backstage/plugin-catalog-react';
+import { makeEntity } from '../testUtils';
 import RelatedApisCard from './RelatedApisCard';
 
 const mockRelationCard = jest.fn();
@@ -10,9 +12,6 @@ jest.mock('@backstage/plugin-catalog-react/alpha', () =>
     .requireActual('../testUtils')
     .catalogReactAlphaMock((props: unknown) => mockRelationCard(props)),
 );
-jest.mock('@backstage/plugin-catalog-react', () => ({
-  EntityRefLink: (props: any) => entityRefLinkMock(props),
-}));
 jest.mock('@backstage/ui', () => jest.requireActual('../testUtils').uiMock());
 
 const renderCard = () => {
@@ -21,6 +20,7 @@ const renderCard = () => {
     relationType: string;
     entityKind: string;
     columnConfig: EntityColumnConfig[];
+    emptyState: { message: string };
   };
 };
 
@@ -34,6 +34,9 @@ describe('RelatedApisCard', () => {
     const props = renderCard();
     expect(props.relationType).toBe('partOf');
     expect(props.entityKind).toBe('API');
+    expect(props.emptyState.message).toBe(
+      'This collection is not part of any API yet.',
+    );
   });
 
   it('renders the expected columns in order', () => {
@@ -47,20 +50,34 @@ describe('RelatedApisCard', () => {
   });
 
   it('does not allow sorting by owner', () => {
-    expect(column(renderCard().columnConfig, 'owner').isSortable).toBe(false);
+    const owner = column(renderCard().columnConfig, 'owner');
+    expect(owner.isSortable).toBe(false);
+    expect(owner.header).toBeUndefined();
   });
 
-  it('sorts names by metadata.name', () => {
+  it('sorts names by title when set and by name otherwise', () => {
     const name = column(renderCard().columnConfig, 'name');
-    expect(name.sortValue?.(makeEntity('API', { name: 'orders' }) as any)).toBe(
-      'orders',
+    expect(
+      name.sortValue?.(
+        makeEntity('API', { name: 'orders-api', title: 'Orders API' }) as any,
+      ),
+    ).toBe('Orders API');
+    expect(
+      name.sortValue?.(makeEntity('API', { name: 'orders-api' }) as any),
+    ).toBe('orders-api');
+  });
+
+  it('labels an untitled API by its name without the kind', async () => {
+    const name = column(renderCard().columnConfig, 'name');
+    await renderInTestApp(
+      name.cell(makeEntity('API', { name: 'orders-api' }) as any),
+      { mountedRoutes: { '/catalog/:namespace/:kind/:name': entityRouteRef } },
     );
-  });
-
-  it('renders the entity link', () => {
-    const name = column(renderCard().columnConfig, 'name');
-    render(name.cell(makeEntity('API', { name: 'orders-api' }) as any));
-    expect(screen.getByText('orders-api')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'orders-api' })).toHaveAttribute(
+      'href',
+      '/catalog/default/api/orders-api',
+    );
+    expect(screen.queryByText('api:orders-api')).not.toBeInTheDocument();
   });
 
   it('renders type and description with fallbacks', () => {

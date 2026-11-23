@@ -8,10 +8,7 @@ export { BrunoKindProcessor } from './processor/BrunoKindProcessor';
 export type { BrunoKindProcessorOptions } from './processor/BrunoKindProcessor';
 export { createRouter } from './router';
 export { createUiCollectionStore } from './store/uiCollectionStore';
-export {
-  BRUNO_API_VERSION,
-  brunoEntityV1alpha1Schema,
-} from './processor/BrunoEntitySchema';
+export { brunoEntityV1alpha1Schema } from './processor/BrunoEntitySchema';
 export { createManifestProbe } from './manifest/manifestProbe';
 export { getCacheConfig, readBrunoCollections } from './service/brunoConfig';
 

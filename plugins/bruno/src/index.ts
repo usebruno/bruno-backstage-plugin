@@ -15,4 +15,5 @@ export {
 } from './plugin';
 export type { EntityBrunoCollectionDialogProps } from './components/LegacyCollectionDialogs';
 export { isBrunoEntity, isUiBrunoEntity } from './extensions/utils';
+export { default as useUiCollectionPermissions } from './hooks/useUiCollectionPermissions';
 export { BrunoIconColor, BrunoKindIcon } from './components/BrunoLogo';

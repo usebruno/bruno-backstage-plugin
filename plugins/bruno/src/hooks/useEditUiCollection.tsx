@@ -6,11 +6,13 @@ import {
 import { useAsyncEntity } from '@backstage/plugin-catalog-react';
 import EditCollectionDialog from '../components/EditCollectionDialog';
 import { brunoTranslationRef } from '../translation';
+import useUiCollectionPermissions from './useUiCollectionPermissions';
 
 export default function useEditUiCollection() {
   const { t } = useTranslationRef(brunoTranslationRef);
   const { entity, refresh } = useAsyncEntity();
   const dialogApi = useApi(dialogApiRef);
+  const { canEdit } = useUiCollectionPermissions(entity);
 
   const edit = () => {
     if (!entity) {
@@ -31,7 +33,7 @@ export default function useEditUiCollection() {
 
   return {
     title: t('contextMenu.editEntity'),
-    disabled: !entity,
+    disabled: !canEdit,
     onClick: edit,
   };
 }

@@ -101,6 +101,11 @@ test.describe('Bruno HTTP API', () => {
           message: /A title is at most 255 characters/,
         },
         {
+          body: { ...valid(name), owner: undefined },
+          status: 400,
+          message: /An owner entity reference is required/,
+        },
+        {
           body: { ...valid(name), url: collectionUrl('does-not-exist') },
           status: 400,
           message: /Backstage could not read this URL/,

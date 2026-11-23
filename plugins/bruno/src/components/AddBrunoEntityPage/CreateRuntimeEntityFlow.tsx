@@ -7,29 +7,24 @@ import {
   Typography,
 } from '@material-ui/core';
 import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
-import { AddCollectionResponse } from '@usebruno/backstage-plugin-bruno-common';
+import {
+  AddCollectionResponse,
+  BRUNO_KIND,
+} from '@usebruno/backstage-plugin-bruno-common';
 import { brunoApiRef } from '../../api/BrunoApi';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import useCatalogInfo from '../../hooks/useCatalogInfo';
 import { errorMessage } from '../../lib/errorMessage';
 import DetailsTable from './DetailsTable';
 import { stringifyEntityRef } from '@backstage/catalog-model';
-import { BRUNO_KIND } from '../../constants';
 import { brunoTranslationRef } from '../../translation';
+import StepActions from './StepActions';
 
 const EMPTY_VALUE = '—';
 
 const useStyles = makeStyles(theme => ({
   section: {
     marginTop: theme.spacing(2),
-  },
-  actions: {
-    display: 'flex',
-    alignItems: 'center',
-    marginTop: theme.spacing(3),
-    '& > * + *': {
-      marginLeft: theme.spacing(1),
-    },
   },
 }));
 
@@ -56,6 +51,9 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   const createEntity = async () => {
+    if (!ownerRef) {
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -84,7 +82,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
       <Box className={classes.section} data-testid="bruno-runtime-summary">
         <DetailsTable
           rows={{
-            [t('addCollectionPage.summary.url')]: collectionUrl ?? EMPTY_VALUE,
+            [t('addCollectionPage.summary.url')]: collectionUrl,
             [t('addCollectionPage.summary.entity')]: stringifyEntityRef({
               kind: BRUNO_KIND,
               namespace: 'default',
@@ -113,7 +111,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
         </Typography>
       )}
 
-      <Box className={classes.actions}>
+      <StepActions>
         <Button
           data-testid="bruno-runtime-back"
           disabled={submitting}
@@ -125,7 +123,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
           data-testid="bruno-runtime-submit"
           variant="contained"
           color="primary"
-          disabled={submitting}
+          disabled={submitting || !ownerRef}
           startIcon={submitting ? <CircularProgress size={16} /> : undefined}
           onClick={() => void createEntity()}
         >
@@ -133,7 +131,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
             ? t('addCollectionPage.runtimeFlow.submitting')
             : t('addCollectionPage.runtimeFlow.submit')}
         </Button>
-      </Box>
+      </StepActions>
     </>
   );
 };

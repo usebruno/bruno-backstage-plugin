@@ -8,7 +8,6 @@ export class EditDialog {
   readonly titleInput: Locator;
   readonly partOfInput: Locator;
   readonly ownerInput: Locator;
-  readonly error: Locator;
   readonly saveButton: Locator;
   readonly cancelButton: Locator;
 
@@ -26,7 +25,6 @@ export class EditDialog {
     this.ownerInput = this.root
       .getByTestId('bruno-fields-owner')
       .locator('input');
-    this.error = this.root.getByTestId('bruno-edit-dialog-error');
     this.saveButton = this.root.getByTestId('bruno-edit-dialog-save');
     this.cancelButton = this.root.getByTestId('bruno-edit-dialog-cancel');
   }
@@ -39,13 +37,11 @@ export class EditDialog {
 
 export class DeleteDialog {
   readonly root: Locator;
-  readonly error: Locator;
   readonly confirmButton: Locator;
   readonly cancelButton: Locator;
 
   constructor(readonly page: Page) {
     this.root = page.getByTestId('bruno-delete-dialog');
-    this.error = this.root.getByTestId('bruno-delete-dialog-error');
     this.confirmButton = this.root.getByTestId('bruno-delete-dialog-confirm');
     this.cancelButton = this.root.getByTestId('bruno-delete-dialog-cancel');
   }

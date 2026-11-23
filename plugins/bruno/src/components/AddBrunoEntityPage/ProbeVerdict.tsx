@@ -4,32 +4,11 @@ import { Probe } from '../../api/types';
 import { brunoTranslationRef } from '../../translation';
 
 const useStyles = makeStyles(theme => ({
-  field: {
-    marginTop: theme.spacing(2),
-  },
   hint: {
     marginTop: theme.spacing(0.5),
   },
   found: {
     color: theme.palette.success.main,
-  },
-  actions: {
-    display: 'flex',
-    marginTop: theme.spacing(3),
-    '& > * + *': {
-      marginLeft: theme.spacing(1),
-    },
-  },
-  methodDetail: {
-    marginLeft: theme.spacing(4),
-    marginBottom: theme.spacing(1),
-  },
-  list: {
-    margin: 0,
-    paddingLeft: theme.spacing(2.5),
-    '& > li': {
-      marginBottom: theme.spacing(1),
-    },
   },
 }));
 
@@ -90,7 +69,7 @@ const ProbeVerdict: React.FC<ProbeVerdictProps> = ({ probe }) => {
         >
           {t('addCollectionPage.probe.noManifest', {
             brunoJson: <code>bruno.json</code>,
-            openCollection: <code>opencollection.yaml</code>,
+            openCollection: <code>opencollection.yml</code>,
           })}
         </Typography>
       );

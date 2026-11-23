@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   Box,
   CircularProgress,
@@ -39,9 +39,12 @@ function isSameEntity(option: Entity, value: Entity): boolean {
   return stringifyEntityRef(option) === stringifyEntityRef(value);
 }
 
-function excludeSelected(entities: Entity[], selected: Entity[]): Entity[] {
+function withSelected(selected: Entity[], entities: Entity[]): Entity[] {
   const refs = new Set(selected.map(entity => stringifyEntityRef(entity)));
-  return [...entities.filter(entity => !refs.has(stringifyEntityRef(entity)))];
+  return [
+    ...selected,
+    ...entities.filter(entity => !refs.has(stringifyEntityRef(entity))),
+  ];
 }
 
 function searchTerm(value: string, reason: string): string {
@@ -113,15 +116,6 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
   const nameError = validateEntityName(name, t);
   const titleError = validateEntityTitle(title, t);
 
-  const apiOptions = useMemo(
-    () => excludeSelected(apis.entities, partOf),
-    [apis.entities, partOf],
-  );
-  const ownerOptions = useMemo(
-    () => excludeSelected(owners.entities, owner ? [owner] : []),
-    [owners.entities, owner],
-  );
-
   return (
     <>
       <TextField
@@ -137,7 +131,7 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
         helperText={
           nameDisabled
             ? t('collectionFields.name.disabledHelper')
-            : (name && nameError) ?? t('collectionFields.name.helper')
+            : (name && nameError) || t('collectionFields.name.helper')
         }
         onChange={event => setName?.(event.target.value)}
       />
@@ -163,7 +157,8 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
           data-testid="bruno-fields-part-of"
           multiple
           disableCloseOnSelect
-          options={apiOptions}
+          filterSelectedOptions
+          options={withSelected(partOf, apis.entities)}
           value={partOf}
           loading={apis.loading}
           disabled={disabled}
@@ -197,7 +192,8 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
         <Autocomplete<Entity>
           id="bruno-collection-owner"
           data-testid="bruno-fields-owner"
-          options={ownerOptions}
+          filterSelectedOptions
+          options={withSelected(owner ? [owner] : [], owners.entities)}
           value={owner}
           loading={owners.loading}
           disabled={disabled}

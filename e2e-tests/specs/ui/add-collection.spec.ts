@@ -99,7 +99,7 @@ test.describe('Add Bruno collection wizard', () => {
       await wizard.analyze(collectionUrl('no-manifest'));
 
       await expect(wizard.verdict).toHaveText(
-        /^No bruno\.json or opencollection\.ya?ml found at this URL/,
+        /^No bruno\.json or opencollection\.yml found at this URL/,
       );
       await expect(wizard.urlNextButton).toBeDisabled();
     });

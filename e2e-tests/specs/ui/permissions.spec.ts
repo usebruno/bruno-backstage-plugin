@@ -4,11 +4,12 @@ import { test, expect } from '../../support/fixtures';
 import { collectionUrl } from '../../support/github';
 import { AddCollectionWizard } from '../../support/pages/AddCollectionWizard';
 import { BrunoEntityPage } from '../../support/pages/BrunoEntityPage';
+import { EntityMenu } from '../../support/pages/EntityMenu';
 import {
   openDeleteDialog,
   openEditDialog,
 } from '../../support/pages/CollectionDialogs';
-import type { User } from '../../support/users';
+import { ACCESS, type User } from '../../support/users';
 
 const BRU_URL = collectionUrl('bru-collection');
 
@@ -86,15 +87,18 @@ for (const user of ['bob', 'carol'] as User[]) {
       uiCollection,
       targetConfig,
     }) => {
-      const name = await seedAndOpen(page, uiCollection);
+      await seedAndOpen(page, uiCollection);
 
-      const dialog = await openDeleteDialog(page, targetConfig);
-      await dialog.confirmButton.click();
-
-      await expect(dialog.error).toContainText(
-        `Could not delete the collection: You are not allowed to delete the collection "${name}".`,
+      const menu = new EntityMenu(page, targetConfig);
+      await menu.open();
+      await expect(menu.item('Inspect entity')).toBeVisible();
+      await expect(menu.enabled(menu.editItem())).toHaveCount(
+        Number(ACCESS[user].update),
       );
-      await expect(dialog.root).toBeVisible();
+      await expect(menu.deleteItem()).toHaveCount(
+        Number(targetConfig.showsDeniedMenuItems),
+      );
+      await expect(menu.enabled(menu.deleteItem())).toHaveCount(0);
     });
   });
 }
@@ -127,15 +131,14 @@ test.describe('As a viewer', () => {
     uiCollection,
     targetConfig,
   }) => {
-    const name = await seedAndOpen(page, uiCollection);
+    await seedAndOpen(page, uiCollection);
 
-    const dialog = await openEditDialog(page, targetConfig);
-    await dialog.titleInput.fill('Edited by carol');
-    await dialog.saveButton.click();
-
-    await expect(dialog.error).toContainText(
-      `Could not save the collection: You are not allowed to update the collection "${name}".`,
+    const menu = new EntityMenu(page, targetConfig);
+    await menu.open();
+    await expect(menu.item('Inspect entity')).toBeVisible();
+    await expect(menu.editItem()).toHaveCount(
+      Number(targetConfig.showsDeniedMenuItems),
     );
-    await expect(dialog.root).toBeVisible();
+    await expect(menu.enabled(menu.editItem())).toHaveCount(0);
   });
 });

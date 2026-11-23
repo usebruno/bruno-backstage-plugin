@@ -15,6 +15,18 @@ jest.mock('@backstage/core-plugin-api', () => ({
   useRouteRef: () => mockCatalogIndexLink,
 }));
 
+let mockAllowed: boolean;
+let mockRuntimeWrites: boolean;
+
+jest.mock('@backstage/plugin-permission-react', () => ({
+  usePermission: () => ({ allowed: mockAllowed, loading: false }),
+}));
+
+jest.mock('./useRuntimeWritesEnabled', () => ({
+  __esModule: true,
+  default: () => mockRuntimeWrites,
+}));
+
 jest.mock('@backstage/plugin-catalog-react', () => ({
   useAsyncEntity: () => ({ entity: mockEntity }),
 }));
@@ -62,6 +74,8 @@ describe('useDeleteUiCollection', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockEntity = makeEntity('Bruno', { name: 'orders' });
+    mockAllowed = true;
+    mockRuntimeWrites = true;
     mockCatalogIndexLink = () => '/catalog';
   });
 
@@ -104,5 +118,22 @@ describe('useDeleteUiCollection', () => {
     result.current.onClick();
     expect(result.current.disabled).toBe(true);
     expect(dialogApi.open).not.toHaveBeenCalled();
+  });
+
+  it('is enabled when the user may delete and runtime writes are on', () => {
+    const { result } = renderHook(() => useDeleteUiCollection(), { wrapper });
+    expect(result.current.disabled).toBe(false);
+  });
+
+  it('is disabled when the delete permission is denied', () => {
+    mockAllowed = false;
+    const { result } = renderHook(() => useDeleteUiCollection(), { wrapper });
+    expect(result.current.disabled).toBe(true);
+  });
+
+  it('is disabled when runtime writes are off', () => {
+    mockRuntimeWrites = false;
+    const { result } = renderHook(() => useDeleteUiCollection(), { wrapper });
+    expect(result.current.disabled).toBe(true);
   });
 });

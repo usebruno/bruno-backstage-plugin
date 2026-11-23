@@ -42,10 +42,9 @@ jest.mock('../CollectionView', () => ({
       )}
     </div>
   ),
-}));
-jest.mock('../CollectionView/FullScreenButton', () => ({
-  __esModule: true,
-  default: ({ onClick }: any) => (
+  EntityTabRowAction: jest.requireActual('../CollectionView/EntityTabRowAction')
+    .default,
+  FullScreenButton: ({ onClick }: any) => (
     <button data-testid="stub-full-screen-button" onClick={onClick}>
       full screen
     </button>

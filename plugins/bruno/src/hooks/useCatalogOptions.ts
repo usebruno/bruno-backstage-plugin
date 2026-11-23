@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useApi } from '@backstage/frontend-plugin-api';
 import { Entity } from '@backstage/catalog-model';
 import { catalogApiRef } from '@backstage/plugin-catalog-react';
+import { errorMessage } from '../lib/errorMessage';
 
 export interface CatalogOptions {
   entities: Entity[];
@@ -64,7 +65,7 @@ export default function useCatalogOptions(
               setOptions(current => ({
                 ...current,
                 loading: false,
-                error: error instanceof Error ? error.message : String(error),
+                error: errorMessage(error),
               }));
             }
           });

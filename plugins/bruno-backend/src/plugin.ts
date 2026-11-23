@@ -7,7 +7,10 @@ import { catalogServiceRef } from '@backstage/plugin-catalog-node';
 import { createUiCollectionStore } from './store/uiCollectionStore';
 import { eventsServiceRef } from '@backstage/plugin-events-node';
 import { createManifestProbe } from './manifest/manifestProbe';
-import { brunoPermissions } from '@usebruno/backstage-plugin-bruno-common';
+import {
+  BRUNO_PLUGIN_ID,
+  brunoPermissions,
+} from '@usebruno/backstage-plugin-bruno-common';
 
 /**
  * brunoPlugin backend plugin
@@ -15,7 +18,7 @@ import { brunoPermissions } from '@usebruno/backstage-plugin-bruno-common';
  * @public
  */
 export const brunoPlugin = createBackendPlugin({
-  pluginId: 'bruno',
+  pluginId: BRUNO_PLUGIN_ID,
   register(env) {
     env.registerInit({
       deps: {
@@ -50,10 +53,7 @@ export const brunoPlugin = createBackendPlugin({
 
         const probe = createManifestProbe(config, reader, logger, cache);
 
-        const uiCollectionStore = await createUiCollectionStore(
-          database,
-          config,
-        );
+        const uiCollectionStore = await createUiCollectionStore(database);
 
         httpRouter.addAuthPolicy({
           path: '/health',

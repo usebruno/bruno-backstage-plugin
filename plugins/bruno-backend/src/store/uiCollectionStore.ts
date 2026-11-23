@@ -5,14 +5,11 @@ import {
 import { createLazyTable } from './lazyTable';
 import { ConflictError } from '@backstage/errors';
 import { UiCollectionRow } from '@usebruno/backstage-plugin-bruno-common';
-import { Config } from '@backstage/config';
-import { isRuntimeWritesAllowed } from '../service/brunoConfig';
 
 const TABLE_NAME = 'bruno_ui_collections';
 
 interface RawUiCollectionRow
   extends Omit<UiCollectionRow, 'createdBy' | 'createdAt'> {
-  owner: string | null;
   part_of: string;
   created_by: string;
   created_at: string;
@@ -37,7 +34,7 @@ function rowToModel(row: RawUiCollectionRow): UiCollectionRow {
     name: row.name,
     title: row.title,
     url: row.url,
-    ...(row.owner ? { owner: row.owner } : {}),
+    owner: row.owner,
     partOf: row.part_of
       .split(',')
       .map(apiRef => apiRef.trim())
@@ -49,7 +46,6 @@ function rowToModel(row: RawUiCollectionRow): UiCollectionRow {
 
 export async function createUiCollectionStore(
   database: DatabaseService,
-  config: Config,
 ): Promise<UiCollectionStore> {
   const client = await database.getClient();
   const lazyTable = createLazyTable(client, TABLE_NAME, async () => {
@@ -74,16 +70,13 @@ export async function createUiCollectionStore(
 
   return {
     async insert(row): Promise<void> {
-      if (!isRuntimeWritesAllowed(config)) {
-        return;
-      }
       await lazyTable.ensure();
       try {
         await client(TABLE_NAME).insert({
           name: row.name,
           title: row.title,
           url: row.url,
-          owner: row.owner ?? null,
+          owner: row.owner,
           part_of: (row.partOf ?? []).join(','),
           created_by: row.createdBy,
           created_at: new Date().toISOString(),
@@ -111,11 +104,7 @@ export async function createUiCollectionStore(
     },
 
     async update(name, changes): Promise<boolean> {
-      if (
-        !isRuntimeWritesAllowed(config) ||
-        Object.keys(changes).length === 0 ||
-        !(await lazyTable.exists())
-      ) {
+      if (Object.keys(changes).length === 0 || !(await lazyTable.exists())) {
         return false;
       }
       const updated = await client(TABLE_NAME)
@@ -139,7 +128,7 @@ export async function createUiCollectionStore(
     },
 
     async delete(name): Promise<boolean> {
-      if (!isRuntimeWritesAllowed(config) || !(await lazyTable.exists())) {
+      if (!(await lazyTable.exists())) {
         return false;
       }
       const removed = await client(TABLE_NAME)

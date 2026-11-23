@@ -9,11 +9,13 @@ import { useAsyncEntity } from '@backstage/plugin-catalog-react';
 import DeleteCollectionDialog from '../components/DeleteCollectionDialog';
 import { catalogIndexRouteRef } from '../routes';
 import { brunoTranslationRef } from '../translation';
+import useUiCollectionPermissions from './useUiCollectionPermissions';
 
 export default function useDeleteUiCollection() {
   const { t } = useTranslationRef(brunoTranslationRef);
   const { entity } = useAsyncEntity();
   const dialogApi = useApi(dialogApiRef);
+  const { canDelete } = useUiCollectionPermissions(entity);
   const navigate = useNavigate();
   const catalogIndexLink = useRouteRef(catalogIndexRouteRef);
 
@@ -36,7 +38,7 @@ export default function useDeleteUiCollection() {
 
   return {
     title: t('contextMenu.deleteEntity'),
-    disabled: !entity,
+    disabled: !canDelete,
     onClick: remove,
   };
 }
