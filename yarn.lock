@@ -13019,6 +13019,7 @@ __metadata:
     "@usebruno/backstage-plugin-bruno-common": "workspace:^"
     pluralize: "npm:^8.0.0"
     react: "npm:^18.0.0"
+    react-use: "npm:^17.2.4"
     yaml: "npm:^2.9.0"
   peerDependencies:
     react: ^18.0.0
