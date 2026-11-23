@@ -40,7 +40,6 @@ const entity = {
   namespace: 'default' as const,
   entityRef: 'bruno:default/orders',
   url: 'https://github.com/o/r/tree/main/orders',
-  refreshSeconds: 120,
 };
 
 const renderReview = (outcome: CreationOutcome) => {
@@ -95,7 +94,7 @@ describe('CreationReview', () => {
       '/catalog/bruno:default/orders',
     );
     expect(
-      screen.getByText('It appears in the catalog within 120 seconds.'),
+      screen.getByText('It appears in the catalog shortly.'),
     ).toBeInTheDocument();
   });
 

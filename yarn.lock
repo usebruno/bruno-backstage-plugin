@@ -12687,6 +12687,7 @@ __metadata:
     "@backstage/integration": "npm:^2.1.2"
     "@backstage/plugin-catalog-common": "npm:^1.2.0"
     "@backstage/plugin-catalog-node": "npm:^2.2.4"
+    "@backstage/plugin-events-node": "npm:^0.4.25"
     "@backstage/plugin-permission-common": "npm:^0.9.10"
     "@backstage/types": "npm:^1.2.2"
     "@types/express": "npm:^4.17.6"

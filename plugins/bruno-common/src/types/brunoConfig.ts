@@ -13,8 +13,4 @@ export interface BrunoConfig {
     partOf?: string | string[];
     owner?: string;
   }>;
-  schedule?: {
-    frequencySeconds?: number;
-    timeoutSeconds?: number;
-  };
 }

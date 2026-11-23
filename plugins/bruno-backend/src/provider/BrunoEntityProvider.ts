@@ -8,10 +8,12 @@ import {
   SchedulerServiceTaskRunner,
 } from '@backstage/backend-plugin-api';
 import { makeValidator } from '@backstage/catalog-model';
+import { EventsService } from '@backstage/plugin-events-node';
 import { BrunoManifestProbe } from '../manifest/types';
 import { BrunoEntity } from '../types';
 import { readBrunoCollections } from '../service/brunoConfig';
 import { errorMessage } from '../utils/errors';
+import { BRUNO_COLLECTIONS_TOPIC } from '../constants';
 import {
   buildEntity,
   describeOrigin,
@@ -31,13 +33,16 @@ export interface BrunoCollectionEntityProviderOptions {
   config: Config;
   logger: LoggerService;
   probe: Pick<BrunoManifestProbe, 'normalize'>;
-  taskRunnner: SchedulerServiceTaskRunner;
+  taskRunner: SchedulerServiceTaskRunner;
+  events: EventsService;
   storedCollections: StoredCollectionReader;
 }
 
 export class BrunoCollectionEntityProvider implements EntityProvider {
   private connection?: EntityProviderConnection;
   private lastStored?: StoredCollection[];
+  private pending?: Promise<void>;
+  private rerun = false;
 
   constructor(private readonly options: BrunoCollectionEntityProviderOptions) {}
 
@@ -47,12 +52,40 @@ export class BrunoCollectionEntityProvider implements EntityProvider {
 
   async connect(connection: EntityProviderConnection): Promise<void> {
     this.connection = connection;
-    await this.options.taskRunnner.run({
+    await this.options.events.subscribe({
       id: this.getProviderName(),
-      fn: async () => {
-        await this.run();
-      },
+      topics: [BRUNO_COLLECTIONS_TOPIC],
+      onEvent: () => this.refresh(),
     });
+    await this.options.taskRunner.run({
+      id: this.getProviderName(),
+      fn: () => this.refresh(),
+    });
+  }
+
+  refresh(): Promise<void> {
+    if (this.pending) {
+      this.rerun = true;
+      return this.pending;
+    }
+    this.pending = this.drain().finally(() => {
+      this.pending = undefined;
+    });
+    return this.pending;
+  }
+
+  private async drain(): Promise<void> {
+    do {
+      this.rerun = false;
+      try {
+        await this.run();
+      } catch (error) {
+        this.options.logger.error(
+          'BrunoCollectionEntityProvider refresh failed',
+          error instanceof Error ? error : new Error(String(error)),
+        );
+      }
+    } while (this.rerun);
   }
 
   async run(): Promise<void> {

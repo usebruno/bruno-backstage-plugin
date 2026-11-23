@@ -20,7 +20,6 @@ async function start(result?: AuthorizeResult.ALLOW | AuthorizeResult.DENY) {
         data: {
           bruno: {
             allowRuntimeWrites: true,
-            schedule: { frequencySeconds: 15 },
           },
         },
       }),
@@ -53,13 +52,13 @@ describe('brunoPlugin', () => {
     expect(res.status).toBe(200);
   });
 
-  it('wires the stores and refresh interval into the router', async () => {
+  it('wires the stores into the router', async () => {
     const server = await start();
     const res = await request(server)
       .get('/api/bruno/collections')
       .set('Authorization', mockCredentials.service.header());
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ collections: [], refreshSeconds: 15 });
+    expect(res.body).toEqual({ collections: [] });
   });
 
   it('accepts a user cookie on the docs route', async () => {

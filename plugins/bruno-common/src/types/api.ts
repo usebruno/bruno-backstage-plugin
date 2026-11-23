@@ -3,7 +3,6 @@ import { UiCollectionRow } from './uiCollection';
 
 export interface ListCollectionsResponse {
   collections: UiCollectionRow[];
-  refreshSeconds: number;
 }
 
 export interface AddCollectionRequest {
@@ -20,7 +19,6 @@ export interface AddCollectionResponse {
   namespace: 'default';
   entityRef: string;
   url: string;
-  refreshSeconds: number;
 }
 
 export type ProbeCollectionResponse =
@@ -34,7 +32,6 @@ export type ProbeCollectionResponse =
 export interface DeleteCollectionResponse {
   deleted: true;
   name: string;
-  refreshSeconds: number;
 }
 
 export interface LinkApisRequest {

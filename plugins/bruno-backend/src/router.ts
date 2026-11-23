@@ -6,6 +6,7 @@ import {
   PermissionsService,
 } from '@backstage/backend-plugin-api';
 import { Config } from '@backstage/config';
+import { EventsService } from '@backstage/plugin-events-node';
 import express from 'express';
 import Router from 'express-promise-router';
 import { UiCollectionStore } from './store/uiCollectionStore';
@@ -62,6 +63,7 @@ import {
   missingDefinitionMessage,
   sendDocsErrorPage,
 } from './utils/brunoApiDocs';
+import { BRUNO_COLLECTIONS_TOPIC } from './constants';
 
 const validators = makeValidator();
 const MAX_ENTITY_NAME_LENGTH = 63;
@@ -77,7 +79,7 @@ export async function createRouter(
   probe: BrunoManifestProbe,
   uiCollectionStore: UiCollectionStore,
   runtimeLinksStore: RuntimeLinkStore,
-  refreshSeconds: number,
+  events: EventsService,
 ): Promise<express.Router> {
   const requireRuntimeWrites = (what: string): void => {
     if (!isRuntimeWritesAllowed(config)) {
@@ -115,6 +117,21 @@ export async function createRouter(
         e instanceof Error ? e : new Error(String(e)),
       );
       return false;
+    }
+  };
+
+  const publishCollectionsChanged = async (name: string): Promise<void> => {
+    try {
+      await events.publish({
+        topic: BRUNO_COLLECTIONS_TOPIC,
+        eventPayload: { name },
+      });
+    } catch (e) {
+      logger.warn(
+        `Could not announce the change to the UI collection "${name}"; the ` +
+          "catalog picks it up on the Bruno provider's next scheduled refresh.",
+        e instanceof Error ? e : new Error(String(e)),
+      );
     }
   };
 
@@ -222,7 +239,6 @@ export async function createRouter(
       collections: uiCollections.filter(
         (_row, index) => decisions[index].result === AuthorizeResult.ALLOW,
       ),
-      refreshSeconds,
     } satisfies ListCollectionsResponse);
   });
 
@@ -290,6 +306,7 @@ export async function createRouter(
       partOf,
       createdBy,
     });
+    await publishCollectionsChanged(name);
 
     res.status(201).json({
       name,
@@ -297,7 +314,6 @@ export async function createRouter(
       namespace: 'default',
       entityRef: `bruno:default/${name}`,
       url: normalizedUrl,
-      refreshSeconds,
     } satisfies AddCollectionResponse);
   });
 
@@ -376,10 +392,11 @@ export async function createRouter(
       );
     }
 
+    await publishCollectionsChanged(name);
+
     res.json({
       deleted: true,
       name,
-      refreshSeconds,
     } satisfies DeleteCollectionResponse);
   });
 

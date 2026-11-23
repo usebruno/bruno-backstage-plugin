@@ -16,7 +16,6 @@ export {
 } from './processor/BrunoEntitySchema';
 export { createManifestProbe } from './manifest/manifestProbe';
 export { getCacheConfig, readBrunoCollections } from './service/brunoConfig';
-export { readSchedule } from './service/schedule';
 
 export type { BrunoEntity } from './types';
 export type {

@@ -248,7 +248,6 @@ describe('AddBrunoEntityPage', () => {
     namespace: 'default' as const,
     entityRef: 'bruno:default/orders',
     url: URL,
-    refreshSeconds: 120,
   };
 
   const createEntity = () => {
