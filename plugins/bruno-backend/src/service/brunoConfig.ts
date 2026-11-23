@@ -1,6 +1,7 @@
 import { LoggerService } from '@backstage/backend-plugin-api';
 import { Config } from '@backstage/config';
 import { assertError } from '@backstage/errors';
+import { ALLOW_RUNTIME_WRITES } from '@usebruno/backstage-plugin-bruno-common';
 import { CacheConfig } from './types';
 import { BrunoCollectionConfig } from '../provider/types';
 import { errorMessage } from '../utils/errors';
@@ -106,6 +107,6 @@ function readPartOf(value: unknown): string[] {
 }
 
 export function isRuntimeWritesAllowed(config: Config) {
-  const value = config.getOptionalBoolean('bruno.allowRuntimeWrites');
+  const value = config.getOptionalBoolean(ALLOW_RUNTIME_WRITES);
   return value ?? false;
 }

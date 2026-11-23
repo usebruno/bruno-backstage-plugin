@@ -68,10 +68,14 @@ describe('createStoreCollectionReader', () => {
       url: 'https://x/pets',
       owner: 'group:team',
       partOf: ['api:pets'],
-      createdBy: 'user:default/a',
-      createdAt: '2026-01-01T00:00:00Z',
     };
-    const { reader } = setup({ body: { collections: [row] } });
+    const { reader } = setup({
+      body: {
+        collections: [
+          { ...row, createdBy: 'user:default/a', createdAt: '2026-01-01' },
+        ],
+      },
+    });
     await expect(reader.list()).resolves.toEqual([row]);
   });
 
@@ -85,8 +89,6 @@ describe('createStoreCollectionReader', () => {
             title: '',
             owner: 5,
             partOf: ['api:a', 1],
-            createdBy: 1,
-            createdAt: null,
           },
           { name: 'cats', url: 'https://x/cats', partOf: 'api:a' },
         ],
@@ -97,15 +99,11 @@ describe('createStoreCollectionReader', () => {
         name: 'pets',
         url: 'https://x/pets',
         partOf: [],
-        createdBy: '',
-        createdAt: '',
       },
       {
         name: 'cats',
         url: 'https://x/cats',
         partOf: [],
-        createdBy: '',
-        createdAt: '',
       },
     ]);
   });

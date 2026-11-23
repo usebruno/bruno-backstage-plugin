@@ -20,8 +20,10 @@ import {
   RELATION_PART_OF,
   stringifyEntityRef,
 } from '@backstage/catalog-model';
-import { BRUNO_API_VERSION, brunoEntityValidator } from './BrunoEntitySchema';
+import { brunoEntityValidator } from './BrunoEntitySchema';
 import {
+  BRUNO_API_VERSION,
+  BRUNO_KIND,
   BrunoOrigin,
   DEFINITION_OMITTED_ANNOTATION,
   ORIGIN_ANNOTATION,
@@ -59,7 +61,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
     _originLocation: LocationSpec,
     cache: CatalogProcessorCache,
   ): Promise<Entity> {
-    if (entity.kind !== 'Bruno' || entity.apiVersion !== BRUNO_API_VERSION) {
+    if (entity.kind !== BRUNO_KIND || entity.apiVersion !== BRUNO_API_VERSION) {
       return entity;
     }
 
@@ -166,7 +168,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
     _location: LocationSpec,
     emit: CatalogProcessorEmit,
   ): Promise<Entity> {
-    if (entity.apiVersion !== BRUNO_API_VERSION || entity.kind !== 'Bruno') {
+    if (entity.apiVersion !== BRUNO_API_VERSION || entity.kind !== BRUNO_KIND) {
       return entity;
     }
 

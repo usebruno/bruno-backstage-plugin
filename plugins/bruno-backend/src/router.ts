@@ -44,6 +44,8 @@ import {
   UpdateCollectionResponse,
   brunoCollectionUpdatePermission,
   BrunoEntity,
+  MAX_ENTITY_NAME_LENGTH,
+  MAX_ENTITY_TITLE_LENGTH,
 } from '@usebruno/backstage-plugin-bruno-common';
 import { MiddlewareFactory } from '@backstage/backend-defaults/rootHttpRouter';
 import {
@@ -57,8 +59,6 @@ import { createScmProviderRegistry } from './scm';
 import { ScmIntegrations } from '@backstage/integration';
 
 const validators = makeValidator();
-const MAX_ENTITY_NAME_LENGTH = 63;
-const MAX_TITLE_LENGTH = 255;
 
 export async function createRouter(
   httpAuth: HttpAuthService,
@@ -76,7 +76,7 @@ export async function createRouter(
   const requireRuntimeWrites = (what: string): void => {
     if (!isRuntimeWritesAllowed(config)) {
       throw new NotAllowedError(
-        `${what} in this Backstage instance is disabled. Record this in the collection\'s catalog-info.yaml.`,
+        `${what} in this Backstage instance is disabled. Record this in the collection's catalog-info.yaml.`,
       );
     }
   };
@@ -127,10 +127,17 @@ export async function createRouter(
     if (typeof raw !== 'string' || !raw.trim()) {
       throw new InputError('An entity title is required.');
     }
-    if (raw.length > MAX_TITLE_LENGTH) {
+    if (raw.length > MAX_ENTITY_TITLE_LENGTH) {
       throw new InputError(
-        `A title is at most ${MAX_TITLE_LENGTH} characters.`,
+        `A title is at most ${MAX_ENTITY_TITLE_LENGTH} characters.`,
       );
+    }
+    return raw;
+  };
+
+  const readCollectionUrl = (raw: unknown): string => {
+    if (typeof raw !== 'string' || !raw.trim()) {
+      throw new InputError('A collection url is required.');
     }
     return raw;
   };
@@ -242,12 +249,7 @@ export async function createRouter(
       partOf: unknown;
     };
 
-    const url = body.url;
-
-    if (typeof url !== 'string' || !url.trim()) {
-      throw new InputError('A collection url is required.');
-    }
-
+    const url = readCollectionUrl(body.url);
     const name = readEntityName(body.name);
     const title = readEntityTitle(body.title);
 
@@ -303,10 +305,7 @@ export async function createRouter(
   router.post('/collections/probe', async (req, res) => {
     await httpAuth.credentials(req, { allow: ['user'] });
 
-    const url = (req.body as { url?: unknown }).url;
-    if (typeof url !== 'string' || !url.trim()) {
-      throw new InputError('A collection url is required.');
-    }
+    const url = readCollectionUrl((req.body as { url?: unknown }).url);
 
     let snapshot;
     try {
@@ -447,16 +446,6 @@ export async function createRouter(
         res,
         404,
         `No Bruno collection named ${namespace}/${name}.`,
-      );
-      return;
-    }
-
-    if (entity.kind.toLocaleLowerCase('en-US') !== 'bruno') {
-      sendDocsErrorPage(
-        res,
-        400,
-        `${namespace}/${name} is a ${entity.kind} entity, not a Bruno ` +
-          'collection, so it has no OpenCollection document.',
       );
       return;
     }

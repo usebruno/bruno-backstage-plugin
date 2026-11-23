@@ -65,6 +65,23 @@ export function createManifestProbe(
     }
   }
 
+  async function resolveIdentity(
+    provider: ScmProvider,
+    url: string,
+    known: TreeIdentity | null,
+  ): Promise<{ unchanged: boolean; identity: TreeIdentity | null }> {
+    const check = await checkIdentity(provider, url, known);
+    const checked =
+      check && check.status !== 'unknown' ? check.identity ?? null : null;
+    const unchanged = check?.status === 'unchanged';
+    if (unchanged) {
+      logger.debug(
+        `Bruno collection tree unchanged (conditional request): ${url}`,
+      );
+    }
+    return { unchanged, identity: checked ?? known };
+  }
+
   async function defaultBranchFor(
     provider: ScmProvider,
     normalized: string,
@@ -136,19 +153,13 @@ export function createManifestProbe(
       return valueOf(cached);
     }
 
-    const check = await checkIdentity(
+    const { unchanged, identity } = await resolveIdentity(
       provider,
       normalized,
       cached?.identity ?? null,
     );
-    const checkedIdentity =
-      check && check.status !== 'unknown' ? check.identity ?? null : null;
-    const identity = checkedIdentity ?? cached?.identity ?? null;
 
-    if (cached && check?.status === 'unchanged') {
-      logger.debug(
-        `Bruno collection tree unchanged (conditional request): ${normalized}`,
-      );
+    if (cached && unchanged) {
       await store(key, { ...cached, identity, fetchedAt: Date.now() });
       return valueOf(cached);
     }
@@ -210,19 +221,13 @@ export function createManifestProbe(
     const normalized = provider.normalizeUrl(url);
     const reusable = previous?.url === normalized ? previous : undefined;
 
-    const check = await checkIdentity(
+    const { unchanged, identity } = await resolveIdentity(
       provider,
       normalized,
       reusable?.identity ?? null,
     );
-    const checkedIdentity =
-      check && check.status !== 'unknown' ? check.identity ?? null : null;
-    const identity = checkedIdentity ?? reusable?.identity ?? null;
 
-    if (reusable && check?.status === 'unchanged') {
-      logger.debug(
-        `Bruno collection tree unchanged (conditional request): ${normalized}`,
-      );
+    if (reusable && unchanged) {
       return { ...reusable, identity };
     }
 

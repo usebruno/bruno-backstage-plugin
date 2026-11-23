@@ -22,7 +22,6 @@ export type TreeIdentityCheck =
 
 export interface ScmProvider {
   readonly type: string;
-  readonly label: string;
   normalizeUrl(url: string): string;
   parseRepoUrl(url: string): ParsedRepoUrl;
   composeCollectionUrl(

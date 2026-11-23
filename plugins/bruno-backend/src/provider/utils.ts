@@ -1,9 +1,9 @@
 import {
+  BRUNO_API_VERSION,
   BRUNO_COLLECTION_TYPE,
   BrunoOrigin,
   ORIGIN_ANNOTATION,
 } from '@usebruno/backstage-plugin-bruno-common';
-import { BRUNO_API_VERSION } from '../processor/BrunoEntitySchema';
 import { BrunoEntity } from '../types';
 import { SourceOrigin } from './types';
 

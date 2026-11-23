@@ -11,8 +11,8 @@ import {
 import { JsonValue } from '@backstage/types';
 import { NotFoundError } from '@backstage/errors';
 import { BrunoKindProcessor } from './BrunoKindProcessor';
-import { BRUNO_API_VERSION } from './BrunoEntitySchema';
 import {
+  BRUNO_API_VERSION,
   DEFINITION_OMITTED_ANNOTATION,
   ORIGIN_ANNOTATION,
 } from '@usebruno/backstage-plugin-bruno-common';

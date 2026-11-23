@@ -1,13 +1,9 @@
 import { DatabaseService } from '@backstage/backend-plugin-api';
 import { TestDatabases } from '@backstage/backend-test-utils';
-import { ConfigReader } from '@backstage/config';
 import { ConflictError } from '@backstage/errors';
 import { createUiCollectionStore } from './uiCollectionStore';
 
 jest.setTimeout(60_000);
-
-const writesConfig = (allowRuntimeWrites: boolean) =>
-  new ConfigReader({ bruno: { allowRuntimeWrites } });
 
 const databases = TestDatabases.create({ ids: ['SQLITE_3'] });
 
@@ -49,20 +45,14 @@ const row = {
 
 describe('createUiCollectionStore', () => {
   it('reads nothing before the table exists', async () => {
-    const store = await createUiCollectionStore(
-      await database(),
-      writesConfig(true),
-    );
+    const store = await createUiCollectionStore(await database());
     await expect(store.getByName('pets')).resolves.toBeNull();
     await expect(store.listAll()).resolves.toEqual([]);
     await expect(store.delete('pets')).resolves.toBe(false);
   });
 
   it('inserts and reads rows back', async () => {
-    const store = await createUiCollectionStore(
-      await database(),
-      writesConfig(true),
-    );
+    const store = await createUiCollectionStore(await database());
     await store.insert(row);
     await store.insert({
       ...row,
@@ -92,10 +82,7 @@ describe('createUiCollectionStore', () => {
   });
 
   it('rejects a duplicate name with a conflict', async () => {
-    const store = await createUiCollectionStore(
-      await database(),
-      writesConfig(true),
-    );
+    const store = await createUiCollectionStore(await database());
     await store.insert(row);
     await expect(store.insert(row)).rejects.toThrow(ConflictError);
   });
@@ -106,16 +93,12 @@ describe('createUiCollectionStore', () => {
         hasTable: [true],
         insert: jest.fn().mockRejectedValue(new Error('disk full')),
       }),
-      writesConfig(true),
     );
     await expect(store.insert(row)).rejects.toThrow('disk full');
   });
 
   it('deletes by name regardless of case', async () => {
-    const store = await createUiCollectionStore(
-      await database(),
-      writesConfig(true),
-    );
+    const store = await createUiCollectionStore(await database());
     await store.insert(row);
     await expect(store.delete('dogs')).resolves.toBe(false);
     await expect(store.delete('PETS')).resolves.toBe(true);
@@ -123,10 +106,7 @@ describe('createUiCollectionStore', () => {
   });
 
   it('updates the title, owner and partOf by name regardless of case', async () => {
-    const store = await createUiCollectionStore(
-      await database(),
-      writesConfig(true),
-    );
+    const store = await createUiCollectionStore(await database());
     await expect(
       store.update('pets', { title: 'x', partOf: [] }),
     ).resolves.toBe(false);
@@ -158,41 +138,10 @@ describe('createUiCollectionStore', () => {
     ).resolves.toBe(false);
   });
 
-  it('ignores writes but still reads when runtime writes are disabled', async () => {
-    const db = await database();
-    const writer = await createUiCollectionStore(db, writesConfig(true));
-    await writer.insert(row);
-
-    const store = await createUiCollectionStore(db, writesConfig(false));
-    await store.insert({ ...row, name: 'cats' });
-    await expect(store.delete('pets')).resolves.toBe(false);
-    await expect(
-      store.update('pets', { title: 'x', partOf: [] }),
-    ).resolves.toBe(false);
-    expect((await store.listAll()).map(r => r.name)).toEqual(['Pets']);
-    await expect(store.getByName('pets')).resolves.not.toBeNull();
-  });
-
-  it('reads allowRuntimeWrites on every write', async () => {
-    let allowRuntimeWrites = false;
-    const config = new ConfigReader({});
-    jest
-      .spyOn(config, 'getOptionalBoolean')
-      .mockImplementation(() => allowRuntimeWrites);
-    const store = await createUiCollectionStore(await database(), config);
-
-    await store.insert(row);
-    await expect(store.listAll()).resolves.toEqual([]);
-
-    allowRuntimeWrites = true;
-    await store.insert(row);
-    expect((await store.listAll()).map(r => r.name)).toEqual(['Pets']);
-  });
-
   it('reuses a table created by another instance', async () => {
     const db = await database();
-    await (await createUiCollectionStore(db, writesConfig(true))).insert(row);
-    const second = await createUiCollectionStore(db, writesConfig(true));
+    await (await createUiCollectionStore(db)).insert(row);
+    const second = await createUiCollectionStore(db);
     await second.insert({ ...row, name: 'cats' });
     expect(await second.listAll()).toHaveLength(2);
   });
@@ -201,7 +150,6 @@ describe('createUiCollectionStore', () => {
     const insert = jest.fn().mockResolvedValue(undefined);
     const store = await createUiCollectionStore(
       fakeDatabase({ hasTable: [false, true], insert }),
-      writesConfig(true),
     );
     await store.insert(row);
     expect(insert).toHaveBeenCalled();
@@ -210,7 +158,6 @@ describe('createUiCollectionStore', () => {
   it('fails when the table cannot be created', async () => {
     const store = await createUiCollectionStore(
       fakeDatabase({ hasTable: [false, false] }),
-      writesConfig(true),
     );
     await expect(store.insert(row)).rejects.toThrow('race');
   });

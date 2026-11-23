@@ -2,7 +2,7 @@ import { InputError } from '@backstage/errors';
 import { parseEntityRef, stringifyEntityRef } from '@backstage/catalog-model';
 import { errorMessage } from './errors';
 
-function normaliseRef(ref: string, defaultKind: string): string {
+function normalizeRef(ref: string, defaultKind: string): string {
   return stringifyEntityRef(
     parseEntityRef(ref, { defaultKind, defaultNamespace: 'default' }),
   );
@@ -11,13 +11,13 @@ function normaliseRef(ref: string, defaultKind: string): string {
 function readRef(
   raw: unknown,
   required: string,
-  normalise: (ref: string) => string,
+  normalize: (ref: string) => string,
 ): string {
   if (typeof raw !== 'string' || !raw.trim()) {
     throw new InputError(`${required} is required.`);
   }
   try {
-    return normalise(raw);
+    return normalize(raw);
   } catch (e) {
     throw new InputError(
       `"${raw}" is not a usable entity reference: ${errorMessage(e)}`,
@@ -27,7 +27,7 @@ function readRef(
 
 function readApiRef(raw: unknown): string {
   return readRef(raw, 'An API entity reference', ref =>
-    normaliseRef(ref, 'API'),
+    normalizeRef(ref, 'API'),
   );
 }
 
@@ -36,7 +36,7 @@ export function readOwnerRef(raw: unknown): string | undefined {
     return undefined;
   }
   return readRef(raw, 'An owner entity reference', ref =>
-    normaliseRef(ref, 'Group'),
+    normalizeRef(ref, 'Group'),
   );
 }
 

@@ -45,7 +45,7 @@ describe('readOptionalApiRefs', () => {
     );
   });
 
-  it('normalises and de-duplicates', () => {
+  it('normalizes and de-duplicates', () => {
     expect(readOptionalApiRefs([])).toEqual([]);
     expect(readOptionalApiRefs(['Pets', 'pets'])).toEqual(['api:default/pets']);
     expect(readOptionalApiRefs(['component:ops/X'])).toEqual([

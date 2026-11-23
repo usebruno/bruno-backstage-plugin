@@ -32,7 +32,6 @@ let reader: jest.Mocked<UrlReaderService>;
 function makeProvider(): jest.Mocked<ScmProvider> {
   return {
     type: 'github',
-    label: 'GitHub',
     normalizeUrl: jest.fn((url: string) => url.replace(/\/$/, '')),
     parseRepoUrl: jest.fn((url: string) => ({
       owner: 'o',

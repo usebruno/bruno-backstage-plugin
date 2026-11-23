@@ -1,5 +1,3 @@
-export const BRUNO_KIND = 'Bruno';
-
 export type INGESTION_FLOW =
   | 'PULL_REQUEST_CREATION'
   | 'ADD_DIRECTLY_TO_CATALOG';

@@ -1,8 +1,7 @@
 import { AuthService, DiscoveryService } from '@backstage/backend-plugin-api';
-import { BRUNO_PLUGIN_ID } from '../constants';
+import { BRUNO_PLUGIN_ID } from '@usebruno/backstage-plugin-bruno-common';
+import { HTTP_TIMEOUT_MS } from '../constants';
 import { StoredCollection, StoredCollectionReader } from './types';
-
-const FETCH_TIMEOUT_MS = 10_000;
 
 export function createStoreCollectionReader(options: {
   discovery: DiscoveryService;
@@ -22,7 +21,7 @@ export function createStoreCollectionReader(options: {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
       });
       if (!res.ok) {
         throw new Error(
@@ -68,8 +67,6 @@ export function createStoreCollectionReader(options: {
             row.partOf.every(v => typeof v === 'string')
               ? (row.partOf as string[])
               : [],
-          createdBy: typeof row.createdBy === 'string' ? row.createdBy : '',
-          createdAt: typeof row.createdAt === 'string' ? row.createdAt : '',
         });
       }
       return rows;

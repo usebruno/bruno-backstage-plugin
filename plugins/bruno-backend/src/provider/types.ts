@@ -24,8 +24,6 @@ export interface StoredCollection {
   url: string;
   owner?: string;
   partOf: string[];
-  createdBy: string;
-  createdAt: string;
 }
 
 export interface StoredCollectionReader {

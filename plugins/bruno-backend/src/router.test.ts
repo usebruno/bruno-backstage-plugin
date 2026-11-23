@@ -702,14 +702,6 @@ describe('createRouter', () => {
       );
     });
 
-    it('returns 400 for an entity that is not a Bruno collection', async () => {
-      const { app, catalog } = await setup();
-      catalog.getEntityByRef.mockResolvedValue(api('pets'));
-      const res = await request(app).get('/entities/default/pets/docs');
-      expect(res.status).toBe(400);
-      expect(res.text).toContain('is a API entity, not a Bruno collection');
-    });
-
     it.each([undefined, { definition: 5 }, { definition: '' }])(
       'returns 404 without a definition: %p',
       async spec => {

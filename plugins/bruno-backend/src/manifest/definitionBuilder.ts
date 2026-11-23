@@ -12,6 +12,7 @@ import {
 } from '@usebruno/common';
 import yaml from 'js-yaml';
 import { errorMessage } from '../utils/errors';
+import { BRUNO_JSON, OPEN_COLLECTION_YML } from '../scm/treeFilter';
 import { joinPosix, posixBaseName, posixDirname } from '../posixPath';
 import type { BuiltDefinition, CollectionManifest } from './types';
 
@@ -23,7 +24,7 @@ const FORMAT_CONFIG: Record<
 > = {
   yml: {
     ext: '.yml',
-    collectionFile: 'opencollection.yml',
+    collectionFile: OPEN_COLLECTION_YML,
     folderFile: 'folder.yml',
   },
   bru: {
@@ -111,7 +112,7 @@ function readCollectionConfig(tree: Map<string, string>, format: Format) {
       collectionRoot: parsed.collectionRoot ?? {},
     };
   }
-  const brunoConfig = JSON.parse(tree.get('bruno.json')!);
+  const brunoConfig = JSON.parse(tree.get(BRUNO_JSON)!);
   const collectionBru = tree.get(FORMAT_CONFIG.bru.collectionFile);
   return {
     brunoConfig,

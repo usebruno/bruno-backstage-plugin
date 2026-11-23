@@ -14,7 +14,7 @@ import useCatalogInfo from '../../hooks/useCatalogInfo';
 import { errorMessage } from '../../lib/errorMessage';
 import DetailsTable from './DetailsTable';
 import { stringifyEntityRef } from '@backstage/catalog-model';
-import { BRUNO_KIND } from '../../constants';
+import { BRUNO_KIND } from '@usebruno/backstage-plugin-bruno-common';
 import { brunoTranslationRef } from '../../translation';
 
 const EMPTY_VALUE = '—';

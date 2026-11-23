@@ -16,8 +16,7 @@ import {
 } from './normalize';
 import { ParsedRepoUrl, ScmProvider } from './types';
 import { joinPosix } from '../posixPath';
-
-const DEFAULT_TIMEOUT_MS = 10_000;
+import { HTTP_TIMEOUT_MS } from '../constants';
 
 function parseRepoUrl(url: string): ParsedRepoUrl {
   const segments = new URL(url).pathname.split('/').filter(s => s !== '');
@@ -57,7 +56,6 @@ export function createBitbucketCloudScmProvider(
 
   return {
     type: 'bitbucketCloud',
-    label: 'Bitbucket Cloud',
     normalizeUrl: normalizePathStyleUrl,
     parseRepoUrl,
     composeCollectionUrl(normalizedRepoUrl, rootPrefixWithinInput, ref) {
@@ -98,7 +96,7 @@ export function createBitbucketCloudScmProvider(
       }?pagelen=1`;
       const response = await fetch(endpoint, {
         ...(await getBitbucketCloudRequestOptions(config)),
-        signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
+        signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
       });
       if (response.ok) {
         return true;

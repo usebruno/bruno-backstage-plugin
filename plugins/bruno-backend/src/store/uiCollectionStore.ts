@@ -5,8 +5,6 @@ import {
 import { createLazyTable } from './lazyTable';
 import { ConflictError } from '@backstage/errors';
 import { UiCollectionRow } from '@usebruno/backstage-plugin-bruno-common';
-import { Config } from '@backstage/config';
-import { isRuntimeWritesAllowed } from '../service/brunoConfig';
 
 const TABLE_NAME = 'bruno_ui_collections';
 
@@ -49,7 +47,6 @@ function rowToModel(row: RawUiCollectionRow): UiCollectionRow {
 
 export async function createUiCollectionStore(
   database: DatabaseService,
-  config: Config,
 ): Promise<UiCollectionStore> {
   const client = await database.getClient();
   const lazyTable = createLazyTable(client, TABLE_NAME, async () => {
@@ -74,9 +71,6 @@ export async function createUiCollectionStore(
 
   return {
     async insert(row): Promise<void> {
-      if (!isRuntimeWritesAllowed(config)) {
-        return;
-      }
       await lazyTable.ensure();
       try {
         await client(TABLE_NAME).insert({
@@ -111,11 +105,7 @@ export async function createUiCollectionStore(
     },
 
     async update(name, changes): Promise<boolean> {
-      if (
-        !isRuntimeWritesAllowed(config) ||
-        Object.keys(changes).length === 0 ||
-        !(await lazyTable.exists())
-      ) {
+      if (Object.keys(changes).length === 0 || !(await lazyTable.exists())) {
         return false;
       }
       const updated = await client(TABLE_NAME)
@@ -139,7 +129,7 @@ export async function createUiCollectionStore(
     },
 
     async delete(name): Promise<boolean> {
-      if (!isRuntimeWritesAllowed(config) || !(await lazyTable.exists())) {
+      if (!(await lazyTable.exists())) {
         return false;
       }
       const removed = await client(TABLE_NAME)

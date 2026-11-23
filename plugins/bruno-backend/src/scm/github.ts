@@ -20,8 +20,8 @@ import {
 } from './types';
 import { TreeIdentity } from '../types';
 import { joinPosix } from '../posixPath';
-
-const DEFAULT_TIMEOUT_MS = 10_000;
+import { HTTP_TIMEOUT_MS } from '../constants';
+import { errorMessage } from '../utils/errors';
 
 async function githubApiHeaders(
   githubCredentials: GithubCredentialsProvider,
@@ -173,7 +173,6 @@ export function createGithubScmProvider(
 
   return {
     type: 'github',
-    label: 'GitHub',
     normalizeUrl: normalizePathStyleUrl,
     parseRepoUrl,
     composeCollectionUrl,
@@ -236,7 +235,7 @@ export async function conditionalGetJson<T = Commit[]>(args: {
   ifNoneMatch: string | null;
   timeoutMs?: number;
 }): Promise<ConditionalGetResult<T>> {
-  const { url, headers, ifNoneMatch, timeoutMs = DEFAULT_TIMEOUT_MS } = args;
+  const { url, headers, ifNoneMatch, timeoutMs = HTTP_TIMEOUT_MS } = args;
   try {
     const response = await fetch(url, {
       method: 'GET',
@@ -263,6 +262,6 @@ export async function conditionalGetJson<T = Commit[]>(args: {
       body: await response.json(),
     };
   } catch (e) {
-    return { kind: 'failed', message: String((e as Error)?.message ?? e) };
+    return { kind: 'failed', message: errorMessage(e) };
   }
 }
