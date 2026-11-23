@@ -8,10 +8,10 @@ import {
   Typography,
 } from '@material-ui/core';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
+import useCatalogFilename from '../../hooks/useCatalogFilename';
 import { INGESTION_FLOW, INGESTION_FLOW_KEYS } from '../../constants';
 import { brunoTranslationRef } from '../../translation';
 import StepActions from './StepActions';
-import { useCatalogFilename } from '../../hooks/useCatalogInfo';
 
 const useStyles = makeStyles(theme => ({
   description: {

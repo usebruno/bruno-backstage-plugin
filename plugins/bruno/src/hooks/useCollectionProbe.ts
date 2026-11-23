@@ -2,9 +2,9 @@ import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
 import { brunoApiRef, type BrunoApi } from '../api/BrunoApi';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { validateScmRepoUrl } from '../lib/scmProviders';
+import { errorMessage } from '../lib/errorMessage';
 import { Probe } from '../api/types';
 import { brunoTranslationRef } from '../translation';
-import { errorMessage } from '../lib/errorMessage';
 
 export default function useCollectionProbe() {
   const brunoApi = useApi<BrunoApi>(brunoApiRef);

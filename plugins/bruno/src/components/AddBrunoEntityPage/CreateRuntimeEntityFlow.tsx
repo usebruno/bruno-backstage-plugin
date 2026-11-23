@@ -82,7 +82,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
       <Box className={classes.section} data-testid="bruno-runtime-summary">
         <DetailsTable
           rows={{
-            [t('addCollectionPage.summary.url')]: collectionUrl ?? EMPTY_VALUE,
+            [t('addCollectionPage.summary.url')]: collectionUrl,
             [t('addCollectionPage.summary.entity')]: stringifyEntityRef({
               kind: BRUNO_KIND,
               namespace: 'default',

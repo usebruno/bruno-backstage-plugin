@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { TestApiProvider } from '@backstage/frontend-test-utils';
+import { ResponseError } from '@backstage/errors';
 import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
 import { brunoApiRef } from '../api/BrunoApi';
 import useCollectionProbe from './useCollectionProbe';
@@ -17,6 +18,18 @@ const manifest: CollectionManifest = {
 };
 
 const probeCollection = jest.fn();
+
+const responseError = () =>
+  ResponseError.fromResponse(
+    new Response(
+      JSON.stringify({
+        error: { name: 'NotAllowedError', message: 'Server says no.' },
+        request: { method: 'GET', url: '/' },
+        response: { statusCode: 403 },
+      }),
+      { status: 403, headers: { 'Content-Type': 'application/json' } },
+    ),
+  );
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <TestApiProvider apis={[[brunoApiRef, { probeCollection } as any]]}>
@@ -108,6 +121,18 @@ describe('useCollectionProbe', () => {
     act(() => result.current.initiateUrlProbe(URL));
     await waitFor(() =>
       expect(result.current.probe).toEqual({ status: 'unreadable', message }),
+    );
+  });
+
+  it('surfaces the server message of a ResponseError', async () => {
+    probeCollection.mockRejectedValue(await responseError());
+    const { result } = renderProbe();
+    act(() => result.current.initiateUrlProbe(URL));
+    await waitFor(() =>
+      expect(result.current.probe).toEqual({
+        status: 'unreadable',
+        message: 'Server says no.',
+      }),
     );
   });
 

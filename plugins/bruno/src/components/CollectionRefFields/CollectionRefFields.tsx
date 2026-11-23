@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   Box,
   CircularProgress,
@@ -39,8 +39,7 @@ function isSameEntity(option: Entity, value: Entity): boolean {
   return stringifyEntityRef(option) === stringifyEntityRef(value);
 }
 
-// Selected values stay in the options so MUI can match them; filterSelectedOptions hides them.
-function withSelected(entities: Entity[], selected: Entity[]): Entity[] {
+function withSelected(selected: Entity[], entities: Entity[]): Entity[] {
   const refs = new Set(selected.map(entity => stringifyEntityRef(entity)));
   return [
     ...selected,
@@ -117,15 +116,6 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
   const nameError = validateEntityName(name, t);
   const titleError = validateEntityTitle(title, t);
 
-  const apiOptions = useMemo(
-    () => withSelected(apis.entities, partOf),
-    [apis.entities, partOf],
-  );
-  const ownerOptions = useMemo(
-    () => withSelected(owners.entities, owner ? [owner] : []),
-    [owners.entities, owner],
-  );
-
   return (
     <>
       <TextField
@@ -167,12 +157,12 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
           data-testid="bruno-fields-part-of"
           multiple
           disableCloseOnSelect
-          options={apiOptions}
+          filterSelectedOptions
+          options={withSelected(partOf, apis.entities)}
           value={partOf}
           loading={apis.loading}
           disabled={disabled}
           filterOptions={keepServerResults}
-          filterSelectedOptions
           getOptionLabel={option => optionLabel(option, 'API')}
           getOptionSelected={isSameEntity}
           onInputChange={(_event, value, reason) =>
@@ -202,12 +192,12 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
         <Autocomplete<Entity>
           id="bruno-collection-owner"
           data-testid="bruno-fields-owner"
-          options={ownerOptions}
+          filterSelectedOptions
+          options={withSelected(owner ? [owner] : [], owners.entities)}
           value={owner}
           loading={owners.loading}
           disabled={disabled}
           filterOptions={keepServerResults}
-          filterSelectedOptions
           getOptionLabel={option => optionLabel(option, 'Group')}
           getOptionSelected={isSameEntity}
           onInputChange={(_event, value, reason) =>

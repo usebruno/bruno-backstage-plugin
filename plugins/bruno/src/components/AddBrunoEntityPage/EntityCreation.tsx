@@ -7,7 +7,7 @@ import CreatePullRequestFlow, {
 import CreateRuntimeEntityFlow from './CreateRuntimeEntityFlow';
 
 interface EntityCreationProps {
-  collectionUrl: string | null;
+  collectionUrl: string;
   collectionDetails: CollectionDetails;
   ingestionFlow: INGESTION_FLOW;
   onBack: () => void;
@@ -26,14 +26,14 @@ const EntityCreation: React.FC<EntityCreationProps> = ({
   return ingestionFlow === 'PULL_REQUEST_CREATION' ? (
     <CreatePullRequestFlow
       collectionDetails={collectionDetails}
-      collectionUrl={collectionUrl as string}
+      collectionUrl={collectionUrl}
       onBack={onBack}
       onCreated={onPullRequestCreated}
     />
   ) : (
     <CreateRuntimeEntityFlow
       collectionDetails={collectionDetails}
-      collectionUrl={collectionUrl as string}
+      collectionUrl={collectionUrl}
       onBack={onBack}
       onCreated={onEntityCreated}
     />

@@ -166,18 +166,20 @@ const AddBrunoEntityPage: React.FC = () => {
                     )}
                   </StepLabel>
                   <StepContent>
-                    <EntityCreation
-                      collectionUrl={collectionUrl}
-                      collectionDetails={collectionDetails}
-                      ingestionFlow={ingestionFlow}
-                      onBack={() => setActiveStep(entityCreationStep - 1)}
-                      onPullRequestCreated={pullRequest =>
-                        complete({ kind: 'pullRequest', pullRequest })
-                      }
-                      onEntityCreated={entity =>
-                        complete({ kind: 'entity', entity })
-                      }
-                    />
+                    {collectionUrl && (
+                      <EntityCreation
+                        collectionUrl={collectionUrl}
+                        collectionDetails={collectionDetails}
+                        ingestionFlow={ingestionFlow}
+                        onBack={() => setActiveStep(entityCreationStep - 1)}
+                        onPullRequestCreated={pullRequest =>
+                          complete({ kind: 'pullRequest', pullRequest })
+                        }
+                        onEntityCreated={entity =>
+                          complete({ kind: 'entity', entity })
+                        }
+                      />
+                    )}
                   </StepContent>
                 </Step>
 

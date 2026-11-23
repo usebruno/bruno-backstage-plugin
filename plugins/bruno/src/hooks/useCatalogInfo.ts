@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { stringifyEntityRef } from '@backstage/catalog-model';
-import { configApiRef, useApi } from '@backstage/frontend-plugin-api';
 import {
   buildBrunoEntity,
   toCatalogInfoYaml,
@@ -30,11 +29,4 @@ export default function useCatalogInfo(
     [name, title, ownerRef, partOfRefs, url],
   );
   return { ownerRef, partOfRefs, yaml };
-}
-
-export function useCatalogFilename(): string {
-  return (
-    useApi(configApiRef).getOptionalString('catalog.import.entityFilename') ??
-    'catalog-info.yaml'
-  );
 }

@@ -39,11 +39,11 @@ const CollectionActions: React.FC<CollectionActionsProps> = ({
       </Tooltip>
       <Tooltip title={t('collectionActions.viewCollection.tooltip')}>
         <IconButton
+          component={Link}
+          to={`${entityLink(collection)}/collection`}
           size="small"
           data-testid={`bruno-card-view-collection-${name}`}
           aria-label={t('collectionActions.viewCollection.ariaLabel', { name })}
-          component={Link}
-          to={`${entityLink(collection)}/collection`}
         >
           <ImportContactsIcon fontSize="small" />
         </IconButton>

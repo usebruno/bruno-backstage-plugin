@@ -1,16 +1,4 @@
-import { buildBrunoDeepLink, openInBruno } from './brunoLink';
-
-const deepLink = `https://fetch.usebruno.com/?url=${encodeURIComponent(
-  'https://github.com/o/r',
-)}`;
-
-describe('buildBrunoDeepLink', () => {
-  it('points Bruno fetch at the encoded repository root', () => {
-    expect(
-      buildBrunoDeepLink('https://github.com/o/r/tree/main/collections/api'),
-    ).toBe(deepLink);
-  });
-});
+import { openInBruno } from './brunoLink';
 
 describe('openInBruno', () => {
   const open = jest.spyOn(window, 'open').mockImplementation(() => null);
@@ -18,10 +6,12 @@ describe('openInBruno', () => {
   afterEach(() => open.mockClear());
   afterAll(() => open.mockRestore());
 
-  it('opens the Bruno deep link in a new tab', () => {
-    openInBruno('https://github.com/o/r/tree/main/api');
+  it('opens Bruno fetch at the encoded repository root in a new tab', () => {
+    openInBruno('https://github.com/o/r/tree/main/collections/api');
     expect(open).toHaveBeenCalledWith(
-      deepLink,
+      `https://fetch.usebruno.com/?url=${encodeURIComponent(
+        'https://github.com/o/r',
+      )}`,
       '_blank',
       'noopener,noreferrer',
     );
@@ -29,6 +19,7 @@ describe('openInBruno', () => {
 
   it('does nothing without a source url', () => {
     openInBruno(undefined);
+    openInBruno('');
     expect(open).not.toHaveBeenCalled();
   });
 });

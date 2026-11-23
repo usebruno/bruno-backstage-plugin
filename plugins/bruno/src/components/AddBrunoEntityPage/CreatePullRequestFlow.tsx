@@ -18,7 +18,8 @@ import { catalogImportApiRef } from '@backstage/plugin-catalog-import';
 import { catalogApiRef } from '@backstage/plugin-catalog-react';
 import { Alert } from '@backstage/ui';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
-import useCatalogInfo, { useCatalogFilename } from '../../hooks/useCatalogInfo';
+import useCatalogFilename from '../../hooks/useCatalogFilename';
+import useCatalogInfo from '../../hooks/useCatalogInfo';
 import { downloadFile } from '../../lib/downloadFile';
 import { errorMessage } from '../../lib/errorMessage';
 import { repoRootFromCollectionUrl } from '../../lib/scmUrl';
@@ -57,6 +58,15 @@ interface CreatePullRequestFlowProps {
   collectionDetails: CollectionDetails;
   onBack: () => void;
   onCreated: (pullRequest: PullRequestOutcome) => void;
+}
+
+function isRepoRoot(collectionUrl: string, repoUrl: string): boolean {
+  try {
+    const url = new URL(collectionUrl);
+    return `${url.origin}${url.pathname}`.replace(/\/$/, '') === repoUrl;
+  } catch {
+    return collectionUrl.replace(/\/$/, '') === repoUrl;
+  }
 }
 
 function validatePrTitle(
@@ -104,7 +114,10 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { yaml } = useCatalogInfo(collectionDetails, collectionUrl);
+  const { yaml } = useCatalogInfo(
+    collectionDetails,
+    isRepoRoot(collectionUrl, repoUrl) ? undefined : collectionUrl,
+  );
   const prTitleError = validatePrTitle(prTitle, t);
 
   const createPullRequest = async () => {

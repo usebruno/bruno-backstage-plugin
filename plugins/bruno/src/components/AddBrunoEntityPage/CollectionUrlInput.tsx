@@ -52,12 +52,12 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
   const { initiateUrlProbe, probe, reset } = useCollectionProbe();
 
   const handleAnalyze = () => {
-    const trimmed = url.trim();
-    if (!trimmed) {
+    const trimmedUrl = url.trim();
+    if (!trimmedUrl) {
       return;
     }
-    setProbingUrl(trimmed);
-    initiateUrlProbe(trimmed);
+    setProbingUrl(trimmedUrl);
+    initiateUrlProbe(trimmedUrl);
   };
 
   const handleUrlChange = (value: string) => {

@@ -1,11 +1,12 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { configApiRef } from '@backstage/frontend-plugin-api';
-import { mockApis, TestApiProvider } from '@backstage/frontend-test-utils';
+import { TestApiProvider, mockApis } from '@backstage/frontend-test-utils';
 import IngestionFlowPicker from './IngestionFlowPicker';
 
 const renderPicker = (
   ingestionFlow: 'PULL_REQUEST_CREATION' | 'ADD_DIRECTLY_TO_CATALOG',
+  config: object = {},
 ) => {
   const props = {
     setIngestionFlow: jest.fn(),
@@ -13,16 +14,7 @@ const renderPicker = (
     onNext: jest.fn(),
   };
   render(
-    <TestApiProvider
-      apis={[
-        [
-          configApiRef,
-          mockApis.config({
-            data: { catalog: { import: { entityFilename: 'bruno.yaml' } } },
-          }),
-        ],
-      ]}
-    >
+    <TestApiProvider apis={[[configApiRef, mockApis.config({ data: config })]]}>
       <IngestionFlowPicker ingestionFlow={ingestionFlow} {...props} />
     </TestApiProvider>,
   );
@@ -48,10 +40,19 @@ describe('IngestionFlowPicker', () => {
     ).toHaveTextContent('Add Entity directly to catalog');
     expect(
       screen.getByTestId('bruno-add-flow-pull-request-description'),
-    ).toHaveTextContent(/pull request to add a bruno\.yaml file/);
+    ).toHaveTextContent(/pull request to add a catalog-info\.yaml file/);
     expect(
       screen.getByTestId('bruno-add-flow-add-to-catalog-description'),
     ).toHaveTextContent(/without modifying the repository/);
+  });
+
+  it('names the configured entity file', () => {
+    renderPicker('PULL_REQUEST_CREATION', {
+      catalog: { import: { entityFilename: 'bruno.yaml' } },
+    });
+    expect(
+      screen.getByTestId('bruno-add-flow-pull-request-description'),
+    ).toHaveTextContent(/pull request to add a bruno\.yaml file/);
   });
 
   it('checks the current flow', () => {

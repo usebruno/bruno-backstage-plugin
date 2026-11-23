@@ -14,7 +14,8 @@ const INTEGRATIONS: Record<string, { type: string; title: string }> = {
   'gitlab.com': { type: 'gitlab', title: 'gitlab.com' },
   'bitbucket.org': { type: 'bitbucket', title: 'bitbucket.org' },
 };
-const mockByUrl = (url: string) => INTEGRATIONS[new URL(url).hostname];
+const mockByUrl = (url: string) =>
+  URL.canParse(url) ? INTEGRATIONS[new URL(url).hostname] : undefined;
 
 jest.mock('@backstage/frontend-plugin-api', () => ({
   ...jest.requireActual('../testUtils').frontendPluginApiMock(),
@@ -133,13 +134,40 @@ describe('CreatePullRequestFlow', () => {
     mockEntityFilename = 'bruno.yaml';
     renderFlow();
     expect(preview()).toHaveTextContent('https://github.com/o/r/bruno.yaml');
+    expect(
+      screen.getByText('bruno.yaml', { selector: 'code' }),
+    ).toBeInTheDocument();
   });
 
-  it('writes the collection url even when the collection is the repository root', () => {
-    renderFlow({}, 'https://github.com/o/r/tree/develop');
-    expect(yamlBlock()).toHaveTextContent(
-      'url: https://github.com/o/r/tree/develop',
-    );
+  it('names the default entity file in the description', () => {
+    renderFlow();
+    expect(
+      screen.getByText('catalog-info.yaml', { selector: 'code' }),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    'https://github.com/o/r',
+    'https://github.com/o/r/',
+    'https://github.com/o/r?tab=readme-ov-file',
+    'https://github.com/o/r#readme',
+    'https://GitHub.com/o/r',
+  ])('omits the collection url for the bare repository %s', url => {
+    renderFlow({}, url);
+    expect(yamlBlock()).not.toHaveTextContent('url:');
+  });
+
+  it('omits the collection url for an unparseable repository url', () => {
+    renderFlow({}, 'not a url');
+    expect(yamlBlock()).not.toHaveTextContent('url:');
+  });
+
+  it.each([
+    'https://github.com/o/r/tree/develop',
+    'https://gitlab.com/o/r/-/tree/develop',
+  ])('keeps the collection url for the branch root %s', url => {
+    renderFlow({}, url);
+    expect(yamlBlock()).toHaveTextContent(`url: ${url}`);
   });
 
   it('omits the owner from the descriptor when none is set', () => {
