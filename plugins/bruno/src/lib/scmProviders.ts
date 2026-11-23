@@ -1,6 +1,6 @@
 import { BrunoTranslationFunction } from '../translation';
 
-export type ScmProviderId = 'github' | 'gitlab' | 'bitbucket';
+type ScmProviderId = 'github' | 'gitlab' | 'bitbucket';
 
 interface ScmProviderInfo {
   id: string;

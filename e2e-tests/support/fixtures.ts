@@ -12,7 +12,7 @@ import type { User } from './users';
 
 export { expect };
 
-export interface UiCollections {
+interface UiCollections {
   create(collection?: Partial<NewCollection>): Promise<string>;
   register(name: string): string;
   uniqueName(): string;

@@ -2,7 +2,7 @@ import { DatabaseService } from '@backstage/backend-plugin-api';
 
 export type StoreClient = Awaited<ReturnType<DatabaseService['getClient']>>;
 
-export interface LazyTable {
+interface LazyTable {
   ensure(): Promise<void>;
   exists(): Promise<boolean>;
 }

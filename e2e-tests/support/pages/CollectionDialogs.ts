@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import type { TargetConfig } from '../targets';
 import { EntityMenu } from './EntityMenu';
 
-export class EditDialog {
+class EditDialog {
   readonly root: Locator;
   readonly nameInput: Locator;
   readonly titleInput: Locator;
@@ -35,7 +35,7 @@ export class EditDialog {
   }
 }
 
-export class DeleteDialog {
+class DeleteDialog {
   readonly root: Locator;
   readonly confirmButton: Locator;
   readonly cancelButton: Locator;
