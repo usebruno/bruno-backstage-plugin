@@ -16,10 +16,8 @@
   "dependencies": {
     "@backstage/cli": "^0.36.5",
     "@backstage/core-components": "^0.18.13",
-    "@backstage/core-plugin-api": "^1.12.9",
     "@backstage/frontend-defaults": "^0.5.5",
     "@backstage/frontend-plugin-api": "^0.18.0",
-    "@backstage/integration-react": "^1.2.21",
     "@backstage/plugin-api-docs": "^0.14.4",
     "@backstage/plugin-app-module-user-settings": "^0.1.1",
     "@backstage/plugin-app-react": "^0.2.6",
@@ -49,14 +47,10 @@
     "react-router-dom": "^6.30.2"
   },
   "devDependencies": {
-    "@backstage/frontend-test-utils": "^0.6.3",
-    "@playwright/test": "^1.32.3",
     "@testing-library/dom": "^9.0.0",
     "@testing-library/jest-dom": "^6.0.0",
     "@testing-library/react": "^14.0.0",
-    "@testing-library/user-event": "^14.0.0",
-    "@types/react-dom": "*",
-    "cross-env": "^7.0.0"
+    "@types/react-dom": "*"
   },
   "browserslist": {
     "production": [
