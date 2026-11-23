@@ -6,7 +6,7 @@ import {
   BRUNO_KIND,
 } from '../constants';
 
-export interface BrunoEntityInput {
+interface BrunoEntityInput {
   name: string;
   title: string;
   owner?: string;

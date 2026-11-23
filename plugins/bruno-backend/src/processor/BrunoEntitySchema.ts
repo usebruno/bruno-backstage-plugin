@@ -14,7 +14,7 @@ export const brunoEntityV1alpha1Schema = {
   examples: [
     {
       apiVersion: BRUNO_API_VERSION,
-      kind: 'Bruno',
+      kind: BRUNO_KIND,
       metadata: {
         name: 'my-bruno-collection',
         description: 'My sample Bruno Collection Entity',

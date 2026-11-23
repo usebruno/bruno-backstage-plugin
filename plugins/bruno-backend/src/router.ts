@@ -44,6 +44,7 @@ import {
   UpdateCollectionResponse,
   brunoCollectionUpdatePermission,
   BrunoEntity,
+  BRUNO_KIND,
   MAX_ENTITY_NAME_LENGTH,
   MAX_ENTITY_TITLE_LENGTH,
 } from '@usebruno/backstage-plugin-bruno-common';
@@ -441,7 +442,7 @@ export async function createRouter(
     });
     const { namespace, name } = req.params;
     const entity = await catalog.getEntityByRef(
-      { kind: 'Bruno', namespace, name },
+      { kind: BRUNO_KIND, namespace, name },
       { credentials },
     );
     if (!entity) {
@@ -489,5 +490,5 @@ export async function createRouter(
 }
 
 function uiCollectionRef(name: string): string {
-  return stringifyEntityRef({ kind: 'Bruno', namespace: 'default', name });
+  return stringifyEntityRef({ kind: BRUNO_KIND, namespace: 'default', name });
 }
