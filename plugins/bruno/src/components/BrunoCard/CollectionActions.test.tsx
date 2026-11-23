@@ -46,11 +46,11 @@ describe('CollectionActions', () => {
     expect(screen.getByLabelText('Fetch orders in Bruno')).toBeDisabled();
   });
 
-  it("navigates to the collection's api docs tab", () => {
+  it('navigates to the collection tab', () => {
     render(<CollectionActions collection={collection()} />);
-    fireEvent.click(screen.getByLabelText('View Bruno API Docs for orders'));
+    fireEvent.click(screen.getByLabelText('View Bruno Collection orders'));
     expect(navigate).toHaveBeenCalledWith(
-      '/catalog/default/bruno/orders/collection-docs',
+      '/catalog/default/bruno/orders/collection',
     );
   });
 });

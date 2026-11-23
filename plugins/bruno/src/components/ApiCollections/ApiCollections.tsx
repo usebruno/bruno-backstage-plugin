@@ -1,0 +1,107 @@
+import { useState } from 'react';
+import { makeStyles } from '@material-ui/core/styles';
+import {
+  RELATION_HAS_PART,
+  stringifyEntityRef,
+} from '@backstage/catalog-model';
+import { EmptyState, Progress, WarningPanel } from '@backstage/core-components';
+import { useTranslationRef } from '@backstage/frontend-plugin-api';
+import { useEntity, useRelatedEntities } from '@backstage/plugin-catalog-react';
+import { Tab, TabList, TabPanel, Tabs } from '@backstage/ui';
+import { BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
+import { BRUNO_KIND } from '../../constants';
+import { entityTitle } from '../../lib/brunoEntity';
+import { errorMessage } from '../../lib/errorMessage';
+import { brunoTranslationRef } from '../../translation';
+import CollectionView from '../CollectionView';
+import FullScreenButton from '../CollectionView/FullScreenButton';
+
+const useStyles = makeStyles(theme => ({
+  tabsRow: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing(1),
+  },
+}));
+
+const ApiCollections: React.FC = () => {
+  const { t } = useTranslationRef(brunoTranslationRef);
+  const classes = useStyles();
+  const { entity } = useEntity();
+  const { loading, entities, error } = useRelatedEntities(entity, {
+    type: RELATION_HAS_PART,
+    kind: BRUNO_KIND,
+  });
+  const [selectedEntityRef, setSelectedEntityRef] = useState<string>();
+  const [fullScreen, setFullScreen] = useState(false);
+
+  if (loading) {
+    return <Progress />;
+  }
+  if (error) {
+    return (
+      <WarningPanel
+        severity="error"
+        title={t('apiCollections.loadError')}
+        message={errorMessage(error)}
+      />
+    );
+  }
+  const collections = (entities ?? []) as BrunoEntity[];
+  if (collections.length === 0) {
+    return (
+      <EmptyState
+        missing="data"
+        title={t('apiCollections.emptyState.title')}
+        description={t('apiCollections.emptyState.description')}
+      />
+    );
+  }
+  if (collections.length === 1) {
+    return <CollectionView entity={collections[0]} parentEntity={entity} />;
+  }
+
+  const selected =
+    collections.find(c => stringifyEntityRef(c) === selectedEntityRef) ??
+    collections[0];
+
+  return (
+    <Tabs
+      selectedKey={stringifyEntityRef(selected)}
+      onSelectionChange={key => setSelectedEntityRef(String(key))}
+    >
+      <div className={classes.tabsRow}>
+        <TabList aria-label={t('apiCollections.tabsLabel')}>
+          {collections.map(collection => (
+            <Tab
+              key={stringifyEntityRef(collection)}
+              id={stringifyEntityRef(collection)}
+            >
+              {entityTitle(collection)}
+            </Tab>
+          ))}
+        </TabList>
+        {selected.spec?.definition && (
+          <FullScreenButton inline onClick={() => setFullScreen(true)} />
+        )}
+      </div>
+      {collections.map(collection => (
+        <TabPanel
+          key={stringifyEntityRef(collection)}
+          id={stringifyEntityRef(collection)}
+        >
+          <CollectionView
+            entity={collection}
+            parentEntity={entity}
+            showFullScreenButton={false}
+            fullScreen={fullScreen && collection === selected}
+            onFullScreenChange={setFullScreen}
+          />
+        </TabPanel>
+      ))}
+    </Tabs>
+  );
+};
+
+export default ApiCollections;

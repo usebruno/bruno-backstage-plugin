@@ -38,11 +38,11 @@ const CollectionActions: React.FC<CollectionActionsProps> = ({
           </IconButton>
         </span>
       </Tooltip>
-      <Tooltip title={t('collectionActions.viewDocs.tooltip')}>
+      <Tooltip title={t('collectionActions.viewCollection.tooltip')}>
         <IconButton
           size="small"
-          aria-label={t('collectionActions.viewDocs.ariaLabel', { name })}
-          onClick={() => navigate(`${entityLink(collection)}/collection-docs`)}
+          aria-label={t('collectionActions.viewCollection.ariaLabel', { name })}
+          onClick={() => navigate(`${entityLink(collection)}/collection`)}
         >
           <ImportContactsIcon fontSize="small" />
         </IconButton>

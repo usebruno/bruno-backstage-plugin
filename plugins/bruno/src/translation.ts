@@ -41,9 +41,9 @@ export const brunoTranslationRef = createTranslationRef({
         tooltip: 'Open in Bruno',
         ariaLabel: 'Open {{name}} in Bruno',
       },
-      viewDocs: {
-        tooltip: 'View Bruno API Docs',
-        ariaLabel: 'View Bruno API Docs for {{name}}',
+      viewCollection: {
+        tooltip: 'View Bruno Collection',
+        ariaLabel: 'View Bruno Collection {{name}}',
       },
     },
     relatedApisCard: {
@@ -55,16 +55,29 @@ export const brunoTranslationRef = createTranslationRef({
         description: 'Description',
       },
     },
-    apiDocs: {
-      loadError: 'Could not load the collection docs',
-      frameTitle: 'Collection Docs',
+    collection: {
+      loadError: 'Could not load the collection',
+      frameTitle: 'Bruno collection',
+      fullScreen: {
+        open: 'View full screen',
+        close: 'Close full screen',
+        breadcrumbs: 'Collection location',
+      },
       emptyState: {
-        failedTitle: 'Collection docs could not be generated',
+        failedTitle: 'Collection could not be generated',
         failedDescription:
           "The collection could not be read. Check the entity's processing errors.",
-        pendingTitle: 'No collection docs yet',
+        pendingTitle: 'Collection not available yet',
         pendingDescription:
-          'Docs are generated the first time Backstage reads the collection from source control. Check back in a minute.',
+          'The collection is loaded the first time Backstage reads it from source control. Check back in a minute.',
+      },
+    },
+    apiCollections: {
+      loadError: 'Could not load the Bruno collections for this API',
+      tabsLabel: 'Bruno collections',
+      emptyState: {
+        title: 'No Bruno collections yet',
+        description: 'Link a Bruno collection to this API to see it here.',
       },
     },
     entityIconLinks: {
