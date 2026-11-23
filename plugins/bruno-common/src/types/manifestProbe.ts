@@ -1,5 +1,7 @@
+export type CollectionFormat = 'bru' | 'opencollection';
+
 export interface CollectionManifest {
-  format: 'bru' | 'opencollection';
+  format: CollectionFormat;
   manifestPath: string;
   rootPrefix: string;
   name?: string;

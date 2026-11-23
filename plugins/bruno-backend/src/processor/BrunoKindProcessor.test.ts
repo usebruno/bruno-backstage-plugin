@@ -8,7 +8,6 @@ import { CatalogProcessorResult } from '@backstage/plugin-catalog-node';
 import { BrunoKindProcessor } from './BrunoKindProcessor';
 import { BRUNO_API_VERSION } from './BrunoEntitySchema';
 import {
-  DEFINITION_BYTES_ANNOTATION,
   DEFINITION_OMITTED_ANNOTATION,
   ORIGIN_ANNOTATION,
   RUNTIME_PART_OF_ANNOTATION,
@@ -36,7 +35,6 @@ const snapshot: CollectionSnapshot = {
   title: 'Payments',
   version: '1.0.0',
   description: 'Payments API',
-  definitionBytes: 0,
 };
 
 let probe: jest.Mocked<BrunoManifestProbe>;
@@ -227,7 +225,6 @@ describe('BrunoKindProcessor', () => {
         format: 'bru',
         manifestPath: 'bruno.json',
         rootPrefix: '',
-        definitionBytes: 0,
       });
       const result = await processor.preProcessEntity(
         collection(),
@@ -249,7 +246,6 @@ describe('BrunoKindProcessor', () => {
       probe.probe.mockResolvedValue({
         ...snapshot,
         definition: 'opencollection: 1.0.0\n',
-        definitionBytes: 23,
         requestCount: 4,
       });
       const result = await processor.preProcessEntity(enriched(), urlLocation);
@@ -270,29 +266,23 @@ describe('BrunoKindProcessor', () => {
     it('stamps why a definition was omitted', async () => {
       probe.probe.mockResolvedValue({
         ...snapshot,
-        definitionOmitted: 'size',
-        definitionBytes: 5000,
+        definitionOmitted: 'error',
       });
       const result = await processor.preProcessEntity(enriched(), urlLocation);
       expect(result.metadata.annotations).toMatchObject({
-        [DEFINITION_OMITTED_ANNOTATION]: 'size',
-        [DEFINITION_BYTES_ANNOTATION]: '5000',
+        [DEFINITION_OMITTED_ANNOTATION]: 'error',
       });
     });
 
-    it('clears omission annotations once a definition fits', async () => {
+    it('clears the omission annotation once a definition is generated', async () => {
       const entity = enriched();
       entity.metadata.annotations = {
         ...entity.metadata.annotations,
-        [DEFINITION_OMITTED_ANNOTATION]: 'size',
-        [DEFINITION_BYTES_ANNOTATION]: '5000',
+        [DEFINITION_OMITTED_ANNOTATION]: 'error',
       };
       const result = await processor.preProcessEntity(entity, urlLocation);
       expect(result.metadata.annotations).not.toHaveProperty(
         DEFINITION_OMITTED_ANNOTATION,
-      );
-      expect(result.metadata.annotations).not.toHaveProperty(
-        DEFINITION_BYTES_ANNOTATION,
       );
     });
 
