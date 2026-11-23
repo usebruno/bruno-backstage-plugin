@@ -1,5 +1,8 @@
 import { AuthService, DiscoveryService } from '@backstage/backend-plugin-api';
-import { BRUNO_PLUGIN_ID } from '@usebruno/backstage-plugin-bruno-common';
+import {
+  BRUNO_PLUGIN_ID,
+  ListCollectionsResponse,
+} from '@usebruno/backstage-plugin-bruno-common';
 import { HTTP_TIMEOUT_MS } from '../constants';
 import { StoredCollection, StoredCollectionReader } from './types';
 
@@ -29,10 +32,9 @@ export function createStoreCollectionReader(options: {
         );
       }
 
-      // TODO: Type the GET /collections response
-      const body = (await res.json()) as { collections?: unknown } | null;
-      const collections =
-        typeof body === 'object' && body !== null ? body.collections : null;
+      const body =
+        (await res.json()) as Partial<ListCollectionsResponse> | null;
+      const collections = body?.collections;
 
       if (!Array.isArray(collections)) {
         throw new Error(
@@ -41,11 +43,9 @@ export function createStoreCollectionReader(options: {
       }
 
       const rows: StoredCollection[] = [];
-      for (const rawCollection of collections) {
-        if (typeof rawCollection !== 'object' || rawCollection === null)
-          continue;
+      for (const row of collections) {
+        if (typeof row !== 'object' || row === null) continue;
 
-        const row = rawCollection as Record<string, unknown>;
         if (
           typeof row.name !== 'string' ||
           !row.name ||
@@ -65,7 +65,7 @@ export function createStoreCollectionReader(options: {
           partOf:
             Array.isArray(row.partOf) &&
             row.partOf.every(v => typeof v === 'string')
-              ? (row.partOf as string[])
+              ? row.partOf
               : [],
         });
       }
