@@ -69,15 +69,19 @@ export function missingDefinitionMessage(entity: Entity): string {
   );
 }
 
-export function generateOcDocsHtml(
-  url: string,
+function toScriptString(s: string): string {
+  return JSON.stringify(s).replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--');
+}
+
+export function generateBrunoApiDocs(
+  url: string | undefined,
   yaml: string,
   title: string,
   theme: 'light' | 'dark',
+  appOrigin?: string,
 ): string {
-  const data = JSON.stringify(yaml)
-    .replace(/<\//g, '<\\/')
-    .replace(/<!--/g, '<\\!--');
+  const data = toScriptString(yaml);
+  const repositoryUrl = url ? `repositoryUrl: ${toScriptString(url)},` : '';
   return [
     '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>',
     '<meta name="viewport" content="width=device-width, initial-scale=1.0"/>',
@@ -88,10 +92,18 @@ export function generateOcDocsHtml(
     '</head><body><div id="opencollection-container"></div>',
     '<script>',
     `const collectionData = ${data};`,
-    'new window.OpenCollection({',
-    "target: document.getElementById('opencollection-container'),",
-    'opencollection: collectionData,',
-    `theme: '${theme}', gitCollectionUrl: '${url}' });`,
+    `const appOrigin = ${appOrigin ? toScriptString(appOrigin) : 'null'};`,
+    "const docs = window.Bruno.apiDocs(document.getElementById('opencollection-container'), {",
+    'content: collectionData,',
+    repositoryUrl,
+    `theme: { variant: 'backstage', mode: '${theme}' },`,
+    'hideThemeSwitcher: true, hidePlayground: true });',
+    "window.addEventListener('message', event => {",
+    'if (appOrigin && event.origin !== appOrigin) return;',
+    'const { type, mode } = event.data || {};',
+    "if (type !== 'bruno:theme' || (mode !== 'light' && mode !== 'dark')) return;",
+    "docs.updateOptions({ theme: { variant: 'backstage', mode } });",
+    '});',
     '</script></body></html>',
   ].join('');
 }

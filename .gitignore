@@ -55,3 +55,6 @@ e2e-tests/app-config.runtime-writes.yaml
 
 # Cache
 .cache/
+
+# docker save output
+*.tar

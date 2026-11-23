@@ -70,7 +70,7 @@ export const brunoTranslationRef = createTranslationRef({
     entityIconLinks: {
       openCollection: 'Open Collection',
       editEntity: 'Edit Entity',
-      deleteEntity: 'Delete Entity',
+      deleteEntity: 'Delete entity',
     },
     editDialog: {
       title: 'Edit {{name}}',

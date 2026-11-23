@@ -4,7 +4,7 @@ import type { Response } from 'express';
 import {
   applyDocsEmbeddingHeaders,
   escapeHtml,
-  generateOcDocsHtml,
+  generateBrunoApiDocs,
   missingDefinitionMessage,
   sendDocsErrorPage,
 } from './brunoApiDocs';
@@ -95,12 +95,14 @@ describe('missingDefinitionMessage', () => {
   });
 });
 
-describe('generateOcDocsHtml', () => {
+describe('generateBrunoApiDocs', () => {
   it('embeds the yaml safely with an escaped title and theme', () => {
-    const html = generateOcDocsHtml(
+    const html = generateBrunoApiDocs(
+      'https://github.com/acme/pets',
       'info: </script><script>x',
       'Pets & <Co>',
       'dark',
+      'http://localhost:3000',
     );
     expect(html).toContain(
       '<title>Pets &amp; &lt;Co&gt; - API Documentation</title>',
@@ -108,7 +110,21 @@ describe('generateOcDocsHtml', () => {
     expect(html).toContain(
       'const collectionData = "info: <\\/script><script>x";',
     );
-    expect(html).toContain("theme: 'dark' });");
+    expect(html).toContain('window.Bruno.apiDocs(');
+    expect(html).toContain('repositoryUrl: "https://github.com/acme/pets",');
+    expect(html).toContain("theme: { variant: 'backstage', mode: 'dark' },");
+    expect(html).toContain('hideThemeSwitcher: true');
+    expect(html).toContain('const appOrigin = "http://localhost:3000";');
+    expect(html).toContain('docs.updateOptions(');
     expect(html).not.toContain('</script><script>x');
+  });
+
+  it('escapes the url and omits it when missing', () => {
+    expect(
+      generateBrunoApiDocs("https://x/'</script>", 'x', 't', 'light'),
+    ).toContain(`repositoryUrl: "https://x/'<\\/script>",`);
+    const html = generateBrunoApiDocs(undefined, 'x', 't', 'light');
+    expect(html).not.toContain('repositoryUrl');
+    expect(html).toContain('const appOrigin = null;');
   });
 });

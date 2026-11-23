@@ -25,6 +25,16 @@ app:
     - entity-card:org/ownership:
         config:
           ownedKinds: [Component, API, System, Resource, Bruno]
+    - entity-content:techdocs:
+        config:
+          filter:
+            $not:
+              kind: bruno
+    - entity-icon-link:techdocs/read-docs:
+        config:
+          filter:
+            $not:
+              kind: bruno
 
     # Visit tracking records which pages users navigate to and is disabled by default.
     # Enable it to populate the Most Visited and Recently Visited widgets on the Home page.
@@ -227,54 +237,27 @@ catalog:
   locations:
     # Local example data, file locations are relative to the backend process, typically `packages/backend`
     - type: file
-      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/system/demo-system.yaml
+      target: ../../examples/common/system/demo-system.yaml
       rules:
         - allow: [System]
-
-    # Local example template
     - type: file
-      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/template/template.yaml
+      target: ../../examples/common/template/template.yaml
       rules:
         - allow: [Template]
-
-    # Local example organizational data
     - type: file
-      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/org.yaml
+      target: ../../examples/common/org.yaml
       rules:
         - allow: [User, Group]
-
     - type: file
-      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/api-entities/aws-secret-manager.yaml
+      target: ../../examples/common/api-entities/*.yaml
       rules:
         - allow: [API]
-
     - type: file
-      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/api-entities/github-rest-api.yaml
-      rules:
-        - allow: [API]
-
-    - type: file
-      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/api-entities/google-cloud-secret-manager.yaml
-      rules:
-        - allow: [API]
-
-    - type: file
-      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/api-entities/sarvam-ai.yaml
-      rules:
-        - allow: [API]
-
-    - type: file
-      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/api-entities/scm-integration.yaml
-      rules:
-        - allow: [API]
-
-    - type: file
-      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/bruno-entities/bruno-collections.yaml
+      target: ../../examples/common/bruno-entities/bruno-collections.yaml
       rules:
         - allow: [Bruno]
-
     - type: file
-      target: https://github.com/usebruno/bruno-backstage-plugin/blob/main/examples/common/component-entities/components.yaml
+      target: ../../examples/common/component-entities/components.yaml
       rules:
         - allow: [Component]
 

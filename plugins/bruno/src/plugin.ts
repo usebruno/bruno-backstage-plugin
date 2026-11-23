@@ -6,10 +6,10 @@ import {
   addBrunoEntityPage,
   brunoCardExtension,
   brunoDashboardPage,
-  collectionDocsContent,
+  apiDocsContent,
   editUiCollectionMenuItem,
-  deleteUiCollectionIconLink,
-  fetchInBrunoIconLink,
+  deleteUiCollectionMenuItem,
+  openInBrunoIconLink,
   relatedApisCardExtension,
 } from './extensions';
 import { brunoApi } from './api/extension';
@@ -21,10 +21,10 @@ export const brunoPlugin = createFrontendPlugin({
   extensions: [
     brunoCardExtension,
     relatedApisCardExtension,
-    collectionDocsContent,
-    fetchInBrunoIconLink,
+    apiDocsContent,
+    openInBrunoIconLink,
     editUiCollectionMenuItem,
-    deleteUiCollectionIconLink,
+    deleteUiCollectionMenuItem,
     brunoDashboardPage,
     addBrunoEntityPage,
     brunoApi,

@@ -48,7 +48,7 @@ import {
 import { MiddlewareFactory } from '@backstage/backend-defaults/rootHttpRouter';
 import {
   applyDocsEmbeddingHeaders,
-  generateOcDocsHtml,
+  generateBrunoApiDocs,
   missingDefinitionMessage,
   sendDocsErrorPage,
 } from './utils/brunoApiDocs';
@@ -469,16 +469,21 @@ export async function createRouter(
     }
     const url = (entity.spec as BrunoEntity['spec']).url;
 
-    const provider = providers.byUrl(url);
-    const normalizedUrl = provider.normalizeUrl(url);
-    const repoRootUrl = provider.repoRootFromUrl(normalizedUrl);
+    // Only the "Open in Bruno" button needs the repo, so the docs render without it.
+    let repoRootUrl: string | undefined;
+    if (url) {
+      const provider = providers.byUrl(url);
+      repoRootUrl = provider.repoRootFromUrl(provider.normalizeUrl(url));
+    }
 
     const theme = req.query.theme === 'dark' ? 'dark' : 'light';
     const title = entity.metadata.title ?? entity.metadata.name;
+    const appBaseUrl = config.getOptionalString('app.baseUrl');
+    const appOrigin = appBaseUrl ? new URL(appBaseUrl).origin : undefined;
 
     res
       .type('text/html')
-      .send(generateOcDocsHtml(repoRootUrl, yaml, title, theme));
+      .send(generateBrunoApiDocs(repoRootUrl, yaml, title, theme, appOrigin));
   });
 
   const middleware = MiddlewareFactory.create({ logger, config });

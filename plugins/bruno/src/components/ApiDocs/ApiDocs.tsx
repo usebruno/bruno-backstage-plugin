@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useTheme } from '@material-ui/core/styles';
+import { makeStyles, useTheme } from '@material-ui/core/styles';
 import { EmptyState, Progress, WarningPanel } from '@backstage/core-components';
 import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
 import { useEntity } from '@backstage/plugin-catalog-react';
@@ -16,6 +16,16 @@ import { brunoTranslationRef } from '../../translation';
 const BOTTOM_GUTTER = 24;
 const MIN_FRAME_HEIGHT = 320;
 
+const useStyles = makeStyles(theme => ({
+  docsFrame: {
+    display: 'block',
+    width: '100%',
+    boxSizing: 'border-box',
+    border: `1px solid ${theme.palette.border}`,
+    borderRadius: theme.shape.borderRadius,
+  },
+}));
+
 const DocsFrame = ({
   namespace,
   name,
@@ -26,7 +36,11 @@ const DocsFrame = ({
   const { t } = useTranslationRef(brunoTranslationRef);
   const brunoApi = useApi(brunoApiRef);
   const theme = useTheme();
-  const mode = theme.palette.type === 'dark' ? 'dark' : 'light';
+  const classes = useStyles();
+  const mode: 'light' | 'dark' =
+    theme.palette.type === 'dark' ? 'dark' : 'light';
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
   const frameRef = useRef<HTMLIFrameElement | null>(null);
   const [height, setHeight] = useState<number>();
   const [src, setSrc] = useState<string | null>(null);
@@ -38,13 +52,23 @@ const DocsFrame = ({
     setSrc(null);
     setError(null);
     brunoApi
-      .getDocsUrl(namespace, name, mode)
+      .getDocsUrl(namespace, name, modeRef.current)
       .then(url => !cancelled && setSrc(url))
       .catch(e => !cancelled && setError(e));
     return () => {
       cancelled = true;
     };
-  }, [brunoApi, namespace, name, mode]);
+  }, [brunoApi, namespace, name]);
+
+  useEffect(() => {
+    if (!src || isIframeLoading) {
+      return;
+    }
+    frameRef.current?.contentWindow?.postMessage(
+      { type: 'bruno:theme', mode },
+      new URL(src).origin,
+    );
+  }, [src, isIframeLoading, mode]);
 
   useLayoutEffect(() => {
     const recompute = () => {
@@ -85,7 +109,8 @@ const DocsFrame = ({
         title={t('apiDocs.frameTitle')}
         src={src}
         sandbox="allow-scripts allow-same-origin allow-popups"
-        style={{ display: 'block', width: '100%', border: 0, height }}
+        className={classes.docsFrame}
+        style={{ height }}
         onLoad={() => setIsFrameLoading(false)}
       />
     </>
