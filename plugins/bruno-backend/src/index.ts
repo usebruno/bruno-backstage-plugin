@@ -11,6 +11,12 @@ export { createUiCollectionStore } from './store/uiCollectionStore';
 export { brunoEntityV1alpha1Schema } from './processor/BrunoEntitySchema';
 export { createManifestProbe } from './manifest/manifestProbe';
 export { getCacheConfig, readBrunoCollections } from './service/brunoConfig';
+export {
+  brunoPermissions,
+  brunoCollectionCreatePermission,
+  brunoCollectionUpdatePermission,
+  brunoCollectionDeletePermission,
+} from './permissions';
 
 export type { BrunoEntity } from './types';
 export type {

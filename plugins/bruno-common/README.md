@@ -1,26 +1,10 @@
 # @usebruno/backstage-plugin-bruno-common
 
-Shared code for the Bruno Backstage plugins: constants, config and entity types, and the permissions enforced by `@usebruno/backstage-plugin-bruno-backend`.
+Internal shared code for the Bruno Backstage plugins: constants, config and entity types, permissions and catalog-info helpers.
 
-| Permission                | Type                        | Action   | Guards                           |
-| ------------------------- | --------------------------- | -------- | -------------------------------- |
-| `bruno.collection.create` | basic                       | `create` | `POST /collections`              |
-| `bruno.collection.update` | resource (`catalog-entity`) | `update` | `POST /collections/:name/update` |
-| `bruno.collection.delete` | resource (`catalog-entity`) | `delete` | `DELETE /collections/:name`      |
+This package is private and is never published. It sets `backstage.inline: true`, so the Backstage CLI bundles its code into `@usebruno/backstage-plugin-bruno` and `@usebruno/backstage-plugin-bruno-backend` when they are built.
 
-These routes also require `bruno.allowRuntimeWrites: true`; when it is false they are rejected whatever the policy allows.
-
-The resource permissions are authorized against the Bruno collection's entity ref, so a policy can use the catalog's conditions, for example `catalogConditions.isEntityOwner`:
-
-```ts
-if (isPermission(request.permission, brunoCollectionDeletePermission)) {
-  return createCatalogConditionalDecision(
-    request.permission,
-    catalogConditions.isEntityOwner({
-      claims: user?.info.ownershipEntityRefs ?? [],
-    }),
-  );
-}
-```
-
-`GET /collections` only returns the collections whose entity the caller may read (`catalog.entity.read`), and the collection view (`GET /entities/:namespace/:name/docs`) reads the entity with the caller's credentials, so both follow the catalog's read policy.
+- Never declare it as a dependency, in `dependencies` or `devDependencies`; the plugins import it without a declaration, as the `@backstage/no-undeclared-imports` lint rule requires for inlined packages.
+- A package that imports it must declare this package's own dependencies itself, with the same version ranges, because they become dependencies of the built plugin.
+- Host apps must not import it. The backend permissions are exported from `@usebruno/backstage-plugin-bruno-backend`; see its [README](../bruno-backend/README.md#permissions).
+- To re-export a value that is built by a function call, such as a permission, from a plugin's public API, assign it to a new constant (as in `plugins/bruno-backend/src/permissions.ts`) instead of using `export { … } from`. A direct re-export copies the source initializer into the bundled `.d.ts`, which leaves it invalid; the constant lets TypeScript emit the type instead.

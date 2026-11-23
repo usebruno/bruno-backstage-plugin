@@ -5,10 +5,10 @@ for showcasing Bruno's Backstage plugins.
 
 The repository serves two distinct purposes, and the top-level directories split along that line:
 
-| Directory   | Published? | Purpose                                                                |
-| ----------- | ---------- | ---------------------------------------------------------------------- |
-| `packages/` | No         | The demo Backstage instance. Private, exists only to run the showcase. |
-| `plugins/`  | Yes        | The Bruno plugins, published to npm under the `@usebruno/` scope.      |
+| Directory   | Published? | Purpose                                                                                                                 |
+| ----------- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `packages/` | No         | The demo Backstage instance. Private, exists only to run the showcase.                                                  |
+| `plugins/`  | Partly     | The frontend and backend plugins, published to npm under `@usebruno/`. `bruno-common` is private and bundled into both. |
 
 If you are here to **use a Bruno plugin in your own Backstage app**, you do not need this
 repository — install the package from npm and follow its README:
@@ -57,6 +57,7 @@ packages/
 plugins/
   bruno/            @usebruno/backstage-plugin-bruno           (frontend, published)
   bruno-backend/    @usebruno/backstage-plugin-bruno-backend   (backend, published)
+  bruno-common/     @usebruno/backstage-plugin-bruno-common    (shared code, private, inlined into both plugins at build time)
 examples/
   common/           Catalog entities served by the demo
 e2e-tests/          Playwright tests for the whole app
@@ -67,15 +68,17 @@ app-config.legacy.yaml  Port override for the legacy frontend
 Each package has its own README covering its specifics:
 [app](./packages/app/README.md) · [app-legacy](./packages/app-legacy/README.md) ·
 [backend](./packages/backend/README.md) · [bruno](./plugins/bruno/README.md) ·
-[bruno-backend](./plugins/bruno-backend/README.md)
+[bruno-backend](./plugins/bruno-backend/README.md) ·
+[bruno-common](./plugins/bruno-common/README.md)
 
 ## How the plugins reach the demo
 
 The two plugins arrive by different routes, because only the frontend has automatic discovery.
 
-**Frontend — auto-discovered at build time.** Nothing imports the plugin. The Backstage CLI bundler
-reads `dependencies` in `packages/app/package.json`, keeps each package whose `backstage.role` is
-`frontend-plugin` or `frontend-plugin-module`, and generates
+**Frontend — auto-discovered at build time.** The app never imports the `FrontendPlugin` itself;
+`src/App.tsx` imports only the two Bruno modules it wires explicitly (see below). The Backstage CLI
+bundler reads `dependencies` in `packages/app/package.json`, keeps each package whose
+`backstage.role` is `frontend-plugin` or `frontend-plugin-module`, and generates
 `packages/app/node_modules/__backstage-autodetected-plugins__.js`, which assigns the resolved default
 exports to `window['__@backstage/discovered__']`. `createApp` then prepends those to whatever is
 listed in `features`. The whole step is gated on `app.packages` being set in `app-config.yaml` —
@@ -121,16 +124,21 @@ source, never a published version.
 `app-config.yaml` registers entity files from `examples/common/`. File targets are resolved relative
 to the backend process, which is why they are written as `../../examples/...`.
 
-| Entity                                                                                                       | Kind         |
-| ------------------------------------------------------------------------------------------------------------ | ------------ |
-| `github-rest-api`, `scim-provisioning-api`, `sarvam-ai`, `aws-secret-manager`, `google-cloud-secret-manager` | API          |
-| `demo-system`                                                                                                | System       |
-| `example-nodejs-template`                                                                                    | Template     |
-| `guest` / `guests`                                                                                           | User / Group |
+| Entity                                                                                                                                                                     | Kind         |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `github-rest-api`, `scim-provisioning-api`, `sarvam-ai`, `aws-secret-manager`, `google-cloud-secret-manager`                                                               | API          |
+| `demo-system`                                                                                                                                                              | System       |
+| `example-nodejs-template`                                                                                                                                                  | Template     |
+| `guest` / `guests`                                                                                                                                                         | User / Group |
+| `github-rest-api-collection`, `scim-provisioning-collection`, `orders-collection`, `bruno-e2e-demo-collection`, `api-testing-practices-collection`, `sarvam-ai-collection` | Bruno        |
+| `secrets-gateway`, `identity-service`, `scm-sync-worker`, `ai-assistant`, `developer-portal-web`                                                                           | Component    |
 
 Each API entity carries an inline OpenAPI definition in `spec.definition`, rendered by the API Docs
 plugin. The definitions are generated from the public Bruno collections at
 [github.com/bruno-collections](https://github.com/bruno-collections).
+
+Each Bruno entity points `spec.url` at one of those collections, and some list the APIs they belong
+to in `spec.partOf`. The Component entities belong to `demo-system` and provide or consume the APIs.
 
 Catalog edits are picked up on the processing interval rather than instantly. To apply one
 immediately, force a refresh:
@@ -206,6 +214,7 @@ yarn test:e2e --grep @external
 
 ## Publishing
 
-Only `plugins/*` are published, under the `@usebruno/` scope, as MIT-licensed packages. The
-`packages/*` workspaces are marked private and are never released. Release steps are documented in
-each plugin's README.
+Only the frontend and backend plugins are published, under the `@usebruno/` scope, as MIT-licensed
+packages. `plugins/bruno-common` is private and is bundled into both plugins at build time through
+`backstage.inline`, so it is never released on its own. The `packages/*` workspaces are marked
+private and are never released. Release steps are documented in each plugin's README.

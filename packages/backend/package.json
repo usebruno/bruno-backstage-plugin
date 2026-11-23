@@ -48,7 +48,6 @@
     "@backstage/plugin-user-settings-backend": "^0.4.6",
     "@usebruno/backstage-app": "link:../app",
     "@usebruno/backstage-plugin-bruno-backend": "workspace:^",
-    "@usebruno/backstage-plugin-bruno-common": "workspace:^",
     "better-sqlite3": "^12.0.0",
     "node-gyp": "^10.0.0",
     "pg": "^8.11.3"

@@ -429,8 +429,8 @@ Requirements:
 | `catalog.import.entityFilename` | `catalog-info.yaml` | File name used for the descriptor in pull requests opened by the add page.                                       |
 
 The backend reads the rest of the `bruno` config (`collections`, `cacheTtlSeconds`,
-`failureTtlSeconds`). See the [backend README](../bruno-backend/README.md). For the permissions, see
-[`@usebruno/backstage-plugin-bruno-common`](../bruno-common/README.md).
+`failureTtlSeconds`). See the [backend README](../bruno-backend/README.md), which also covers the
+[permissions](../bruno-backend/README.md#permissions).
 
 ## Exports
 

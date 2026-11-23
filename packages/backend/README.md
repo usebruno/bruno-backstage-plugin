@@ -83,9 +83,10 @@ Entity locations are configured under `catalog.locations` in the root `app-confi
 targets are resolved relative to this package's directory**, which is why they are written as
 `../../examples/...` — a path that looks wrong from the repository root but is correct here.
 
-The demo serves five Bruno API entities, a system, an organizational file, and a scaffolder
-template. See the [root README](../../README.md#the-demo-catalog) for the full list and for how to
-force a catalog refresh without restarting.
+The demo serves five API entities, six Bruno collection entities, five components, a system, an
+organizational file, and a scaffolder template. See the
+[root README](../../README.md#the-demo-catalog) for the full list and for how to force a catalog
+refresh without restarting.
 
 To add an entity, drop the file under `examples/common/` and register it in `catalog.locations`
 with appropriate `rules`. Catalog processing errors are logged by
