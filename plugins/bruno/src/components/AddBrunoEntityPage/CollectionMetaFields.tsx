@@ -1,19 +1,10 @@
-import { Box, Button, makeStyles } from '@material-ui/core';
+import { Box, Button } from '@material-ui/core';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { CollectionDetailsState } from '../../hooks/useCollectionDetails';
 import { validateEntityName, validateEntityTitle } from '../../lib/entityName';
 import CollectionRefFields from '../CollectionRefFields';
 import { brunoTranslationRef } from '../../translation';
-
-const useStyles = makeStyles(theme => ({
-  actions: {
-    display: 'flex',
-    marginTop: theme.spacing(3),
-    '& > * + *': {
-      marginLeft: theme.spacing(1),
-    },
-  },
-}));
+import { useStepActionsStyles } from './useStepActionsStyles';
 
 interface CollectionMetaFieldsProps {
   collectionDetails: CollectionDetailsState;
@@ -28,7 +19,7 @@ const CollectionMetaFields: React.FC<CollectionMetaFieldsProps> = ({
 }) => {
   const { name, title, setName, setTitle, owner, setOwner, setPartOf, partOf } =
     collectionDetails;
-  const classes = useStyles();
+  const classes = useStepActionsStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
   const nameError = validateEntityName(name, t);
   const titleError = validateEntityTitle(title, t);

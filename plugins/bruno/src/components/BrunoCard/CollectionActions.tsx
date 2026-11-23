@@ -6,7 +6,7 @@ import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { useEntityRefLink } from '@backstage/plugin-catalog-react';
 import { BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
 import { sourceUrl } from '../../lib/brunoEntity';
-import useOpenInBruno from '../../hooks/useOpenInBruno';
+import { openInBruno } from '../../lib/brunoLink';
 import { BrunoIconColor } from '../BrunoLogo';
 import { brunoTranslationRef } from '../../translation';
 
@@ -22,7 +22,6 @@ const CollectionActions: React.FC<CollectionActionsProps> = ({
   const { name } = collection.metadata;
   const entityLink = useEntityRefLink();
   const url = sourceUrl(collection);
-  const openInBruno = useOpenInBruno(url);
 
   return (
     <>
@@ -33,7 +32,7 @@ const CollectionActions: React.FC<CollectionActionsProps> = ({
             data-testid={`bruno-card-open-in-bruno-${name}`}
             aria-label={t('collectionActions.openInBruno.ariaLabel', { name })}
             disabled={!url}
-            onClick={() => openInBruno.openDeepLink()}
+            onClick={() => openInBruno(url)}
           >
             <BrunoIconColor fontSize="small" />
           </IconButton>

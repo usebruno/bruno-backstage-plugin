@@ -34,6 +34,7 @@ import {
   brunoTranslationRef,
   BrunoTranslationFunction,
 } from '../../translation';
+import { useStepActionsStyles } from './useStepActionsStyles';
 
 const DEFAULT_CATALOG_FILENAME = 'catalog-info.yaml';
 const SUPPORTED_INTEGRATIONS = ['github', 'azure'];
@@ -49,14 +50,6 @@ const useStyles = makeStyles(theme => ({
   preview: {
     maxHeight: 300,
     overflow: 'auto',
-  },
-  actions: {
-    display: 'flex',
-    alignItems: 'center',
-    marginTop: theme.spacing(3),
-    '& > * + *': {
-      marginLeft: theme.spacing(1),
-    },
   },
 }));
 
@@ -96,6 +89,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   onCreated,
 }) => {
   const classes = useStyles();
+  const actionClasses = useStepActionsStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
   const catalogImportApi = useApi(catalogImportApiRef);
   const catalogApi = useApi(catalogApiRef);
@@ -235,7 +229,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
         </Typography>
       )}
 
-      <Box className={classes.actions}>
+      <Box className={actionClasses.actions}>
         <Button
           data-testid="bruno-pr-back"
           disabled={submitting}

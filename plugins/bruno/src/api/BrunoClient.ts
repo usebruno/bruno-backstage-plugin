@@ -1,10 +1,10 @@
 import { DiscoveryApi, FetchApi } from '@backstage/frontend-plugin-api';
 import { InputError, ResponseError } from '@backstage/errors';
-import { BRUNO_PLUGIN_ID } from '@usebruno/backstage-plugin-bruno-common';
 import { BrunoApi } from './BrunoApi';
 import {
   AddCollectionRequest,
   AddCollectionResponse,
+  BRUNO_PLUGIN_ID,
   DeleteCollectionResponse,
   ListCollectionsResponse,
   ProbeCollectionResponse,

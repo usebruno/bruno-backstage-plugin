@@ -8,7 +8,7 @@ import { MarkdownContent } from '@backstage/core-components';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { EntityInfoCard, useEntity } from '@backstage/plugin-catalog-react';
 import { BrunoIconColor } from '../BrunoLogo';
-import useOpenInBruno from '../../hooks/useOpenInBruno';
+import { openInBruno } from '../../lib/brunoLink';
 import { collectionDocs, sourceUrl } from '../../lib/brunoEntity';
 import { brunoTranslationRef } from '../../translation';
 
@@ -115,7 +115,6 @@ const BrunoCollectionInfoCard = () => {
   const { t } = useTranslationRef(brunoTranslationRef);
   const { entity } = useEntity();
   const url = sourceUrl(entity);
-  const { openDeepLink } = useOpenInBruno(url);
 
   const docs = useMemo(() => collectionDocs(entity), [entity]);
 
@@ -136,7 +135,7 @@ const BrunoCollectionInfoCard = () => {
             disableElevation
             startIcon={<OpenInNewIcon />}
             disabled={!url}
-            onClick={openDeepLink}
+            onClick={() => openInBruno(url)}
           >
             {t('collectionInfoCard.actions.openInBruno')}
           </Button>

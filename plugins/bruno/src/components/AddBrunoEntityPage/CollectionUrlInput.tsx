@@ -15,6 +15,7 @@ import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
 import ProbeAdornment from './ProbeAdornment';
 import DetailsTable from './DetailsTable';
 import { brunoTranslationRef } from '../../translation';
+import { useStepActionsStyles } from './useStepActionsStyles';
 
 function isProbeError(probe: Probe) {
   return (
@@ -27,16 +28,6 @@ function isProbeError(probe: Probe) {
 const useStyles = makeStyles(theme => ({
   field: {
     marginTop: theme.spacing(2),
-  },
-  found: {
-    color: theme.palette.success.main,
-  },
-  actions: {
-    display: 'flex',
-    marginTop: theme.spacing(3),
-    '& > * + *': {
-      marginLeft: theme.spacing(1),
-    },
   },
 }));
 
@@ -54,6 +45,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
   onNext,
 }) => {
   const classes = useStyles();
+  const actionClasses = useStepActionsStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
   const [url, setUrl] = useState(collectionUrl);
   const [probingUrl, setProbingUrl] = useState<string | null>(null);
@@ -98,7 +90,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
           fullWidth
           variant="outlined"
           label={t('addCollectionPage.urlInput.label')}
-          placeholder="https://github.com/owner/repo/tree/main/collection"
+          placeholder={t('addCollectionPage.urlInput.placeholder')}
           value={url}
           error={isProbeError(probe)}
           onChange={event => handleUrlChange(event.target.value)}
@@ -135,7 +127,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
           />
         </Box>
       )}
-      <Box className={classes.actions}>
+      <Box className={actionClasses.actions}>
         <Button
           data-testid="bruno-add-url-analyze"
           variant={probe.status === 'found' ? 'outlined' : 'contained'}

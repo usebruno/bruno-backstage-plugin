@@ -32,6 +32,13 @@ jest.mock('@backstage/core-components', () => ({
 }));
 jest.mock('../CollectionView', () => ({
   __esModule: true,
+  EntityTabRowAction: jest.requireActual('../CollectionView/EntityTabRowAction')
+    .default,
+  FullScreenButton: ({ onClick }: any) => (
+    <button data-testid="stub-full-screen-button" onClick={onClick}>
+      full screen
+    </button>
+  ),
   default: ({ entity, parentEntity, fullScreen, onFullScreenChange }: any) => (
     <div data-testid={`stub-collection-view-${entity.metadata.name}`}>
       collection {entity.metadata.name} from {parentEntity.metadata.name}
@@ -41,14 +48,6 @@ jest.mock('../CollectionView', () => ({
         </button>
       )}
     </div>
-  ),
-}));
-jest.mock('../CollectionView/FullScreenButton', () => ({
-  __esModule: true,
-  default: ({ onClick }: any) => (
-    <button data-testid="stub-full-screen-button" onClick={onClick}>
-      full screen
-    </button>
   ),
 }));
 

@@ -21,8 +21,8 @@ export default function useCollectionDetails(
   manifest: CollectionManifest | null,
   url: string | null,
 ): CollectionDetailsState {
-  const [name, setNameValue] = useState('');
-  const [title, setTitleValue] = useState('');
+  const [name, setName] = useState('');
+  const [title, setTitle] = useState('');
   const [partOf, setPartOf] = useState<Entity[]>([]);
   const [owner, setOwner] = useState<Entity | null>(null);
 
@@ -30,21 +30,13 @@ export default function useCollectionDetails(
     if (!manifest) {
       return;
     }
-    setNameValue(manifest.name || 'bruno-collection');
-    setTitleValue(manifest.title?.trim() ?? '');
+    setName(manifest.name || 'bruno-collection');
+    setTitle(manifest.title?.trim() ?? '');
   }, [manifest, url]);
 
-  const setName = useCallback((value: string) => {
-    setNameValue(value);
-  }, []);
-
-  const setTitle = useCallback((value: string) => {
-    setTitleValue(value);
-  }, []);
-
   const reset = useCallback(() => {
-    setNameValue('');
-    setTitleValue('');
+    setName('');
+    setTitle('');
     setPartOf([]);
     setOwner(null);
   }, []);

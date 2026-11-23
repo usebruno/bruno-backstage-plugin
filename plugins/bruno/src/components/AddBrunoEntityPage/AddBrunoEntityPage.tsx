@@ -20,7 +20,7 @@ import EntityCreation from './EntityCreation';
 import IngestionFlowPicker from './IngestionFlowPicker';
 import CreationReview, { CreationOutcome } from './CreationReview';
 import useCollectionDetails from '../../hooks/useCollectionDetails';
-import { useRuntimeWritesEnabled } from '../../hooks/useRuntimeWritesEnabled';
+import useRuntimeWritesEnabled from '../../hooks/useRuntimeWritesEnabled';
 import { INGESTION_FLOW, INGESTION_FLOW_KEYS } from '../../constants';
 import { brunoTranslationRef } from '../../translation';
 

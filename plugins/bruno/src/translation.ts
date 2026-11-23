@@ -199,6 +199,7 @@ export const brunoTranslationRef = createTranslationRef({
         description:
           'Paste the URL of the folder that holds the collection. Backstage reads it and looks for a {{brunoJson}} or {{openCollection}}.',
         label: 'Collection URL',
+        placeholder: 'https://github.com/owner/repo/tree/main/collection',
         analyze: 'Analyze',
         next: 'Next',
         manifest: {

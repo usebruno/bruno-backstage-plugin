@@ -8,14 +8,17 @@ import { EmptyState, Progress, WarningPanel } from '@backstage/core-components';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { useEntity, useRelatedEntities } from '@backstage/plugin-catalog-react';
 import { Tab, TabList, TabPanel, Tabs } from '@backstage/ui';
-import { BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
-import { BRUNO_KIND } from '@usebruno/backstage-plugin-bruno-common';
+import {
+  BRUNO_KIND,
+  BrunoEntity,
+} from '@usebruno/backstage-plugin-bruno-common';
 import { entityTitle } from '../../lib/brunoEntity';
 import { errorMessage } from '../../lib/errorMessage';
 import { brunoTranslationRef } from '../../translation';
-import CollectionView from '../CollectionView';
-import EntityTabRowAction from '../CollectionView/EntityTabRowAction';
-import FullScreenButton from '../CollectionView/FullScreenButton';
+import CollectionView, {
+  EntityTabRowAction,
+  FullScreenButton,
+} from '../CollectionView';
 
 const useStyles = makeStyles(theme => ({
   '@global': {

@@ -68,7 +68,7 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
   const frameRef = useRef<HTMLIFrameElement | null>(null);
   const [height, setHeight] = useState<number>();
   const [src, setSrc] = useState<string | null>(null);
-  const [isIframeLoading, setIsFrameLoading] = useState(true);
+  const [isIframeLoading, setIsIframeLoading] = useState(true);
   const [error, setError] = useState<unknown | null>(null);
 
   useEffect(() => {
@@ -157,7 +157,7 @@ const CollectionFrame: React.FC<CollectionFrameProps> = ({
             : classes.frame
         }
         style={fullScreen ? undefined : { height }}
-        onLoad={() => setIsFrameLoading(false)}
+        onLoad={() => setIsIframeLoading(false)}
       />
     </div>
   );

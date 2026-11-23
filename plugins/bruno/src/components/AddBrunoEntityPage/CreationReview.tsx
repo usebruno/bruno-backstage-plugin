@@ -7,6 +7,7 @@ import { AddCollectionResponse } from '@usebruno/backstage-plugin-bruno-common';
 import { PullRequestOutcome } from './CreatePullRequestFlow';
 import { brunoDashboardRouteRef } from '../../routes';
 import { brunoTranslationRef } from '../../translation';
+import { useStepActionsStyles } from './useStepActionsStyles';
 
 export type CreationOutcome =
   | { kind: 'pullRequest'; pullRequest: PullRequestOutcome }
@@ -15,13 +16,6 @@ export type CreationOutcome =
 const useStyles = makeStyles(theme => ({
   section: {
     marginTop: theme.spacing(2),
-  },
-  actions: {
-    display: 'flex',
-    marginTop: theme.spacing(3),
-    '& > * + *': {
-      marginLeft: theme.spacing(1),
-    },
   },
 }));
 
@@ -109,7 +103,7 @@ const CreationReview: React.FC<CreationReviewProps> = ({
   outcome,
   onStartOver,
 }) => {
-  const classes = useStyles();
+  const actionClasses = useStepActionsStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
   const dashboardLink = useRouteRef(brunoDashboardRouteRef);
 
@@ -120,7 +114,7 @@ const CreationReview: React.FC<CreationReviewProps> = ({
       ) : (
         <EntitySummary entity={outcome.entity} />
       )}
-      <Box className={classes.actions}>
+      <Box className={actionClasses.actions}>
         <Button
           data-testid="bruno-review-start-over"
           variant="outlined"

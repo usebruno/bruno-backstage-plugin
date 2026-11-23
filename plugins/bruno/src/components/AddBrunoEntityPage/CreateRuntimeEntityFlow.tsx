@@ -7,29 +7,24 @@ import {
   Typography,
 } from '@material-ui/core';
 import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
-import { AddCollectionResponse } from '@usebruno/backstage-plugin-bruno-common';
+import {
+  AddCollectionResponse,
+  BRUNO_KIND,
+} from '@usebruno/backstage-plugin-bruno-common';
 import { brunoApiRef } from '../../api/BrunoApi';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import useCatalogInfo from '../../hooks/useCatalogInfo';
 import { errorMessage } from '../../lib/errorMessage';
 import DetailsTable from './DetailsTable';
 import { stringifyEntityRef } from '@backstage/catalog-model';
-import { BRUNO_KIND } from '@usebruno/backstage-plugin-bruno-common';
 import { brunoTranslationRef } from '../../translation';
+import { useStepActionsStyles } from './useStepActionsStyles';
 
 const EMPTY_VALUE = '—';
 
 const useStyles = makeStyles(theme => ({
   section: {
     marginTop: theme.spacing(2),
-  },
-  actions: {
-    display: 'flex',
-    alignItems: 'center',
-    marginTop: theme.spacing(3),
-    '& > * + *': {
-      marginLeft: theme.spacing(1),
-    },
   },
 }));
 
@@ -47,6 +42,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
   onCreated,
 }) => {
   const classes = useStyles();
+  const actionClasses = useStepActionsStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
   const brunoApi = useApi(brunoApiRef);
   const { name, title, partOf, owner } = collectionDetails;
@@ -113,7 +109,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
         </Typography>
       )}
 
-      <Box className={classes.actions}>
+      <Box className={actionClasses.actions}>
         <Button
           data-testid="bruno-runtime-back"
           disabled={submitting}

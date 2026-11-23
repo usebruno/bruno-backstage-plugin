@@ -16,7 +16,8 @@ jest.mock('@backstage/plugin-permission-react', () => ({
 }));
 
 jest.mock('../../hooks/useRuntimeWritesEnabled', () => ({
-  useRuntimeWritesEnabled: () => mockRuntimeWrites,
+  __esModule: true,
+  default: () => mockRuntimeWrites,
 }));
 
 jest.mock('./IngestionFlowPicker', () => ({
