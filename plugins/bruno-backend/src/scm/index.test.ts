@@ -22,9 +22,14 @@ describe('createScmProviderRegistry', () => {
     ['https://code.acme.io/g/r', 'gitlab'],
     ['https://gitlab.other.io/g/r', 'gitlab'],
     ['https://bitbucket.other.io/w/r', 'bitbucketCloud'],
-    ['https://git.other.io/o/r', 'github'],
   ])('picks the provider for %s', (url, type) => {
     expect(registry.byUrl(url).type).toBe(type);
+  });
+
+  it('refuses a host with no integration and no recognisable name', () => {
+    expect(() => registry.byUrl('https://git.other.io/o/r')).toThrow(
+      'No supported source control integration is configured for https://git.other.io/o/r.',
+    );
   });
 });
 

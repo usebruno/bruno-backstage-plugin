@@ -114,6 +114,7 @@ const validBody = {
   name: 'pets',
   title: 'Pets',
   url: 'https://github.com/o/r/tree/main/pets/',
+  owner: 'group:default/team',
 };
 
 describe('createRouter', () => {
@@ -238,6 +239,10 @@ describe('createRouter', () => {
         'A title is at most 255 characters.',
       ],
       [{ ...validBody, owner: 5 }, 'An owner entity reference is required.'],
+      [
+        { ...validBody, owner: undefined },
+        'An owner entity reference is required.',
+      ],
       [
         { ...validBody, partOf: 'api:a' },
         '`partOf` must be a list of API entity references.',
@@ -396,7 +401,7 @@ describe('createRouter', () => {
       expect(res.status).toBe(201);
       expect(catalog.getEntitiesByRefs).not.toHaveBeenCalled();
       expect(uiCollectionStore.insert).toHaveBeenCalledWith(
-        expect.objectContaining({ owner: undefined, partOf: [] }),
+        expect.objectContaining({ owner: 'group:default/team', partOf: [] }),
       );
     });
   });

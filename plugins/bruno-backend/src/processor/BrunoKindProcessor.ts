@@ -138,6 +138,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
       description === meta.description &&
       version === meta.version &&
       sourceLocation === existingSourceLocation &&
+      url === spec.url &&
       definition === spec.definition &&
       requestCount === spec.requestCount &&
       sameAnnotations(annotations, nextAnnotations)
@@ -280,9 +281,11 @@ export class BrunoKindProcessor implements CatalogProcessor {
       }
     }
 
+    const spec = (entity as BrunoEntity).spec;
     if (
       annotations[ORIGIN_ANNOTATION] === origin &&
-      sourceLocation === annotations[SOURCE_LOCATION_ANNOTATION]
+      sourceLocation === annotations[SOURCE_LOCATION_ANNOTATION] &&
+      spec?.url === url
     ) {
       return entity;
     }
@@ -301,6 +304,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
         ...entity.metadata,
         annotations: nextAnnotations,
       },
+      spec: { ...spec, url },
     };
   }
 }

@@ -1,3 +1,4 @@
+import { InputError } from '@backstage/errors';
 import type { ScmIntegrationRegistry } from '@backstage/integration';
 import { createBitbucketCloudScmProvider } from './bitbucketCloud';
 import { createGithubScmProvider } from './github';
@@ -40,7 +41,13 @@ export function createScmProviderRegistry(
   return {
     byUrl(url: string): ScmProvider {
       const type = integrations.byUrl(url)?.type ?? inferTypeFromHost(url);
-      return (type && byType.get(type)) || github;
+      const provider = type ? byType.get(type) : undefined;
+      if (!provider) {
+        throw new InputError(
+          `No supported source control integration is configured for ${url}.`,
+        );
+      }
+      return provider;
     },
   };
 }

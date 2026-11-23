@@ -254,6 +254,9 @@ export async function createRouter(
     const title = readEntityTitle(body.title);
 
     const owner = readOwnerRef(body.owner);
+    if (!owner) {
+      throw new InputError('An owner entity reference is required.');
+    }
 
     const partOf = readOptionalApiRefs(body.partOf);
     let normalizedUrl;
@@ -297,7 +300,7 @@ export async function createRouter(
       name,
       title,
       namespace: 'default',
-      entityRef: `bruno:default/${name}`,
+      entityRef: uiCollectionRef(name),
       url: normalizedUrl,
     } satisfies AddCollectionResponse);
   });
@@ -461,8 +464,12 @@ export async function createRouter(
     // Only the "Open in Bruno" button needs the repo, so the docs render without it.
     let repoRootUrl: string | undefined;
     if (url) {
-      const provider = providers.byUrl(url);
-      repoRootUrl = provider.repoRootFromUrl(provider.normalizeUrl(url));
+      try {
+        const provider = providers.byUrl(url);
+        repoRootUrl = provider.repoRootFromUrl(provider.normalizeUrl(url));
+      } catch {
+        repoRootUrl = undefined;
+      }
     }
 
     const theme = req.query.theme === 'dark' ? 'dark' : 'light';
