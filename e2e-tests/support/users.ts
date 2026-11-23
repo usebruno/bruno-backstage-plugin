@@ -2,7 +2,7 @@ export const USERS = ['guest', 'alice', 'bob', 'carol'] as const;
 
 export type User = (typeof USERS)[number];
 
-export interface BrunoAccess {
+interface BrunoAccess {
   create: boolean;
   update: boolean;
   delete: boolean;

@@ -12,7 +12,7 @@ import { policyExtensionPoint } from '@backstage/plugin-permission-node/alpha';
 import {
   brunoCollectionUpdatePermission,
   brunoPermissions,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-bruno-backend';
 
 const ALL_BRUNO_PERMISSIONS = brunoPermissions.map(p => p.name);
 

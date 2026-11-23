@@ -1,6 +1,6 @@
 # Bruno Backstage Backend Plugin
 
-This plugin backend was templated using the Backstage CLI. You should replace this text with a description of your plugin backend.
+The backend for the Bruno Backstage plugin. The plugin registers the Bruno permissions, keeps the collections added from the Bruno UI in its database, and serves the `/api/bruno` routes that list, probe, add, update and delete those collections and render a Bruno entity's collection docs. The `catalogModuleBruno` catalog module adds the `Bruno` kind processor, which reads each collection's `opencollection.yml` or `bruno.json` from `spec.url` and emits the ownership and `spec.partOf` relations, and an entity provider that creates Bruno entities from `bruno.collections` in config and from the UI-added collections.
 
 ## Installation
 
@@ -11,13 +11,45 @@ This plugin is installed via the `@usebruno/backstage-plugin-bruno-backend` pack
 yarn --cwd packages/backend add @usebruno/backstage-plugin-bruno-backend
 ```
 
-Then add the plugin to your backend in `packages/backend/src/index.ts`:
+Then add the plugin and its catalog module to your backend in `packages/backend/src/index.ts`:
 
 ```ts
+import { catalogModuleBruno } from '@usebruno/backstage-plugin-bruno-backend';
+
 const backend = createBackend();
 // ...
 backend.add(import('@usebruno/backstage-plugin-bruno-backend'));
+backend.add(catalogModuleBruno);
 ```
+
+## Permissions
+
+The plugin registers three permissions, exported from this package as `brunoPermissions`, `brunoCollectionCreatePermission`, `brunoCollectionUpdatePermission` and `brunoCollectionDeletePermission`:
+
+| Permission                | Type                        | Action   | Guards                           |
+| ------------------------- | --------------------------- | -------- | -------------------------------- |
+| `bruno.collection.create` | basic                       | `create` | `POST /collections`              |
+| `bruno.collection.update` | resource (`catalog-entity`) | `update` | `POST /collections/:name/update` |
+| `bruno.collection.delete` | resource (`catalog-entity`) | `delete` | `DELETE /collections/:name`      |
+
+These routes also require `bruno.allowRuntimeWrites: true`; when it is false they are rejected whatever the policy allows.
+
+The resource permissions are authorized against the Bruno collection's entity ref, so a policy can use the catalog's conditions, for example `catalogConditions.isEntityOwner`:
+
+```ts
+import { brunoCollectionDeletePermission } from '@usebruno/backstage-plugin-bruno-backend';
+
+if (isPermission(request.permission, brunoCollectionDeletePermission)) {
+  return createCatalogConditionalDecision(
+    request.permission,
+    catalogConditions.isEntityOwner({
+      claims: user?.info.ownershipEntityRefs ?? [],
+    }),
+  );
+}
+```
+
+`GET /collections` only returns the collections whose entity the caller may read (`catalog.entity.read`), and the collection view (`GET /entities/:namespace/:name/docs`) reads the entity with the caller's credentials, so both follow the catalog's read policy.
 
 ## Development
 

@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-export interface CollectionMeta {
+interface CollectionMeta {
   name: string;
   title: string;
   partOf?: { search: string; option: string }[];

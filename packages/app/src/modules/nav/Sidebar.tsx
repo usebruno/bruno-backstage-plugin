@@ -26,6 +26,7 @@ export const SidebarContent = NavContentBlueprint.make({
       nav.take('page:home');
       nav.take('page:catalog-graph');
       nav.take('page:techdocs');
+      nav.take('page:scaffolder');
       nav.take('page:catalog-import');
       nav.take('page:app-visualizer');
 
@@ -38,7 +39,6 @@ export const SidebarContent = NavContentBlueprint.make({
           <SidebarDivider />
           <SidebarGroup label="Menu" icon={<MenuIcon />}>
             {nav.take('page:catalog')}
-            {nav.take('page:scaffolder')}
             <SidebarDivider />
             <SidebarScrollWrapper>
               {nav.rest({ sortBy: 'title' })}

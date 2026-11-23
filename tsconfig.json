@@ -6,7 +6,6 @@
     "plugins/*/src",
     "plugins/*/config.d.ts",
     "plugins/*/dev",
-    "plugins/*/migrations",
     "e2e-tests",
     "playwright.config.ts"
   ],
