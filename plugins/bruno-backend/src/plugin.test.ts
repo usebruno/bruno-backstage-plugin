@@ -88,9 +88,9 @@ describe('brunoPlugin', () => {
   it('enforces the permission policy', async () => {
     const server = await start(AuthorizeResult.DENY);
     const res = await request(server)
-      .post('/api/bruno/collections/probe')
+      .post('/api/bruno/collections')
       .set('Authorization', mockCredentials.user.header())
-      .send({ url: 'https://x/p' });
+      .send({ name: 'pets', url: 'https://x/p' });
     expect(res.status).toBe(403);
     expect(res.body.error.message).toBe(
       'You are not allowed to add Bruno collections.',

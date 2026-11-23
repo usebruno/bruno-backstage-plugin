@@ -24,10 +24,10 @@ export interface AddCollectionResponse {
 }
 
 export type ProbeCollectionResponse =
-  | ({ found: true } & Pick<
-      CollectionManifest,
-      'format' | 'manifestPath' | 'name' | 'version' | 'description'
-    >)
+  | {
+      found: true;
+      manifest: CollectionManifest;
+    }
   | { found: false; reason: 'no-manifest' }
   | { found: false; reason: 'unreadable'; message: string };
 

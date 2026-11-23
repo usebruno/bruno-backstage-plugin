@@ -4,18 +4,9 @@ import {
 } from '@backstage/backend-plugin-api';
 import { createLazyTable } from './lazyTable';
 import { ConflictError } from '@backstage/errors';
+import { UiCollectionRow } from '@usebruno/backstage-plugin-bruno-common';
 
 const TABLE_NAME = 'bruno_ui_collections';
-
-export interface UiCollectionRow {
-  name: string;
-  title: string;
-  url: string;
-  owner?: string | null;
-  partOf: string[];
-  createdBy: string;
-  createdAt: string;
-}
 
 interface RawUiCollectionRow
   extends Omit<UiCollectionRow, 'createdBy' | 'createdAt'> {

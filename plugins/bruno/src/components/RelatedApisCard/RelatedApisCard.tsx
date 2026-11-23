@@ -44,7 +44,7 @@ const RelatedApisCard: React.FC = () => {
 
   return (
     <EntityRelationCard
-      title="Bruno Collections"
+      title="Related APIs"
       relationType={RELATION_PART_OF}
       entityKind="API"
       columnConfig={columns}

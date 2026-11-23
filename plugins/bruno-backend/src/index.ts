@@ -31,10 +31,7 @@ export type {
   StoredCollectionReader,
 } from './provider/types';
 export type { RuntimeLinkReader } from './processor/types';
-export type {
-  UiCollectionRow,
-  UiCollectionStore,
-} from './store/uiCollectionStore';
+export type { UiCollectionStore } from './store/uiCollectionStore';
 export type {
   RuntimeLinkData,
   RuntimeLinkStore,

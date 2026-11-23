@@ -57,6 +57,7 @@ async function setup(
     getEntityByRef: jest.fn().mockResolvedValue(undefined),
     getEntitiesByRefs: jest.fn().mockResolvedValue({ items: [] }),
     refreshEntity: jest.fn().mockResolvedValue(undefined),
+    addLocation: jest.fn().mockResolvedValue({}),
   });
   const probe = {
     normalize: jest.fn((url: string) => url.replace(/\/+$/, '')),
@@ -91,6 +92,7 @@ async function setup(
 
   const router = await createRouter(
     mockServices.httpAuth(),
+    mockServices.auth(),
     permissions,
     logger,
     config,
@@ -323,6 +325,25 @@ describe('createRouter', () => {
       );
     });
 
+    it('rejects a name already in the catalog, checked as the plugin', async () => {
+      const { app, catalog, uiCollectionStore } = await setup();
+      catalog.getEntityByRef.mockResolvedValue(bruno());
+      const res = await request(app).post('/collections').send(validBody);
+      expect(res.status).toBe(409);
+      expect(res.body.error.message).toBe(
+        'bruno:default/pets already exists in the catalog. Pick a different name.',
+      );
+      expect(catalog.getEntityByRef).toHaveBeenCalledWith(
+        'bruno:default/pets',
+        {
+          credentials: expect.objectContaining({
+            principal: expect.objectContaining({ type: 'service' }),
+          }),
+        },
+      );
+      expect(uiCollectionStore.insert).not.toHaveBeenCalled();
+    });
+
     it('rejects a name used in app-config regardless of case', async () => {
       const { app } = await setup();
       const res = await request(app)
@@ -373,14 +394,24 @@ describe('createRouter', () => {
   });
 
   describe('POST /collections/probe', () => {
-    it('is forbidden without the create permission', async () => {
+    it('probes without the create permission', async () => {
       const { app, permissions, probe } = await setup();
       deny(permissions);
+      probe.probe.mockResolvedValue(null);
       const res = await request(app)
         .post('/collections/probe')
         .send({ url: 'https://x/p' });
+      expect(res.status).toBe(200);
+      expect(permissions.authorize).not.toHaveBeenCalled();
+    });
+
+    it('requires a user', async () => {
+      const { app } = await setup();
+      const res = await request(app)
+        .post('/collections/probe')
+        .set('Authorization', mockCredentials.service.header())
+        .send({ url: 'https://x/p' });
       expect(res.status).toBe(403);
-      expect(probe.probe).not.toHaveBeenCalled();
     });
 
     it('requires a url', async () => {
@@ -430,11 +461,13 @@ describe('createRouter', () => {
         .send({ url: 'https://x/p' });
       expect(full.body).toEqual({
         found: true,
-        format: 'opencollection',
-        manifestPath: 'opencollection.yml',
-        name: 'pets',
-        version: '1',
-        description: 'Pets',
+        manifest: {
+          format: 'opencollection',
+          manifestPath: 'opencollection.yml',
+          name: 'pets',
+          version: '1',
+          description: 'Pets',
+        },
       });
 
       const bare = await request(app)
@@ -442,8 +475,11 @@ describe('createRouter', () => {
         .send({ url: 'https://x/p' });
       expect(bare.body).toEqual({
         found: true,
-        format: 'bru',
-        manifestPath: 'bruno.json',
+        manifest: {
+          format: 'bru',
+          manifestPath: 'bruno.json',
+          rootPrefix: '',
+        },
       });
     });
   });

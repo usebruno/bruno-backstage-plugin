@@ -24,6 +24,7 @@ export const brunoPlugin = createBackendPlugin({
     env.registerInit({
       deps: {
         httpAuth: coreServices.httpAuth,
+        auth: coreServices.auth,
         permissions: coreServices.permissions,
         permissionsRegistry: coreServices.permissionsRegistry,
         httpRouter: coreServices.httpRouter,
@@ -35,6 +36,7 @@ export const brunoPlugin = createBackendPlugin({
       },
       async init({
         httpAuth,
+        auth,
         permissions,
         permissionsRegistry,
         httpRouter,
@@ -71,6 +73,7 @@ export const brunoPlugin = createBackendPlugin({
         httpRouter.use(
           await createRouter(
             httpAuth,
+            auth,
             permissions,
             logger,
             config,

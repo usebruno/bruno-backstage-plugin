@@ -1,6 +1,6 @@
 import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
 
-export type ProbeResponse =
+export type Probe =
   | { status: 'empty' }
   | { status: 'invalid'; message: string }
   | { status: 'probing' }

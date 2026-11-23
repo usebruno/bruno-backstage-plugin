@@ -38,3 +38,27 @@ export function scmProviderFromUrl(url: string): ScmProviderInfo | undefined {
   const bySubstring = SELF_HOSTED_ORDER.find(id => hostname.includes(id));
   return bySubstring ? PROVIDERS[bySubstring] : undefined;
 }
+
+export function validateScmRepoUrl(value: string): string | undefined {
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return 'Enter a valid URL.';
+  }
+  const provider = scmProviderFromUrl(value);
+  if (!provider) {
+    return 'Enter a GitHub, GitLab, or Bitbucket repository URL.';
+  }
+
+  if (parsed.pathname.includes('/blob/')) {
+    return 'Enter a repository URL, not a file (/blob/) URL.';
+  }
+  const segments = parsed.pathname.split('/').filter(Boolean);
+  if (segments.length < 2) {
+    return provider.id === 'gitlab'
+      ? 'URL must include a group and project (group/project).'
+      : 'URL must include owner and repository (owner/repo).';
+  }
+  return undefined;
+}

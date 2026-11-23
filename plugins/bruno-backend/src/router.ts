@@ -1,4 +1,5 @@
 import {
+  AuthService,
   BackstageCredentials,
   HttpAuthService,
   LoggerService,
@@ -46,6 +47,13 @@ import {
   brunoLinkCreatePermission,
   brunoLinkDeletePermission,
   catalogEntityReadPermission,
+  AddCollectionResponse,
+  DeleteCollectionResponse,
+  LinkApisResponse,
+  ListCollectionsResponse,
+  ListLinksResponse,
+  ProbeCollectionResponse,
+  UnlinkApiResponse,
 } from '@usebruno/backstage-plugin-bruno-common';
 import { MiddlewareFactory } from '@backstage/backend-defaults/rootHttpRouter';
 import {
@@ -61,6 +69,7 @@ const MAX_TITLE_LENGTH = 255;
 
 export async function createRouter(
   httpAuth: HttpAuthService,
+  auth: AuthService,
   permissions: PermissionsService,
   logger: LoggerService,
   config: Config,
@@ -109,6 +118,86 @@ export async function createRouter(
     }
   };
 
+  const readEntityName = (raw: unknown): string => {
+    if (typeof raw !== 'string' || !raw.trim()) {
+      throw new InputError('An entity name is required.');
+    }
+    if (!validators.isValidEntityName(raw)) {
+      throw new InputError(
+        `"${raw}" is not a valid entity name. Use up to ` +
+          `${MAX_ENTITY_NAME_LENGTH} letters, digits, dashes, underscores and ` +
+          'dots, starting and ending with a letter or digit.',
+      );
+    }
+    return raw;
+  };
+
+  const readEntityTitle = (raw: unknown): string => {
+    if (typeof raw !== 'string' || !raw.trim()) {
+      throw new InputError('An entity title is required.');
+    }
+    if (raw.length > MAX_TITLE_LENGTH) {
+      throw new InputError(
+        `A title is at most ${MAX_TITLE_LENGTH} characters.`,
+      );
+    }
+    return raw;
+  };
+
+  const assertApisExist = async (
+    partOf: string[],
+    credentials: BackstageCredentials,
+  ): Promise<void> => {
+    if (partOf.length === 0) {
+      return;
+    }
+    const apis = await catalog.getEntitiesByRefs(
+      { entityRefs: partOf },
+      { credentials },
+    );
+    const unknownRefs = partOf.filter((_ref, index) => !apis.items[index]);
+    if (unknownRefs.length > 0) {
+      throw new NotFoundError(
+        `${describeRefs(unknownRefs)} ${
+          unknownRefs.length === 1 ? 'does' : 'do'
+        } not exist in the catalog, so ${
+          unknownRefs.length === 1 ? 'it' : 'they'
+        } cannot be listed in this collection's \`partOf\`.`,
+      );
+    }
+  };
+
+  const assertNameAvailable = async (name: string): Promise<void> => {
+    const existing = await uiCollectionStore.getByName(name);
+    if (existing) {
+      throw new ConflictError(
+        `A collection named "${name}" has already been added from the Bruno UI ` +
+          `(${existing.url}). Pick a different name.`,
+      );
+    }
+    for (const entry of readBrunoCollections(config, logger)) {
+      if (
+        entry.name.toLocaleLowerCase('en-US') ===
+        name.toLocaleLowerCase('en-US')
+      ) {
+        throw new ConflictError(
+          `A collection named "${name}" is already defined in app-config.yaml ` +
+            `(${entry.url}), and a configured collection always wins. Pick a ` +
+            'different name.',
+        );
+      }
+    }
+    const entityRef = uiCollectionRef(name);
+    const entity = await catalog.getEntityByRef(entityRef, {
+      credentials: await auth.getOwnServiceCredentials(),
+    });
+    if (entity) {
+      throw new ConflictError(
+        `${entityRef} already exists in the catalog. Pick a different name.`,
+      );
+    }
+  };
+
   const router = Router();
   router.use(express.json());
 
@@ -134,7 +223,7 @@ export async function createRouter(
         (_row, index) => decisions[index].result === AuthorizeResult.ALLOW,
       ),
       refreshSeconds,
-    });
+    } satisfies ListCollectionsResponse);
   });
 
   router.post('/collections', async (req, res) => {
@@ -160,28 +249,8 @@ export async function createRouter(
       throw new InputError('A collection url is required.');
     }
 
-    const name = body.name;
-    if (typeof name !== 'string' || !name.trim()) {
-      throw new InputError('An entity name is required.');
-    }
-    if (!validators.isValidEntityName(name)) {
-      throw new InputError(
-        `"${name}" is not a valid entity name. Use up to ` +
-          `${MAX_ENTITY_NAME_LENGTH} letters, digits, dashes, underscores and ` +
-          'dots, starting and ending with a letter or digit.',
-      );
-    }
-
-    const title = body.title;
-    if (typeof title !== 'string' || !title.trim()) {
-      throw new InputError('An entity title is required.');
-    }
-
-    if (title.length > MAX_TITLE_LENGTH) {
-      throw new InputError(
-        `A title is at most ${MAX_TITLE_LENGTH} characters.`,
-      );
-    }
+    const name = readEntityName(body.name);
+    const title = readEntityTitle(body.title);
 
     const owner = readOwnerRef(body.owner);
 
@@ -210,43 +279,8 @@ export async function createRouter(
       );
     }
 
-    if (partOf.length > 0) {
-      const apis = await catalog.getEntitiesByRefs(
-        { entityRefs: partOf },
-        { credentials },
-      );
-      const unknownRefs = partOf.filter((_ref, index) => !apis.items[index]);
-      if (unknownRefs.length > 0) {
-        throw new NotFoundError(
-          `${describeRefs(unknownRefs)} ${
-            unknownRefs.length === 1 ? 'does' : 'do'
-          } not exist in the catalog, so ${
-            unknownRefs.length === 1 ? 'it' : 'they'
-          } cannot be listed in this collection's \`partOf\`.`,
-        );
-      }
-    }
-
-    const existing = await uiCollectionStore.getByName(name);
-    if (existing) {
-      throw new ConflictError(
-        `A collection named "${name}" has already been added from the Bruno UI ` +
-          `(${existing.url}). Pick a different name.`,
-      );
-    }
-    for (const entry of readBrunoCollections(config, logger)) {
-      const configName = entry.name;
-      if (
-        configName.toLocaleLowerCase('en-US') ===
-        name.toLocaleLowerCase('en-US')
-      ) {
-        throw new ConflictError(
-          `A collection named "${name}" is already defined in app-config.yaml ` +
-            `(${entry.url}), and a configured collection always wins. Pick a ` +
-            'different name.',
-        );
-      }
-    }
+    await assertApisExist(partOf, credentials);
+    await assertNameAvailable(name);
 
     await uiCollectionStore.insert({
       name,
@@ -264,16 +298,11 @@ export async function createRouter(
       entityRef: `bruno:default/${name}`,
       url: normalizedUrl,
       refreshSeconds,
-    });
+    } satisfies AddCollectionResponse);
   });
 
   router.post('/collections/probe', async (req, res) => {
-    const credentials = await httpAuth.credentials(req, { allow: ['user'] });
-    await authorize(
-      { permission: brunoCollectionCreatePermission },
-      credentials,
-      'add Bruno collections',
-    );
+    await httpAuth.credentials(req, { allow: ['user'] });
 
     const url = (req.body as { url?: unknown }).url;
     if (typeof url !== 'string' || !url.trim()) {
@@ -286,23 +315,26 @@ export async function createRouter(
     } catch (e) {
       const message = errorMessage(e);
       logger.info(`Bruno collection probe failed for ${url}: ${message}`);
-      res.status(400).json({ found: false, reason: 'unreadable', message });
+      res.status(400).json({
+        found: false,
+        reason: 'unreadable',
+        message,
+      } satisfies ProbeCollectionResponse);
       return;
     }
 
     if (!snapshot) {
-      res.json({ found: false, reason: 'no-manifest' });
+      res.json({
+        found: false,
+        reason: 'no-manifest',
+      } satisfies ProbeCollectionResponse);
       return;
     }
 
     res.json({
       found: true,
-      format: snapshot.format,
-      manifestPath: snapshot.manifestPath,
-      ...(snapshot.name && { name: snapshot.name }),
-      ...(snapshot.version && { version: snapshot.version }),
-      ...(snapshot.description && { description: snapshot.description }),
-    });
+      manifest: snapshot,
+    } satisfies ProbeCollectionResponse);
   });
 
   router.delete('/collections/:name', async (req, res) => {
@@ -344,7 +376,11 @@ export async function createRouter(
       );
     }
 
-    res.json({ deleted: true, name, refreshSeconds });
+    res.json({
+      deleted: true,
+      name,
+      refreshSeconds,
+    } satisfies DeleteCollectionResponse);
   });
 
   router.get('/links', async (req, res) => {
@@ -356,7 +392,7 @@ export async function createRouter(
     const collectionRef = readCollectionRef(req.query.collection);
     res.json({
       apiRefs: await runtimeLinksStore.listForCollection(collectionRef),
-    });
+    } satisfies ListLinksResponse);
   });
 
   router.post('/links', async (req, res) => {
@@ -442,7 +478,7 @@ export async function createRouter(
       collectionRef,
       apiRefs,
       refreshRequested,
-    });
+    } satisfies LinkApisResponse);
   });
 
   router.delete('/links', async (req, res) => {
@@ -472,7 +508,7 @@ export async function createRouter(
       collectionRef,
       apiRefs: [apiRef],
       refreshRequested,
-    });
+    } satisfies UnlinkApiResponse);
   });
 
   router.get('/entities/:namespace/:name/docs', async (req, res) => {
