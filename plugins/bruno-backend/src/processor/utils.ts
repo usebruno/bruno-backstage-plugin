@@ -3,26 +3,12 @@ import type { LocationSpec } from '@backstage/plugin-catalog-common';
 import {
   BrunoOrigin,
   ORIGIN_ANNOTATION,
-  RUNTIME_PART_OF_ANNOTATION,
 } from '@usebruno/backstage-plugin-bruno-common';
 
 const ORIGINS: BrunoOrigin[] = ['descriptor', 'config', 'file', 'ui'];
 
 function isOrigin(value: string): value is BrunoOrigin {
   return (ORIGINS as readonly string[]).includes(value);
-}
-
-export function readRuntimePartOf(entity: Entity): string[] {
-  const runtimePartOfs =
-    entity.metadata.annotations?.[RUNTIME_PART_OF_ANNOTATION];
-  if (!runtimePartOfs) {
-    return [];
-  }
-
-  return runtimePartOfs
-    .split(',')
-    .map(r => r.trim())
-    .filter(Boolean);
 }
 
 export function deriveOrigin(

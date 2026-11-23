@@ -8,7 +8,6 @@ import { createManifestProbe } from './manifest/manifestProbe';
 import { createStoreCollectionReader } from './provider/storedCollection';
 import { BrunoCollectionEntityProvider } from './provider/BrunoEntityProvider';
 import { BrunoKindProcessor } from './processor/BrunoKindProcessor';
-import { createRuntimeLinkReader } from './processor/runtimeLinks';
 import { ScmIntegrations } from '@backstage/integration';
 
 const SCHEDULE = {
@@ -64,7 +63,6 @@ export const catalogModuleBruno = createBackendModule({
             logger,
             probe,
             integrations,
-            runtimeLinks: createRuntimeLinkReader({ discovery, auth }),
           }),
         );
       },

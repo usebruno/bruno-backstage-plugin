@@ -1,14 +1,6 @@
 import { Entity } from '@backstage/catalog-model';
-import {
-  ORIGIN_ANNOTATION,
-  RUNTIME_PART_OF_ANNOTATION,
-} from '@usebruno/backstage-plugin-bruno-common';
-import {
-  deriveOrigin,
-  keep,
-  readRuntimePartOf,
-  sameAnnotations,
-} from './utils';
+import { ORIGIN_ANNOTATION } from '@usebruno/backstage-plugin-bruno-common';
+import { deriveOrigin, keep, sameAnnotations } from './utils';
 
 function entity(annotations?: Record<string, string>): Entity {
   return {
@@ -17,21 +9,6 @@ function entity(annotations?: Record<string, string>): Entity {
     metadata: { name: 'x', annotations },
   };
 }
-
-describe('readRuntimePartOf', () => {
-  it('returns an empty list without the annotation', () => {
-    expect(readRuntimePartOf(entity())).toEqual([]);
-    expect(readRuntimePartOf(entity({}))).toEqual([]);
-  });
-
-  it('splits, trims and drops empty refs', () => {
-    expect(
-      readRuntimePartOf(
-        entity({ [RUNTIME_PART_OF_ANNOTATION]: ' api:a , ,api:b,' }),
-      ),
-    ).toEqual(['api:a', 'api:b']);
-  });
-});
 
 describe('deriveOrigin', () => {
   it('keeps a known declared origin', () => {

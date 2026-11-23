@@ -11,8 +11,6 @@ import {
 import { policyExtensionPoint } from '@backstage/plugin-permission-node/alpha';
 import {
   brunoCollectionUpdatePermission,
-  brunoLinkCreatePermission,
-  brunoLinkDeletePermission,
   brunoPermissions,
 } from '@usebruno/backstage-plugin-bruno-common';
 
@@ -21,11 +19,7 @@ const ALL_BRUNO_PERMISSIONS = brunoPermissions.map(p => p.name);
 const BRUNO_PERMISSIONS_BY_OWNER: Record<string, string[]> = {
   'user:default/guest': ALL_BRUNO_PERMISSIONS,
   'group:default/bruno-admins': ALL_BRUNO_PERMISSIONS,
-  'group:default/bruno-editors': [
-    brunoCollectionUpdatePermission.name,
-    brunoLinkCreatePermission.name,
-    brunoLinkDeletePermission.name,
-  ],
+  'group:default/bruno-editors': [brunoCollectionUpdatePermission.name],
   'group:default/bruno-viewers': [],
 };
 

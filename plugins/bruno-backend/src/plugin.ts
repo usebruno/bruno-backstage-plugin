@@ -7,7 +7,6 @@ import { catalogServiceRef } from '@backstage/plugin-catalog-node';
 import { createUiCollectionStore } from './store/uiCollectionStore';
 import { eventsServiceRef } from '@backstage/plugin-events-node';
 import { createManifestProbe } from './manifest/manifestProbe';
-import { createRuntimeLinkStore } from './store/runtimeLinksStore';
 import { brunoPermissions } from '@usebruno/backstage-plugin-bruno-common';
 
 /**
@@ -56,11 +55,6 @@ export const brunoPlugin = createBackendPlugin({
           config,
         );
 
-        const runtimeLinksStore = await createRuntimeLinkStore(
-          database,
-          config,
-        );
-
         httpRouter.addAuthPolicy({
           path: '/health',
           allow: 'unauthenticated',
@@ -81,7 +75,6 @@ export const brunoPlugin = createBackendPlugin({
             catalog,
             probe,
             uiCollectionStore,
-            runtimeLinksStore,
             events,
           ),
         );
