@@ -13,56 +13,38 @@ export interface CollectionSnapshot
   extends CollectionManifest,
     BuiltDefinition {}
 
-export type ProbeDepth = 'manifest' | 'definition';
-
-export type ProbeResult = CollectionManifest | CollectionSnapshot;
+export interface CachedCollection {
+  url: string;
+  identity: TreeIdentity | null;
+  treeEtag: string | null;
+  snapshot: CollectionSnapshot | null;
+}
 
 export interface BrunoManifestProbe {
-  probe(
+  probe(url: string): Promise<CollectionManifest | null>;
+  readCollection(
     url: string,
-    buildBrunoDefinition?: false,
-  ): Promise<CollectionManifest | null>;
-  probe(
-    url: string,
-    buildBrunoDefinition: true,
-  ): Promise<CollectionSnapshot | null>;
-  probe(
-    url: string,
-    buildBrunoDefinition?: boolean,
-  ): Promise<ProbeResult | null>;
-  evict(url: string): void;
+    previous?: CachedCollection,
+  ): Promise<CachedCollection>;
   normalize(url: string): string;
 }
 
-export interface DefaultBranchEntry {
-  branch: string;
-  fetchedAt: number;
-}
+export type StoredManifestEntry =
+  | {
+      kind: 'found';
+      value: CollectionManifest;
+      identity: TreeIdentity | null;
+      fetchedAt: number;
+    }
+  | {
+      kind: 'absent';
+      identity: TreeIdentity | null;
+      fetchedAt: number;
+    };
 
-interface CacheEntryFound {
-  kind: 'found';
-  depth: ProbeDepth;
-  value: ProbeResult;
-  etag: string | null;
-  identity: TreeIdentity | null;
-  fetchedAt: number;
-}
-
-interface CacheEntryAbsent {
-  kind: 'absent';
-  depth: ProbeDepth;
-  etag: string | null;
-  identity: TreeIdentity | null;
-  fetchedAt: number;
-}
-
-interface CacheEntryError {
-  kind: 'error';
-  message: string;
-  fetchedAt: number;
-}
-
-export type CacheEntry = CacheEntryFound | CacheEntryAbsent | CacheEntryError;
+export type ManifestCacheEntry =
+  | StoredManifestEntry
+  | { kind: 'error'; message: string };
 
 export type ManifestMetadata = Pick<
   CollectionManifest,

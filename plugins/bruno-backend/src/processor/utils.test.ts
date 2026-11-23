@@ -1,11 +1,12 @@
 import { Entity } from '@backstage/catalog-model';
 import {
+  ORIGIN_ANNOTATION,
+  RUNTIME_PART_OF_ANNOTATION,
+} from '@usebruno/backstage-plugin-bruno-common';
+import {
   deriveOrigin,
   keep,
-  ORIGIN_ANNOTATION,
-  ORIGINS,
   readRuntimePartOf,
-  RUNTIME_PART_OF_ANNOTATION,
   sameAnnotations,
 } from './utils';
 
@@ -69,11 +70,5 @@ describe('sameAnnotations', () => {
     expect(sameAnnotations({ a: '1' }, { a: '2' })).toBe(false);
     expect(sameAnnotations({ a: '1' }, { a: '1', b: '2' })).toBe(false);
     expect(sameAnnotations({}, {})).toBe(true);
-  });
-});
-
-describe('ORIGINS', () => {
-  it('lists the supported origins', () => {
-    expect(ORIGINS).toEqual(['descriptor', 'config', 'ui', 'file']);
   });
 });

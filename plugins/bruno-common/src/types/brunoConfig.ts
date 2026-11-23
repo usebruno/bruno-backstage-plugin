@@ -1,7 +1,6 @@
 export interface BrunoConfig {
   cacheTtlSeconds?: number;
   failureTtlSeconds?: number;
-  maxCacheSize?: number;
   /**
    * @visibility frontend
    */

@@ -21,9 +21,9 @@ export { readSchedule } from './service/schedule';
 export type { BrunoEntity } from './types';
 export type {
   BrunoManifestProbe,
+  CachedCollection,
   CollectionManifest,
   CollectionSnapshot,
-  ProbeResult,
 } from './manifest/types';
 export type {
   BrunoCollectionConfig,

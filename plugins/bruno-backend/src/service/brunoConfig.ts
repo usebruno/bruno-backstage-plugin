@@ -5,9 +5,8 @@ import { CacheConfig } from './types';
 import { BrunoCollectionConfig } from '../provider/types';
 import { errorMessage } from '../utils/errors';
 
-const DEFAULT_TTL_SECONDS = 60;
+const DEFAULT_TTL_SECONDS = 1800;
 const DEFAULT_FAILURE_TTL_SECONDS = 60;
-const DEFAULT_MAX_CACHE_SIZE = 100;
 const DEFAULT_FREQUENCY_SECONDS = 1800;
 
 function readPositiveNumber(
@@ -54,14 +53,6 @@ export function getCacheConfig(
         DEFAULT_FAILURE_TTL_SECONDS,
         logger,
       ) * 1000,
-    maxSize: Math.floor(
-      readPositiveNumber(
-        config,
-        'bruno.maxCacheSize',
-        DEFAULT_MAX_CACHE_SIZE,
-        logger,
-      ),
-    ),
   };
 }
 

@@ -66,7 +66,7 @@ async function setup(
       manifestPath: 'bruno.json',
       rootPrefix: '',
     }),
-    evict: jest.fn(),
+    readCollection: jest.fn(),
   };
   const uiCollectionStore = {
     insert: jest.fn().mockResolvedValue(undefined),
