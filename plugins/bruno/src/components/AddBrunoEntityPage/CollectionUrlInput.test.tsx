@@ -17,9 +17,10 @@ jest.mock('../../hooks/useCollectionProbe', () => ({
   }),
 }));
 
-jest.mock('@backstage/core-components', () => ({
-  StructuredMetadataTable: (props: { metadata: Record<string, unknown> }) => {
-    mockMetadataTable(props.metadata);
+jest.mock('./DetailsTable', () => ({
+  __esModule: true,
+  default: (props: { rows: Record<string, unknown> }) => {
+    mockMetadataTable(props.rows);
     return null;
   },
 }));

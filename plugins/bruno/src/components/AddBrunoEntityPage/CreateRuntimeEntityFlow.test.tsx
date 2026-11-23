@@ -4,15 +4,10 @@ import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import CreateRuntimeEntityFlow from './CreateRuntimeEntityFlow';
 
 const mockAddCollection = jest.fn();
-const mockDownloadFile = jest.fn();
 
 jest.mock('@backstage/frontend-plugin-api', () => ({
   ...jest.requireActual('@backstage/frontend-plugin-api'),
   useApi: () => ({ addCollection: mockAddCollection }),
-}));
-
-jest.mock('../../lib/downloadFile', () => ({
-  downloadFile: (...args: unknown[]) => mockDownloadFile(...args),
 }));
 
 const COLLECTION_URL = 'https://github.com/o/r/tree/main/orders';
@@ -62,7 +57,6 @@ const submit = () =>
 describe('CreateRuntimeEntityFlow', () => {
   beforeEach(() => {
     mockAddCollection.mockReset();
-    mockDownloadFile.mockReset();
   });
 
   it('creates the entity and reports it', async () => {
@@ -97,18 +91,13 @@ describe('CreateRuntimeEntityFlow', () => {
     await submit();
     expect(button(/Creating Bruno entity/)).toBeDisabled();
     expect(button('Back')).toBeDisabled();
-    expect(button('Download')).toBeDisabled();
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
     await act(async () => resolve(created));
   });
 
-  it('downloads the catalog descriptor', () => {
+  it('offers no download', () => {
     renderFlow();
-    fireEvent.click(button('Download'));
-    const [filename, content] = mockDownloadFile.mock.calls[0];
-    expect(filename).toBe('catalog-info.yaml');
-    expect(content).toContain('owner: group:default/team');
-    expect(content).toContain('- api:default/orders-api');
+    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull();
   });
 
   it('goes back', () => {

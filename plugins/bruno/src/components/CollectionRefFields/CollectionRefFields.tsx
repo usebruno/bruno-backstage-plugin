@@ -1,10 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Box, makeStyles, TextField, Typography } from '@material-ui/core';
-import { Entity, stringifyEntityRef } from '@backstage/catalog-model';
 import {
-  CatalogAutocomplete,
-  entityPresentationSnapshot,
-} from '@backstage/plugin-catalog-react';
+  Box,
+  CircularProgress,
+  makeStyles,
+  TextField,
+  Typography,
+} from '@material-ui/core';
+import { Autocomplete, AutocompleteRenderInputParams } from '@material-ui/lab';
+import { Entity, stringifyEntityRef } from '@backstage/catalog-model';
+import { entityPresentationSnapshot } from '@backstage/plugin-catalog-react';
 import useCatalogOptions from '../../hooks/useCatalogOptions';
 import { validateEntityName, validateEntityTitle } from '../../lib/entityName';
 
@@ -43,6 +47,35 @@ function searchTerm(value: string, reason: string): string {
 }
 
 const keepServerResults = (entities: Entity[]) => entities;
+
+function renderSearchInput(
+  params: AutocompleteRenderInputParams,
+  options: {
+    label: string;
+    placeholder: string;
+    loading: boolean;
+    required?: boolean;
+  },
+) {
+  return (
+    <TextField
+      {...params}
+      variant="outlined"
+      label={options.label}
+      placeholder={options.placeholder}
+      required={options.required}
+      InputProps={{
+        ...params.InputProps,
+        endAdornment: (
+          <>
+            {options.loading && <CircularProgress size={16} />}
+            {params.InputProps.endAdornment}
+          </>
+        ),
+      }}
+    />
+  );
+}
 
 interface CollectionRefFieldsProps {
   name: string;
@@ -121,11 +154,10 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
         />
       </Box>
       <Box className={classes.field}>
-        <CatalogAutocomplete<Entity, true>
+        <Autocomplete<Entity, true>
+          id="bruno-collection-part-of"
           multiple
           disableCloseOnSelect
-          name="part-of"
-          label="Part of (APIs)"
           options={apiOptions}
           value={partOf}
           loading={apis.loading}
@@ -137,7 +169,13 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
             setApiSearchTerm(searchTerm(value, reason))
           }
           onChange={(_event, value) => setPartOf([...value])}
-          TextFieldProps={{ placeholder: 'Search API entities' }}
+          renderInput={params =>
+            renderSearchInput(params, {
+              label: 'Part of (APIs)',
+              placeholder: 'Search API entities',
+              loading: apis.loading,
+            })
+          }
         />
         <Typography
           variant="body2"
@@ -150,9 +188,8 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
         </Typography>
       </Box>
       <Box className={classes.field}>
-        <CatalogAutocomplete<Entity>
-          name="owner"
-          label="Owner"
+        <Autocomplete<Entity>
+          id="bruno-collection-owner"
           options={ownerOptions}
           value={owner}
           loading={owners.loading}
@@ -164,10 +201,14 @@ const CollectionRefFields: React.FC<CollectionRefFieldsProps> = ({
             setOwnerSearchTerm(searchTerm(value, reason))
           }
           onChange={(_event, value) => setOwner(value ?? null)}
-          TextFieldProps={{
-            placeholder: 'Search users and groups',
-            required: true,
-          }}
+          renderInput={params =>
+            renderSearchInput(params, {
+              label: 'Owner',
+              placeholder: 'Search users and groups',
+              loading: owners.loading,
+              required: true,
+            })
+          }
         />
         <Typography
           variant="body2"

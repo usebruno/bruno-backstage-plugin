@@ -33,6 +33,9 @@ const MAX_PR_TITLE_LENGTH = 255;
 
 const useStyles = makeStyles(theme => ({
   section: {
+    marginTop: theme.spacing(3),
+  },
+  fields: {
     marginTop: theme.spacing(2),
   },
   preview: {
@@ -97,12 +100,13 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
     scmProviderFromUrl(collectionUrl)?.label ?? integration?.title;
 
   const [prTitle, setPrTitle] = useState(
-    `Add ${filename} for Bruno collection ${name}`,
+    `Register "${name}" bruno collection in Backstage`,
   );
   const [prBody, setPrBody] = useState(
-    'This pull request adds a **Backstage entity metadata file** for a ' +
-      'Bruno collection, so that the collection appears in the software ' +
-      'catalog.\n\nOpened from Backstage via the "Add Bruno Collection" flow.',
+    `This pull request adds a \`${filename}\` file to register the Bruno ` +
+      'collection in the Backstage Catalog.\n\nOnce merged, the collection ' +
+      "will be available in the catalog.\n\nCreated via Backstage's " +
+      '**Add Bruno Collection** flow.',
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -144,26 +148,12 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
 
   return (
     <>
-      <Box className={classes.section}>
+      <Box>
         <Typography variant="body2">
-          This is the catalog descriptor for <code>{name}</code>. Open a pull
-          request to add it to the root of the repository, or download it and
-          commit it yourself.
+          Open a pull request to add the <code>catalog-info.yaml</code> to the
+          root of the repository, or download it and commit it yourself.
         </Typography>
       </Box>
-
-      <Box className={classes.section}>
-        <Card variant="outlined">
-          <CardHeader
-            titleTypographyProps={{ variant: 'subtitle2' }}
-            title={<code>{`${repoUrl}/${filename}`}</code>}
-          />
-          <CardContent className={classes.preview}>
-            <CodeSnippet text={yaml} language="yaml" />
-          </CardContent>
-        </Card>
-      </Box>
-
       <Box className={classes.section}>
         <TextField
           id="bruno-pr-title"
@@ -178,7 +168,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
           onChange={event => setPrTitle(event.target.value)}
         />
       </Box>
-      <Box className={classes.section}>
+      <Box className={classes.fields}>
         <TextField
           id="bruno-pr-body"
           fullWidth
@@ -190,6 +180,18 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
           disabled={submitting}
           onChange={event => setPrBody(event.target.value)}
         />
+      </Box>
+
+      <Box className={classes.fields}>
+        <Card variant="outlined">
+          <CardHeader
+            titleTypographyProps={{ variant: 'subtitle2' }}
+            title={<code>{`${repoUrl}/${filename}`}</code>}
+          />
+          <CardContent className={classes.preview}>
+            <CodeSnippet text={yaml} language="yaml" />
+          </CardContent>
+        </Card>
       </Box>
 
       {!pullRequestsSupported && (

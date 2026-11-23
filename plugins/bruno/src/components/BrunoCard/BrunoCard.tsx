@@ -33,11 +33,6 @@ const BrunoCard: React.FC = () => {
       isSortable: false,
     },
     {
-      id: 'type',
-      label: 'Type',
-      cell: row => <CellText title={(row.spec?.type as string) ?? '--'} />,
-    },
-    {
       id: 'version',
       label: 'Version',
       cell: row => <CellText title={version(row)} />,

@@ -6,16 +6,17 @@ import {
   makeStyles,
   Typography,
 } from '@material-ui/core';
-import GetAppIcon from '@material-ui/icons/GetApp';
 import { useApi } from '@backstage/frontend-plugin-api';
 import { AddCollectionResponse } from '@usebruno/backstage-plugin-bruno-common';
 import { brunoApiRef } from '../../api/BrunoApi';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import useCatalogInfo from '../../hooks/useCatalogInfo';
-import { downloadFile } from '../../lib/downloadFile';
 import { errorMessage } from '../../lib/errorMessage';
+import DetailsTable from './DetailsTable';
+import { stringifyEntityRef } from '@backstage/catalog-model';
+import { BRUNO_KIND } from '../../constants';
 
-const CATALOG_FILENAME = 'catalog-info.yaml';
+const EMPTY_VALUE = '—';
 
 const useStyles = makeStyles(theme => ({
   section: {
@@ -46,8 +47,8 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
 }) => {
   const classes = useStyles();
   const brunoApi = useApi(brunoApiRef);
-  const { name, title } = collectionDetails;
-  const { ownerRef, partOfRefs, yaml } = useCatalogInfo(collectionDetails);
+  const { name, title, partOf, owner } = collectionDetails;
+  const { ownerRef, partOfRefs } = useCatalogInfo(collectionDetails);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,13 +74,31 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
 
   return (
     <>
-      <Box className={classes.section}>
+      <Box>
         <Typography variant="body2">
           The collection is registered with this Backstage instance, and the
           repository stays untouched.
         </Typography>
       </Box>
-
+      <Box className={classes.section}>
+        <DetailsTable
+          rows={{
+            URL: collectionUrl ?? EMPTY_VALUE,
+            Entity: stringifyEntityRef({
+              kind: BRUNO_KIND,
+              namespace: 'default',
+              name,
+            }),
+            Name: name,
+            Title: title,
+            'Part of':
+              partOf.length > 0
+                ? partOf.map(api => stringifyEntityRef(api))
+                : EMPTY_VALUE,
+            Owner: owner ? stringifyEntityRef(owner) : EMPTY_VALUE,
+          }}
+        />
+      </Box>
       {error && (
         <Typography variant="body2" color="error" className={classes.section}>
           Could not create the Bruno entity: {error}
@@ -98,15 +117,6 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
           onClick={() => void createEntity()}
         >
           {submitting ? 'Creating Bruno entity…' : 'Create Bruno Entity'}
-        </Button>
-        <Button
-          variant="outlined"
-          color="primary"
-          startIcon={<GetAppIcon />}
-          disabled={submitting}
-          onClick={() => downloadFile(CATALOG_FILENAME, yaml)}
-        >
-          Download
         </Button>
       </Box>
     </>

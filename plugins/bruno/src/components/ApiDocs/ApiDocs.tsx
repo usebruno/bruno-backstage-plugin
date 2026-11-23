@@ -28,6 +28,7 @@ const DocsFrame = ({
   const frameRef = useRef<HTMLIFrameElement | null>(null);
   const [height, setHeight] = useState<number>();
   const [src, setSrc] = useState<string | null>(null);
+  const [isIframeLoading, setIsFrameLoading] = useState(true);
   const [error, setError] = useState<unknown | null>(null);
 
   useEffect(() => {
@@ -75,17 +76,21 @@ const DocsFrame = ({
     return <Progress />;
   }
   return (
-    <iframe
-      ref={frameRef}
-      title="Collection Docs"
-      src={src}
-      sandbox="allow-scripts allow-same-origin allow-popups"
-      style={{ display: 'block', width: '100%', border: 0, height }}
-    />
+    <>
+      {isIframeLoading && <Progress />}
+      <iframe
+        ref={frameRef}
+        title="Collection Docs"
+        src={src}
+        sandbox="allow-scripts allow-same-origin allow-popups"
+        style={{ display: 'block', width: '100%', border: 0, height }}
+        onLoad={() => setIsFrameLoading(false)}
+      />
+    </>
   );
 };
 
-const CollectionDocs = () => {
+const ApiDocs = () => {
   const { entity } = useEntity<BrunoEntity>();
   const { namespace = 'default', name } = entity.metadata;
 
@@ -116,4 +121,4 @@ const CollectionDocs = () => {
   );
 };
 
-export default CollectionDocs;
+export default ApiDocs;
