@@ -3,13 +3,15 @@ import {
   EntityContentBlueprint,
   EntityIconLinkBlueprint,
 } from '@backstage/plugin-catalog-react/alpha';
-import { isApiEntity, isBrunoEntity } from './utils';
+import { isApiEntity, isBrunoEntity, isUiBrunoEntity } from './utils';
 import {
   ExtensionDefinition,
   PageBlueprint,
 } from '@backstage/frontend-plugin-api';
 import { BrunoIconMono } from '../components/BrunoLogo';
 import useFetchInBrunoIconLinkProps from '../hooks/useFetchInBrunoIconLinkProps';
+import useEditUiCollection from '../hooks/useEditUiCollection';
+import useDeleteUiCollection from '../hooks/useDeleteUiCollection';
 import { addBrunoEntityRouteRef, brunoDashbaordRouteRef } from '../routes';
 
 export const brunoCardExtension: ExtensionDefinition = EntityCardBlueprint.make(
@@ -74,7 +76,25 @@ export const fetchInBrunoIconLink: ExtensionDefinition =
   EntityIconLinkBlueprint.make({
     name: 'fetch-in-bruno',
     params: {
-      filter: isBrunoEntity,
+      filter: isUiBrunoEntity,
       useProps: useFetchInBrunoIconLinkProps,
+    },
+  });
+
+export const editUiCollectionMenuItem: ExtensionDefinition =
+  EntityIconLinkBlueprint.make({
+    name: 'edit-ui-collection',
+    params: {
+      filter: isUiBrunoEntity,
+      useProps: useEditUiCollection,
+    },
+  });
+
+export const deleteUiCollectionIconLink: ExtensionDefinition =
+  EntityIconLinkBlueprint.make({
+    name: 'delete-ui-collection',
+    params: {
+      filter: isUiBrunoEntity,
+      useProps: useDeleteUiCollection,
     },
   });

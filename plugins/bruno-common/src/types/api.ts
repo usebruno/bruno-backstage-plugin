@@ -34,6 +34,21 @@ export interface DeleteCollectionResponse {
   name: string;
 }
 
+export interface UpdateCollectionRequest {
+  title?: string;
+  owner?: string | null;
+  partOf?: string[];
+}
+
+export interface UpdateCollectionResponse {
+  updated: true;
+  name: string;
+  entityRef: string;
+  title: string;
+  owner?: string;
+  partOf: string[];
+}
+
 export interface LinkApisRequest {
   collectionRef: string;
   apiRefs: string[];

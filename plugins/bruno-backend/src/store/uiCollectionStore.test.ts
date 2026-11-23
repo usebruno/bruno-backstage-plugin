@@ -106,6 +106,39 @@ describe('createUiCollectionStore', () => {
     await expect(store.listAll()).resolves.toEqual([]);
   });
 
+  it('updates the title, owner and partOf by name regardless of case', async () => {
+    const store = await createUiCollectionStore(await database(), true);
+    await expect(
+      store.update('pets', { title: 'x', partOf: [] }),
+    ).resolves.toBe(false);
+    await store.insert(row);
+    await expect(store.update('PETS', { title: 'Pet Store' })).resolves.toBe(
+      true,
+    );
+    await expect(store.getByName('pets')).resolves.toEqual({
+      ...row,
+      title: 'Pet Store',
+      createdAt: expect.any(String),
+    });
+    await expect(
+      store.update('pets', {
+        owner: 'group:default/other',
+        partOf: ['api:default/cats'],
+      }),
+    ).resolves.toBe(true);
+    await expect(store.getByName('pets')).resolves.toEqual({
+      ...row,
+      title: 'Pet Store',
+      owner: 'group:default/other',
+      partOf: ['api:default/cats'],
+      createdAt: expect.any(String),
+    });
+    await expect(store.update('pets', {})).resolves.toBe(false);
+    await expect(
+      store.update('dogs', { title: 'Dogs', partOf: [] }),
+    ).resolves.toBe(false);
+  });
+
   it('ignores writes but still reads when runtime writes are disabled', async () => {
     const db = await database();
     const writer = await createUiCollectionStore(db, true);
@@ -114,6 +147,9 @@ describe('createUiCollectionStore', () => {
     const store = await createUiCollectionStore(db, false);
     await store.insert({ ...row, name: 'cats' });
     await expect(store.delete('pets')).resolves.toBe(false);
+    await expect(
+      store.update('pets', { title: 'x', partOf: [] }),
+    ).resolves.toBe(false);
     expect((await store.listAll()).map(r => r.name)).toEqual(['Pets']);
     await expect(store.getByName('pets')).resolves.not.toBeNull();
   });

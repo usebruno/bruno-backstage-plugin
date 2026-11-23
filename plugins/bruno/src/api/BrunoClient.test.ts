@@ -190,6 +190,39 @@ describe('BrunoClient', () => {
     });
   });
 
+  describe('updateCollection', () => {
+    const request = {
+      title: 'Orders',
+      owner: 'group:default/team',
+      partOf: ['api:default/orders'],
+    };
+
+    it('posts the changes to the update endpoint', async () => {
+      const body = { updated: true, name: 'orders' };
+      const { client, fetch } = setup(jsonResponse(200, body));
+      await expect(client.updateCollection('a/b c', request)).resolves.toEqual(
+        body,
+      );
+      expect(fetch).toHaveBeenCalledWith(
+        `${BASE_URL}/collections/a%2Fb%20c/update`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(request),
+        },
+      );
+    });
+
+    it('throws the backend error', async () => {
+      const { client } = setup(
+        errorResponse(403, 'NotAllowedError', 'Not allowed.'),
+      );
+      await expect(client.updateCollection('orders', request)).rejects.toEqual(
+        responseError(403, 'NotAllowedError', 'Not allowed.'),
+      );
+    });
+  });
+
   describe('linkApis', () => {
     const request = {
       collectionRef: 'bruno:default/orders',
