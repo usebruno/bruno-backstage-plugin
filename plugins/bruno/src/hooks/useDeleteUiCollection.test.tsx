@@ -15,11 +15,16 @@ jest.mock('@backstage/core-plugin-api', () => ({
   useRouteRef: () => mockCatalogIndexLink,
 }));
 
-let mockAllowed = true;
+let mockAllowed: boolean;
+let mockRuntimeWrites: boolean;
 
-jest.mock('./useUiCollectionWriteAllowed', () => ({
+jest.mock('@backstage/plugin-permission-react', () => ({
+  usePermission: () => ({ allowed: mockAllowed, loading: false }),
+}));
+
+jest.mock('./useRuntimeWritesEnabled', () => ({
   __esModule: true,
-  default: () => mockAllowed,
+  default: () => mockRuntimeWrites,
 }));
 
 jest.mock('@backstage/plugin-catalog-react', () => ({
@@ -68,8 +73,9 @@ const clickAndRenderDialog = () => {
 describe('useDeleteUiCollection', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockAllowed = true;
     mockEntity = makeEntity('Bruno', { name: 'orders' });
+    mockAllowed = true;
+    mockRuntimeWrites = true;
     mockCatalogIndexLink = () => '/catalog';
   });
 
@@ -106,17 +112,28 @@ describe('useDeleteUiCollection', () => {
     );
   });
 
-  it('is disabled when runtime writes or the permission do not allow it', () => {
-    mockAllowed = false;
-    const { result } = renderHook(() => useDeleteUiCollection(), { wrapper });
-    expect(result.current.disabled).toBe(true);
-  });
-
   it('is disabled and does nothing without an entity', () => {
     mockEntity = undefined;
     const { result } = renderHook(() => useDeleteUiCollection(), { wrapper });
     result.current.onClick();
     expect(result.current.disabled).toBe(true);
     expect(dialogApi.open).not.toHaveBeenCalled();
+  });
+
+  it('is enabled when the user may delete and runtime writes are on', () => {
+    const { result } = renderHook(() => useDeleteUiCollection(), { wrapper });
+    expect(result.current.disabled).toBe(false);
+  });
+
+  it('is disabled when the delete permission is denied', () => {
+    mockAllowed = false;
+    const { result } = renderHook(() => useDeleteUiCollection(), { wrapper });
+    expect(result.current.disabled).toBe(true);
+  });
+
+  it('is disabled when runtime writes are off', () => {
+    mockRuntimeWrites = false;
+    const { result } = renderHook(() => useDeleteUiCollection(), { wrapper });
+    expect(result.current.disabled).toBe(true);
   });
 });

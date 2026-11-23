@@ -9,17 +9,13 @@ import { useAsyncEntity } from '@backstage/plugin-catalog-react';
 import DeleteCollectionDialog from '../components/DeleteCollectionDialog';
 import { catalogIndexRouteRef } from '../routes';
 import { brunoTranslationRef } from '../translation';
-import { brunoCollectionDeletePermission } from '@usebruno/backstage-plugin-bruno-common';
-import useUiCollectionWriteAllowed from './useUiCollectionWriteAllowed';
+import useUiCollectionPermissions from './useUiCollectionPermissions';
 
 export default function useDeleteUiCollection() {
   const { t } = useTranslationRef(brunoTranslationRef);
   const { entity } = useAsyncEntity();
   const dialogApi = useApi(dialogApiRef);
-  const allowed = useUiCollectionWriteAllowed(
-    entity,
-    brunoCollectionDeletePermission,
-  );
+  const { canDelete } = useUiCollectionPermissions(entity);
   const navigate = useNavigate();
   const catalogIndexLink = useRouteRef(catalogIndexRouteRef);
 
@@ -42,7 +38,7 @@ export default function useDeleteUiCollection() {
 
   return {
     title: t('contextMenu.deleteEntity'),
-    disabled: !entity || !allowed,
+    disabled: !canDelete,
     onClick: remove,
   };
 }

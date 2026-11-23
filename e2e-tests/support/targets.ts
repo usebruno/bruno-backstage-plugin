@@ -6,7 +6,7 @@ export interface TargetConfig {
   editMenuLabel: string;
   deleteMenuLabel: string;
   toastShowsDescription: boolean;
-  gatesMenuByPermission: boolean;
+  showsDeniedMenuItems: boolean;
 }
 
 export const TARGETS: Record<Target, TargetConfig> = {
@@ -16,7 +16,7 @@ export const TARGETS: Record<Target, TargetConfig> = {
     editMenuLabel: 'Edit Entity',
     deleteMenuLabel: 'Delete entity',
     toastShowsDescription: true,
-    gatesMenuByPermission: true,
+    showsDeniedMenuItems: true,
   },
   legacy: {
     baseURL: 'http://localhost:7008',
@@ -24,7 +24,7 @@ export const TARGETS: Record<Target, TargetConfig> = {
     editMenuLabel: 'Edit entity',
     deleteMenuLabel: 'Delete entity',
     toastShowsDescription: false,
-    gatesMenuByPermission: false,
+    showsDeniedMenuItems: false,
   },
 };
 

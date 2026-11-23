@@ -9,13 +9,7 @@ module.exports = require('@backstage/cli/config/eslint-factory').createConfig(
       'playwright/expect-expect': [
         'warn',
         {
-          assertFunctionNames: [
-            'expectAccess',
-            'expectDocsFor',
-            'expectFound',
-            'expectDeleteRefused',
-            'expectEditRefused',
-          ],
+          assertFunctionNames: ['expectAccess', 'expectDocsFor', 'expectFound'],
         },
       ],
     },

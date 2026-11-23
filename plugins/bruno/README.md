@@ -287,6 +287,7 @@ Requirements:
      EntityBrunoRelatedApisCard,
      isBrunoEntity,
      isUiBrunoEntity,
+     useUiCollectionPermissions,
    } from '@usebruno/backstage-plugin-bruno';
 
    const apiPage = (
@@ -308,25 +309,33 @@ Requirements:
 
    const BrunoEntityLayout = ({ children }: { children?: ReactNode }) => {
      const { entity } = useAsyncEntity();
+     const { canEdit, canDelete } = useUiCollectionPermissions(entity);
      const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null);
-     const extraMenuItems = useMemo(
-       () =>
-         entity && isUiBrunoEntity(entity)
+     const extraMenuItems = useMemo(() => {
+       if (!entity || !isUiBrunoEntity(entity)) {
+         return [];
+       }
+       return [
+         ...(canEdit
            ? [
                {
                  title: 'Edit entity',
                  Icon: EditIcon,
                  onClick: () => setDialog('edit'),
                },
+             ]
+           : []),
+         ...(canDelete
+           ? [
                {
                  title: 'Delete entity',
                  Icon: DeleteIcon,
                  onClick: () => setDialog('delete'),
                },
              ]
-           : [],
-       [entity],
-     );
+           : []),
+       ];
+     }, [entity, canEdit, canDelete]);
      const close = () => setDialog(null);
 
      return (
@@ -399,7 +408,10 @@ Requirements:
    [playlist](https://github.com/backstage/community-plugins/tree/main/workspaces/playlist/plugins/playlist#entity-pages)
    and [badges](https://github.com/backstage/community-plugins/tree/main/workspaces/badges/plugins/badges#usage)
    plugins document. `isUiBrunoEntity` matches those UI-created collections
-   (`usebruno.com/origin: ui`).
+   (`usebruno.com/origin: ui`). `useUiCollectionPermissions` returns `canEdit` and `canDelete`,
+   which are true only when `bruno.allowRuntimeWrites` is on and the signed-in user holds
+   `bruno.collection.update` or `bruno.collection.delete` for the entity; leave out the
+   items it denies.
 
 4. Add a sidebar item in `packages/app/src/components/Root/Root.tsx`:
 
@@ -422,10 +434,10 @@ The backend reads the rest of the `bruno` config (`collections`, `cacheTtlSecond
 
 ## Exports
 
-| Entry point                              | Exports                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@usebruno/backstage-plugin-bruno`       | `brunoPlugin`, `BrunoDashboardPage`, `AddBrunoEntityPage`, `EntityBrunoCollectionsCard`, `EntityBrunoCollectionInfoCard`, `EntityBrunoRelatedApisCard`, `EntityBrunoCollectionContent`, `EntityBrunoApiCollectionsContent`, `EntityBrunoEditCollectionDialog`, `EntityBrunoDeleteCollectionDialog`, `EntityBrunoCollectionDialogProps` (type), `isBrunoEntity`, `isUiBrunoEntity`, `BrunoKindIcon`, `BrunoIconColor`, `brunoApiRef`, `BrunoApi` (type), `BrunoClient` |
-| `@usebruno/backstage-plugin-bruno/alpha` | default (new frontend system plugin), `brunoAppModule`, `brunoCatalogModule`, `brunoTranslationRef`                                                                                                                                                                                                                                                                                                                                                                   |
+| Entry point                              | Exports                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@usebruno/backstage-plugin-bruno`       | `brunoPlugin`, `BrunoDashboardPage`, `AddBrunoEntityPage`, `EntityBrunoCollectionsCard`, `EntityBrunoCollectionInfoCard`, `EntityBrunoRelatedApisCard`, `EntityBrunoCollectionContent`, `EntityBrunoApiCollectionsContent`, `EntityBrunoEditCollectionDialog`, `EntityBrunoDeleteCollectionDialog`, `EntityBrunoCollectionDialogProps` (type), `isBrunoEntity`, `isUiBrunoEntity`, `useUiCollectionPermissions`, `BrunoKindIcon`, `BrunoIconColor`, `brunoApiRef`, `BrunoApi` (type), `BrunoClient` |
+| `@usebruno/backstage-plugin-bruno/alpha` | default (new frontend system plugin), `brunoAppModule`, `brunoCatalogModule`, `brunoTranslationRef`                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ## Development
 

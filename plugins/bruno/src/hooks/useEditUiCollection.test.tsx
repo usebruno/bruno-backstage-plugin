@@ -9,11 +9,16 @@ import useEditUiCollection from './useEditUiCollection';
 let mockEntity: Entity | undefined;
 const mockRefresh = jest.fn();
 
-let mockAllowed = true;
+let mockAllowed: boolean;
+let mockRuntimeWrites: boolean;
 
-jest.mock('./useUiCollectionWriteAllowed', () => ({
+jest.mock('@backstage/plugin-permission-react', () => ({
+  usePermission: () => ({ allowed: mockAllowed, loading: false }),
+}));
+
+jest.mock('./useRuntimeWritesEnabled', () => ({
   __esModule: true,
-  default: () => mockAllowed,
+  default: () => mockRuntimeWrites,
 }));
 
 jest.mock('@backstage/plugin-catalog-react', () => ({
@@ -54,8 +59,9 @@ const clickAndRenderDialog = () => {
 describe('useEditUiCollection', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockAllowed = true;
     mockEntity = makeEntity('Bruno', { name: 'orders' });
+    mockAllowed = true;
+    mockRuntimeWrites = true;
   });
 
   it('opens the edit dialog for the entity', () => {
@@ -80,17 +86,28 @@ describe('useEditUiCollection', () => {
     expect(mockRefresh).not.toHaveBeenCalled();
   });
 
-  it('is disabled when runtime writes or the permission do not allow it', () => {
-    mockAllowed = false;
-    const { result } = renderHook(() => useEditUiCollection(), { wrapper });
-    expect(result.current.disabled).toBe(true);
-  });
-
   it('is disabled and does nothing without an entity', () => {
     mockEntity = undefined;
     const { result } = renderHook(() => useEditUiCollection(), { wrapper });
     result.current.onClick();
     expect(result.current.disabled).toBe(true);
     expect(dialogApi.open).not.toHaveBeenCalled();
+  });
+
+  it('is enabled when the user may edit and runtime writes are on', () => {
+    const { result } = renderHook(() => useEditUiCollection(), { wrapper });
+    expect(result.current.disabled).toBe(false);
+  });
+
+  it('is disabled when the update permission is denied', () => {
+    mockAllowed = false;
+    const { result } = renderHook(() => useEditUiCollection(), { wrapper });
+    expect(result.current.disabled).toBe(true);
+  });
+
+  it('is disabled when runtime writes are off', () => {
+    mockRuntimeWrites = false;
+    const { result } = renderHook(() => useEditUiCollection(), { wrapper });
+    expect(result.current.disabled).toBe(true);
   });
 });
