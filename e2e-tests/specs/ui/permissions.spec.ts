@@ -5,6 +5,8 @@ import { collectionUrl } from '../../support/github';
 import { AddCollectionWizard } from '../../support/pages/AddCollectionWizard';
 import { BrunoEntityPage } from '../../support/pages/BrunoEntityPage';
 import {
+  expectDeleteRefused,
+  expectEditRefused,
   openDeleteDialog,
   openEditDialog,
 } from '../../support/pages/CollectionDialogs';
@@ -87,14 +89,7 @@ for (const user of ['bob', 'carol'] as User[]) {
       targetConfig,
     }) => {
       const name = await seedAndOpen(page, uiCollection);
-
-      const dialog = await openDeleteDialog(page, targetConfig);
-      await dialog.confirmButton.click();
-
-      await expect(dialog.error).toContainText(
-        `Could not delete the collection: You are not allowed to delete the collection "${name}".`,
-      );
-      await expect(dialog.root).toBeVisible();
+      await expectDeleteRefused(page, targetConfig, name);
     });
   });
 }
@@ -128,14 +123,6 @@ test.describe('As a viewer', () => {
     targetConfig,
   }) => {
     const name = await seedAndOpen(page, uiCollection);
-
-    const dialog = await openEditDialog(page, targetConfig);
-    await dialog.titleInput.fill('Edited by carol');
-    await dialog.saveButton.click();
-
-    await expect(dialog.error).toContainText(
-      `Could not save the collection: You are not allowed to update the collection "${name}".`,
-    );
-    await expect(dialog.root).toBeVisible();
+    await expectEditRefused(page, targetConfig, name);
   });
 });

@@ -68,3 +68,43 @@ export async function openDeleteDialog(page: Page, target: TargetConfig) {
   await expect(dialog.root).toBeVisible();
   return dialog;
 }
+
+// The new frontend disables the menu item; the legacy app lets the backend refuse.
+export async function expectDeleteRefused(
+  page: Page,
+  target: TargetConfig,
+  name: string,
+) {
+  if (target.gatesMenuByPermission) {
+    const menu = new EntityMenu(page, target);
+    await menu.open();
+    await expect(menu.deleteItem()).toBeDisabled();
+    return;
+  }
+  const dialog = await openDeleteDialog(page, target);
+  await dialog.confirmButton.click();
+  await expect(dialog.error).toContainText(
+    `Could not delete the collection: You are not allowed to delete the collection "${name}".`,
+  );
+  await expect(dialog.root).toBeVisible();
+}
+
+export async function expectEditRefused(
+  page: Page,
+  target: TargetConfig,
+  name: string,
+) {
+  if (target.gatesMenuByPermission) {
+    const menu = new EntityMenu(page, target);
+    await menu.open();
+    await expect(menu.editItem()).toBeDisabled();
+    return;
+  }
+  const dialog = await openEditDialog(page, target);
+  await dialog.titleInput.fill('Edited without permission');
+  await dialog.saveButton.click();
+  await expect(dialog.error).toContainText(
+    `Could not save the collection: You are not allowed to update the collection "${name}".`,
+  );
+  await expect(dialog.root).toBeVisible();
+}
