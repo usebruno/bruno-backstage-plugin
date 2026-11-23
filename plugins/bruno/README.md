@@ -119,12 +119,12 @@ All extensions are enabled by default.
 
 | Extension id                                          | Where                       |
 | ----------------------------------------------------- | --------------------------- |
-| `page:bruno/bruno-dashboard-page`                     | `/bruno`                    |
-| `page:bruno/add-bruno-entity-page`                    | `/bruno/add`                |
+| `page:bruno`                                          | `/bruno`                    |
+| `page:bruno/add`                                      | `/bruno/add`                |
 | `entity-card:bruno/collections`                       | API entity overview         |
 | `entity-content:bruno/api-collection`                 | API entity, `/collection`   |
 | `entity-card:bruno/collection-info`                   | Bruno entity overview       |
-| `entity-card:bruno/bruno-collection-related-apis`     | Bruno entity overview       |
+| `entity-card:bruno/related-apis`                      | Bruno entity overview       |
 | `entity-content:bruno/collection`                     | Bruno entity, `/collection` |
 | `entity-context-menu-item:bruno/edit-ui-collection`   | UI-created Bruno entities   |
 | `entity-context-menu-item:bruno/delete-ui-collection` | UI-created Bruno entities   |

@@ -68,16 +68,9 @@ jest.mock('@backstage/core-plugin-api', () => ({
   useRouteRef: () => () => '/bruno/add',
 }));
 
-const renderPage = () =>
+const renderPage = (config: object = {}) =>
   render(
-    <TestApiProvider
-      apis={[
-        [
-          configApiRef,
-          mockApis.config({ data: { organization: { name: 'Acme' } } }),
-        ],
-      ]}
-    >
+    <TestApiProvider apis={[[configApiRef, mockApis.config({ data: config })]]}>
       <BrunoDashboardPage />
     </TestApiProvider>,
   );
@@ -94,8 +87,17 @@ describe('BrunoDashboardPage', () => {
   });
 
   it('titles the page with the organization name', () => {
+    renderPage({ organization: { name: 'Acme' } });
+    expect(
+      screen.getByRole('heading', { name: 'Acme Collection Explorer' }),
+    ).toBeInTheDocument();
+  });
+
+  it('falls back to Backstage without an organization name', () => {
     renderPage();
-    expect(screen.getByText('Acme Collection Explorer')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Backstage Collection Explorer' }),
+    ).toBeInTheDocument();
   });
 
   it('links Add Bruno Collection to the add page', () => {

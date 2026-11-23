@@ -11,11 +11,7 @@ import { brunoTranslationRef } from '../../translation';
 const RelatedApisCard: React.FC = () => {
   const { t } = useTranslationRef(brunoTranslationRef);
   const columns: EntityColumnConfig[] = [
-    {
-      ...entityDataTableColumns.createEntityRefColumn({ defaultKind: 'API' }),
-      label: t('relatedApisCard.columns.name'),
-      header: undefined,
-    },
+    entityDataTableColumns.createEntityRefColumn({ defaultKind: 'api' }),
     {
       ...entityDataTableColumns.createOwnerColumn(),
       header: undefined,

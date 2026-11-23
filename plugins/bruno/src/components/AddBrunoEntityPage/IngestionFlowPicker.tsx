@@ -10,7 +10,7 @@ import {
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { INGESTION_FLOW, INGESTION_FLOW_KEYS } from '../../constants';
 import { brunoTranslationRef } from '../../translation';
-import { useStepActionsStyles } from './useStepActionsStyles';
+import StepActions from './StepActions';
 import { useCatalogFilename } from '../../hooks/useCatalogInfo';
 
 const useStyles = makeStyles(theme => ({
@@ -39,7 +39,6 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
   onNext,
 }) => {
   const classes = useStyles();
-  const actionClasses = useStepActionsStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
   const filename = useCatalogFilename();
 
@@ -93,7 +92,7 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
           );
         })}
       </RadioGroup>
-      <Box className={actionClasses.actions}>
+      <StepActions>
         <Button data-testid="bruno-add-flow-back" onClick={onBack}>
           {t('addCollectionPage.flowPicker.back')}
         </Button>
@@ -105,7 +104,7 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
         >
           {t('addCollectionPage.flowPicker.next')}
         </Button>
-      </Box>
+      </StepActions>
     </>
   );
 };

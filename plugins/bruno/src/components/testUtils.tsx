@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Entity } from '@backstage/catalog-model';
 
 export const uiMock = () => ({
+  ...jest.requireActual('@backstage/ui'),
   Cell: ({ children }: { children: ReactNode }) => (
     <div data-testid="cell">{children}</div>
   ),
@@ -9,14 +10,6 @@ export const uiMock = () => ({
     <div data-testid="cell">{title}</div>
   ),
 });
-
-export const entityRefLinkMock = ({
-  entityRef,
-  defaultKind,
-}: {
-  entityRef: Entity;
-  defaultKind?: string;
-}) => <span data-default-kind={defaultKind}>{entityRef.metadata.name}</span>;
 
 export const makeEntity = (
   kind: string,
@@ -45,12 +38,10 @@ export const catalogReactAlphaMock = (
     return null;
   },
   entityDataTableColumns: {
-    createEntityRefColumn: ({ defaultKind }: { defaultKind?: string }) => ({
-      ...factoryColumn('name'),
-      isRowHeader: true,
-      cell: (entityRef: Entity) =>
-        entityRefLinkMock({ entityRef, defaultKind }),
-    }),
+    createEntityRefColumn: (options: { defaultKind?: string }) =>
+      jest
+        .requireActual('@backstage/plugin-catalog-react/alpha')
+        .entityDataTableColumns.createEntityRefColumn(options),
     createOwnerColumn: () => factoryColumn('owner'),
     createSpecLifecycleColumn: () => factoryColumn('lifecycle'),
   },

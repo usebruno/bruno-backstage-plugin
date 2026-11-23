@@ -18,7 +18,7 @@ import { errorMessage } from '../../lib/errorMessage';
 import DetailsTable from './DetailsTable';
 import { stringifyEntityRef } from '@backstage/catalog-model';
 import { brunoTranslationRef } from '../../translation';
-import { useStepActionsStyles } from './useStepActionsStyles';
+import StepActions from './StepActions';
 
 const EMPTY_VALUE = '—';
 
@@ -42,7 +42,6 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
   onCreated,
 }) => {
   const classes = useStyles();
-  const actionClasses = useStepActionsStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
   const brunoApi = useApi(brunoApiRef);
   const { name, title, partOf, owner } = collectionDetails;
@@ -112,7 +111,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
         </Typography>
       )}
 
-      <Box className={actionClasses.actions}>
+      <StepActions>
         <Button
           data-testid="bruno-runtime-back"
           disabled={submitting}
@@ -132,7 +131,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
             ? t('addCollectionPage.runtimeFlow.submitting')
             : t('addCollectionPage.runtimeFlow.submit')}
         </Button>
-      </Box>
+      </StepActions>
     </>
   );
 };

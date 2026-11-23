@@ -15,7 +15,7 @@ import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
 import ProbeAdornment from './ProbeAdornment';
 import DetailsTable from './DetailsTable';
 import { brunoTranslationRef } from '../../translation';
-import { useStepActionsStyles } from './useStepActionsStyles';
+import StepActions from './StepActions';
 
 function isProbeError(probe: Probe) {
   return (
@@ -45,7 +45,6 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
   onNext,
 }) => {
   const classes = useStyles();
-  const actionClasses = useStepActionsStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
   const [url, setUrl] = useState(collectionUrl ?? '');
   const [probingUrl, setProbingUrl] = useState<string | null>(null);
@@ -128,7 +127,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
           />
         </Box>
       )}
-      <Box className={actionClasses.actions}>
+      <StepActions>
         <Button
           data-testid="bruno-add-url-analyze"
           variant={probe.status === 'found' ? 'outlined' : 'contained'}
@@ -147,7 +146,7 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
         >
           {t('addCollectionPage.urlInput.next')}
         </Button>
-      </Box>
+      </StepActions>
     </>
   );
 };

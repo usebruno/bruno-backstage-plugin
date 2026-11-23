@@ -1,6 +1,5 @@
 import { DiscoveryApi, FetchApi } from '@backstage/frontend-plugin-api';
 import { InputError, ResponseError } from '@backstage/errors';
-import { BrunoApi } from './BrunoApi';
 import {
   AddCollectionRequest,
   AddCollectionResponse,
@@ -11,6 +10,7 @@ import {
   UpdateCollectionRequest,
   UpdateCollectionResponse,
 } from '@usebruno/backstage-plugin-bruno-common';
+import { BrunoApi } from './BrunoApi';
 
 export class BrunoClient implements BrunoApi {
   private readonly discoveryApi: DiscoveryApi;

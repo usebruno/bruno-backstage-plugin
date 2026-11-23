@@ -30,7 +30,6 @@ export const brunoTranslationRef = createTranslationRef({
       title: 'Bruno Collections',
       emptyState: 'No Bruno collection documents this API yet.',
       columns: {
-        name: 'Name',
         version: 'Version',
         description: 'Description',
         actions: 'Actions',
@@ -60,7 +59,6 @@ export const brunoTranslationRef = createTranslationRef({
       title: 'Associated APIs',
       emptyState: 'This collection is not part of any API yet.',
       columns: {
-        name: 'Name',
         type: 'Type',
         description: 'Description',
       },

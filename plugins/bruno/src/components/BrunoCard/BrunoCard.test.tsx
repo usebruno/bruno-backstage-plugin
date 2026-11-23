@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
+import { renderInTestApp } from '@backstage/test-utils';
 import { EntityColumnConfig } from '@backstage/plugin-catalog-react/alpha';
-import { entityRefLinkMock, makeEntity } from '../testUtils';
+import { entityRouteRef } from '@backstage/plugin-catalog-react';
+import { makeEntity } from '../testUtils';
 import BrunoCard from './BrunoCard';
 
 const mockRelationCard = jest.fn();
@@ -10,9 +12,6 @@ jest.mock('@backstage/plugin-catalog-react/alpha', () =>
     .requireActual('../testUtils')
     .catalogReactAlphaMock((props: unknown) => mockRelationCard(props)),
 );
-jest.mock('@backstage/plugin-catalog-react', () => ({
-  EntityRefLink: (props: any) => entityRefLinkMock(props),
-}));
 jest.mock('@backstage/ui', () => jest.requireActual('../testUtils').uiMock());
 jest.mock('./CollectionActions', () => ({ collection }: any) => (
   <span data-testid={`stub-actions-${collection.metadata.name}`} />
@@ -63,12 +62,27 @@ describe('BrunoCard', () => {
     expect(column(columnConfig, 'owner').header).toBeUndefined();
   });
 
-  it('renders a link to the collection with Bruno as the default kind', () => {
+  it('sorts names by title when set and by name otherwise', () => {
     const name = column(renderCard().columnConfig, 'name');
-    render(name.cell(makeEntity('Bruno', { name: 'orders' }) as any));
-    expect(screen.getByText('orders')).toHaveAttribute(
-      'data-default-kind',
-      'Bruno',
+    expect(
+      name.sortValue?.(
+        makeEntity('Bruno', { name: 'orders', title: 'Orders' }) as any,
+      ),
+    ).toBe('Orders');
+    expect(
+      name.sortValue?.(makeEntity('Bruno', { name: 'orders' }) as any),
+    ).toBe('orders');
+  });
+
+  it('renders a link to the collection', async () => {
+    const name = column(renderCard().columnConfig, 'name');
+    await renderInTestApp(
+      name.cell(makeEntity('Bruno', { name: 'orders' }) as any),
+      { mountedRoutes: { '/catalog/:namespace/:kind/:name': entityRouteRef } },
+    );
+    expect(screen.getByRole('link', { name: 'orders' })).toHaveAttribute(
+      'href',
+      '/catalog/default/bruno/orders',
     );
   });
 

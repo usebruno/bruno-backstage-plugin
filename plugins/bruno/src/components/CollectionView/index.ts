@@ -1,5 +1,6 @@
 import CollectionView from './CollectionView';
+import EntityTabRowAction from './EntityTabRowAction';
+import FullScreenButton from './FullScreenButton';
 
-export { default as EntityTabRowAction } from './EntityTabRowAction';
-export { default as FullScreenButton } from './FullScreenButton';
+export { EntityTabRowAction, FullScreenButton };
 export default CollectionView;

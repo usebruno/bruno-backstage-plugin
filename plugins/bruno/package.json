@@ -82,7 +82,7 @@
   },
   "peerDependencies": {
     "react": "^18.0.0",
-    "react-router-dom": "^6.0.0"
+    "react-router-dom": "^6.30.2"
   },
   "devDependencies": {
     "@backstage/cli": "^0.36.5",

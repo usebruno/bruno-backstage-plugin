@@ -27,7 +27,7 @@ import {
   brunoTranslationRef,
   BrunoTranslationFunction,
 } from '../../translation';
-import { useStepActionsStyles } from './useStepActionsStyles';
+import StepActions from './StepActions';
 
 const SUPPORTED_INTEGRATIONS = ['github', 'azure'];
 const MAX_PR_TITLE_LENGTH = 255;
@@ -81,7 +81,6 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   onCreated,
 }) => {
   const classes = useStyles();
-  const actionClasses = useStepActionsStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
   const catalogImportApi = useApi(catalogImportApiRef);
   const catalogApi = useApi(catalogApiRef);
@@ -215,7 +214,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
         </Typography>
       )}
 
-      <Box className={actionClasses.actions}>
+      <StepActions>
         <Button
           data-testid="bruno-pr-back"
           disabled={submitting}
@@ -247,7 +246,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
             ? t('addCollectionPage.pullRequestFlow.submitting')
             : t('addCollectionPage.pullRequestFlow.submit')}
         </Button>
-      </Box>
+      </StepActions>
     </>
   );
 };
