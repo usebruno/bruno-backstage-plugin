@@ -79,6 +79,7 @@ describe('brunoPlugin', () => {
     expect(res.body.permissions.map((p: { name: string }) => p.name)).toEqual([
       'bruno.collection.create',
       'bruno.collection.delete',
+      'bruno.collection.update',
       'bruno.link.create',
       'bruno.link.delete',
     ]);
