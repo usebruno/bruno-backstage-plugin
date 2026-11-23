@@ -1,4 +1,6 @@
 import { render, screen } from '@testing-library/react';
+import { configApiRef } from '@backstage/frontend-plugin-api';
+import { mockApis, TestApiProvider } from '@backstage/frontend-test-utils';
 import { makeEntity } from '../testUtils';
 import BrunoDashboardPage from './BrunoDashboardPage';
 
@@ -66,6 +68,20 @@ jest.mock('@backstage/core-plugin-api', () => ({
   useRouteRef: () => () => '/bruno/add',
 }));
 
+const renderPage = () =>
+  render(
+    <TestApiProvider
+      apis={[
+        [
+          configApiRef,
+          mockApis.config({ data: { organization: { name: 'Acme' } } }),
+        ],
+      ]}
+    >
+      <BrunoDashboardPage />
+    </TestApiProvider>,
+  );
+
 describe('BrunoDashboardPage', () => {
   beforeEach(() => {
     entityList = {
@@ -77,15 +93,20 @@ describe('BrunoDashboardPage', () => {
     catalogTable.mockClear();
   });
 
+  it('titles the page with the organization name', () => {
+    renderPage();
+    expect(screen.getByText('Acme Collection Explorer')).toBeInTheDocument();
+  });
+
   it('links Add Bruno Collection to the add page', () => {
-    render(<BrunoDashboardPage />);
+    renderPage();
     expect(
       screen.getByRole('link', { name: 'Add Bruno Collection' }),
     ).toHaveAttribute('href', '/bruno/add');
   });
 
   it('limits the list to Bruno entities and starts on all', () => {
-    render(<BrunoDashboardPage />);
+    renderPage();
     expect(kindPicker).toHaveBeenCalledWith({
       initialFilter: 'bruno',
       hidden: true,
@@ -94,21 +115,21 @@ describe('BrunoDashboardPage', () => {
   });
 
   it('titles the table with the user filter and count', () => {
-    render(<BrunoDashboardPage />);
+    renderPage();
     expect(screen.getByText('All Bruno Collections (4)')).toBeInTheDocument();
   });
 
   it('uses the singular title for a single collection', () => {
     entityList.filters = { user: { value: 'owned' } };
     entityList.totalItems = 1;
-    render(<BrunoDashboardPage />);
+    renderPage();
     expect(screen.getByText('Owned Bruno Collection (1)')).toBeInTheDocument();
   });
 
   it('uses the plural title for the selected user filter', () => {
     entityList.filters = { user: { value: 'starred' } };
     entityList.totalItems = 2;
-    render(<BrunoDashboardPage />);
+    renderPage();
     expect(
       screen.getByText('Starred Bruno Collections (2)'),
     ).toBeInTheDocument();
@@ -116,12 +137,12 @@ describe('BrunoDashboardPage', () => {
 
   it('omits the count while loading', () => {
     entityList.totalItemsLoading = true;
-    render(<BrunoDashboardPage />);
+    renderPage();
     expect(screen.getByText('All Bruno Collections')).toBeInTheDocument();
   });
 
   it('renders the version from entity metadata', () => {
-    render(<BrunoDashboardPage />);
+    renderPage();
     const { columns } = catalogTable.mock.calls[0][0];
     const versionColumn = columns.find((c: any) => c.title === 'Version');
     expect(

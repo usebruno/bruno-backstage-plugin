@@ -7,7 +7,7 @@ export const brunoTranslationRef = createTranslationRef({
   id: 'plugin.bruno',
   messages: {
     dashboardPage: {
-      title: 'My Company Collection Explorer',
+      title: '{{orgName}} Collection Explorer',
       createButtonTitle: 'Add Bruno Collection',
       table: {
         versionColumn: 'Version',
@@ -58,7 +58,7 @@ export const brunoTranslationRef = createTranslationRef({
     },
     relatedApisCard: {
       title: 'Associated APIs',
-      emptyState: 'No Bruno collection documents this API yet.',
+      emptyState: 'This collection is not part of any API yet.',
       columns: {
         name: 'Name',
         type: 'Type',

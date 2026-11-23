@@ -47,17 +47,18 @@ const CollectionUrlInput: React.FC<CollectionUrlInputProps> = ({
   const classes = useStyles();
   const actionClasses = useStepActionsStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
-  const [url, setUrl] = useState(collectionUrl);
+  const [url, setUrl] = useState(collectionUrl ?? '');
   const [probingUrl, setProbingUrl] = useState<string | null>(null);
 
   const { initiateUrlProbe, probe, reset } = useCollectionProbe();
 
   const handleAnalyze = () => {
-    if (!url) {
+    const trimmed = url.trim();
+    if (!trimmed) {
       return;
     }
-    setProbingUrl(url);
-    initiateUrlProbe(url);
+    setProbingUrl(trimmed);
+    initiateUrlProbe(trimmed);
   };
 
   const handleUrlChange = (value: string) => {

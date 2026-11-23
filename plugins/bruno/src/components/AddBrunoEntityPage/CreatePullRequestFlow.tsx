@@ -12,23 +12,16 @@ import {
 } from '@material-ui/core';
 import GetAppIcon from '@material-ui/icons/GetApp';
 import { CodeSnippet } from '@backstage/core-components';
-import {
-  configApiRef,
-  useApi,
-  useTranslationRef,
-} from '@backstage/frontend-plugin-api';
+import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
 import { scmIntegrationsApiRef } from '@backstage/integration-react';
 import { catalogImportApiRef } from '@backstage/plugin-catalog-import';
 import { catalogApiRef } from '@backstage/plugin-catalog-react';
 import { Alert } from '@backstage/ui';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
-import useCatalogInfo from '../../hooks/useCatalogInfo';
+import useCatalogInfo, { useCatalogFilename } from '../../hooks/useCatalogInfo';
 import { downloadFile } from '../../lib/downloadFile';
 import { errorMessage } from '../../lib/errorMessage';
-import {
-  collectionPathFromUrl,
-  repoRootFromCollectionUrl,
-} from '../../lib/scmUrl';
+import { repoRootFromCollectionUrl } from '../../lib/scmUrl';
 import { scmProviderFromUrl } from '../../lib/scmProviders';
 import {
   brunoTranslationRef,
@@ -36,7 +29,6 @@ import {
 } from '../../translation';
 import { useStepActionsStyles } from './useStepActionsStyles';
 
-const DEFAULT_CATALOG_FILENAME = 'catalog-info.yaml';
 const SUPPORTED_INTEGRATIONS = ['github', 'azure'];
 const MAX_PR_TITLE_LENGTH = 255;
 
@@ -93,13 +85,10 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   const { t } = useTranslationRef(brunoTranslationRef);
   const catalogImportApi = useApi(catalogImportApiRef);
   const catalogApi = useApi(catalogApiRef);
-  const configApi = useApi(configApiRef);
   const scmIntegrationsApi = useApi(scmIntegrationsApiRef);
   const { name } = collectionDetails;
   const repoUrl = repoRootFromCollectionUrl(collectionUrl).replace(/\/$/, '');
-  const filename =
-    configApi.getOptionalString('catalog.import.entityFilename') ??
-    DEFAULT_CATALOG_FILENAME;
+  const filename = useCatalogFilename();
   const integration = scmIntegrationsApi.byUrl(repoUrl);
   const pullRequestsSupported = SUPPORTED_INTEGRATIONS.includes(
     integration?.type ?? '',
@@ -116,10 +105,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { yaml } = useCatalogInfo(
-    collectionDetails,
-    collectionPathFromUrl(collectionUrl) ? collectionUrl : undefined,
-  );
+  const { yaml } = useCatalogInfo(collectionDetails, collectionUrl);
   const prTitleError = validatePrTitle(prTitle, t);
 
   const createPullRequest = async () => {
@@ -156,7 +142,7 @@ const CreatePullRequestFlow: React.FC<CreatePullRequestFlowProps> = ({
       <Box>
         <Typography variant="body2">
           {t('addCollectionPage.pullRequestFlow.description', {
-            catalogInfo: <code>catalog-info.yaml</code>,
+            catalogInfo: <code>{filename}</code>,
           })}
         </Typography>
       </Box>

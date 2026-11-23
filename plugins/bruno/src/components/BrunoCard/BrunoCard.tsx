@@ -1,5 +1,4 @@
 import { RELATION_HAS_PART } from '@backstage/catalog-model';
-import { EntityRefLink } from '@backstage/plugin-catalog-react';
 import {
   EntityColumnConfig,
   EntityRelationCard,
@@ -19,18 +18,11 @@ const BrunoCard: React.FC = () => {
   const { t } = useTranslationRef(brunoTranslationRef);
   const columns: EntityColumnConfig[] = [
     {
-      id: 'name',
+      ...entityDataTableColumns.createEntityRefColumn({
+        defaultKind: BRUNO_KIND,
+      }),
       label: t('brunoCard.columns.name'),
-      isRowHeader: true,
-      isSortable: true,
-      cell: row => {
-        return (
-          <Cell>
-            <EntityRefLink entityRef={row} defaultKind="bruno" />
-          </Cell>
-        );
-      },
-      sortValue: row => row.metadata.name,
+      header: undefined,
     },
     {
       ...entityDataTableColumns.createOwnerColumn(),

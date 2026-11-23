@@ -15,6 +15,13 @@ jest.mock('@backstage/core-plugin-api', () => ({
   useRouteRef: () => mockCatalogIndexLink,
 }));
 
+let mockAllowed = true;
+
+jest.mock('./useUiCollectionWriteAllowed', () => ({
+  __esModule: true,
+  default: () => mockAllowed,
+}));
+
 jest.mock('@backstage/plugin-catalog-react', () => ({
   useAsyncEntity: () => ({ entity: mockEntity }),
 }));
@@ -61,6 +68,7 @@ const clickAndRenderDialog = () => {
 describe('useDeleteUiCollection', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockAllowed = true;
     mockEntity = makeEntity('Bruno', { name: 'orders' });
     mockCatalogIndexLink = () => '/catalog';
   });
@@ -96,6 +104,12 @@ describe('useDeleteUiCollection', () => {
     expect(screen.getByTestId('path')).toHaveTextContent(
       '/catalog/default/bruno/orders',
     );
+  });
+
+  it('is disabled when runtime writes or the permission do not allow it', () => {
+    mockAllowed = false;
+    const { result } = renderHook(() => useDeleteUiCollection(), { wrapper });
+    expect(result.current.disabled).toBe(true);
   });
 
   it('is disabled and does nothing without an entity', () => {

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { validateScmRepoUrl } from '../lib/scmProviders';
 import { Probe } from '../api/types';
 import { brunoTranslationRef } from '../translation';
+import { errorMessage } from '../lib/errorMessage';
 
 export default function useCollectionProbe() {
   const brunoApi = useApi<BrunoApi>(brunoApiRef);
@@ -55,7 +56,7 @@ export default function useCollectionProbe() {
           }
           setProbe({
             status: 'unreadable',
-            message: error instanceof Error ? error.message : String(error),
+            message: errorMessage(error),
           });
         });
     },

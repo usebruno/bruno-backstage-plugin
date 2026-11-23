@@ -9,6 +9,13 @@ import useEditUiCollection from './useEditUiCollection';
 let mockEntity: Entity | undefined;
 const mockRefresh = jest.fn();
 
+let mockAllowed = true;
+
+jest.mock('./useUiCollectionWriteAllowed', () => ({
+  __esModule: true,
+  default: () => mockAllowed,
+}));
+
 jest.mock('@backstage/plugin-catalog-react', () => ({
   useAsyncEntity: () => ({ entity: mockEntity, refresh: mockRefresh }),
 }));
@@ -47,6 +54,7 @@ const clickAndRenderDialog = () => {
 describe('useEditUiCollection', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockAllowed = true;
     mockEntity = makeEntity('Bruno', { name: 'orders' });
   });
 
@@ -70,6 +78,12 @@ describe('useEditUiCollection', () => {
     mockDialogProps.onClose();
     expect(dialog.close).toHaveBeenCalled();
     expect(mockRefresh).not.toHaveBeenCalled();
+  });
+
+  it('is disabled when runtime writes or the permission do not allow it', () => {
+    mockAllowed = false;
+    const { result } = renderHook(() => useEditUiCollection(), { wrapper });
+    expect(result.current.disabled).toBe(true);
   });
 
   it('is disabled and does nothing without an entity', () => {

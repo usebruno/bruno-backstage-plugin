@@ -40,7 +40,7 @@ describe('LegacyBrunoDashboardPage', () => {
       mountedRoutes: { '/bruno/add': addBrunoEntityRouteRef },
     });
     expect(
-      screen.getByRole('heading', { name: 'My Company Collection Explorer' }),
+      screen.getByRole('heading', { name: 'Backstage Collection Explorer' }),
     ).toBeInTheDocument();
   });
 

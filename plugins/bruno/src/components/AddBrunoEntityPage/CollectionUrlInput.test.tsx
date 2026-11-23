@@ -75,6 +75,18 @@ describe('CollectionUrlInput', () => {
     expect(mockInitiateUrlProbe).toHaveBeenCalledWith(URL);
   });
 
+  it('trims the url before probing', () => {
+    renderInput();
+    typeAndAnalyze(`  ${URL} `);
+    expect(mockInitiateUrlProbe).toHaveBeenCalledWith(URL);
+  });
+
+  it('does not probe a blank url', () => {
+    renderInput();
+    typeAndAnalyze('   ');
+    expect(mockInitiateUrlProbe).not.toHaveBeenCalled();
+  });
+
   it('does not probe an empty url', () => {
     renderInput();
     fireEvent.click(analyzeButton());

@@ -69,7 +69,7 @@ const ProbeVerdict: React.FC<ProbeVerdictProps> = ({ probe }) => {
         >
           {t('addCollectionPage.probe.noManifest', {
             brunoJson: <code>bruno.json</code>,
-            openCollection: <code>opencollection.yaml</code>,
+            openCollection: <code>opencollection.yml</code>,
           })}
         </Typography>
       );

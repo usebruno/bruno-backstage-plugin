@@ -45,6 +45,12 @@ export const catalogReactAlphaMock = (
     return null;
   },
   entityDataTableColumns: {
+    createEntityRefColumn: ({ defaultKind }: { defaultKind?: string }) => ({
+      ...factoryColumn('name'),
+      isRowHeader: true,
+      cell: (entityRef: Entity) =>
+        entityRefLinkMock({ entityRef, defaultKind }),
+    }),
     createOwnerColumn: () => factoryColumn('owner'),
     createSpecLifecycleColumn: () => factoryColumn('lifecycle'),
   },

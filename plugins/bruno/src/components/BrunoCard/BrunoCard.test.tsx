@@ -63,19 +63,12 @@ describe('BrunoCard', () => {
     expect(column(columnConfig, 'owner').header).toBeUndefined();
   });
 
-  it('sorts names by metadata.name', () => {
-    const name = column(renderCard().columnConfig, 'name');
-    expect(
-      name.sortValue?.(makeEntity('Bruno', { name: 'orders' }) as any),
-    ).toBe('orders');
-  });
-
-  it('renders a link to the collection with bruno as the default kind', () => {
+  it('renders a link to the collection with Bruno as the default kind', () => {
     const name = column(renderCard().columnConfig, 'name');
     render(name.cell(makeEntity('Bruno', { name: 'orders' }) as any));
     expect(screen.getByText('orders')).toHaveAttribute(
       'data-default-kind',
-      'bruno',
+      'Bruno',
     );
   });
 

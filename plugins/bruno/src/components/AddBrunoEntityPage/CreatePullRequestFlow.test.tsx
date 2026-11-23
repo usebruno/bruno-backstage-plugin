@@ -135,9 +135,11 @@ describe('CreatePullRequestFlow', () => {
     expect(preview()).toHaveTextContent('https://github.com/o/r/bruno.yaml');
   });
 
-  it('omits the collection url when the collection is the repository root', () => {
-    renderFlow({}, 'https://github.com/o/r');
-    expect(yamlBlock()).not.toHaveTextContent('url:');
+  it('writes the collection url even when the collection is the repository root', () => {
+    renderFlow({}, 'https://github.com/o/r/tree/develop');
+    expect(yamlBlock()).toHaveTextContent(
+      'url: https://github.com/o/r/tree/develop',
+    );
   });
 
   it('omits the owner from the descriptor when none is set', () => {

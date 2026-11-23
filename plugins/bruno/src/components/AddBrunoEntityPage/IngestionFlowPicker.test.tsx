@@ -1,5 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { configApiRef } from '@backstage/frontend-plugin-api';
+import { mockApis, TestApiProvider } from '@backstage/frontend-test-utils';
 import IngestionFlowPicker from './IngestionFlowPicker';
 
 const renderPicker = (
@@ -10,7 +12,20 @@ const renderPicker = (
     onBack: jest.fn(),
     onNext: jest.fn(),
   };
-  render(<IngestionFlowPicker ingestionFlow={ingestionFlow} {...props} />);
+  render(
+    <TestApiProvider
+      apis={[
+        [
+          configApiRef,
+          mockApis.config({
+            data: { catalog: { import: { entityFilename: 'bruno.yaml' } } },
+          }),
+        ],
+      ]}
+    >
+      <IngestionFlowPicker ingestionFlow={ingestionFlow} {...props} />
+    </TestApiProvider>,
+  );
   return props;
 };
 
@@ -33,7 +48,7 @@ describe('IngestionFlowPicker', () => {
     ).toHaveTextContent('Add Entity directly to catalog');
     expect(
       screen.getByTestId('bruno-add-flow-pull-request-description'),
-    ).toHaveTextContent(/pull request to add a catalog-info\.yaml file/);
+    ).toHaveTextContent(/pull request to add a bruno\.yaml file/);
     expect(
       screen.getByTestId('bruno-add-flow-add-to-catalog-description'),
     ).toHaveTextContent(/without modifying the repository/);

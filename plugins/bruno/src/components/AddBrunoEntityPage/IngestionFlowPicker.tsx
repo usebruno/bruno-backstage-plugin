@@ -11,6 +11,7 @@ import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { INGESTION_FLOW, INGESTION_FLOW_KEYS } from '../../constants';
 import { brunoTranslationRef } from '../../translation';
 import { useStepActionsStyles } from './useStepActionsStyles';
+import { useCatalogFilename } from '../../hooks/useCatalogInfo';
 
 const useStyles = makeStyles(theme => ({
   description: {
@@ -40,6 +41,7 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
   const classes = useStyles();
   const actionClasses = useStepActionsStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
+  const filename = useCatalogFilename();
 
   return (
     <>
@@ -83,7 +85,7 @@ const IngestionFlowPicker: React.FC<IngestionFlowPickerProps> = ({
               >
                 {flow === 'PULL_REQUEST_CREATION'
                   ? t('addCollectionPage.flowPicker.pullRequestDescription', {
-                      catalogInfo: <code>catalog-info.yaml</code>,
+                      catalogInfo: <code>{filename}</code>,
                     })
                   : t('addCollectionPage.flowPicker.addToCatalogDescription')}
               </Typography>

@@ -227,10 +227,16 @@ describe('CollectionMetaFields', () => {
     ]);
   });
 
-  it('leaves selected entities out of the options', () => {
+  it('keeps selected entities in the options and lets the picker hide them', () => {
     renderFields(makeDetails({ partOf: [ordersApi], owner: team }));
-    expect(autocomplete('part-of').options).toEqual([paymentsApi]);
-    expect(autocomplete('owner').options).toEqual([]);
+    expect(autocomplete('part-of')).toMatchObject({
+      options: [ordersApi, paymentsApi],
+      filterSelectedOptions: true,
+    });
+    expect(autocomplete('owner')).toMatchObject({
+      options: [team],
+      filterSelectedOptions: true,
+    });
   });
 
   it('shows the pickers as loading', () => {

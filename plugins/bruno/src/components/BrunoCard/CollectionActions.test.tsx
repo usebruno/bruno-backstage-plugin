@@ -1,11 +1,14 @@
+import { ReactNode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
 import CollectionActions from './CollectionActions';
 
-const navigate = jest.fn();
-
-jest.mock('react-router-dom', () => ({
-  useNavigate: () => navigate,
+jest.mock('@backstage/core-components', () => ({
+  Link: ({ to, children, ...props }: { to: string; children?: ReactNode }) => (
+    <a href={to} {...props}>
+      {children}
+    </a>
+  ),
 }));
 
 jest.mock('@backstage/plugin-catalog-react', () => ({
@@ -23,10 +26,7 @@ const collection = (url?: string): BrunoEntity => ({
 describe('CollectionActions', () => {
   const open = jest.spyOn(window, 'open').mockImplementation(() => null);
 
-  afterEach(() => {
-    open.mockClear();
-    navigate.mockClear();
-  });
+  afterEach(() => open.mockClear());
   afterAll(() => open.mockRestore());
 
   it('opens the collection in Bruno', () => {
@@ -58,11 +58,10 @@ describe('CollectionActions', () => {
     ).toHaveAttribute('aria-label', 'View Bruno Collection orders');
   });
 
-  it('navigates to the collection tab', () => {
+  it('links to the collection tab', () => {
     render(<CollectionActions collection={collection()} />);
-    fireEvent.click(screen.getByTestId('bruno-card-view-collection-orders'));
-    expect(navigate).toHaveBeenCalledWith(
-      '/catalog/default/bruno/orders/collection',
-    );
+    expect(
+      screen.getByTestId('bruno-card-view-collection-orders'),
+    ).toHaveAttribute('href', '/catalog/default/bruno/orders/collection');
   });
 });

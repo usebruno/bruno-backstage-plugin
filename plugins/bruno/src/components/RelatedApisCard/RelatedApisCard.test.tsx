@@ -47,20 +47,18 @@ describe('RelatedApisCard', () => {
   });
 
   it('does not allow sorting by owner', () => {
-    expect(column(renderCard().columnConfig, 'owner').isSortable).toBe(false);
+    const owner = column(renderCard().columnConfig, 'owner');
+    expect(owner.isSortable).toBe(false);
+    expect(owner.header).toBeUndefined();
   });
 
-  it('sorts names by metadata.name', () => {
-    const name = column(renderCard().columnConfig, 'name');
-    expect(name.sortValue?.(makeEntity('API', { name: 'orders' }) as any)).toBe(
-      'orders',
-    );
-  });
-
-  it('renders the entity link', () => {
+  it('links each API with the API kind as the default', () => {
     const name = column(renderCard().columnConfig, 'name');
     render(name.cell(makeEntity('API', { name: 'orders-api' }) as any));
-    expect(screen.getByText('orders-api')).toBeInTheDocument();
+    expect(screen.getByText('orders-api')).toHaveAttribute(
+      'data-default-kind',
+      'API',
+    );
   });
 
   it('renders type and description with fallbacks', () => {
