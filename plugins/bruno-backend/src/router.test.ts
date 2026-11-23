@@ -744,5 +744,35 @@ describe('createRouter', () => {
       expect(res.text).toContain('<title>pets - API Documentation</title>');
       expect(res.text).toContain("mode: 'light' }");
     });
+
+    it('links the repository of a collection on a known host', async () => {
+      const { app, catalog } = await setup();
+      catalog.getEntityByRef.mockResolvedValue(
+        bruno({
+          definition: 'x',
+          url: 'https://github.com/acme/pets/tree/main',
+        }),
+      );
+      const res = await request(app).get('/entities/default/pets/docs');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain(
+        'repositoryUrl: "https://github.com/acme/pets",',
+      );
+    });
+
+    it('renders the docs without a repository on an unknown host', async () => {
+      const { app, catalog, logger } = await setup();
+      catalog.getEntityByRef.mockResolvedValue(
+        bruno({ definition: 'x', url: 'https://git.other.io/acme/pets' }),
+      );
+      const res = await request(app).get('/entities/default/pets/docs');
+      expect(res.status).toBe(200);
+      expect(res.text).not.toContain('repositoryUrl');
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'Bruno cannot read repositories on git.other.io.',
+        ),
+      );
+    });
   });
 });

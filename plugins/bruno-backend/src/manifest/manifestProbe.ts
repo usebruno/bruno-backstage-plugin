@@ -67,19 +67,26 @@ export function createManifestProbe(
 
   async function resolveIdentity(
     provider: ScmProvider,
-    url: string,
-    known: TreeIdentity | null,
-  ): Promise<{ unchanged: boolean; identity: TreeIdentity | null }> {
-    const check = await checkIdentity(provider, url, known);
-    const checked =
+    normalized: string,
+    previous: { identity: TreeIdentity | null } | undefined,
+  ): Promise<{ identity: TreeIdentity | null; unchanged: boolean }> {
+    const check = await checkIdentity(
+      provider,
+      normalized,
+      previous?.identity ?? null,
+    );
+    const checkedIdentity =
       check && check.status !== 'unknown' ? check.identity ?? null : null;
-    const unchanged = check?.status === 'unchanged';
+    const unchanged = !!previous && check?.status === 'unchanged';
     if (unchanged) {
       logger.debug(
-        `Bruno collection tree unchanged (conditional request): ${url}`,
+        `Bruno collection tree unchanged (conditional request): ${normalized}`,
       );
     }
-    return { unchanged, identity: checked ?? known };
+    return {
+      identity: checkedIdentity ?? previous?.identity ?? null,
+      unchanged,
+    };
   }
 
   async function defaultBranchFor(
@@ -153,10 +160,10 @@ export function createManifestProbe(
       return valueOf(cached);
     }
 
-    const { unchanged, identity } = await resolveIdentity(
+    const { identity, unchanged } = await resolveIdentity(
       provider,
       normalized,
-      cached?.identity ?? null,
+      cached,
     );
 
     if (cached && unchanged) {
@@ -221,10 +228,10 @@ export function createManifestProbe(
     const normalized = provider.normalizeUrl(url);
     const reusable = previous?.url === normalized ? previous : undefined;
 
-    const { unchanged, identity } = await resolveIdentity(
+    const { identity, unchanged } = await resolveIdentity(
       provider,
       normalized,
-      reusable?.identity ?? null,
+      reusable,
     );
 
     if (reusable && unchanged) {

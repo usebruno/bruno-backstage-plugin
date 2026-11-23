@@ -26,10 +26,18 @@ describe('createScmProviderRegistry', () => {
     expect(registry.byUrl(url).type).toBe(type);
   });
 
-  it('refuses a host with no integration and no recognisable name', () => {
-    expect(() => registry.byUrl('https://git.other.io/o/r')).toThrow(
-      'No supported source control integration is configured for https://git.other.io/o/r.',
+  it.each([
+    ['https://git.other.io/o/r', 'git.other.io'],
+    ['https://dev.azure.com/o/p/_git/r', 'dev.azure.com'],
+  ])('refuses %s without a supported SCM integration', (url, host) => {
+    expect(() => registry.byUrl(url)).toThrow(
+      `Bruno cannot read repositories on ${host}. Configure a GitHub, ` +
+        'GitLab or Bitbucket Cloud integration for it.',
     );
+  });
+
+  it('rejects a malformed url', () => {
+    expect(() => registry.byUrl('not a url')).toThrow('Invalid URL');
   });
 });
 

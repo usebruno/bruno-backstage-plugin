@@ -233,9 +233,8 @@ export async function conditionalGetJson<T = Commit[]>(args: {
   url: string;
   headers: Record<string, string>;
   ifNoneMatch: string | null;
-  timeoutMs?: number;
 }): Promise<ConditionalGetResult<T>> {
-  const { url, headers, ifNoneMatch, timeoutMs = HTTP_TIMEOUT_MS } = args;
+  const { url, headers, ifNoneMatch } = args;
   try {
     const response = await fetch(url, {
       method: 'GET',
@@ -243,7 +242,7 @@ export async function conditionalGetJson<T = Commit[]>(args: {
         ...headers,
         ...(ifNoneMatch && { 'if-none-match': ifNoneMatch }),
       },
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
     });
 
     if (response.status === 304) {

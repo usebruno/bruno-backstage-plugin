@@ -26,7 +26,7 @@ describe('selectCollectionFiles', () => {
     ]);
   });
 
-  it('keeps every yaml file, inside or outside OpenCollection folders', () => {
+  it('keeps every yaml file', () => {
     expect(
       selectCollectionFiles(
         new Set([

@@ -299,22 +299,16 @@ describe('conditionalGetJson', () => {
       conditionalGetJson({ ...args, ifNoneMatch: null }),
     ).resolves.toEqual({ kind: 'failed', message: 'offline' });
 
-    jest
+    const fetchSpy = jest
       .spyOn(global, 'fetch')
-      .mockImplementationOnce(
-        (_input, init) =>
-          new Promise((_resolve, reject) =>
-            init?.signal?.addEventListener('abort', () =>
-              reject(init.signal!.reason),
-            ),
-          ),
-      );
-    const result = await conditionalGetJson({
-      ...args,
-      ifNoneMatch: null,
-      timeoutMs: 1,
-    });
-    expect(result.kind).toBe('failed');
+      .mockRejectedValueOnce(new DOMException('timed out', 'TimeoutError'));
+    await expect(
+      conditionalGetJson({ ...args, ifNoneMatch: null }),
+    ).resolves.toEqual({ kind: 'failed', message: 'timed out' });
+    expect(fetchSpy).toHaveBeenCalledWith(
+      args.url,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 });
 

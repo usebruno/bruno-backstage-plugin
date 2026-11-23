@@ -1,4 +1,3 @@
-import { InputError } from '@backstage/errors';
 import type { ScmIntegrationRegistry } from '@backstage/integration';
 import { createBitbucketCloudScmProvider } from './bitbucketCloud';
 import { createGithubScmProvider } from './github';
@@ -40,11 +39,12 @@ export function createScmProviderRegistry(
 
   return {
     byUrl(url: string): ScmProvider {
+      const { host } = new URL(url);
       const type = integrations.byUrl(url)?.type ?? inferTypeFromHost(url);
       const provider = type ? byType.get(type) : undefined;
       if (!provider) {
-        throw new InputError(
-          `No supported source control integration is configured for ${url}.`,
+        throw new Error(
+          `Bruno cannot read repositories on ${host}. Configure a GitHub, GitLab or Bitbucket Cloud integration for it.`,
         );
       }
       return provider;

@@ -110,6 +110,13 @@ export async function createRouter(
     }
   };
 
+  const readCollectionUrl = (raw: unknown): string => {
+    if (typeof raw !== 'string' || !raw.trim()) {
+      throw new InputError('A collection url is required.');
+    }
+    return raw;
+  };
+
   const readEntityName = (raw: unknown): string => {
     if (typeof raw !== 'string' || !raw.trim()) {
       throw new InputError('An entity name is required.');
@@ -132,13 +139,6 @@ export async function createRouter(
       throw new InputError(
         `A title is at most ${MAX_ENTITY_TITLE_LENGTH} characters.`,
       );
-    }
-    return raw;
-  };
-
-  const readCollectionUrl = (raw: unknown): string => {
-    if (typeof raw !== 'string' || !raw.trim()) {
-      throw new InputError('A collection url is required.');
     }
     return raw;
   };
@@ -251,6 +251,7 @@ export async function createRouter(
     };
 
     const url = readCollectionUrl(body.url);
+
     const name = readEntityName(body.name);
     const title = readEntityTitle(body.title);
 
@@ -468,8 +469,11 @@ export async function createRouter(
       try {
         const provider = providers.byUrl(url);
         repoRootUrl = provider.repoRootFromUrl(provider.normalizeUrl(url));
-      } catch {
-        repoRootUrl = undefined;
+      } catch (e) {
+        logger.warn(
+          `Could not resolve the repository of the Bruno collection ` +
+            `${namespace}/${name}: ${errorMessage(e)}`,
+        );
       }
     }
 
