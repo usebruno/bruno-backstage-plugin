@@ -10,7 +10,6 @@ const TABLE_NAME = 'bruno_ui_collections';
 
 interface RawUiCollectionRow
   extends Omit<UiCollectionRow, 'createdBy' | 'createdAt'> {
-  owner: string | null;
   part_of: string;
   created_by: string;
   created_at: string;
@@ -35,7 +34,7 @@ function rowToModel(row: RawUiCollectionRow): UiCollectionRow {
     name: row.name,
     title: row.title,
     url: row.url,
-    ...(row.owner ? { owner: row.owner } : {}),
+    owner: row.owner,
     partOf: row.part_of
       .split(',')
       .map(apiRef => apiRef.trim())
@@ -77,7 +76,7 @@ export async function createUiCollectionStore(
           name: row.name,
           title: row.title,
           url: row.url,
-          owner: row.owner ?? null,
+          owner: row.owner,
           part_of: (row.partOf ?? []).join(','),
           created_by: row.createdBy,
           created_at: new Date().toISOString(),

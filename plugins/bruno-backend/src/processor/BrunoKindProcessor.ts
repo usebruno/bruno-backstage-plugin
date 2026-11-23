@@ -134,6 +134,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
     }
 
     if (
+      url === spec.url &&
       title === meta.title &&
       description === meta.description &&
       version === meta.version &&
@@ -283,6 +284,7 @@ export class BrunoKindProcessor implements CatalogProcessor {
 
     const spec = (entity as BrunoEntity).spec;
     if (
+      spec?.url === url &&
       annotations[ORIGIN_ANNOTATION] === origin &&
       sourceLocation === annotations[SOURCE_LOCATION_ANNOTATION] &&
       spec?.url === url

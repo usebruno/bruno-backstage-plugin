@@ -22,7 +22,7 @@ export interface StoredCollection {
   name: string;
   title?: string;
   url: string;
-  owner?: string;
+  owner: string;
   partOf: string[];
 }
 

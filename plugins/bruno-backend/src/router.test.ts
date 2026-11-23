@@ -243,15 +243,18 @@ describe('createRouter', () => {
         { ...validBody, owner: undefined },
         'An owner entity reference is required.',
       ],
+      [{ ...validBody, owner: null }, 'An owner entity reference is required.'],
+      [{ ...validBody, owner: '' }, 'An owner entity reference is required.'],
       [
         { ...validBody, partOf: 'api:a' },
         '`partOf` must be a list of API entity references.',
       ],
     ])('rejects invalid input %#', async (body, message) => {
-      const { app } = await setup();
+      const { app, uiCollectionStore } = await setup();
       const res = await request(app).post('/collections').send(body);
       expect(res.status).toBe(400);
       expect(res.body.error.message).toEqual(message);
+      expect(uiCollectionStore.insert).not.toHaveBeenCalled();
     });
 
     it('rejects a url that cannot be normalized', async () => {
@@ -627,6 +630,18 @@ describe('createRouter', () => {
         .post('/collections/pets/update')
         .send({ title: ' ' });
       expect(res.status).toBe(400);
+      expect(uiCollectionStore.update).not.toHaveBeenCalled();
+    });
+
+    it.each([null, ''])('rejects an owner of %p', async owner => {
+      const { app, uiCollectionStore } = await setupStored();
+      const res = await request(app)
+        .post('/collections/pets/update')
+        .send({ owner });
+      expect(res.status).toBe(400);
+      expect(res.body.error.message).toBe(
+        'An owner entity reference is required.',
+      );
       expect(uiCollectionStore.update).not.toHaveBeenCalled();
     });
 

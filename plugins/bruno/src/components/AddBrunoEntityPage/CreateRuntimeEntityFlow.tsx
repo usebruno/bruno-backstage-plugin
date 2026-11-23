@@ -52,6 +52,9 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   const createEntity = async () => {
+    if (!ownerRef) {
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -121,7 +124,7 @@ const CreateRuntimeEntityFlow: React.FC<CreateRuntimeEntityFlowProps> = ({
           data-testid="bruno-runtime-submit"
           variant="contained"
           color="primary"
-          disabled={submitting}
+          disabled={submitting || !ownerRef}
           startIcon={submitting ? <CircularProgress size={16} /> : undefined}
           onClick={() => void createEntity()}
         >

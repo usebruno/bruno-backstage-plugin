@@ -246,7 +246,7 @@ export async function createRouter(
       name: unknown;
       title: unknown;
       url: unknown;
-      owner?: unknown;
+      owner: unknown;
       partOf: unknown;
     };
 
@@ -256,10 +256,6 @@ export async function createRouter(
     const title = readEntityTitle(body.title);
 
     const owner = readOwnerRef(body.owner);
-    if (!owner) {
-      throw new InputError('An owner entity reference is required.');
-    }
-
     const partOf = readOptionalApiRefs(body.partOf);
     let normalizedUrl;
     try {
@@ -424,13 +420,12 @@ export async function createRouter(
       await publishCollectionsChanged(current.name);
     }
 
-    const updatedOwner = changes.owner ?? current.owner;
     res.json({
       updated: true,
       name: current.name,
       entityRef: collectionRef,
       title: changes.title ?? current.title,
-      ...(updatedOwner && { owner: updatedOwner }),
+      owner: changes.owner ?? current.owner,
       partOf: changes.partOf ?? current.partOf,
     } satisfies UpdateCollectionResponse);
   });

@@ -191,6 +191,28 @@ describe('BrunoKindProcessor', () => {
       );
     });
 
+    it.each([
+      ['the read succeeds', () => undefined],
+      [
+        'the read fails',
+        () => probe.readCollection.mockRejectedValue(new Error('403')),
+      ],
+      [
+        'there is no manifest',
+        () => probe.readCollection.mockResolvedValue(read(null)),
+      ],
+    ])('writes the resolved url to spec.url when %s', async (_case, setup) => {
+      setup();
+      const entity = enriched();
+      delete (entity.spec as Record<string, unknown>).url;
+
+      const result = await preProcess(entity, urlLocation);
+      expect(result).not.toBe(entity);
+      expect(result.spec).toMatchObject({
+        url: 'https://github.com/acme/apis/tree/main/collections/pay/',
+      });
+    });
+
     it('requires spec.url for a file location', async () => {
       const entity = collection();
       delete (entity.spec as Record<string, unknown>).url;

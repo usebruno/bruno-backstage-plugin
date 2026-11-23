@@ -2,8 +2,10 @@ import { InputError } from '@backstage/errors';
 import { readOptionalApiRefs, readOwnerRef } from './entityRefs';
 
 describe('readOwnerRef', () => {
-  it.each([undefined, null, ''])('treats %p as no owner', raw => {
-    expect(readOwnerRef(raw)).toBeUndefined();
+  it.each([undefined, null, '', '  '])('requires an owner for %p', raw => {
+    expect(() => readOwnerRef(raw)).toThrow(
+      new InputError('An owner entity reference is required.'),
+    );
   });
 
   it('defaults to a group in the default namespace', () => {

@@ -31,10 +31,7 @@ function readApiRef(raw: unknown): string {
   );
 }
 
-export function readOwnerRef(raw: unknown): string | undefined {
-  if (raw === undefined || raw === null || raw === '') {
-    return undefined;
-  }
+export function readOwnerRef(raw: unknown): string {
   return readRef(raw, 'An owner entity reference', ref =>
     normalizeRef(ref, 'Group'),
   );

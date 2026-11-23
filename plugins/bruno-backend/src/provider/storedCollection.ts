@@ -50,7 +50,9 @@ export function createStoreCollectionReader(options: {
           typeof row.name !== 'string' ||
           !row.name ||
           typeof row.url !== 'string' ||
-          !row.url
+          !row.url ||
+          typeof row.owner !== 'string' ||
+          !row.owner
         )
           continue;
         rows.push({
@@ -59,9 +61,7 @@ export function createStoreCollectionReader(options: {
             ? { title: row.title }
             : {}),
           url: row.url,
-          ...(typeof row.owner === 'string' && row.owner
-            ? { owner: row.owner }
-            : {}),
+          owner: row.owner,
           partOf:
             Array.isArray(row.partOf) &&
             row.partOf.every(v => typeof v === 'string')
