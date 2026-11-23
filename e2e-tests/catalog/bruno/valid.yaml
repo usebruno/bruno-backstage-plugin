@@ -5,7 +5,7 @@ metadata:
 spec:
   type: collection
   owner: guests
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections/bru-collection
   partOf:
     - api:default/github-rest-api
 ---
@@ -25,7 +25,7 @@ metadata:
 spec:
   type: collection
   owner: bruno-editors
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections/bru-collection
   partOf:
     - api:default/github-rest-api
 ---
@@ -35,7 +35,7 @@ metadata:
   name: qa-no-relations
 spec:
   type: collection
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/opencollection%20demo
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections/opencollection%20demo
 ---
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno
@@ -44,7 +44,7 @@ metadata:
 spec:
   type: collection
   owner: guests
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections/bru-collection
   definition: authored-definition
   requestCount: 9999
 ---
@@ -55,7 +55,7 @@ metadata:
 spec:
   type: collection
   owner: guests
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/e2e-unit-tests/e2e-tests/collections/bru-collection
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/main/e2e-tests/collections/bru-collection
 ---
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno
@@ -64,7 +64,7 @@ metadata:
 spec:
   type: collection
   owner: guests
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/7945a3724946a70d88c26f4ed128bf6d9069a6ca/e2e-tests/collections/bru-collection
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/cd862241494b25737ddb3420339bce21b7a046cd/e2e-tests/collections/bru-collection
 ---
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno
