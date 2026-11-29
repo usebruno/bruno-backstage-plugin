@@ -1,0 +1,72 @@
+info:
+  name: Fields that can be requested
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/search/v1/fields"
+  params:
+    - name: callback
+      value: ""
+      type: query
+      description: Specifies a JavaScript function func, for a JSON-P response. When provided, results are wrapped as `callback(data)`, and the returned MIME type is application/javascript. This causes the caller to automatically run the func with the JSON results as its argument.
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Fields that can be requested
+    request:
+      url: "{{baseUrl}}/search/v1/fields"
+      method: GET
+      params:
+        - name: callback
+          value: ""
+          type: query
+          description: Specifies a JavaScript function func, for a JSON-P response. When provided, results are wrapped as `callback(data)`, and the returned MIME type is application/javascript. This causes the caller to automatically run the func with the JSON results as its argument.
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/javascript
+      body:
+        type: text
+        data: |-
+          [
+            ""
+          ]
+  - name: 200 Response
+    description: Fields that can be requested
+    request:
+      url: "{{baseUrl}}/search/v1/fields"
+      method: GET
+      params:
+        - name: callback
+          value: ""
+          type: query
+          description: Specifies a JavaScript function func, for a JSON-P response. When provided, results are wrapped as `callback(data)`, and the returned MIME type is application/javascript. This causes the caller to automatically run the func with the JSON results as its argument.
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            ""
+          ]
+
+docs: Fields that can be requested

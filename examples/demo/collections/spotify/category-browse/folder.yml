@@ -1,0 +1,10 @@
+info:
+  name: category-browse
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Browse API
+  type: text/markdown

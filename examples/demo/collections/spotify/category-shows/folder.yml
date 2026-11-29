@@ -1,0 +1,10 @@
+info:
+  name: category-shows
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Shows API
+  type: text/markdown

@@ -1,0 +1,10 @@
+info:
+  name: category-player
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Player API
+  type: text/markdown

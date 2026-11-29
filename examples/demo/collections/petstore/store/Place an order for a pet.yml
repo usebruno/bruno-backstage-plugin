@@ -1,0 +1,88 @@
+info:
+  name: Place an order for a pet
+  type: http
+  seq: 2
+  tags:
+    - store
+
+http:
+  method: POST
+  url: "{{baseUrl}}/store/order"
+  body:
+    type: json
+    data: |-
+      {
+        "id": 10,
+        "petId": 198772,
+        "quantity": 7,
+        "shipDate": "",
+        "status": "approved",
+        "complete": false
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: successful operation
+    request:
+      url: "{{baseUrl}}/store/order"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "id": 10,
+            "petId": 198772,
+            "quantity": 7,
+            "shipDate": "",
+            "status": "approved",
+            "complete": false
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": 10,
+            "petId": 198772,
+            "quantity": 7,
+            "shipDate": "",
+            "status": "approved",
+            "complete": false
+          }
+  - name: 405 Response
+    description: Invalid input
+    request:
+      url: "{{baseUrl}}/store/order"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "id": 10,
+            "petId": 198772,
+            "quantity": 7,
+            "shipDate": "",
+            "status": "approved",
+            "complete": false
+          }
+    response:
+      status: 405
+      statusText: Method Not Allowed
+      body:
+        type: text
+        data: ""
+
+docs: Place a new order in the store

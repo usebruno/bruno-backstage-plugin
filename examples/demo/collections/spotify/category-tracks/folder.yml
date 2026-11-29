@@ -1,0 +1,10 @@
+info:
+  name: category-tracks
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Tracks API
+  type: text/markdown

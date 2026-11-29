@@ -1,0 +1,201 @@
+info:
+  name: Get an Album's Tracks
+  type: http
+  seq: 3
+  tags:
+    - category-albums
+
+http:
+  method: GET
+  url: "{{baseUrl}}/albums/:id/tracks"
+  headers:
+    - name: Authorization
+      value: ""
+      description: A valid user access token or your client credentials.
+  params:
+    - name: id
+      value: ""
+      type: path
+      description: The Spotify ID of the album.
+    - name: market
+      value: ""
+      type: query
+      description: An [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) or the string from_token. Provide this parameter if you want to apply [Track Relinking](https://developer.spotify.com/documentation/general/guides/track-relinking-guide/).
+      disabled: true
+    - name: limit
+      value: ""
+      type: query
+      description: "The maximum number of tracks to return. Default: 20. Minimum: 1. Maximum: 50."
+      disabled: true
+    - name: offset
+      value: ""
+      type: query
+      description: "The index of the first track to return. Default: 0 (the first object). Use with limit to get the next set of tracks."
+      disabled: true
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://accounts.spotify.com/authorize
+    accessTokenUrl: https://accounts.spotify.com/api/token
+    refreshTokenUrl: "{{oauth_refresh_url}}"
+    callbackUrl: "{{oauth_callback_url}}"
+    credentials:
+      clientId: "{{oauth_client_id}}"
+      clientSecret: "{{oauth_client_secret}}"
+      placement: header
+    scope: app-remote-control playlist-modify-private playlist-modify-public playlist-read-collaborative playlist-read-private streaming ugc-image-upload user-follow-modify user-follow-read user-library-modify user-library-read user-modify-playback-state user-read-currently-playing user-read-email user-read-playback-position user-read-playback-state user-read-private user-read-recently-played user-top-read
+    state: "{{oauth_state}}"
+    pkce:
+      disabled: true
+    tokenConfig:
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: On success, the HTTP status code in the response header is 200 OK and the response body contains an album object in JSON format. On error, the header status code is an error code and the response body contains an error object.
+    request:
+      url: "{{baseUrl}}/albums/:id/tracks"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: A valid user access token or your client credentials.
+      params:
+        - name: id
+          value: ""
+          type: path
+          description: The Spotify ID of the album.
+        - name: market
+          value: ""
+          type: query
+          description: An [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) or the string from_token. Provide this parameter if you want to apply [Track Relinking](https://developer.spotify.com/documentation/general/guides/track-relinking-guide/).
+          disabled: true
+        - name: limit
+          value: ""
+          type: query
+          description: "The maximum number of tracks to return. Default: 20. Minimum: 1. Maximum: 50."
+          disabled: true
+        - name: offset
+          value: ""
+          type: query
+          description: "The index of the first track to return. Default: 0 (the first object). Use with limit to get the next set of tracks."
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "href": "",
+            "items": [
+              {
+                "artists": [
+                  {
+                    "external_urls": {
+                      "spotify": ""
+                    },
+                    "href": "",
+                    "id": "",
+                    "name": "",
+                    "type": "",
+                    "uri": ""
+                  }
+                ],
+                "available_markets": [],
+                "disc_number": 0,
+                "duration_ms": 0,
+                "explicit": false,
+                "external_urls": {
+                  "spotify": ""
+                },
+                "href": "",
+                "id": "",
+                "is_local": false,
+                "is_playable": false,
+                "linked_from": {
+                  "external_urls": {
+                    "spotify": ""
+                  },
+                  "href": "",
+                  "id": "",
+                  "type": "",
+                  "uri": ""
+                },
+                "name": "",
+                "preview_url": "",
+                "restrictions": {
+                  "reason": ""
+                },
+                "track_number": 0,
+                "type": "",
+                "uri": ""
+              }
+            ],
+            "limit": 0,
+            "next": "",
+            "offset": 0,
+            "previous": "",
+            "total": 0
+          }
+  - name: default Response
+    description: Unexpected error
+    request:
+      url: "{{baseUrl}}/albums/:id/tracks"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: A valid user access token or your client credentials.
+      params:
+        - name: id
+          value: ""
+          type: path
+          description: The Spotify ID of the album.
+        - name: market
+          value: ""
+          type: query
+          description: An [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) or the string from_token. Provide this parameter if you want to apply [Track Relinking](https://developer.spotify.com/documentation/general/guides/track-relinking-guide/).
+          disabled: true
+        - name: limit
+          value: ""
+          type: query
+          description: "The maximum number of tracks to return. Default: 20. Minimum: 1. Maximum: 50."
+          disabled: true
+        - name: offset
+          value: ""
+          type: query
+          description: "The index of the first track to return. Default: 0 (the first object). Use with limit to get the next set of tracks."
+          disabled: true
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "message": "",
+              "status": 0
+            }
+          }
+
+docs: |-
+  Get Spotify catalog information about an album's tracks.
+  Optional parameters can be used to limit the number of tracks returned.

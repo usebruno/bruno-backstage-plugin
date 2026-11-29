@@ -1,0 +1,10 @@
+info:
+  name: category-albums
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Albums API
+  type: text/markdown

@@ -1,0 +1,205 @@
+info:
+  name: Get a Show's Episodes
+  type: http
+  seq: 3
+  tags:
+    - category-shows
+
+http:
+  method: GET
+  url: "{{baseUrl}}/shows/:id/episodes"
+  headers:
+    - name: Authorization
+      value: ""
+      description: "valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details."
+  params:
+    - name: id
+      value: ""
+      type: path
+      description: The [Spotify ID](https://developer.spotify.com/documentation/web-api/#spotify-uris-and-ids) for the show.
+    - name: market
+      value: ""
+      type: query
+      description: |-
+        An [ISO 3166-1 alpha-2 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only shows and episodes that are available in that market will be returned.  
+        If a valid user access token is specified in the request header, the country associated with the user account will take priority over this parameter.  
+        *Note: If neither market or user country are provided, the content is considered unavailable for the client.*   
+        Users can view the country that is associated with their account in the [account settings](https://www.spotify.com/se/account/overview/).
+      disabled: true
+    - name: limit
+      value: ""
+      type: query
+      description: "The maximum number of episodes to return. Default: 20. Minimum: 1. Maximum: 50."
+      disabled: true
+    - name: offset
+      value: ""
+      type: query
+      description: "The index of the first episode to return. Default: 0 (the first object). Use with limit to get the next set of episodes."
+      disabled: true
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://accounts.spotify.com/authorize
+    accessTokenUrl: https://accounts.spotify.com/api/token
+    refreshTokenUrl: "{{oauth_refresh_url}}"
+    callbackUrl: "{{oauth_callback_url}}"
+    credentials:
+      clientId: "{{oauth_client_id}}"
+      clientSecret: "{{oauth_client_secret}}"
+      placement: header
+    scope: app-remote-control playlist-modify-private playlist-modify-public playlist-read-collaborative playlist-read-private streaming ugc-image-upload user-follow-modify user-follow-read user-library-modify user-library-read user-modify-playback-state user-read-currently-playing user-read-email user-read-playback-position user-read-playback-state user-read-private user-read-recently-played user-top-read
+    state: "{{oauth_state}}"
+    pkce:
+      disabled: true
+    tokenConfig:
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: |-
+      On success, the HTTP status code in the response header is `200` OK and the response body contains an array of [simplified episode objects](https://developer.spotify.com/documentation/web-api/reference/#object-simplifiedepisodeobject) (wrapped in a [paging object](https://developer.spotify.com/documentation/web-api/reference/#object-pagingobject)) in JSON format.  
+
+      On error, the header status code is an [error code](https://developer.spotify.com/documentation/web-api/#response-status-codes) and the response body contains an [error object](https://developer.spotify.com/documentation/web-api/#error-details).  
+
+      If a show is unavailable in the given `market` the HTTP status code in the response header is `404` NOT FOUND. Unavailable episodes are filtered out.
+    request:
+      url: "{{baseUrl}}/shows/:id/episodes"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: "valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details."
+      params:
+        - name: id
+          value: ""
+          type: path
+          description: The [Spotify ID](https://developer.spotify.com/documentation/web-api/#spotify-uris-and-ids) for the show.
+        - name: market
+          value: ""
+          type: query
+          description: |-
+            An [ISO 3166-1 alpha-2 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only shows and episodes that are available in that market will be returned.  
+            If a valid user access token is specified in the request header, the country associated with the user account will take priority over this parameter.  
+            *Note: If neither market or user country are provided, the content is considered unavailable for the client.*   
+            Users can view the country that is associated with their account in the [account settings](https://www.spotify.com/se/account/overview/).
+          disabled: true
+        - name: limit
+          value: ""
+          type: query
+          description: "The maximum number of episodes to return. Default: 20. Minimum: 1. Maximum: 50."
+          disabled: true
+        - name: offset
+          value: ""
+          type: query
+          description: "The index of the first episode to return. Default: 0 (the first object). Use with limit to get the next set of episodes."
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "href": "",
+            "items": [
+              {
+                "audio_preview_url": "",
+                "description": "",
+                "duration_ms": 0,
+                "explicit": false,
+                "external_urls": {
+                  "spotify": ""
+                },
+                "href": "",
+                "id": "",
+                "images": [
+                  {
+                    "height": 0,
+                    "url": "",
+                    "width": 0
+                  }
+                ],
+                "is_externally_hosted": false,
+                "is_playable": false,
+                "language": "",
+                "languages": [],
+                "name": "",
+                "release_date": "",
+                "release_date_precision": "",
+                "resume_point": {
+                  "fully_played": false,
+                  "resume_position_ms": 0
+                },
+                "type": "",
+                "uri": ""
+              }
+            ],
+            "limit": 0,
+            "next": "",
+            "offset": 0,
+            "previous": "",
+            "total": 0
+          }
+  - name: default Response
+    description: Unexpected error
+    request:
+      url: "{{baseUrl}}/shows/:id/episodes"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: "valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details."
+      params:
+        - name: id
+          value: ""
+          type: path
+          description: The [Spotify ID](https://developer.spotify.com/documentation/web-api/#spotify-uris-and-ids) for the show.
+        - name: market
+          value: ""
+          type: query
+          description: |-
+            An [ISO 3166-1 alpha-2 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only shows and episodes that are available in that market will be returned.  
+            If a valid user access token is specified in the request header, the country associated with the user account will take priority over this parameter.  
+            *Note: If neither market or user country are provided, the content is considered unavailable for the client.*   
+            Users can view the country that is associated with their account in the [account settings](https://www.spotify.com/se/account/overview/).
+          disabled: true
+        - name: limit
+          value: ""
+          type: query
+          description: "The maximum number of episodes to return. Default: 20. Minimum: 1. Maximum: 50."
+          disabled: true
+        - name: offset
+          value: ""
+          type: query
+          description: "The index of the first episode to return. Default: 0 (the first object). Use with limit to get the next set of episodes."
+          disabled: true
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "message": "",
+              "status": 0
+            }
+          }
+
+docs: Get Spotify catalog information about an show's episodes. Optional parameters can be used to limit the number of episodes returned.

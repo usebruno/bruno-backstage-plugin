@@ -1,0 +1,276 @@
+info:
+  name: Get the User's Currently Playing Track
+  type: http
+  seq: 3
+  tags:
+    - category-player
+
+http:
+  method: GET
+  url: "{{baseUrl}}/me/player/currently-playing"
+  headers:
+    - name: Authorization
+      value: ""
+      description: "A valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details. The access token must have been issued on behalf of a user. The access token must have the `user-read-currently-playing` and/or `user-read-playback-state` scope authorized in order to read information."
+  params:
+    - name: market
+      value: ""
+      type: query
+      description: |-
+        An [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) or the string `from_token`. Provide this parameter if you want to apply [Track
+        Relinking](https://developer.spotify.com/documentation/general/guides/track-relinking-guide/).
+    - name: additional_types
+      value: ""
+      type: query
+      description: "A comma-separated list of item types that your client supports besides the default `track` type. Valid types are: `track` and `episode`. An unsupported type in the response is expected to be represented as `null` value in the `item` field. **Note** : This parameter was introduced to allow existing clients to maintain their current behaviour and might be deprecated in the future. In addition to providing this parameter, make sure that your client properly handles cases of new types in the future by checking against the `currently_playing_type` field."
+      disabled: true
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://accounts.spotify.com/authorize
+    accessTokenUrl: https://accounts.spotify.com/api/token
+    refreshTokenUrl: "{{oauth_refresh_url}}"
+    callbackUrl: "{{oauth_callback_url}}"
+    credentials:
+      clientId: "{{oauth_client_id}}"
+      clientSecret: "{{oauth_client_secret}}"
+      placement: header
+    scope: app-remote-control playlist-modify-private playlist-modify-public playlist-read-collaborative playlist-read-private streaming ugc-image-upload user-follow-modify user-follow-read user-library-modify user-library-read user-modify-playback-state user-read-currently-playing user-read-email user-read-playback-position user-read-playback-state user-read-private user-read-recently-played user-top-read
+    state: "{{oauth_state}}"
+    pkce:
+      disabled: true
+    tokenConfig:
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: |-
+      A successful request will return a `200 OK` response code with a json payload that contains information about the currently playing track or episode and its context (see below). The information returned is for the last known state, which means an inactive device could be returned if it was the last one to execute playback.
+
+      When no available devices are found, the request will return a `200 OK` response but with no data populated.
+
+      When no track is currently playing, the request will return a `204 NO CONTENT` response with no payload.
+
+      If private session is enabled the response will be a `204 NO CONTENT` with an empty payload.
+    request:
+      url: "{{baseUrl}}/me/player/currently-playing"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: "A valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details. The access token must have been issued on behalf of a user. The access token must have the `user-read-currently-playing` and/or `user-read-playback-state` scope authorized in order to read information."
+      params:
+        - name: market
+          value: ""
+          type: query
+          description: |-
+            An [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) or the string `from_token`. Provide this parameter if you want to apply [Track
+            Relinking](https://developer.spotify.com/documentation/general/guides/track-relinking-guide/).
+        - name: additional_types
+          value: ""
+          type: query
+          description: "A comma-separated list of item types that your client supports besides the default `track` type. Valid types are: `track` and `episode`. An unsupported type in the response is expected to be represented as `null` value in the `item` field. **Note** : This parameter was introduced to allow existing clients to maintain their current behaviour and might be deprecated in the future. In addition to providing this parameter, make sure that your client properly handles cases of new types in the future by checking against the `currently_playing_type` field."
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "context": {
+              "external_urls": {
+                "spotify": ""
+              },
+              "href": "",
+              "type": "",
+              "uri": ""
+            },
+            "currently_playing_type": "",
+            "is_playing": false,
+            "item": {
+              "album": {
+                "album_group": "",
+                "album_type": "",
+                "artists": [
+                  {
+                    "external_urls": {
+                      "spotify": ""
+                    },
+                    "href": "",
+                    "id": "",
+                    "name": "",
+                    "type": "",
+                    "uri": ""
+                  }
+                ],
+                "available_markets": [],
+                "external_urls": {
+                  "spotify": ""
+                },
+                "href": "",
+                "id": "",
+                "images": [
+                  {
+                    "height": 0,
+                    "url": "",
+                    "width": 0
+                  }
+                ],
+                "name": "",
+                "release_date": "",
+                "release_date_precision": "",
+                "restrictions": {
+                  "reason": ""
+                },
+                "type": "",
+                "uri": ""
+              },
+              "artists": [
+                {
+                  "external_urls": {
+                    "spotify": ""
+                  },
+                  "followers": {
+                    "href": "",
+                    "total": 0
+                  },
+                  "genres": [],
+                  "href": "",
+                  "id": "",
+                  "images": [
+                    {
+                      "height": 0,
+                      "url": "",
+                      "width": 0
+                    }
+                  ],
+                  "name": "",
+                  "popularity": 0,
+                  "type": "",
+                  "uri": ""
+                }
+              ],
+              "available_markets": [],
+              "disc_number": 0,
+              "duration_ms": 0,
+              "explicit": false,
+              "external_ids": {
+                "ean": "",
+                "isrc": "",
+                "upc": ""
+              },
+              "external_urls": {
+                "spotify": ""
+              },
+              "href": "",
+              "id": "",
+              "is_local": false,
+              "is_playable": false,
+              "linked_from": {
+                "external_urls": {
+                  "spotify": ""
+                },
+                "href": "",
+                "id": "",
+                "type": "",
+                "uri": ""
+              },
+              "name": "",
+              "popularity": 0,
+              "preview_url": "",
+              "restrictions": {
+                "reason": ""
+              },
+              "track_number": 0,
+              "type": "",
+              "uri": ""
+            },
+            "progress_ms": 0,
+            "timestamp": 0
+          }
+  - name: 204 Response
+    description: |-
+      A successful request will return a `200 OK` response code with a json payload that contains information about the currently playing track or episode and its context (see below). The information returned is for the last known state, which means an inactive device could be returned if it was the last one to execute playback.
+
+      When no available devices are found, the request will return a `200 OK` response but with no data populated.
+
+      When no track is currently playing, the request will return a `204 NO CONTENT` response with no payload.
+
+      If private session is enabled the response will be a `204 NO CONTENT` with an empty payload.
+    request:
+      url: "{{baseUrl}}/me/player/currently-playing"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: "A valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details. The access token must have been issued on behalf of a user. The access token must have the `user-read-currently-playing` and/or `user-read-playback-state` scope authorized in order to read information."
+      params:
+        - name: market
+          value: ""
+          type: query
+          description: |-
+            An [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) or the string `from_token`. Provide this parameter if you want to apply [Track
+            Relinking](https://developer.spotify.com/documentation/general/guides/track-relinking-guide/).
+        - name: additional_types
+          value: ""
+          type: query
+          description: "A comma-separated list of item types that your client supports besides the default `track` type. Valid types are: `track` and `episode`. An unsupported type in the response is expected to be represented as `null` value in the `item` field. **Note** : This parameter was introduced to allow existing clients to maintain their current behaviour and might be deprecated in the future. In addition to providing this parameter, make sure that your client properly handles cases of new types in the future by checking against the `currently_playing_type` field."
+          disabled: true
+    response:
+      status: 204
+      statusText: No Content
+      body:
+        type: text
+        data: ""
+  - name: default Response
+    description: Unexpected error
+    request:
+      url: "{{baseUrl}}/me/player/currently-playing"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: "A valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details. The access token must have been issued on behalf of a user. The access token must have the `user-read-currently-playing` and/or `user-read-playback-state` scope authorized in order to read information."
+      params:
+        - name: market
+          value: ""
+          type: query
+          description: |-
+            An [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) or the string `from_token`. Provide this parameter if you want to apply [Track
+            Relinking](https://developer.spotify.com/documentation/general/guides/track-relinking-guide/).
+        - name: additional_types
+          value: ""
+          type: query
+          description: "A comma-separated list of item types that your client supports besides the default `track` type. Valid types are: `track` and `episode`. An unsupported type in the response is expected to be represented as `null` value in the `item` field. **Note** : This parameter was introduced to allow existing clients to maintain their current behaviour and might be deprecated in the future. In addition to providing this parameter, make sure that your client properly handles cases of new types in the future by checking against the `currently_playing_type` field."
+          disabled: true
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "message": "",
+              "status": 0
+            }
+          }
+
+docs: Get the object currently being played on the user's Spotify account.

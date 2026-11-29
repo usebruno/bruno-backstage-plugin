@@ -1,0 +1,80 @@
+info:
+  name: uploads an image
+  type: http
+  seq: 8
+  tags:
+    - pet
+
+http:
+  method: POST
+  url: "{{baseUrl}}/pet/:petId/uploadImage"
+  params:
+    - name: petId
+      value: ""
+      type: path
+      description: ID of pet to update
+    - name: additionalMetadata
+      value: ""
+      type: query
+      description: Additional Metadata
+      disabled: true
+  body:
+    type: text
+    data: ""
+  auth:
+    type: oauth2
+    flow: implicit
+    authorizationUrl: https://petstore3.swagger.io/oauth/authorize
+    callbackUrl: "{{oauth_callback_url}}"
+    credentials:
+      clientId: "{{oauth_client_id}}"
+    scope: write:pets read:pets
+    state: "{{oauth_state}}"
+    tokenConfig:
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: successful operation
+    request:
+      url: "{{baseUrl}}/pet/:petId/uploadImage"
+      method: POST
+      params:
+        - name: petId
+          value: ""
+          type: path
+          description: ID of pet to update
+        - name: additionalMetadata
+          value: ""
+          type: query
+          description: Additional Metadata
+          disabled: true
+      body:
+        type: text
+        data: ""
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": 0,
+            "type": "",
+            "message": ""
+          }

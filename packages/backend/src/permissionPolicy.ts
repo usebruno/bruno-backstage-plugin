@@ -21,6 +21,7 @@ const BRUNO_PERMISSIONS_BY_OWNER: Record<string, string[]> = {
   'group:default/bruno-admins': ALL_BRUNO_PERMISSIONS,
   'group:default/bruno-editors': [brunoCollectionUpdatePermission.name],
   'group:default/bruno-viewers': [],
+  'group:default/guests': ALL_BRUNO_PERMISSIONS,
 };
 
 export class DemoPermissionPolicy implements PermissionPolicy {

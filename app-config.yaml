@@ -7,6 +7,8 @@ app:
   # See https://backstage.io/docs/tooling/package-metadata/
   packageName: '@usebruno/backstage-app'
 
+  signInProviders: [guest]
+
   # Enable all packages by default, this will discover packages from packages/app/package.json
   packages: all
 
@@ -180,31 +182,6 @@ auth:
     # See https://backstage.io/docs/auth/guest/provider
     guest:
       userEntityRef: user:default/guest
-    github:
-      development:
-        clientId: ${AUTH_GITHUB_CLIENT_ID}
-        clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
-        signIn:
-          resolvers:
-            - resolver: usernameMatchingUserEntityName
-              dangerouslyAllowSignInWithoutUserInCatalog: true
-    gitlab:
-      development:
-        clientId: ${AUTH_GITLAB_CLIENT_ID}
-        clientSecret: ${AUTH_GITLAB_CLIENT_SECRET}
-        audience: ${AUTH_GITLAB_AUDIENCE:-https://gitlab.com}
-        signIn:
-          resolvers:
-            - resolver: usernameMatchingUserEntityName
-              dangerouslyAllowSignInWithoutUserInCatalog: true
-    bitbucket:
-      development:
-        clientId: ${AUTH_BITBUCKET_CLIENT_ID}
-        clientSecret: ${AUTH_BITBUCKET_CLIENT_SECRET}
-        signIn:
-          resolvers:
-            - resolver: usernameMatchingUserEntityAnnotation
-              dangerouslyAllowSignInWithoutUserInCatalog: true
   # see https://backstage.io/docs/ai/mcp-actions#client-id-metadata-documents
   # to learn more about client id metadata documents
   clientIdMetadataDocuments:
@@ -226,48 +203,48 @@ catalog:
     entityFilename: catalog-info.yaml
     pullRequestBranchName: backstage-integration
   rules:
-    - allow: [Component, System, API, Resource, Location, Bruno]
+    - allow:
+        [
+          Component,
+          System,
+          API,
+          Resource,
+          Location,
+          Domain,
+          Group,
+          User,
+          Template,
+          Bruno,
+        ]
   locations:
     # Local example data, file locations are relative to the backend process, typically `packages/backend`
     - type: file
-      target: ../../examples/common/system/demo-system.yaml
-      rules:
-        - allow: [System]
+      target: ../../examples/demo/catalog-model/all-components.yaml
     - type: file
-      target: ../../examples/common/template/template.yaml
-      rules:
-        - allow: [Template]
+      target: ../../examples/demo/catalog-model/all-systems.yaml
     - type: file
-      target: ../../examples/common/org.yaml
-      rules:
-        - allow: [User, Group]
+      target: ../../examples/demo/catalog-model/all-apis.yaml
     - type: file
-      target: ../../examples/common/api-entities/*.yaml
-      rules:
-        - allow: [API]
+      target: ../../examples/demo/catalog-model/all-domains.yaml
     - type: file
-      target: ../../examples/common/bruno-entities/bruno-collections.yaml
-      rules:
-        - allow: [Bruno]
+      target: ../../examples/demo/catalog-model/all-resources.yaml
     - type: file
-      target: ../../examples/common/component-entities/components.yaml
-      rules:
-        - allow: [Component]
-
-    ## Uncomment these lines to add more example data
-    # - type: url
-    #   target: https://github.com/backstage/backstage/blob/master/packages/catalog-model/examples/all.yaml
-
-    ## Uncomment these lines to add an example org
-    # - type: url
-    #   target: https://github.com/backstage/backstage/blob/master/packages/catalog-model/examples/acme-corp.yaml
-    #   rules:
-    #     - allow: [User, Group]
+      target: ../../examples/demo/catalog-model/acme/org.yaml
+    - type: file
+      target: ../../examples/demo/backstage-demo/catalog-info.yaml
+    - type: file
+      target: ../../examples/demo/backstage-demo/demo-template/template/template.yaml
+    - type: file
+      target: ../../examples/demo/backstage/catalog-info.yaml
+    - type: file
+      target: ../../examples/demo/local/entities.yaml
+    - type: file
+      target: ../../examples/demo/bruno-entities/bruno-collections.yaml
 
 # see https://backstage.io/docs/permissions/getting-started for more on the permission framework
 permission:
   # setting this to `false` will disable permissions
-  enabled: true
+  enabled: false
 
 # see https://backstage.io/docs/ai/mcp-actions for more details
 mcpActions:

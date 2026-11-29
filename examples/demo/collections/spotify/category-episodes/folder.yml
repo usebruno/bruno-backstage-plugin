@@ -1,0 +1,10 @@
+info:
+  name: category-episodes
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Episodes API
+  type: text/markdown

@@ -1,0 +1,239 @@
+info:
+  name: Get Multiple Albums
+  type: http
+  seq: 1
+  tags:
+    - category-albums
+
+http:
+  method: GET
+  url: "{{baseUrl}}/albums"
+  headers:
+    - name: Authorization
+      value: ""
+      description: A valid user access token or your client credentials.
+  params:
+    - name: ids
+      value: ""
+      type: query
+      description: "A comma-separated list of the [Spotify IDs](https://developer.spotify.com/documentation/web-api/#spotify-uris-and-ids) for the albums. Maximum: 20 IDs."
+    - name: market
+      value: ""
+      type: query
+      description: An [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) or the string from_token. Provide this parameter if you want to apply [Track Relinking](https://developer.spotify.com/documentation/general/guides/track-relinking-guide/).
+      disabled: true
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://accounts.spotify.com/authorize
+    accessTokenUrl: https://accounts.spotify.com/api/token
+    refreshTokenUrl: "{{oauth_refresh_url}}"
+    callbackUrl: "{{oauth_callback_url}}"
+    credentials:
+      clientId: "{{oauth_client_id}}"
+      clientSecret: "{{oauth_client_secret}}"
+      placement: header
+    scope: app-remote-control playlist-modify-private playlist-modify-public playlist-read-collaborative playlist-read-private streaming ugc-image-upload user-follow-modify user-follow-read user-library-modify user-library-read user-modify-playback-state user-read-currently-playing user-read-email user-read-playback-position user-read-playback-state user-read-private user-read-recently-played user-top-read
+    state: "{{oauth_state}}"
+    pkce:
+      disabled: true
+    tokenConfig:
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: |-
+      On success, the HTTP status code in the response header is `200` OK and the response body contains an object whose key is `"albums"` and whose value is an array of [album objects](https://developer.spotify.com/documentation/web-api/reference/#object-albumobject) in JSON format.
+
+      Objects are returned in the order requested. If an object is not found, a `null` value is returned in the appropriate position. Duplicate `ids` in the query will result in duplicate objects in the response. On error, the header status code is an [error code](https://developer.spotify.com/documentation/web-api/#response-status-codes) and the response body contains an [error object](https://developer.spotify.com/documentation/web-api/#response-schema).
+    request:
+      url: "{{baseUrl}}/albums"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: A valid user access token or your client credentials.
+      params:
+        - name: ids
+          value: ""
+          type: query
+          description: "A comma-separated list of the [Spotify IDs](https://developer.spotify.com/documentation/web-api/#spotify-uris-and-ids) for the albums. Maximum: 20 IDs."
+        - name: market
+          value: ""
+          type: query
+          description: An [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) or the string from_token. Provide this parameter if you want to apply [Track Relinking](https://developer.spotify.com/documentation/general/guides/track-relinking-guide/).
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "albums": [
+              {
+                "album_type": "",
+                "artists": [
+                  {
+                    "external_urls": {
+                      "spotify": ""
+                    },
+                    "followers": {
+                      "href": "",
+                      "total": 0
+                    },
+                    "genres": [],
+                    "href": "",
+                    "id": "",
+                    "images": [
+                      {
+                        "height": 0,
+                        "url": "",
+                        "width": 0
+                      }
+                    ],
+                    "name": "",
+                    "popularity": 0,
+                    "type": "",
+                    "uri": ""
+                  }
+                ],
+                "available_markets": [],
+                "copyrights": [
+                  {
+                    "text": "",
+                    "type": ""
+                  }
+                ],
+                "external_ids": {
+                  "ean": "",
+                  "isrc": "",
+                  "upc": ""
+                },
+                "external_urls": {
+                  "spotify": ""
+                },
+                "genres": [],
+                "href": "",
+                "id": "",
+                "images": [
+                  {
+                    "height": 0,
+                    "url": "",
+                    "width": 0
+                  }
+                ],
+                "label": "",
+                "name": "",
+                "popularity": 0,
+                "release_date": "",
+                "release_date_precision": "",
+                "restrictions": {
+                  "reason": ""
+                },
+                "tracks": {
+                  "href": "",
+                  "items": [
+                    {
+                      "artists": [
+                        {
+                          "external_urls": {
+                            "spotify": ""
+                          },
+                          "href": "",
+                          "id": "",
+                          "name": "",
+                          "type": "",
+                          "uri": ""
+                        }
+                      ],
+                      "available_markets": [],
+                      "disc_number": 0,
+                      "duration_ms": 0,
+                      "explicit": false,
+                      "external_urls": {
+                        "spotify": ""
+                      },
+                      "href": "",
+                      "id": "",
+                      "is_local": false,
+                      "is_playable": false,
+                      "linked_from": {
+                        "external_urls": {
+                          "spotify": ""
+                        },
+                        "href": "",
+                        "id": "",
+                        "type": "",
+                        "uri": ""
+                      },
+                      "name": "",
+                      "preview_url": "",
+                      "restrictions": {
+                        "reason": ""
+                      },
+                      "track_number": 0,
+                      "type": "",
+                      "uri": ""
+                    }
+                  ],
+                  "limit": 0,
+                  "next": "",
+                  "offset": 0,
+                  "previous": "",
+                  "total": 0
+                },
+                "type": "",
+                "uri": ""
+              }
+            ]
+          }
+  - name: default Response
+    description: Unexpected error
+    request:
+      url: "{{baseUrl}}/albums"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: A valid user access token or your client credentials.
+      params:
+        - name: ids
+          value: ""
+          type: query
+          description: "A comma-separated list of the [Spotify IDs](https://developer.spotify.com/documentation/web-api/#spotify-uris-and-ids) for the albums. Maximum: 20 IDs."
+        - name: market
+          value: ""
+          type: query
+          description: An [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) or the string from_token. Provide this parameter if you want to apply [Track Relinking](https://developer.spotify.com/documentation/general/guides/track-relinking-guide/).
+          disabled: true
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "message": "",
+              "status": 0
+            }
+          }
+
+docs: Get Spotify catalog information for multiple albums identified by their Spotify IDs.
