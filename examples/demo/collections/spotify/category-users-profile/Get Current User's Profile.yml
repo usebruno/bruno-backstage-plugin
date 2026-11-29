@@ -1,0 +1,126 @@
+info:
+  name: Get Current User's Profile
+  type: http
+  seq: 1
+  tags:
+    - category-users-profile
+
+http:
+  method: GET
+  url: "{{baseUrl}}/me"
+  headers:
+    - name: Authorization
+      value: ""
+      description: |-
+        A valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details. The access token must have been issued on behalf of the current user.  
+        Reading the user's email address requires the `user-read-email` scope; reading country, product subscription level and explicit content settings requires the `user-read-private` scope. See [Using Scopes](https://developer.spotify.com/documentation/general/guides/authorization-guide/#list-of-scopes).
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://accounts.spotify.com/authorize
+    accessTokenUrl: https://accounts.spotify.com/api/token
+    refreshTokenUrl: "{{oauth_refresh_url}}"
+    callbackUrl: "{{oauth_callback_url}}"
+    credentials:
+      clientId: "{{oauth_client_id}}"
+      clientSecret: "{{oauth_client_secret}}"
+      placement: header
+    scope: app-remote-control playlist-modify-private playlist-modify-public playlist-read-collaborative playlist-read-private streaming ugc-image-upload user-follow-modify user-follow-read user-library-modify user-library-read user-modify-playback-state user-read-currently-playing user-read-email user-read-playback-position user-read-playback-state user-read-private user-read-recently-played user-top-read
+    state: "{{oauth_state}}"
+    pkce:
+      disabled: true
+    tokenConfig:
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: |-
+      On success, the HTTP status code in the response header is `200` OK and the response body contains a [user object](https://developer.spotify.com/documentation/web-api/reference/#object-privateuserobject) in JSON format. On error, the header status code is an [error code](https://developer.spotify.com/documentation/web-api/#response-status-codes) and the response body contains an [error object](https://developer.spotify.com/documentation/web-api/#response-schema). When requesting fields that you don't have the user's authorization to access, it will return error `403` Forbidden.
+
+      **Important!** If the `user-read-email` scope is authorized, the returned JSON will include the email address that was entered when the user created their Spotify account. **This email address is unverified**; do not assume that the email address belongs to the user.
+    request:
+      url: "{{baseUrl}}/me"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: |-
+            A valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details. The access token must have been issued on behalf of the current user.  
+            Reading the user's email address requires the `user-read-email` scope; reading country, product subscription level and explicit content settings requires the `user-read-private` scope. See [Using Scopes](https://developer.spotify.com/documentation/general/guides/authorization-guide/#list-of-scopes).
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "country": "",
+            "display_name": "",
+            "email": "",
+            "explicit_content": {
+              "filter_enabled": false,
+              "filter_locked": false
+            },
+            "external_urls": {
+              "spotify": ""
+            },
+            "followers": {
+              "href": "",
+              "total": 0
+            },
+            "href": "",
+            "id": "",
+            "images": [
+              {
+                "height": 0,
+                "url": "",
+                "width": 0
+              }
+            ],
+            "product": "",
+            "type": "",
+            "uri": ""
+          }
+  - name: default Response
+    description: Unexpected error
+    request:
+      url: "{{baseUrl}}/me"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: |-
+            A valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details. The access token must have been issued on behalf of the current user.  
+            Reading the user's email address requires the `user-read-email` scope; reading country, product subscription level and explicit content settings requires the `user-read-private` scope. See [Using Scopes](https://developer.spotify.com/documentation/general/guides/authorization-guide/#list-of-scopes).
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "message": "",
+              "status": 0
+            }
+          }
+
+docs: |-
+  Get detailed profile information about the current user (including the
+  current user's username).

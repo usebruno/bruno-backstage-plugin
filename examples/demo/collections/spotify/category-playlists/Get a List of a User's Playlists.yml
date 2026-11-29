@@ -1,0 +1,197 @@
+info:
+  name: Get a List of a User's Playlists
+  type: http
+  seq: 10
+  tags:
+    - category-playlists
+
+http:
+  method: GET
+  url: "{{baseUrl}}/users/:user_id/playlists"
+  headers:
+    - name: Authorization
+      value: ""
+      description: |-
+        A valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details.  
+        Private playlists are only retrievable *for the current user* and requires the `playlist-read-private` [scope](https://developer.spotify.com/documentation/general/guides/authorization-guide/#list-of-scopes) to have been authorized by the user. Note that this scope alone will not return collaborative playlists, even though they are always private.  
+        Collaborative playlists are only retrievable *for the current user* and requires the `playlist-read-collaborative` [scope](https://developer.spotify.com/documentation/general/guides/authorization-guide/#list-of-scopes) to have been authorized by the user.
+  params:
+    - name: user_id
+      value: ""
+      type: path
+      description: The user's [Spotify user ID](https://developer.spotify.com/documentation/web-api/#spotify-uris-and-ids).
+    - name: limit
+      value: ""
+      type: query
+      description: "The maximum number of playlists to return. Default: 20. Minimum: 1. Maximum: 50."
+      disabled: true
+    - name: offset
+      value: ""
+      type: query
+      description: "The index of the first playlist to return. Default: 0 (the first object). Maximum offset: 100.000. Use with `limit` to get the next set of playlists."
+      disabled: true
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://accounts.spotify.com/authorize
+    accessTokenUrl: https://accounts.spotify.com/api/token
+    refreshTokenUrl: "{{oauth_refresh_url}}"
+    callbackUrl: "{{oauth_callback_url}}"
+    credentials:
+      clientId: "{{oauth_client_id}}"
+      clientSecret: "{{oauth_client_secret}}"
+      placement: header
+    scope: app-remote-control playlist-modify-private playlist-modify-public playlist-read-collaborative playlist-read-private streaming ugc-image-upload user-follow-modify user-follow-read user-library-modify user-library-read user-modify-playback-state user-read-currently-playing user-read-email user-read-playback-position user-read-playback-state user-read-private user-read-recently-played user-top-read
+    state: "{{oauth_state}}"
+    pkce:
+      disabled: true
+    tokenConfig:
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: On success, the HTTP status code in the response header is `200` OK and the response body contains an array of simplified [playlist objects](https://developer.spotify.com/documentation/web-api/reference/#object-simplifiedplaylistobject) (wrapped in a [paging object](https://developer.spotify.com/documentation/web-api/reference/#object-pagingobject)) in JSON format. On error, the header status code is an [error code](https://developer.spotify.com/documentation/web-api/#response-status-codes) and the response body contains an [error object](https://developer.spotify.com/documentation/web-api/#response-schema).
+    request:
+      url: "{{baseUrl}}/users/:user_id/playlists"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: |-
+            A valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details.  
+            Private playlists are only retrievable *for the current user* and requires the `playlist-read-private` [scope](https://developer.spotify.com/documentation/general/guides/authorization-guide/#list-of-scopes) to have been authorized by the user. Note that this scope alone will not return collaborative playlists, even though they are always private.  
+            Collaborative playlists are only retrievable *for the current user* and requires the `playlist-read-collaborative` [scope](https://developer.spotify.com/documentation/general/guides/authorization-guide/#list-of-scopes) to have been authorized by the user.
+      params:
+        - name: user_id
+          value: ""
+          type: path
+          description: The user's [Spotify user ID](https://developer.spotify.com/documentation/web-api/#spotify-uris-and-ids).
+        - name: limit
+          value: ""
+          type: query
+          description: "The maximum number of playlists to return. Default: 20. Minimum: 1. Maximum: 50."
+          disabled: true
+        - name: offset
+          value: ""
+          type: query
+          description: "The index of the first playlist to return. Default: 0 (the first object). Maximum offset: 100.000. Use with `limit` to get the next set of playlists."
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "href": "",
+            "items": [
+              {
+                "collaborative": false,
+                "description": "",
+                "external_urls": {
+                  "spotify": ""
+                },
+                "href": "",
+                "id": "",
+                "images": [
+                  {
+                    "height": 0,
+                    "url": "",
+                    "width": 0
+                  }
+                ],
+                "name": "",
+                "owner": {
+                  "display_name": "",
+                  "external_urls": {
+                    "spotify": ""
+                  },
+                  "followers": {
+                    "href": "",
+                    "total": 0
+                  },
+                  "href": "",
+                  "id": "",
+                  "images": [
+                    {
+                      "height": 0,
+                      "url": "",
+                      "width": 0
+                    }
+                  ],
+                  "type": "",
+                  "uri": ""
+                },
+                "public": false,
+                "snapshot_id": "",
+                "tracks": {
+                  "href": "",
+                  "total": 0
+                },
+                "type": "",
+                "uri": ""
+              }
+            ],
+            "limit": 0,
+            "next": "",
+            "offset": 0,
+            "previous": "",
+            "total": 0
+          }
+  - name: default Response
+    description: Unexpected error
+    request:
+      url: "{{baseUrl}}/users/:user_id/playlists"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: |-
+            A valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details.  
+            Private playlists are only retrievable *for the current user* and requires the `playlist-read-private` [scope](https://developer.spotify.com/documentation/general/guides/authorization-guide/#list-of-scopes) to have been authorized by the user. Note that this scope alone will not return collaborative playlists, even though they are always private.  
+            Collaborative playlists are only retrievable *for the current user* and requires the `playlist-read-collaborative` [scope](https://developer.spotify.com/documentation/general/guides/authorization-guide/#list-of-scopes) to have been authorized by the user.
+      params:
+        - name: user_id
+          value: ""
+          type: path
+          description: The user's [Spotify user ID](https://developer.spotify.com/documentation/web-api/#spotify-uris-and-ids).
+        - name: limit
+          value: ""
+          type: query
+          description: "The maximum number of playlists to return. Default: 20. Minimum: 1. Maximum: 50."
+          disabled: true
+        - name: offset
+          value: ""
+          type: query
+          description: "The index of the first playlist to return. Default: 0 (the first object). Maximum offset: 100.000. Use with `limit` to get the next set of playlists."
+          disabled: true
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "message": "",
+              "status": 0
+            }
+          }
+
+docs: Get a list of the playlists owned or followed by a Spotify user.

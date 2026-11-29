@@ -1,0 +1,210 @@
+info:
+  name: Return relevance-based results from search queries
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/search/v1/organic"
+  params:
+    - name: q
+      value: ""
+      type: query
+      description: Lucene-type search query
+      disabled: true
+    - name: field
+      value: identifier
+      type: query
+      description: Metadata field
+    - name: size
+      value: "1000"
+      type: query
+      description: Number of query results to return
+    - name: total_only
+      value: "false"
+      type: query
+      description: Request total only; do not return hits
+    - name: callback
+      value: ""
+      type: query
+      description: Specifies a JavaScript function func, for a JSON-P response. When provided, results are wrapped as `callback(data)`, and the returned MIME type is application/javascript. This causes the caller to automatically run the func with the JSON results as its argument.
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Organic Search API. Returns results in descending relevance order
+    request:
+      url: "{{baseUrl}}/search/v1/organic"
+      method: GET
+      params:
+        - name: q
+          value: ""
+          type: query
+          description: Lucene-type search query
+          disabled: true
+        - name: field
+          value: identifier
+          type: query
+          description: Metadata field
+        - name: size
+          value: "1000"
+          type: query
+          description: Number of query results to return
+        - name: total_only
+          value: "false"
+          type: query
+          description: Request total only; do not return hits
+        - name: callback
+          value: ""
+          type: query
+          description: Specifies a JavaScript function func, for a JSON-P response. When provided, results are wrapped as `callback(data)`, and the returned MIME type is application/javascript. This causes the caller to automatically run the func with the JSON results as its argument.
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/javascript
+      body:
+        type: text
+        data: |-
+          {
+            "count": 0,
+            "items": [
+              {}
+            ],
+            "total": 0
+          }
+  - name: 200 Response
+    description: Organic Search API. Returns results in descending relevance order
+    request:
+      url: "{{baseUrl}}/search/v1/organic"
+      method: GET
+      params:
+        - name: q
+          value: ""
+          type: query
+          description: Lucene-type search query
+          disabled: true
+        - name: field
+          value: identifier
+          type: query
+          description: Metadata field
+        - name: size
+          value: "1000"
+          type: query
+          description: Number of query results to return
+        - name: total_only
+          value: "false"
+          type: query
+          description: Request total only; do not return hits
+        - name: callback
+          value: ""
+          type: query
+          description: Specifies a JavaScript function func, for a JSON-P response. When provided, results are wrapped as `callback(data)`, and the returned MIME type is application/javascript. This causes the caller to automatically run the func with the JSON results as its argument.
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "items": [
+              {}
+            ],
+            "total": 0
+          }
+  - name: default Response
+    description: Unexpected error
+    request:
+      url: "{{baseUrl}}/search/v1/organic"
+      method: GET
+      params:
+        - name: q
+          value: ""
+          type: query
+          description: Lucene-type search query
+          disabled: true
+        - name: field
+          value: identifier
+          type: query
+          description: Metadata field
+        - name: size
+          value: "1000"
+          type: query
+          description: Number of query results to return
+        - name: total_only
+          value: "false"
+          type: query
+          description: Request total only; do not return hits
+        - name: callback
+          value: ""
+          type: query
+          description: Specifies a JavaScript function func, for a JSON-P response. When provided, results are wrapped as `callback(data)`, and the returned MIME type is application/javascript. This causes the caller to automatically run the func with the JSON results as its argument.
+          disabled: true
+    response:
+      headers:
+        - name: Content-Type
+          value: application/javascript
+      body:
+        type: text
+        data: |-
+          {
+            "code": 0,
+            "message": ""
+          }
+  - name: default Response
+    description: Unexpected error
+    request:
+      url: "{{baseUrl}}/search/v1/organic"
+      method: GET
+      params:
+        - name: q
+          value: ""
+          type: query
+          description: Lucene-type search query
+          disabled: true
+        - name: field
+          value: identifier
+          type: query
+          description: Metadata field
+        - name: size
+          value: "1000"
+          type: query
+          description: Number of query results to return
+        - name: total_only
+          value: "false"
+          type: query
+          description: Request total only; do not return hits
+        - name: callback
+          value: ""
+          type: query
+          description: Specifies a JavaScript function func, for a JSON-P response. When provided, results are wrapped as `callback(data)`, and the returned MIME type is application/javascript. This causes the caller to automatically run the func with the JSON results as its argument.
+          disabled: true
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": 0,
+            "message": ""
+          }
+
+docs: |
+  Return relevance-based results from search queries

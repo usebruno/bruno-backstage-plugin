@@ -29,6 +29,7 @@ backend:
       #     $file: <file-path>/ca/server.crt
 
 auth:
+  environment: production
   providers:
     guest:
       # For Demo only: lets visitors sign in as guest under NODE_ENV=production.
@@ -37,29 +38,27 @@ auth:
 catalog:
   locations:
     - type: file
-      target: ./examples/common/system/demo-system.yaml
-      rules:
-        - allow: [System]
+      target: ./examples/demo/catalog-model/all-components.yaml
     - type: file
-      target: ./examples/common/template/template.yaml
-      rules:
-        - allow: [Template]
+      target: ./examples/demo/catalog-model/all-systems.yaml
     - type: file
-      target: ./examples/common/org.yaml
-      rules:
-        - allow: [User, Group]
+      target: ./examples/demo/catalog-model/all-apis.yaml
     - type: file
-      target: ./examples/common/api-entities/*.yaml
-      rules:
-        - allow: [API]
+      target: ./examples/demo/catalog-model/all-domains.yaml
     - type: file
-      target: ./examples/common/bruno-entities/bruno-collections.yaml
-      rules:
-        - allow: [Bruno]
+      target: ./examples/demo/catalog-model/all-resources.yaml
     - type: file
-      target: ./examples/common/component-entities/components.yaml
-      rules:
-        - allow: [Component]
+      target: ./examples/demo/catalog-model/acme/org.yaml
+    - type: file
+      target: ./examples/demo/backstage-demo/catalog-info.yaml
+    - type: file
+      target: ./examples/demo/backstage-demo/demo-template/template/template.yaml
+    - type: file
+      target: ./examples/demo/backstage/catalog-info.yaml
+    - type: file
+      target: ./examples/demo/local/entities.yaml
+    - type: file
+      target: ./examples/demo/bruno-entities/bruno-collections.yaml
 
 bruno:
   allowRuntimeWrites: true

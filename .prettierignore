@@ -4,3 +4,4 @@ coverage
 .vscode
 e2e-tests/collections/
 e2e-test-report/
+examples/demo/

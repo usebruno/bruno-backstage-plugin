@@ -55,17 +55,30 @@ source rather than a published version. It is served under `/api/bruno`.
 
 ## Configuration
 
-| Concern     | Local (`app-config.yaml`)               | Production (`app-config.production.yaml`) |
-| ----------- | --------------------------------------- | ----------------------------------------- |
-| Database    | `better-sqlite3`, `:memory:`            | PostgreSQL via `POSTGRES_*` env vars      |
-| Auth        | Guest provider                          | Guest provider                            |
-| Permissions | Demo policy (`src/permissionPolicy.ts`) | Same                                      |
-| Base URL    | `http://localhost:7007`                 | `http://localhost:7007`                   |
+| Concern     | Local (`app-config.yaml`)    | Production (`app-config.production.yaml`)      | Staging (`app-config.staging.yaml`)     |
+| ----------- | ---------------------------- | ---------------------------------------------- | --------------------------------------- |
+| Database    | `better-sqlite3`, `:memory:` | PostgreSQL via `POSTGRES_*` env vars           | Inherited                               |
+| Auth        | Guest provider               | Guest provider, `auth.environment: production` | Guest and GitHub providers              |
+| Permissions | Disabled                     | Inherited                                      | Demo policy (`src/permissionPolicy.ts`) |
+| Base URL    | `http://localhost:7007`      | `http://localhost:7007`                        | Inherited                               |
+
+The staging file is loaded on top of the other two: `yarn start:staging` from the repository root
+locally, or `docker-compose.staging.yaml` in Docker. See the
+[root README](../../README.md#instances) for the two instances.
+
+`src/githubAuthModule.ts` registers the GitHub provider with the custom `usernameWithGuestsGroup`
+sign-in resolver, passed in code as described in
+[Building Custom Resolvers](https://backstage.io/docs/auth/identity-resolver#building-custom-resolvers),
+so `app-config.staging.yaml` sets no `signIn.resolvers`. It signs a GitHub user in as
+`user:default/<username>` with membership of `group:default/guests`, without requiring the user in
+the catalog. Any GitHub account can sign in to staging and gets every Bruno permission; there is no
+organization or team restriction. Staging also keeps the guest provider: `user:default/guest` is a
+member of `group:default/guests` too, so guests get every Bruno permission on staging as well.
 
 The demo policy allows everything except the Bruno permissions, which it grants by user or group membership:
-`user:default/guest` and `group:default/bruno-admins` get all of them, `group:default/bruno-editors`
-only `bruno.collection.update`, and `group:default/bruno-viewers` none. These groups and their users exist only in the end-to-end catalog
-(`e2e-tests/catalog/org.yaml`); the demo catalog has `guest` alone.
+`user:default/guest`, `group:default/guests` and `group:default/bruno-admins` get all of them, `group:default/bruno-editors`
+only `bruno.collection.update`, and `group:default/bruno-viewers` none. The `bruno-*` groups and their users exist only in the end-to-end catalog
+(`e2e-tests/catalog/org.yaml`), which also enables permissions.
 
 Because the development database is **in-memory**, the catalog is rebuilt from scratch on every
 restart. Nothing persists between runs.
@@ -83,13 +96,13 @@ Entity locations are configured under `catalog.locations` in the root `app-confi
 targets are resolved relative to this package's directory**, which is why they are written as
 `../../examples/...` — a path that looks wrong from the repository root but is correct here.
 
-The demo serves five API entities, six Bruno collection entities, five components, a system, an
-organizational file, and a scaffolder template. See the
+The demo serves a local copy of the demo.backstage.io catalog: components, APIs, systems, domains,
+a resource, the ACME organization, a scaffolder template and five Bruno collections. See the
 [root README](../../README.md#the-demo-catalog) for the full list and for how to force a catalog
 refresh without restarting.
 
-To add an entity, drop the file under `examples/common/` and register it in `catalog.locations`
-with appropriate `rules`. Catalog processing errors are logged by
+To add an entity, drop the file under `examples/demo/local/` and register it in `catalog.locations`.
+Its kind must be allowed by the global `catalog.rules`. Catalog processing errors are logged by
 `@backstage/plugin-catalog-backend-module-logs`, so check the backend output when an entity does not
 appear.
 

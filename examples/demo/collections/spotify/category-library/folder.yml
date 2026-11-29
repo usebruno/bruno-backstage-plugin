@@ -1,0 +1,10 @@
+info:
+  name: category-library
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Library API
+  type: text/markdown

@@ -1,0 +1,59 @@
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: petstore-collection
+  title: Petstore Collection
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/petstore
+  partOf:
+    - api:default/petstore
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: petstore-webhook-collection
+  title: Petstore Webhook Collection
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/petstore-webhook
+  partOf:
+    - api:default/petstore-webhook
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: spotify-collection
+  title: Spotify Web API Collection
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/spotify
+  partOf:
+    - api:default/spotify
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: wayback-archive-collection
+  title: Wayback Archive Collection
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/wayback-archive
+  partOf:
+    - api:default/wayback-archive
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: wayback-search-collection
+  title: Wayback Search Collection
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/wayback-search
+  partOf:
+    - api:default/wayback-search

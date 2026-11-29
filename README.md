@@ -28,8 +28,9 @@ If you are here to **develop the plugins or run the demo**, read on.
 | Docker      | Optional | Only needed for TechDocs, which is configured to generate in Docker. |
 | PostgreSQL  | Optional | Only for production config. Local dev uses in-memory SQLite.         |
 
-A GitHub token is optional for a first run. It is only needed for the GitHub integration
-(scaffolder publishing, reading catalog files from GitHub URLs).
+A GitHub token is needed to show the demo collections while this repository is private (see
+[Instances](#instances)). It is also used by the GitHub integration (scaffolder publishing, reading
+catalog files from GitHub URLs).
 
 ## Quick start
 
@@ -44,8 +45,43 @@ yarn start
 - Frontend — http://localhost:3000
 - Backend — http://localhost:7007
 
-The app is configured with the guest auth provider, so no login setup is required. The catalog is
-mounted at `/` rather than `/catalog` (see `app.extensions` in `app-config.yaml`).
+This runs the public demo: visitors are signed in as `guest` automatically, so no login setup is
+required. The catalog is mounted at `/` rather than `/catalog` (see `app.extensions` in
+`app-config.yaml`).
+
+## Instances
+
+The same code runs as two instances, which differ only in config:
+
+|                 | Public demo                               | Staging                                                                   |
+| --------------- | ----------------------------------------- | ------------------------------------------------------------------------- |
+| Config          | `app-config.yaml`                         | `app-config.yaml` + `app-config.staging.yaml`                             |
+| Sign-in         | Automatic, as `guest`                     | Choice of guest or GitHub OAuth                                           |
+| Permissions     | Disabled, every signed-in user can do all | Enabled, with the demo policy                                             |
+| Run locally     | `yarn start`, `yarn start:legacy`         | `yarn start:staging`, `yarn start:legacy:staging`                         |
+| Run with Docker | `docker compose up`                       | `docker compose -f docker-compose.yaml -f docker-compose.staging.yaml up` |
+
+Staging needs a [GitHub OAuth app](https://backstage.io/docs/auth/github/provider) whose callback
+URL is `<backend base URL>/api/auth/github/handler/frame`. Put its client ID and secret in `.env` as
+`AUTH_GITHUB_CLIENT_ID` and `AUTH_GITHUB_CLIENT_SECRET` (see `.env.example`).
+
+The staging sign-in page offers both guest and GitHub, and signs in automatically only with the
+provider a visitor chose before. Any GitHub account can sign in to staging. There is no
+organization or team restriction: every GitHub user signs in as `user:default/<username>`, is a
+member of `group:default/guests`, and gets every Bruno permission from the demo policy. Guest signs
+in as `user:default/guest`, which is also a member of `group:default/guests`, so guests get every
+Bruno permission on staging too.
+
+The demo Bruno entities read their collections from `examples/demo/collections/` in this repository
+on GitHub. While the repository is private, both instances need `GITHUB_TOKEN` in `.env` with read
+access to it, or the Collection tab fails. Once it is public the token is optional, but it still
+avoids GitHub's rate limit for anonymous requests.
+
+`app.signInProviders` (`guest`, `github`) picks the providers on the sign-in page of both frontends.
+With `guest` alone, the page signs in as guest without asking. In Docker, `app-config.production.yaml`
+is loaded too: it switches to PostgreSQL, allows the guest provider under `NODE_ENV=production` and
+sets `auth.environment` to `production`. Build the backend on the host before either Docker command,
+as described at the top of `packages/backend/Dockerfile`.
 
 ## Repository layout
 
@@ -59,10 +95,11 @@ plugins/
   bruno-backend/    @usebruno/backstage-plugin-bruno-backend   (backend, published)
   bruno-common/     @usebruno/backstage-plugin-bruno-common    (shared code, private, inlined into both plugins at build time)
 examples/
-  common/           Catalog entities served by the demo
+  demo/             Catalog entities served by the demo, copied from demo.backstage.io
 e2e-tests/          Playwright tests for the whole app
 app-config.yaml     Main config for local development
 app-config.legacy.yaml  Port override for the legacy frontend
+app-config.staging.yaml Staging overrides: guest and GitHub sign-in, permissions
 ```
 
 Each package has its own README covering its specifics:
@@ -121,24 +158,29 @@ source, never a published version.
 
 ## The demo catalog
 
-`app-config.yaml` registers entity files from `examples/common/`. File targets are resolved relative
-to the backend process, which is why they are written as `../../examples/...`.
+`app-config.yaml` registers entity files from `examples/demo/`, a local copy of the catalog behind
+[demo.backstage.io](https://demo.backstage.io). File targets are resolved relative to the backend
+process, which is why they are written as `../../examples/...`. See
+[examples/demo/README.md](./examples/demo/README.md) for the sources, licences and local changes.
 
-| Entity                                                                                                                                                                     | Kind         |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `github-rest-api`, `scim-provisioning-api`, `sarvam-ai`, `aws-secret-manager`, `google-cloud-secret-manager`                                                               | API          |
-| `demo-system`                                                                                                                                                              | System       |
-| `example-nodejs-template`                                                                                                                                                  | Template     |
-| `guest` / `guests`                                                                                                                                                         | User / Group |
-| `github-rest-api-collection`, `scim-provisioning-collection`, `orders-collection`, `bruno-e2e-demo-collection`, `api-testing-practices-collection`, `sarvam-ai-collection` | Bruno        |
-| `secrets-gateway`, `identity-service`, `scm-sync-worker`, `ai-assistant`, `developer-portal-web`                                                                           | Component    |
+| Entity                                                                                                                                                                                                                                                                            | Kind      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| `artist-lookup`, `petstore`, `playback-order`, `playback-sdk`, `podcast-api`, `queue-proxy`, `searcher`, `shuffle-api`, `www-artist`, `wayback-archive`, `wayback-archive-ingestion`, `wayback-archive-storage`, `wayback-search`, `backstage-demo`, `zensical-demo`, `backstage` | Component |
+| `petstore`, `petstore-webhook`, `spotify`, `wayback-archive`, `wayback-search`                                                                                                                                                                                                    | API       |
+| `artist-engagement-portal`, `audio-playback`, `podcast`                                                                                                                                                                                                                           | System    |
+| `artists`, `audio`, `playback`                                                                                                                                                                                                                                                    | Domain    |
+| `artists-db`                                                                                                                                                                                                                                                                      | Resource  |
+| `acme-corp`, `infrastructure`, `backstage`, `boxoffice`, `team-a`, `team-b`, `team-c`, `team-d`, `guests`                                                                                                                                                                         | Group     |
+| `guest` and the ACME team members                                                                                                                                                                                                                                                 | User      |
+| `demo-template`                                                                                                                                                                                                                                                                   | Template  |
+| `petstore-collection`, `petstore-webhook-collection`, `spotify-collection`, `wayback-archive-collection`, `wayback-search-collection`                                                                                                                                             | Bruno     |
 
-Each API entity carries an inline OpenAPI definition in `spec.definition`, rendered by the API Docs
-plugin. The definitions are generated from the public Bruno collections at
-[github.com/bruno-collections](https://github.com/bruno-collections).
+Each OpenAPI entity carries its definition inline in `spec.definition`, rendered by the API Docs
+plugin.
 
-Each Bruno entity points `spec.url` at one of those collections, and some list the APIs they belong
-to in `spec.partOf`. The Component entities belong to `demo-system` and provide or consume the APIs.
+Each Bruno entity points `spec.url` at a collection in `examples/demo/collections/` on the `updating-demo-data`
+branch of this repository, generated with the Bruno CLI from one of the five OpenAPI definitions,
+and lists that API in `spec.partOf`.
 
 Catalog edits are picked up on the processing interval rather than instantly. To apply one
 immediately, force a refresh:
@@ -153,20 +195,22 @@ curl -s "http://localhost:7007/api/catalog/entities?filter=kind=location" -H "Au
 
 ## Common tasks
 
-| Command                 | Purpose                                                 |
-| ----------------------- | ------------------------------------------------------- |
-| `yarn start`            | Run frontend and backend together                       |
-| `yarn start:legacy`     | Run the legacy frontend (port 3010) and backend         |
-| `yarn start:legacy-app` | Run only the legacy frontend, against a running backend |
-| `yarn test`             | Run tests for changed packages                          |
-| `yarn test:all`         | Run all tests with coverage                             |
-| `yarn test:e2e`         | Run Playwright end-to-end tests                         |
-| `yarn lint:all`         | Lint every package                                      |
-| `yarn tsc`              | Type-check the repository                               |
-| `yarn fix`              | Apply Backstage CLI fixes and formatting                |
-| `yarn build:all`        | Build every package                                     |
-| `yarn build-image`      | Build the backend Docker image                          |
-| `yarn new`              | Scaffold a new package via the Backstage CLI            |
+| Command                     | Purpose                                                     |
+| --------------------------- | ----------------------------------------------------------- |
+| `yarn start`                | Run frontend and backend together                           |
+| `yarn start:legacy`         | Run the legacy frontend (port 3010) and backend             |
+| `yarn start:staging`        | Run frontend and backend as the staging instance            |
+| `yarn start:legacy:staging` | Run the legacy frontend and backend as the staging instance |
+| `yarn start:legacy-app`     | Run only the legacy frontend, against a running backend     |
+| `yarn test`                 | Run tests for changed packages                              |
+| `yarn test:all`             | Run all tests with coverage                                 |
+| `yarn test:e2e`             | Run Playwright end-to-end tests                             |
+| `yarn lint:all`             | Lint every package                                          |
+| `yarn tsc`                  | Type-check the repository                                   |
+| `yarn fix`                  | Apply Backstage CLI fixes and formatting                    |
+| `yarn build:all`            | Build every package                                         |
+| `yarn build-image`          | Build the backend Docker image                              |
+| `yarn new`                  | Scaffold a new package via the Backstage CLI                |
 
 To work on a single plugin in isolation with faster reloads, run `yarn start` inside that plugin's
 directory. See the plugin READMEs for what that standalone harness does and does not include.
@@ -194,14 +238,15 @@ yarn test:e2e --grep @external
 - The backends load `app-config.yaml`, `e2e-tests/config/app-config.e2e.yaml` and, for `legacy`,
   `e2e-tests/config/app-config.e2e.legacy.yaml`. The e2e config replaces the demo catalog with the
   files in `e2e-tests/catalog/` and enables the `oauth2Proxy` provider, so a spec can run as another
-  user with `test.use({ user: 'bob' })`.
+  user with `test.use({ user: 'bob' })`. It also sets `app.signInProviders: [guest, github]`, so the
+  sign-in page shows the guest **Enter** button the specs click.
 - The suite reads Bruno collections in `e2e-tests/collections/` from this repository on GitHub, through
   `bruno.collections` and a url location for `e2e-tests/catalog/github/catalog-info.yaml`. The
   repository is private, so `GITHUB_TOKEN` must be able to read it. `E2E_FIXTURE_REF` (default `main`) picks
   the branch or commit to read; push a branch and set it to test fixture changes. File descriptors in
   `e2e-tests/catalog/bruno/` always read `main`, except `qa-pinned-ref`, which reads a fixed commit.
-- Permissions are enabled with a demo policy in `packages/backend/src/permissionPolicy.ts`. The
-  e2e users in `e2e-tests/catalog/org.yaml` cover each role: `guest` and `alice` (`bruno-admins`) can
+- The e2e config enables permissions, which the public demo disables, with the demo policy in
+  `packages/backend/src/permissionPolicy.ts`. The e2e users in `e2e-tests/catalog/org.yaml` cover each role: `guest` and `alice` (`bruno-admins`) can
   do everything, `bob` (`bruno-editors`) can edit but not add or delete, and `carol` (`bruno-viewers`)
   can only view. People using the demo sign in as `guest`.
 - Tests tagged `@legacy-only` or `@new-only` run on one frontend. Every test except the ones tagged

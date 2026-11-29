@@ -1,0 +1,10 @@
+info:
+  name: category-follow
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Follow API
+  type: text/markdown

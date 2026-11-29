@@ -1,0 +1,10 @@
+info:
+  name: category-personalization
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Personalization API
+  type: text/markdown

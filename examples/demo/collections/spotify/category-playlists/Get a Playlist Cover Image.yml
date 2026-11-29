@@ -1,0 +1,120 @@
+info:
+  name: Get a Playlist Cover Image
+  type: http
+  seq: 4
+  tags:
+    - category-playlists
+
+http:
+  method: GET
+  url: "{{baseUrl}}/playlists/:playlist_id/images"
+  headers:
+    - name: Authorization
+      value: ""
+      description: |-
+        A valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details. The access token must have been issued on behalf of the user.  
+        This access token must be issued on behalf of the user.   
+        Current playlist image for both Public and Private playlists of any user are retrievable on provision of a valid access token.
+  params:
+    - name: playlist_id
+      value: ""
+      type: path
+      description: The [Spotify ID](https://developer.spotify.com/documentation/web-api/#spotify-uris-and-ids) for the playlist.
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://accounts.spotify.com/authorize
+    accessTokenUrl: https://accounts.spotify.com/api/token
+    refreshTokenUrl: "{{oauth_refresh_url}}"
+    callbackUrl: "{{oauth_callback_url}}"
+    credentials:
+      clientId: "{{oauth_client_id}}"
+      clientSecret: "{{oauth_client_secret}}"
+      placement: header
+    scope: app-remote-control playlist-modify-private playlist-modify-public playlist-read-collaborative playlist-read-private streaming ugc-image-upload user-follow-modify user-follow-read user-library-modify user-library-read user-modify-playback-state user-read-currently-playing user-read-email user-read-playback-position user-read-playback-state user-read-private user-read-recently-played user-top-read
+    state: "{{oauth_state}}"
+    pkce:
+      disabled: true
+    tokenConfig:
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: |-
+      On success, the response body contains a list of [image objects](https://developer.spotify.com/documentation/web-api/reference/#object-imageobject) in JSON format and the HTTP status code in the response header is `200` OK  
+      On error, the header status code is an [error code](https://developer.spotify.com/documentation/web-api/#response-status-codes) and the response body contains an [error object](https://developer.spotify.com/documentation/web-api/#response-schema).
+    request:
+      url: "{{baseUrl}}/playlists/:playlist_id/images"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: |-
+            A valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details. The access token must have been issued on behalf of the user.  
+            This access token must be issued on behalf of the user.   
+            Current playlist image for both Public and Private playlists of any user are retrievable on provision of a valid access token.
+      params:
+        - name: playlist_id
+          value: ""
+          type: path
+          description: The [Spotify ID](https://developer.spotify.com/documentation/web-api/#spotify-uris-and-ids) for the playlist.
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "height": 0,
+              "url": "",
+              "width": 0
+            }
+          ]
+  - name: default Response
+    description: Unexpected error
+    request:
+      url: "{{baseUrl}}/playlists/:playlist_id/images"
+      method: GET
+      headers:
+        - name: Authorization
+          value: ""
+          description: |-
+            A valid access token from the Spotify Accounts service: see the [Web API Authorization Guide](https://developer.spotify.com/documentation/general/guides/authorization-guide/) for details. The access token must have been issued on behalf of the user.  
+            This access token must be issued on behalf of the user.   
+            Current playlist image for both Public and Private playlists of any user are retrievable on provision of a valid access token.
+      params:
+        - name: playlist_id
+          value: ""
+          type: path
+          description: The [Spotify ID](https://developer.spotify.com/documentation/web-api/#spotify-uris-and-ids) for the playlist.
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "message": "",
+              "status": 0
+            }
+          }
+
+docs: Get the current image associated with a specific playlist.

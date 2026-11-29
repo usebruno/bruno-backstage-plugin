@@ -1,41 +1,27 @@
-import { SignInPage } from '@backstage/core-components';
+import { ProxiedSignInPage, SignInPage } from '@backstage/core-components';
 import {
-  bitbucketAuthApiRef,
+  configApiRef,
   createFrontendModule,
-  githubAuthApiRef,
-  gitlabAuthApiRef,
+  useApi,
 } from '@backstage/frontend-plugin-api';
 import { SignInPageBlueprint } from '@backstage/plugin-app-react';
+import {
+  getSignInProviders,
+  SIGN_IN_PROVIDERS_CONFIG_KEY,
+} from './signInProviders';
 
 const signInPage = SignInPageBlueprint.make({
   params: {
-    loader: async () => props =>
-      (
-        <SignInPage
-          {...props}
-          providers={[
-            'guest',
-            {
-              id: 'github-auth-provider',
-              title: 'GitHub',
-              message: 'Sign in using GitHub',
-              apiRef: githubAuthApiRef,
-            },
-            {
-              id: 'gitlab-auth-provider',
-              title: 'GitLab',
-              message: 'Sign in using GitLab',
-              apiRef: gitlabAuthApiRef,
-            },
-            {
-              id: 'bitbucket-auth-provider',
-              title: 'Bitbucket',
-              message: 'Sign in using Bitbucket',
-              apiRef: bitbucketAuthApiRef,
-            },
-          ]}
-        />
-      ),
+    loader: async () => props => {
+      const configApi = useApi(configApiRef);
+      const providers = getSignInProviders(
+        configApi.getOptionalStringArray(SIGN_IN_PROVIDERS_CONFIG_KEY),
+      );
+      if (providers.length === 1 && providers[0] === 'guest') {
+        return <ProxiedSignInPage {...props} provider="guest" />;
+      }
+      return <SignInPage {...props} providers={providers} />;
+    },
   },
 });
 

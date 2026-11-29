@@ -1,0 +1,10 @@
+info:
+  name: category-search
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Search API
+  type: text/markdown

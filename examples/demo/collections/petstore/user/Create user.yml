@@ -1,0 +1,106 @@
+info:
+  name: Create user
+  type: http
+  seq: 1
+  tags:
+    - user
+
+http:
+  method: POST
+  url: "{{baseUrl}}/user"
+  body:
+    type: json
+    data: |-
+      {
+        "id": 10,
+        "username": "theUser",
+        "firstName": "John",
+        "lastName": "James",
+        "email": "john@email.com",
+        "password": "12345",
+        "phone": "12345",
+        "userStatus": 1
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: default Response
+    description: successful operation
+    request:
+      url: "{{baseUrl}}/user"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "id": 10,
+            "username": "theUser",
+            "firstName": "John",
+            "lastName": "James",
+            "email": "john@email.com",
+            "password": "12345",
+            "phone": "12345",
+            "userStatus": 1
+          }
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": 10,
+            "username": "theUser",
+            "firstName": "John",
+            "lastName": "James",
+            "email": "john@email.com",
+            "password": "12345",
+            "phone": "12345",
+            "userStatus": 1
+          }
+  - name: default Response
+    description: successful operation
+    request:
+      url: "{{baseUrl}}/user"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "id": 10,
+            "username": "theUser",
+            "firstName": "John",
+            "lastName": "James",
+            "email": "john@email.com",
+            "password": "12345",
+            "phone": "12345",
+            "userStatus": 1
+          }
+    response:
+      headers:
+        - name: Content-Type
+          value: application/xml
+      body:
+        type: xml
+        data: |-
+          <?xml version="1.0" encoding="UTF-8"?>
+          <root>
+            <id>10</id>
+            <username>theUser</username>
+            <firstName>John</firstName>
+            <lastName>James</lastName>
+            <email>john@email.com</email>
+            <password>12345</password>
+            <phone>12345</phone>
+            <userStatus>1</userStatus>
+          </root>
+
+docs: This can only be done by the logged in user.
