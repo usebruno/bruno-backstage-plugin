@@ -1,9 +1,0 @@
-apiVersion: backstage.io/v1alpha1
-kind: Domain
-metadata:
-  name: playback
-  description: Everything related to audio playback
-spec:
-  owner: playback-team
-  subdomainOf: audio
-  type: product-group

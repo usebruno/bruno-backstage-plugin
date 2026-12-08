@@ -1,7 +1,0 @@
-apiVersion: backstage.io/v1alpha1
-kind: Domain
-metadata:
-  name: audio
-  description: Everything related to audio
-spec:
-  owner: engineering

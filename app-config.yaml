@@ -217,21 +217,16 @@ catalog:
           Bruno,
         ]
   locations:
-    # Local example data, file locations are relative to the backend process, typically `packages/backend`
-    - type: file
-      target: ../../examples/demo/catalog-model/all-components.yaml
-    - type: file
-      target: ../../examples/demo/catalog-model/all-systems.yaml
-    - type: file
-      target: ../../examples/demo/catalog-model/all-apis.yaml
-    - type: file
-      target: ../../examples/demo/catalog-model/all-domains.yaml
-    - type: file
-      target: ../../examples/demo/catalog-model/all-resources.yaml
-    - type: file
-      target: ../../examples/demo/local/entities.yaml
-    - type: file
-      target: ../../examples/demo/bruno-entities/bruno-collections.yaml
+    - type: url
+      target: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/blob/add-demo-catalog-collections/catalog/all.yaml
+    - type: url
+      target: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/blob/add-demo-catalog-collections/catalog/org.yaml
+    - type: url
+      target: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/blob/add-demo-catalog-collections/collections/spotify-music-discovery/catalog-info.yaml
+    - type: url
+      target: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/blob/add-demo-catalog-collections/collections/spotify-playlists-library/catalog-info.yaml
+    - type: url
+      target: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/blob/add-demo-catalog-collections/collections/spotify-web-api/catalog-info.yaml
 
 # see https://backstage.io/docs/permissions/getting-started for more on the permission framework
 permission:
@@ -245,3 +240,24 @@ mcpActions:
 
 bruno:
   allowRuntimeWrites: true
+  collections:
+    - type: url
+      name: spotify-playback-collection
+      title: Spotify Playback
+      url: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/tree/add-demo-catalog-collections/collections/spotify-playback
+      owner: playback-team
+      partOf: api:default/spotify-player
+    - type: url
+      name: spotify-podcasts-collection
+      title: Spotify Podcasts
+      url: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/tree/add-demo-catalog-collections/collections/spotify-podcasts
+      owner: podcast-team
+      partOf:
+        - api:default/spotify-podcasts-audiobooks
+        - api:default/spotify-library-users
+    - type: url
+      name: spotify-ads-campaigns-collection
+      title: Spotify Ads Campaigns
+      url: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/tree/add-demo-catalog-collections/collections/spotify-ads-campaigns
+      owner: ads-team
+      partOf: api:default/spotify-ads
