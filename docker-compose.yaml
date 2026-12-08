@@ -28,10 +28,6 @@ services:
       APP_CONFIG_backend_baseUrl: ${BASE_URL:-http://localhost:7007}
       AUTH_GITHUB_CLIENT_ID: ${AUTH_GITHUB_CLIENT_ID:-unset}
       AUTH_GITHUB_CLIENT_SECRET: ${AUTH_GITHUB_CLIENT_SECRET:-unset}
-      AUTH_GITLAB_CLIENT_ID: ${AUTH_GITLAB_CLIENT_ID:-unset}
-      AUTH_GITLAB_CLIENT_SECRET: ${AUTH_GITLAB_CLIENT_SECRET:-unset}
-      AUTH_BITBUCKET_CLIENT_ID: ${AUTH_BITBUCKET_CLIENT_ID:-unset}
-      AUTH_BITBUCKET_CLIENT_SECRET: ${AUTH_BITBUCKET_CLIENT_SECRET:-unset}
     depends_on:
       db:
         condition: service_healthy

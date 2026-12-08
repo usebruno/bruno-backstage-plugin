@@ -29,37 +29,8 @@ backend:
       #     $file: <file-path>/ca/server.crt
 
 auth:
+  environment: production
   providers:
     guest:
       # For Demo only: lets visitors sign in as guest under NODE_ENV=production.
       dangerouslyAllowOutsideDevelopment: true
-
-catalog:
-  locations:
-    - type: file
-      target: ./examples/common/system/demo-system.yaml
-      rules:
-        - allow: [System]
-    - type: file
-      target: ./examples/common/template/template.yaml
-      rules:
-        - allow: [Template]
-    - type: file
-      target: ./examples/common/org.yaml
-      rules:
-        - allow: [User, Group]
-    - type: file
-      target: ./examples/common/api-entities/*.yaml
-      rules:
-        - allow: [API]
-    - type: file
-      target: ./examples/common/bruno-entities/bruno-collections.yaml
-      rules:
-        - allow: [Bruno]
-    - type: file
-      target: ./examples/common/component-entities/components.yaml
-      rules:
-        - allow: [Component]
-
-bruno:
-  allowRuntimeWrites: true

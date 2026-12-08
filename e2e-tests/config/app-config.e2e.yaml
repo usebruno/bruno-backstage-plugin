@@ -1,5 +1,6 @@
 app:
   baseUrl: http://localhost:7007
+  signInProviders: [guest, github]
 
 backend:
   baseUrl: http://localhost:7007
@@ -8,13 +9,13 @@ backend:
 
 auth:
   providers:
-    github: null
-    gitlab: null
-    bitbucket: null
     oauth2Proxy:
       signIn:
         resolvers:
           - resolver: forwardedUserMatchingUserEntityName
+
+permission:
+  enabled: true
 
 catalog:
   processingInterval:

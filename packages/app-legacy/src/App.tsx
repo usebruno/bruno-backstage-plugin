@@ -30,17 +30,9 @@ import { apis } from './apis';
 import { entityPage } from './components/catalog/EntityPage';
 import { searchPage } from './components/search/SearchPage';
 import { Root } from './components/Root';
+import { ConfiguredSignInPage } from './components/SignIn';
 
-import {
-  bitbucketAuthApiRef,
-  githubAuthApiRef,
-  gitlabAuthApiRef,
-} from '@backstage/core-plugin-api';
-import {
-  AlertDisplay,
-  OAuthRequestDialog,
-  SignInPage,
-} from '@backstage/core-components';
+import { AlertDisplay, OAuthRequestDialog } from '@backstage/core-components';
 import { createApp } from '@backstage/app-defaults';
 import { AppRouter, FlatRoutes } from '@backstage/core-app-api';
 import { CatalogGraphPage } from '@backstage/plugin-catalog-graph';
@@ -75,33 +67,7 @@ const app = createApp({
     'kind:bruno': BrunoKindIcon,
   },
   components: {
-    SignInPage: props => (
-      <SignInPage
-        {...props}
-        auto
-        providers={[
-          'guest',
-          {
-            id: 'github-auth-provider',
-            title: 'GitHub',
-            message: 'Sign in using GitHub',
-            apiRef: githubAuthApiRef,
-          },
-          {
-            id: 'gitlab-auth-provider',
-            title: 'GitLab',
-            message: 'Sign in using GitLab',
-            apiRef: gitlabAuthApiRef,
-          },
-          {
-            id: 'bitbucket-auth-provider',
-            title: 'Bitbucket',
-            message: 'Sign in using Bitbucket',
-            apiRef: bitbucketAuthApiRef,
-          },
-        ]}
-      />
-    ),
+    SignInPage: ConfiguredSignInPage,
   },
 });
 
