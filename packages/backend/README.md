@@ -92,17 +92,14 @@ curl -s "http://localhost:7007/api/catalog/entities?limit=5" -H "Authorization: 
 
 ## The catalog
 
-Entity locations are configured under `catalog.locations` in the root `app-config.yaml`. **File
-targets are resolved relative to this package's directory**, which is why they are written as
-`../../examples/...` — a path that looks wrong from the repository root but is correct here.
+Entity locations are configured under `catalog.locations` in the root `app-config.yaml`. The demo
+catalog and its Bruno collections come from the
+[bruno-backstage-plugin-demo-data](https://github.com/usebruno/bruno-backstage-plugin-demo-data)
+repository on GitHub. See the [root README](../../README.md#the-demo-catalog) for how they are
+loaded and for how to force a catalog refresh without restarting.
 
-The demo serves a local copy of the demo.backstage.io catalog: components, APIs, systems, domains,
-a resource, the ACME organization, a scaffolder template and five Bruno collections. See the
-[root README](../../README.md#the-demo-catalog) for the full list and for how to force a catalog
-refresh without restarting.
-
-To add an entity, drop the file under `examples/demo/local/` and register it in `catalog.locations`.
-Its kind must be allowed by the global `catalog.rules`. Catalog processing errors are logged by
+To add an entity, add it to the demo data repository and list it in one of its Location files. Its
+kind must be allowed by the global `catalog.rules`. Catalog processing errors are logged by
 `@backstage/plugin-catalog-backend-module-logs`, so check the backend output when an entity does not
 appear.
 

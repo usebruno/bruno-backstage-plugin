@@ -184,7 +184,7 @@ immediately, force a refresh:
 ```sh
 TOKEN=$(curl -s -X POST http://localhost:7007/api/auth/guest/refresh | jq -r .backstageIdentity.token)
 curl -s "http://localhost:7007/api/catalog/entities?filter=kind=location" -H "Authorization: Bearer $TOKEN" \
-  | jq -r '.[] | select(.spec.target | test("api-entities")) | "location:default/\(.metadata.name)"' \
+  | jq -r '.[] | select(.spec.target // "" | test("bruno-backstage-plugin-demo-data")) | "location:default/\(.metadata.name)"' \
   | xargs -I{} curl -s -X POST http://localhost:7007/api/catalog/refresh \
       -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"entityRef":"{}"}'
 ```
