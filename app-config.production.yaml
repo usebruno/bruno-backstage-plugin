@@ -34,27 +34,3 @@ auth:
     guest:
       # For Demo only: lets visitors sign in as guest under NODE_ENV=production.
       dangerouslyAllowOutsideDevelopment: true
-
-catalog:
-  locations:
-    - type: url
-      target: https://github.com/usebruno/bruno-backstage-plugin-demo-data/blob/main/catalog/all-apis.yaml
-    - type: url
-      target: https://github.com/usebruno/bruno-backstage-plugin-demo-data/blob/main/catalog/all-components.yaml
-    - type: url
-      target: https://github.com/usebruno/bruno-backstage-plugin-demo-data/blob/main/catalog/all-domains.yaml
-    - type: url
-      target: https://github.com/usebruno/bruno-backstage-plugin-demo-data/blob/main/catalog/all-resources.yaml
-    - type: url
-      target: https://github.com/usebruno/bruno-backstage-plugin-demo-data/blob/main/catalog/all-systems.yaml
-    - type: url
-      target: https://github.com/usebruno/bruno-backstage-plugin-demo-data/blob/main/catalog/org.yaml
-    - type: url
-      target: https://github.com/usebruno/bruno-backstage-plugin-demo-data/blob/main/collections/spotify-music-discovery/catalog-info.yaml
-    - type: url
-      target: https://github.com/usebruno/bruno-backstage-plugin-demo-data/blob/main/collections/spotify-playlists-library/catalog-info.yaml
-    - type: url
-      target: https://github.com/usebruno/bruno-backstage-plugin-demo-data/blob/main/collections/spotify-web-api/catalog-info.yaml
-
-bruno:
-  allowRuntimeWrites: true

@@ -28,9 +28,9 @@ If you are here to **develop the plugins or run the demo**, read on.
 | Docker      | Optional | Only needed for TechDocs, which is configured to generate in Docker. |
 | PostgreSQL  | Optional | Only for production config. Local dev uses in-memory SQLite.         |
 
-A GitHub token is needed to show the demo collections while this repository is private (see
-[Instances](#instances)). It is also used by the GitHub integration (scaffolder publishing, reading
-catalog files from GitHub URLs).
+A GitHub token is recommended. The demo reads its catalog and collections from GitHub, and without a
+token GitHub limits you to 60 requests an hour. It is also used by the GitHub integration for
+scaffolder publishing.
 
 ## Quick start
 
@@ -72,10 +72,9 @@ member of `group:default/guests`, and gets every Bruno permission from the demo 
 in as `user:default/guest`, which is also a member of `group:default/guests`, so guests get every
 Bruno permission on staging too.
 
-The demo Bruno entities read their collections from `examples/demo/collections/` in this repository
-on GitHub. While the repository is private, both instances need `GITHUB_TOKEN` in `.env` with read
-access to it, or the Collection tab fails. Once it is public the token is optional, but it still
-avoids GitHub's rate limit for anonymous requests.
+Both instances load their catalog and collections from the
+[demo data repository](https://github.com/usebruno/bruno-backstage-plugin-demo-data) (see
+[The demo catalog](#the-demo-catalog)). Set `GITHUB_TOKEN` in `.env` to avoid GitHub's rate limit.
 
 `app.signInProviders` (`guest`, `github`) picks the providers on the sign-in page of both frontends.
 With `guest` alone, the page signs in as guest without asking. In Docker, `app-config.production.yaml`
@@ -94,8 +93,6 @@ plugins/
   bruno/            @usebruno/backstage-plugin-bruno           (frontend, published)
   bruno-backend/    @usebruno/backstage-plugin-bruno-backend   (backend, published)
   bruno-common/     @usebruno/backstage-plugin-bruno-common    (shared code, private, inlined into both plugins at build time)
-examples/
-  demo/             Catalog entities served by the demo, copied from demo.backstage.io
 e2e-tests/          Playwright tests for the whole app
 app-config.yaml     Main config for local development
 app-config.legacy.yaml  Port override for the legacy frontend
@@ -158,29 +155,21 @@ source, never a published version.
 
 ## The demo catalog
 
-`app-config.yaml` registers entity files from `examples/demo/`, a local copy of the catalog behind
-[demo.backstage.io](https://demo.backstage.io). File targets are resolved relative to the backend
-process, which is why they are written as `../../examples/...`. See
-[examples/demo/README.md](./examples/demo/README.md) for the sources, licences and local changes.
+The demo's catalog lives in its own repository,
+[bruno-backstage-plugin-demo-data](https://github.com/usebruno/bruno-backstage-plugin-demo-data). It
+holds a set of APIs that reference Spotify's public APIs, the Bruno collections that call them, and
+the teams, systems and services around them. Its README lists every API and collection.
 
-| Entity                                                                                                                                                                                                                                                                            | Kind      |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| `artist-lookup`, `petstore`, `playback-order`, `playback-sdk`, `podcast-api`, `queue-proxy`, `searcher`, `shuffle-api`, `www-artist`, `wayback-archive`, `wayback-archive-ingestion`, `wayback-archive-storage`, `wayback-search`, `backstage-demo`, `zensical-demo`, `backstage` | Component |
-| `petstore`, `petstore-webhook`, `spotify`, `wayback-archive`, `wayback-search`                                                                                                                                                                                                    | API       |
-| `artist-engagement-portal`, `audio-playback`, `podcast`                                                                                                                                                                                                                           | System    |
-| `artists`, `audio`, `playback`                                                                                                                                                                                                                                                    | Domain    |
-| `artists-db`                                                                                                                                                                                                                                                                      | Resource  |
-| `acme-corp`, `infrastructure`, `backstage`, `boxoffice`, `team-a`, `team-b`, `team-c`, `team-d`, `guests`                                                                                                                                                                         | Group     |
-| `guest` and the ACME team members                                                                                                                                                                                                                                                 | User      |
-| `demo-template`                                                                                                                                                                                                                                                                   | Template  |
-| `petstore-collection`, `petstore-webhook-collection`, `spotify-collection`, `wayback-archive-collection`, `wayback-search-collection`                                                                                                                                             | Bruno     |
+Both app configs load it straight from GitHub, in two ways, so the demo shows both:
 
-Each OpenAPI entity carries its definition inline in `spec.definition`, rendered by the API Docs
-plugin.
+- **Catalog files.** `catalog.locations` points at the Location files in the demo data repository.
+  The Spotify Web API, Music Discovery, and Playlists & Library collections come in this way,
+  each through the `catalog-info.yaml` in its folder.
+- **App config.** The Spotify Playback, Podcasts and Ads Campaigns collections are listed under
+  `bruno.collections` in `app-config.yaml` instead.
 
-Each Bruno entity points `spec.url` at a collection in `examples/demo/collections/` on the `updating-demo-data`
-branch of this repository, generated with the Bruno CLI from one of the five OpenAPI definitions,
-and lists that API in `spec.partOf`.
+To change the demo data, open a pull request on the demo data repository. The demo picks up the
+change from its `main` branch without a redeploy.
 
 Catalog edits are picked up on the processing interval rather than instantly. To apply one
 immediately, force a refresh:
