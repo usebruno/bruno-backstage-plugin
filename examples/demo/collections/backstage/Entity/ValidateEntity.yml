@@ -1,0 +1,77 @@
+info:
+  name: ValidateEntity
+  type: http
+  seq: 12
+  tags:
+    - Entity
+    - catalog
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/catalog/validate-entity"
+  body:
+    type: json
+    data: |-
+      {
+        "location": "",
+        "entity": {}
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Ok
+    request:
+      url: "{{baseUrl}}/api/catalog/validate-entity"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "location": "",
+            "entity": {}
+          }
+    response:
+      status: 200
+      statusText: OK
+      body:
+        type: text
+        data: ""
+  - name: 400 Response
+    description: Validation errors.
+    request:
+      url: "{{baseUrl}}/api/catalog/validate-entity"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "location": "",
+            "entity": {}
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "errors": [
+              {
+                "name": "",
+                "message": ""
+              }
+            ]
+          }
+
+docs: Validate that a passed in entity has no errors in schema.

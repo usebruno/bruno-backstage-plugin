@@ -1,0 +1,124 @@
+info:
+  name: QueryEntityFacetsByPredicate
+  type: http
+  seq: 11
+  tags:
+    - Entity
+    - catalog
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/catalog/entity-facets"
+  body:
+    type: json
+    data: |-
+      {
+        "facets": [],
+        "query": {}
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Ok
+    request:
+      url: "{{baseUrl}}/api/catalog/entity-facets"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "facets": [],
+            "query": {}
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "facets": {}
+          }
+  - name: 400 Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/api/catalog/entity-facets"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "facets": [],
+            "query": {}
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": "",
+              "stack": "",
+              "code": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+  - name: default Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/api/catalog/entity-facets"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "facets": [],
+            "query": {}
+          }
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": "",
+              "stack": "",
+              "code": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+
+docs: Get entity facets using predicate-based filters.

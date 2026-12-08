@@ -1,0 +1,107 @@
+info:
+  name: StreamLogsPolling
+  type: http
+  seq: 6
+  tags:
+    - Tasks
+    - scaffolder
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/scaffolder/v2/tasks/:taskId/events"
+  params:
+    - name: after
+      value: ""
+      type: query
+      description: Offset event ID to stream events after.
+      disabled: true
+    - name: taskId
+      value: ""
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Ok
+    request:
+      url: "{{baseUrl}}/api/scaffolder/v2/tasks/:taskId/events"
+      method: GET
+      params:
+        - name: after
+          value: ""
+          type: query
+          description: Offset event ID to stream events after.
+          disabled: true
+        - name: taskId
+          value: ""
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "id": 0,
+              "isTaskRecoverable": false,
+              "taskId": "",
+              "body": {
+                "message": "",
+                "status": "cancelled",
+                "stepId": ""
+              },
+              "type": "cancelled",
+              "createdAt": ""
+            }
+          ]
+  - name: 403 Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/api/scaffolder/v2/tasks/:taskId/events"
+      method: GET
+      params:
+        - name: after
+          value: ""
+          type: query
+          description: Offset event ID to stream events after.
+          disabled: true
+        - name: taskId
+          value: ""
+          type: path
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json; charset=utf-8
+      body:
+        type: text
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": "",
+              "stack": "",
+              "code": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+
+docs: Get events for a task by ID.

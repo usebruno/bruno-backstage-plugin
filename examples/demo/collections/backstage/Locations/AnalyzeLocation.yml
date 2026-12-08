@@ -1,0 +1,216 @@
+info:
+  name: AnalyzeLocation
+  type: http
+  seq: 8
+  tags:
+    - Locations
+    - catalog
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/catalog/analyze-location"
+  body:
+    type: json
+    data: |-
+      {
+        "catalogFileName": "",
+        "location": {
+          "type": "",
+          "target": ""
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Ok
+    request:
+      url: "{{baseUrl}}/api/catalog/analyze-location"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "catalogFileName": "",
+            "location": {
+              "type": "",
+              "target": ""
+            }
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "generateEntities": [
+              {
+                "fields": [
+                  {
+                    "description": "",
+                    "value": "",
+                    "state": "analysisSuggestedValue",
+                    "field": ""
+                  }
+                ],
+                "entity": {
+                  "apiVersion": "",
+                  "kind": "",
+                  "metadata": {
+                    "links": [
+                      {
+                        "type": "",
+                        "icon": "",
+                        "title": "",
+                        "url": ""
+                      }
+                    ],
+                    "tags": [],
+                    "annotations": {},
+                    "labels": {},
+                    "description": "",
+                    "title": "",
+                    "namespace": "",
+                    "name": "",
+                    "etag": "",
+                    "uid": ""
+                  },
+                  "spec": {},
+                  "relations": [
+                    {
+                      "targetRef": "",
+                      "type": ""
+                    }
+                  ]
+                }
+              }
+            ],
+            "existingEntityFiles": [
+              {
+                "entity": {
+                  "relations": [
+                    {
+                      "targetRef": "",
+                      "type": ""
+                    }
+                  ],
+                  "spec": {},
+                  "metadata": {
+                    "links": [
+                      {
+                        "type": "",
+                        "icon": "",
+                        "title": "",
+                        "url": ""
+                      }
+                    ],
+                    "tags": [],
+                    "annotations": {},
+                    "labels": {},
+                    "description": "",
+                    "title": "",
+                    "namespace": "",
+                    "name": "",
+                    "etag": "",
+                    "uid": ""
+                  },
+                  "kind": "",
+                  "apiVersion": ""
+                },
+                "isRegistered": false,
+                "location": {
+                  "target": "",
+                  "type": ""
+                }
+              }
+            ]
+          }
+  - name: 400 Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/api/catalog/analyze-location"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "catalogFileName": "",
+            "location": {
+              "type": "",
+              "target": ""
+            }
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": "",
+              "stack": "",
+              "code": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+  - name: default Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/api/catalog/analyze-location"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "catalogFileName": "",
+            "location": {
+              "type": "",
+              "target": ""
+            }
+          }
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": "",
+              "stack": "",
+              "code": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+
+docs: Validate a given location.

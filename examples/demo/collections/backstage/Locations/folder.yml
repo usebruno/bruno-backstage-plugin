@@ -1,0 +1,6 @@
+info:
+  name: Locations
+  type: folder
+
+request:
+  auth: inherit

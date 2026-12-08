@@ -50,12 +50,6 @@ catalog:
     - type: file
       target: ./examples/demo/catalog-model/acme/org.yaml
     - type: file
-      target: ./examples/demo/backstage-demo/catalog-info.yaml
-    - type: file
-      target: ./examples/demo/backstage-demo/demo-template/template/template.yaml
-    - type: file
-      target: ./examples/demo/backstage/catalog-info.yaml
-    - type: file
       target: ./examples/demo/local/entities.yaml
     - type: file
       target: ./examples/demo/bruno-entities/bruno-collections.yaml

@@ -1,0 +1,139 @@
+info:
+  name: Query
+  type: http
+  seq: 1
+  tags:
+    - Search
+    - search
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/search/query"
+  params:
+    - name: term
+      value: ""
+      type: query
+    - name: types
+      value: ""
+      type: query
+      disabled: true
+    - name: pageCursor
+      value: ""
+      type: query
+      disabled: true
+    - name: pageLimit
+      value: ""
+      type: query
+      disabled: true
+    - name: unknown
+      value: ""
+      type: query
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Ok
+    request:
+      url: "{{baseUrl}}/api/search/query"
+      method: GET
+      params:
+        - name: term
+          value: ""
+          type: query
+        - name: types
+          value: ""
+          type: query
+          disabled: true
+        - name: pageCursor
+          value: ""
+          type: query
+          disabled: true
+        - name: pageLimit
+          value: ""
+          type: query
+          disabled: true
+        - name: unknown
+          value: ""
+          type: query
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "results": [
+              {
+                "type": "",
+                "document": {
+                  "title": "",
+                  "text": "",
+                  "location": ""
+                },
+                "highlight": {},
+                "rank": 0
+              }
+            ],
+            "nextPageCursor": "",
+            "previousPageCursor": "",
+            "numberOfResults": 0
+          }
+  - name: default Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/api/search/query"
+      method: GET
+      params:
+        - name: term
+          value: ""
+          type: query
+        - name: types
+          value: ""
+          type: query
+          disabled: true
+        - name: pageCursor
+          value: ""
+          type: query
+          disabled: true
+        - name: pageLimit
+          value: ""
+          type: query
+          disabled: true
+        - name: unknown
+          value: ""
+          type: query
+          disabled: true
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json; charset=utf-8
+      body:
+        type: text
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+
+docs: Query documents with a given filter.
