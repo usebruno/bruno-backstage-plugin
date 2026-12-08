@@ -1,0 +1,213 @@
+info:
+  name: Update a business member's role
+  type: http
+  seq: 10
+  tags:
+    - businesses
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/businesses/:business_id/members/:member_id/role"
+  params:
+    - name: business_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+    - name: member_id
+      value: 125335bb419b494dbedd31105d56a49a
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "role": "BUSINESS_ADMIN"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: The business member whose role was updated successfully.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members/:member_id/role"
+      method: PATCH
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: member_id
+          value: 125335bb419b494dbedd31105d56a49a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "BUSINESS_ADMIN"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "role": "BUSINESS_ADMIN",
+            "name": "John Doe",
+            "email_address": "discovery@gmail.com",
+            "member_id": "125335bb419b494dbedd31105d56a49a",
+            "permission_status": "ACCEPTED",
+            "created_at": {},
+            "updated_at": {},
+            "business_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "has_marketing_opt_in": false,
+            "ad_account_invitations": [
+              {
+                "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "role": "AD_ACCOUNT_ADMIN"
+              }
+            ],
+            "assigned_ad_accounts": 0
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members/:member_id/role"
+      method: PATCH
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: member_id
+          value: 125335bb419b494dbedd31105d56a49a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "BUSINESS_ADMIN"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members/:member_id/role"
+      method: PATCH
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: member_id
+          value: 125335bb419b494dbedd31105d56a49a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "BUSINESS_ADMIN"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 404 Response
+    description: Not found.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members/:member_id/role"
+      method: PATCH
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: member_id
+          value: 125335bb419b494dbedd31105d56a49a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "BUSINESS_ADMIN"
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members/:member_id/role"
+      method: PATCH
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: member_id
+          value: 125335bb419b494dbedd31105d56a49a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "BUSINESS_ADMIN"
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Update a business member's role

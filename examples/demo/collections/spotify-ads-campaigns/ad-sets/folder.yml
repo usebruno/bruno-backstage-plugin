@@ -1,0 +1,10 @@
+info:
+  name: ad-sets
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Operations to manage ad sets.
+  type: text/markdown

@@ -1,0 +1,65 @@
+info:
+  name: GetStatus
+  type: http
+  seq: 7
+  tags:
+    - Notifications
+
+http:
+  method: GET
+  url: "{{baseUrl}}/notifications/status"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: The current user's notification status.
+    request:
+      url: "{{baseUrl}}/notifications/status"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "unread": 0,
+            "read": 0
+          }
+  - name: default Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/notifications/status"
+      method: GET
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json; charset=utf-8
+      body:
+        type: text
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+
+docs: Get the unread/read counts for the current user.

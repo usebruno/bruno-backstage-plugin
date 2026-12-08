@@ -1,0 +1,6 @@
+info:
+  name: Markets
+  type: folder
+
+request:
+  auth: inherit

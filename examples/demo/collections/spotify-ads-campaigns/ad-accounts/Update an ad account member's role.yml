@@ -1,0 +1,175 @@
+info:
+  name: Update an ad account member's role
+  type: http
+  seq: 5
+  tags:
+    - ad-accounts
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/members/:member_id"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: member_id
+      value: ""
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "role": "AD_ACCOUNT_ADMIN"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Metadata of a business member.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/members/:member_id"
+      method: PATCH
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: member_id
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "AD_ACCOUNT_ADMIN"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "member_id": "125335bb419b494dbedd31105d56a49a",
+            "role": "AD_ACCOUNT_ADMIN",
+            "name": "Account Name",
+            "email_address": "discovery@gmail.com",
+            "created_at": {},
+            "updated_at": {},
+            "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/members/:member_id"
+      method: PATCH
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: member_id
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "AD_ACCOUNT_ADMIN"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/members/:member_id"
+      method: PATCH
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: member_id
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "AD_ACCOUNT_ADMIN"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/members/:member_id"
+      method: PATCH
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: member_id
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "AD_ACCOUNT_ADMIN"
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Update a member's role within an ad account.

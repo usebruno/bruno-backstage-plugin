@@ -1,0 +1,285 @@
+info:
+  name: Get Geo Targets
+  type: http
+  seq: 3
+  tags:
+    - targets
+
+http:
+  method: GET
+  url: "{{baseUrl}}/targets/geos"
+  params:
+    - name: country_code
+      value: US
+      type: query
+      description: The country or region of a geo in ISO alpha-2 country code format.
+    - name: ids
+      value: "5259444"
+      type: query
+      description: A list of unique identifiers for geos.
+    - name: ids
+      value: US:11214
+      type: query
+      description: A list of unique identifiers for geos.
+    - name: types
+      value: CITY
+      type: query
+      description: A list of geo types.
+    - name: types
+      value: COUNTRY
+      type: query
+      description: A list of geo types.
+    - name: types
+      value: DMA_REGION
+      type: query
+      description: A list of geo types.
+    - name: types
+      value: POSTAL_CODE
+      type: query
+      description: A list of geo types.
+    - name: types
+      value: REGION
+      type: query
+      description: A list of geo types.
+    - name: q
+      value: query
+      type: query
+      description: Query to search by keyword via case-insensitive wildcard matching.
+    - name: limit
+      value: "50"
+      type: query
+      description: |
+        Limit or page size for a given response. The maximum limit is 1000.
+    - name: offset
+      value: "0"
+      type: query
+      description: Starting position of the next record to assist in data pagination.
+    - name: language
+      value: en
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: A list of geos.
+    request:
+      url: "{{baseUrl}}/targets/geos"
+      method: GET
+      params:
+        - name: country_code
+          value: US
+          type: query
+          description: The country or region of a geo in ISO alpha-2 country code format.
+        - name: ids
+          value: "5259444"
+          type: query
+          description: A list of unique identifiers for geos.
+        - name: ids
+          value: US:11214
+          type: query
+          description: A list of unique identifiers for geos.
+        - name: types
+          value: CITY
+          type: query
+          description: A list of geo types.
+        - name: types
+          value: COUNTRY
+          type: query
+          description: A list of geo types.
+        - name: types
+          value: DMA_REGION
+          type: query
+          description: A list of geo types.
+        - name: types
+          value: POSTAL_CODE
+          type: query
+          description: A list of geo types.
+        - name: types
+          value: REGION
+          type: query
+          description: A list of geo types.
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: limit
+          value: "50"
+          type: query
+          description: |
+            Limit or page size for a given response. The maximum limit is 1000.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: language
+          value: en
+          type: query
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "offset": 0,
+            "page_size": 0,
+            "geos": [
+              {
+                "country_code": "US",
+                "id": "94110",
+                "type": "DMA_REGION",
+                "name": "San Francisco",
+                "parent_geo_name": "California"
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/targets/geos"
+      method: GET
+      params:
+        - name: country_code
+          value: US
+          type: query
+          description: The country or region of a geo in ISO alpha-2 country code format.
+        - name: ids
+          value: "5259444"
+          type: query
+          description: A list of unique identifiers for geos.
+        - name: ids
+          value: US:11214
+          type: query
+          description: A list of unique identifiers for geos.
+        - name: types
+          value: CITY
+          type: query
+          description: A list of geo types.
+        - name: types
+          value: COUNTRY
+          type: query
+          description: A list of geo types.
+        - name: types
+          value: DMA_REGION
+          type: query
+          description: A list of geo types.
+        - name: types
+          value: POSTAL_CODE
+          type: query
+          description: A list of geo types.
+        - name: types
+          value: REGION
+          type: query
+          description: A list of geo types.
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: limit
+          value: "50"
+          type: query
+          description: |
+            Limit or page size for a given response. The maximum limit is 1000.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: language
+          value: en
+          type: query
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/targets/geos"
+      method: GET
+      params:
+        - name: country_code
+          value: US
+          type: query
+          description: The country or region of a geo in ISO alpha-2 country code format.
+        - name: ids
+          value: "5259444"
+          type: query
+          description: A list of unique identifiers for geos.
+        - name: ids
+          value: US:11214
+          type: query
+          description: A list of unique identifiers for geos.
+        - name: types
+          value: CITY
+          type: query
+          description: A list of geo types.
+        - name: types
+          value: COUNTRY
+          type: query
+          description: A list of geo types.
+        - name: types
+          value: DMA_REGION
+          type: query
+          description: A list of geo types.
+        - name: types
+          value: POSTAL_CODE
+          type: query
+          description: A list of geo types.
+        - name: types
+          value: REGION
+          type: query
+          description: A list of geo types.
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: limit
+          value: "50"
+          type: query
+          description: |
+            Limit or page size for a given response. The maximum limit is 1000.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: language
+          value: en
+          type: query
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Returns geo information filterable by query parameters. At least one query parameter must be provided.

@@ -1,0 +1,174 @@
+info:
+  name: Update pixel
+  type: http
+  seq: 3
+  tags:
+    - pixel-measurement
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/businesses/:business_id/pixels/:pixel_id"
+  params:
+    - name: business_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+    - name: pixel_id
+      value: cd2f1480ba3d4f9b9c5a39893c0def91
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "domain": "https://www.spotify.com",
+        "name": "Spotify"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: The pixel was updated successfully.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/pixels/:pixel_id"
+      method: PATCH
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: pixel_id
+          value: cd2f1480ba3d4f9b9c5a39893c0def91
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "domain": "https://www.spotify.com",
+            "name": "Spotify"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "cd2f1480ba3d4f9b9c5a39893c0def91",
+            "domain": "https://www.spotify.com",
+            "name": "Spotify",
+            "created_at": {},
+            "updated_at": {}
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/pixels/:pixel_id"
+      method: PATCH
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: pixel_id
+          value: cd2f1480ba3d4f9b9c5a39893c0def91
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "domain": "https://www.spotify.com",
+            "name": "Spotify"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/pixels/:pixel_id"
+      method: PATCH
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: pixel_id
+          value: cd2f1480ba3d4f9b9c5a39893c0def91
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "domain": "https://www.spotify.com",
+            "name": "Spotify"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/pixels/:pixel_id"
+      method: PATCH
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: pixel_id
+          value: cd2f1480ba3d4f9b9c5a39893c0def91
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "domain": "https://www.spotify.com",
+            "name": "Spotify"
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: |
+  Update an existing pixel.

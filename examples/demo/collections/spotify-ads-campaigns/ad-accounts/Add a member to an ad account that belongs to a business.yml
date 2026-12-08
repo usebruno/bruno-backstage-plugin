@@ -1,0 +1,197 @@
+info:
+  name: Add a member to an ad account that belongs to a business
+  type: http
+  seq: 3
+  tags:
+    - ad-accounts
+
+http:
+  method: POST
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/members"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+  body:
+    type: json
+    data: |-
+      {
+        "member_id": "125335bb419b494dbedd31105d56a49a",
+        "role": "AD_ACCOUNT_ADMIN"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Metadata of user's permission to an ad account.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/members"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "member_id": "125335bb419b494dbedd31105d56a49a",
+            "role": "AD_ACCOUNT_ADMIN"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "member_id": "125335bb419b494dbedd31105d56a49a",
+            "role": "AD_ACCOUNT_ADMIN",
+            "name": "Account Name",
+            "email_address": "discovery@gmail.com",
+            "created_at": {},
+            "updated_at": {},
+            "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/members"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "member_id": "125335bb419b494dbedd31105d56a49a",
+            "role": "AD_ACCOUNT_ADMIN"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/members"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "member_id": "125335bb419b494dbedd31105d56a49a",
+            "role": "AD_ACCOUNT_ADMIN"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 404 Response
+    description: Not found.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/members"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "member_id": "125335bb419b494dbedd31105d56a49a",
+            "role": "AD_ACCOUNT_ADMIN"
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/members"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "member_id": "125335bb419b494dbedd31105d56a49a",
+            "role": "AD_ACCOUNT_ADMIN"
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Add a member to an ad account.

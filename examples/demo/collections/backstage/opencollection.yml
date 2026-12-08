@@ -1,7 +1,7 @@
 opencollection: 1.0.0
 
 info:
-  name: Backstage API
+  name: Backstage Platform
   version: "1"
 bundled: false
 extensions:

@@ -9,5 +9,7 @@ metadata:
 spec:
   type: website
   lifecycle: production
-  owner: team-b
+  owner: guests
   system: podcast
+  consumesApis:
+    [spotify-player, spotify-search-browse, spotify-podcasts-audiobooks]

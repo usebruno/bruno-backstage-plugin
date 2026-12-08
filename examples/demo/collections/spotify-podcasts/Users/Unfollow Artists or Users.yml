@@ -1,0 +1,207 @@
+info:
+  name: Unfollow Artists or Users
+  type: http
+  seq: 6
+  tags:
+    - Users
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/me/following"
+  params:
+    - name: type
+      value: artist
+      type: query
+    - name: type
+      value: user
+      type: query
+      disabled: true
+    - name: ids
+      value: 2CIMQHirSU0MQqyYHq0eOx,57dN52uHvrHOxijzpIgu3E,1vCWHaC5f2uS3yhpwWbIA6
+      type: query
+  body:
+    type: json
+    data: |-
+      {
+        "ids": []
+      }
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://accounts.spotify.com/authorize
+    accessTokenUrl: https://accounts.spotify.com/api/token
+    refreshTokenUrl: "{{oauth_refresh_url}}"
+    callbackUrl: "{{oauth_callback_url}}"
+    credentials:
+      clientId: "{{oauth_client_id}}"
+      clientSecret: "{{oauth_client_secret}}"
+      placement: header
+    scope: app-remote-control playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-library-read user-library-modify user-read-private user-read-email user-follow-read user-follow-modify user-top-read user-read-playback-position user-read-playback-state user-read-recently-played user-read-currently-playing user-modify-playback-state ugc-image-upload streaming
+    state: "{{oauth_state}}"
+    pkce:
+      disabled: true
+    tokenConfig:
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 Response
+    description: Artist or user unfollowed
+    request:
+      url: "{{baseUrl}}/me/following"
+      method: DELETE
+      params:
+        - name: type
+          value: artist
+          type: query
+        - name: type
+          value: user
+          type: query
+          disabled: true
+        - name: ids
+          value: 2CIMQHirSU0MQqyYHq0eOx,57dN52uHvrHOxijzpIgu3E,1vCWHaC5f2uS3yhpwWbIA6
+          type: query
+      body:
+        type: json
+        data: |-
+          {
+            "ids": []
+          }
+    response:
+      status: 204
+      statusText: No Content
+      body:
+        type: text
+        data: ""
+  - name: 401 Response
+    description: |
+      Bad or expired token. This can happen if the user revoked a token or
+      the access token has expired. You should re-authenticate the user.
+    request:
+      url: "{{baseUrl}}/me/following"
+      method: DELETE
+      params:
+        - name: type
+          value: artist
+          type: query
+        - name: type
+          value: user
+          type: query
+          disabled: true
+        - name: ids
+          value: 2CIMQHirSU0MQqyYHq0eOx,57dN52uHvrHOxijzpIgu3E,1vCWHaC5f2uS3yhpwWbIA6
+          type: query
+      body:
+        type: json
+        data: |-
+          {
+            "ids": []
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+  - name: 403 Response
+    description: |
+      Bad OAuth request (wrong consumer key, bad nonce, expired
+      timestamp...). Unfortunately, re-authenticating the user won't help here.
+    request:
+      url: "{{baseUrl}}/me/following"
+      method: DELETE
+      params:
+        - name: type
+          value: artist
+          type: query
+        - name: type
+          value: user
+          type: query
+          disabled: true
+        - name: ids
+          value: 2CIMQHirSU0MQqyYHq0eOx,57dN52uHvrHOxijzpIgu3E,1vCWHaC5f2uS3yhpwWbIA6
+          type: query
+      body:
+        type: json
+        data: |-
+          {
+            "ids": []
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+  - name: 429 Response
+    description: |
+      The app has exceeded its rate limits.
+    request:
+      url: "{{baseUrl}}/me/following"
+      method: DELETE
+      params:
+        - name: type
+          value: artist
+          type: query
+        - name: type
+          value: user
+          type: query
+          disabled: true
+        - name: ids
+          value: 2CIMQHirSU0MQqyYHq0eOx,57dN52uHvrHOxijzpIgu3E,1vCWHaC5f2uS3yhpwWbIA6
+          type: query
+      body:
+        type: json
+        data: |-
+          {
+            "ids": []
+          }
+    response:
+      status: 429
+      statusText: Too Many Requests
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+
+docs: |
+  Remove the current user as a follower of one or more artists or other Spotify users.
+
+  **Note:** This endpoint is deprecated. Use [Remove Items from Library](/documentation/web-api/reference/remove-library-items) instead.

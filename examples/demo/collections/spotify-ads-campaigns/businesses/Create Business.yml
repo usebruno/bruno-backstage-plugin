@@ -1,0 +1,124 @@
+info:
+  name: Create Business
+  type: http
+  seq: 1
+  tags:
+    - businesses
+
+http:
+  method: POST
+  url: "{{baseUrl}}/businesses"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "My Ad Studio Business",
+        "business_admin_name": "John Doe",
+        "business_admin_email": "discovery@gmail.com",
+        "type": "ADVERTISER",
+        "business_admin_has_marketing_opt_in": false
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: A business object.
+    request:
+      url: "{{baseUrl}}/businesses"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "My Ad Studio Business",
+            "business_admin_name": "John Doe",
+            "business_admin_email": "discovery@gmail.com",
+            "type": "ADVERTISER",
+            "business_admin_has_marketing_opt_in": false
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "name": "My Ad Studio Business",
+            "created_at": {},
+            "updated_at": {},
+            "status": "ACTIVE",
+            "type": "ADVERTISER"
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/businesses"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "My Ad Studio Business",
+            "business_admin_name": "John Doe",
+            "business_admin_email": "discovery@gmail.com",
+            "type": "ADVERTISER",
+            "business_admin_has_marketing_opt_in": false
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/businesses"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "My Ad Studio Business",
+            "business_admin_name": "John Doe",
+            "business_admin_email": "discovery@gmail.com",
+            "type": "ADVERTISER",
+            "business_admin_has_marketing_opt_in": false
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Creates a new business

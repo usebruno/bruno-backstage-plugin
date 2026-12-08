@@ -1,0 +1,178 @@
+info:
+  name: List Datasets eligible for creating Custom Audiences
+  type: http
+  seq: 8
+  tags:
+    - audiences
+
+http:
+  method: GET
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences/datasets"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: q
+      value: query
+      type: query
+      description: Query to search by keyword via case-insensitive wildcard matching.
+    - name: limit
+      value: "50"
+      type: query
+      description: Limit or page size for a given response.
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: A list of audiences.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences/datasets"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "paging": {
+              "page_size": 0,
+              "total_results": 0,
+              "offset": 0,
+              "current_page": 0
+            },
+            "datasets": [
+              {
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "name": "Spring Promotion Dataset",
+                "events": [
+                  "add_to_cart"
+                ]
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences/datasets"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences/datasets"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences/datasets"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: A list of datasets eligible for creating custom audiences

@@ -1,0 +1,6 @@
+info:
+  name: change-history
+  type: folder
+
+request:
+  auth: inherit

@@ -1,0 +1,261 @@
+info:
+  name: Create Dataset
+  type: http
+  seq: 2
+  tags:
+    - measurement-datasets
+
+http:
+  method: POST
+  url: "{{baseUrl}}/businesses/:business_id/datasets"
+  params:
+    - name: business_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "name": "US Advertising",
+        "integration_ids": [
+          "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Response
+    description: The created Dataset.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/datasets"
+      method: POST
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "US Advertising",
+            "integration_ids": [
+              "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+            ]
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "0d86b9e9-70f0-4700-a725-3417ba8786f6",
+            "name": "US Advertising",
+            "pixel": {
+              "id": "cd2f1480ba3d4f9b9c5a39893c0def91",
+              "integration_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+              "domain": "https://www.spotify.com",
+              "name": "Spotify",
+              "created_at": {},
+              "events": [
+                {
+                  "id": "23815327f0c64cf9811516c53c465f37",
+                  "type": "LEAD",
+                  "created_at": {},
+                  "last_activity_at": {}
+                }
+              ],
+              "historical_events": [
+                {
+                  "type": "LEAD",
+                  "hour_partition": {},
+                  "count": 42
+                }
+              ],
+              "dataset_id": "0d86b9e9-70f0-4700-a725-3417ba8786f6",
+              "aam_opt_in": false,
+              "aam_fields": [
+                "EMAIL",
+                "PHONE",
+                "FIRST_NAME"
+              ],
+              "events_received": [
+                {
+                  "event_type": "VIEW",
+                  "first_event_time": ""
+                }
+              ],
+              "cookie_opt_in": true,
+              "auto_capture_opt_in": false,
+              "auto_capture_fields": [
+                "VALUE",
+                "CURRENCY"
+              ]
+            },
+            "capi_integration": {
+              "capi_connection_id": "2fd920ed-a111-43d4-bee2-74d078c479a5",
+              "integration_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+              "name": "Retail Sales",
+              "dataset_id": "0d86b9e9-70f0-4700-a725-3417ba8786f6",
+              "events_received": [
+                {
+                  "event_type": "VIEW",
+                  "first_event_time": ""
+                }
+              ]
+            },
+            "ad_set_count": 0,
+            "is_archived": false,
+            "is_receiving_events": false,
+            "shared_ad_accounts": [
+              {
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "name": "Spotify"
+              }
+            ],
+            "is_receiving_lead_events": false
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/datasets"
+      method: POST
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "US Advertising",
+            "integration_ids": [
+              "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+            ]
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/datasets"
+      method: POST
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "US Advertising",
+            "integration_ids": [
+              "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+            ]
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 404 Response
+    description: Not found.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/datasets"
+      method: POST
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "US Advertising",
+            "integration_ids": [
+              "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+            ]
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/datasets"
+      method: POST
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "US Advertising",
+            "integration_ids": [
+              "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+            ]
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Create a Dataset in a business account

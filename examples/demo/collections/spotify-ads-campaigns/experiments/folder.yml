@@ -1,0 +1,10 @@
+info:
+  name: experiments
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Operations to manage experiments.
+  type: text/markdown

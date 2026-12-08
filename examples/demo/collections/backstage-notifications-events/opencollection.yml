@@ -1,0 +1,15 @@
+opencollection: 1.0.0
+
+info:
+  name: Backstage Notifications & Events
+  version: "1"
+
+docs:
+  content: The Backstage backend plugin that powers user notifications.
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

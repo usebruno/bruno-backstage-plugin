@@ -1,0 +1,525 @@
+info:
+  name: Get Draft Campaigns
+  type: http
+  seq: 7
+  tags:
+    - campaigns
+
+http:
+  method: GET
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/drafts/campaigns"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: limit
+      value: "50"
+      type: query
+      description: Limit or page size for a given response.
+    - name: offset
+      value: "0"
+      type: query
+      description: Starting position of the next record to assist in data pagination.
+    - name: campaign_ids
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: query
+      description: A list of campaigns to return.
+      disabled: true
+    - name: channel
+      value: UNSET
+      type: query
+      description: Filter by campaign's channel
+    - name: channel
+      value: UNKNOWN
+      type: query
+      description: Filter by campaign's channel
+      disabled: true
+    - name: statuses
+      value: UNSET
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: ACTIVE
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: PAUSED
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: ARCHIVED
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: AGENT_CONTROLLED
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: ACTIVE_RESTRICTED
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: PENDING_ADVERTISER_REVIEW
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: AWAITING_ADVERTISER_APPROVAL
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: ADVERTISER_APPROVED
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: UNRECOGNIZED
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: sort_field
+      value: ID
+      type: query
+      disabled: true
+    - name: sort_field
+      value: NAME
+      type: query
+      disabled: true
+    - name: sort_field
+      value: CREATED_AT
+      type: query
+    - name: sort_field
+      value: UPDATED_AT
+      type: query
+      disabled: true
+    - name: sort_field
+      value: STATUS
+      type: query
+      disabled: true
+    - name: sort_direction
+      value: ASC
+      type: query
+      description: Field by which to order the results of the query.
+      disabled: true
+    - name: sort_direction
+      value: DESC
+      type: query
+      description: Field by which to order the results of the query.
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Metadata for a single draft campaign.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/drafts/campaigns"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: campaign_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of campaigns to return.
+          disabled: true
+        - name: channel
+          value: UNSET
+          type: query
+          description: Filter by campaign's channel
+        - name: channel
+          value: UNKNOWN
+          type: query
+          description: Filter by campaign's channel
+          disabled: true
+        - name: statuses
+          value: UNSET
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: PAUSED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ARCHIVED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: AGENT_CONTROLLED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ACTIVE_RESTRICTED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: PENDING_ADVERTISER_REVIEW
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: AWAITING_ADVERTISER_APPROVAL
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ADVERTISER_APPROVED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: UNRECOGNIZED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: sort_field
+          value: ID
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+          disabled: true
+        - name: sort_field
+          value: STATUS
+          type: query
+          disabled: true
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "paging": {
+              "page_size": 0,
+              "total_results": 0,
+              "offset": 0,
+              "current_page": 0
+            },
+            "campaign_drafts": [
+              {
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "created_at": {},
+                "updated_at": {},
+                "name": "Spotify Ads Summer Campaign 2022",
+                "purchase_order": "ORDER_1",
+                "objective": "EVEN_IMPRESSION_DELIVERY",
+                "channel": "UNSET",
+                "ad_product": "UNSET",
+                "salesforce_opportunity": "S0067S000009GF0ZQAW",
+                "salesforce_sales_order": "SO-765621",
+                "delivery_goal_group": "UNSET",
+                "media_plan_id": "",
+                "status": "ACTIVE",
+                "needs_advertiser_review": false,
+                "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "modified_by_role": "ADVERTISER",
+                "draft_hierarchy_version": 1
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/drafts/campaigns"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: campaign_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of campaigns to return.
+          disabled: true
+        - name: channel
+          value: UNSET
+          type: query
+          description: Filter by campaign's channel
+        - name: channel
+          value: UNKNOWN
+          type: query
+          description: Filter by campaign's channel
+          disabled: true
+        - name: statuses
+          value: UNSET
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: PAUSED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ARCHIVED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: AGENT_CONTROLLED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ACTIVE_RESTRICTED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: PENDING_ADVERTISER_REVIEW
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: AWAITING_ADVERTISER_APPROVAL
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ADVERTISER_APPROVED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: UNRECOGNIZED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: sort_field
+          value: ID
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+          disabled: true
+        - name: sort_field
+          value: STATUS
+          type: query
+          disabled: true
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/drafts/campaigns"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: campaign_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of campaigns to return.
+          disabled: true
+        - name: channel
+          value: UNSET
+          type: query
+          description: Filter by campaign's channel
+        - name: channel
+          value: UNKNOWN
+          type: query
+          description: Filter by campaign's channel
+          disabled: true
+        - name: statuses
+          value: UNSET
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: PAUSED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ARCHIVED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: AGENT_CONTROLLED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ACTIVE_RESTRICTED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: PENDING_ADVERTISER_REVIEW
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: AWAITING_ADVERTISER_APPROVAL
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ADVERTISER_APPROVED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: UNRECOGNIZED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: sort_field
+          value: ID
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+          disabled: true
+        - name: sort_field
+          value: STATUS
+          type: query
+          disabled: true
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Get a list of draft campaigns for the ad account.

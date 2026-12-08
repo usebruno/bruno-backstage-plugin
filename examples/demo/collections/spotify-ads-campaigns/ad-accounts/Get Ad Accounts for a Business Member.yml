@@ -1,0 +1,195 @@
+info:
+  name: Get Ad Accounts for a Business Member
+  type: http
+  seq: 7
+  tags:
+    - ad-accounts
+
+http:
+  method: GET
+  url: "{{baseUrl}}/businesses/:business_id/members/:member_id/ad_accounts"
+  params:
+    - name: business_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+    - name: member_id
+      value: ""
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Ad accounts for the given business member.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members/:member_id/ad_accounts"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: member_id
+          value: ""
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "paging": {
+              "page_size": 0,
+              "total_results": 0,
+              "offset": 0,
+              "current_page": 0
+            },
+            "ad_accounts": [
+              {
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "business_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "created_at": {},
+                "updated_at": {},
+                "country_code": "US",
+                "industry": "Media & Entertainment",
+                "website": "https://www.spotify.com",
+                "billing_address": {
+                  "name": "Entity_1",
+                  "street": "123 Spotify Avenue",
+                  "city": "Los Angeles",
+                  "region": "California",
+                  "postal_code": "90210",
+                  "region_geo_id": "292224",
+                  "tax_region": "ES"
+                },
+                "legal_entity_name": "Spotify AB",
+                "status": "ACTIVE",
+                "status_reason": "",
+                "name": "Nike SB",
+                "ad_account_role": "AD_ACCOUNT_ADMIN",
+                "tax_id": "ATU82660371",
+                "currency_code": "USD",
+                "test_account_type": "NONE"
+              }
+            ]
+          }
+  - name: 401 Response
+    description: Unauthorized.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members/:member_id/ad_accounts"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: member_id
+          value: ""
+          type: path
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members/:member_id/ad_accounts"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: member_id
+          value: ""
+          type: path
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 404 Response
+    description: Member not found.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members/:member_id/ad_accounts"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: member_id
+          value: ""
+          type: path
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members/:member_id/ad_accounts"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: member_id
+          value: ""
+          type: path
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: |
+  Returns ad accounts within a business that a specific member belongs to.

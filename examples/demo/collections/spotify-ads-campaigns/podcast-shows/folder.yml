@@ -1,0 +1,10 @@
+info:
+  name: podcast-shows
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Operations to fetch podcast shows.
+  type: text/markdown

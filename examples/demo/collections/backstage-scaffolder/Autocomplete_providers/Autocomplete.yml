@@ -1,0 +1,104 @@
+info:
+  name: Autocomplete
+  type: http
+  seq: 1
+  tags:
+    - Autocomplete_providers
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2/autocomplete/:provider/:resource"
+  params:
+    - name: provider
+      value: ""
+      type: path
+    - name: resource
+      value: ""
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "context": {},
+        "token": ""
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Ok
+    request:
+      url: "{{baseUrl}}/v2/autocomplete/:provider/:resource"
+      method: POST
+      params:
+        - name: provider
+          value: ""
+          type: path
+        - name: resource
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "context": {},
+            "token": ""
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "results": [
+              {
+                "title": "",
+                "id": ""
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Unsupported provider.
+    request:
+      url: "{{baseUrl}}/v2/autocomplete/:provider/:resource"
+      method: POST
+      params:
+        - name: provider
+          value: ""
+          type: path
+        - name: resource
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "context": {},
+            "token": ""
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "",
+            "name": ""
+          }
+
+docs: Perform an autocomplete for the given provider and resource.

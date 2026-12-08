@@ -1,0 +1,265 @@
+info:
+  name: Get diagnostics for a dataset
+  type: http
+  seq: 7
+  tags:
+    - measurement-datasets
+
+http:
+  method: GET
+  url: "{{baseUrl}}/businesses/:business_id/datasets/:dataset_id/diagnostics"
+  params:
+    - name: business_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+    - name: dataset_id
+      value: 0d86b9e9-70f0-4700-a725-3417ba8786f6
+      type: path
+    - name: granularities
+      value: DAILY
+      type: query
+      description: A list of diagnostic granularities to retrieve for a dataset.
+    - name: granularities
+      value: HOURLY
+      type: query
+      description: A list of diagnostic granularities to retrieve for a dataset.
+      disabled: true
+    - name: datasource_ids
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: query
+      description: A list of datasources you want to filter by.
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Diagnostics response.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/datasets/:dataset_id/diagnostics"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: dataset_id
+          value: 0d86b9e9-70f0-4700-a725-3417ba8786f6
+          type: path
+        - name: granularities
+          value: DAILY
+          type: query
+          description: A list of diagnostic granularities to retrieve for a dataset.
+        - name: granularities
+          value: HOURLY
+          type: query
+          description: A list of diagnostic granularities to retrieve for a dataset.
+          disabled: true
+        - name: datasource_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of datasources you want to filter by.
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "dataset_id": "0d86b9e9-70f0-4700-a725-3417ba8786f6",
+            "datasources": [
+              {
+                "datasource_type": "PIXEL",
+                "datasource_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "granularity": "DAILY",
+                "timeseries": [
+                  {
+                    "total": 0,
+                    "timestamp": 0,
+                    "event_counts": [
+                      {
+                        "name": "",
+                        "event_count": 0,
+                        "last_activity_ms": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/datasets/:dataset_id/diagnostics"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: dataset_id
+          value: 0d86b9e9-70f0-4700-a725-3417ba8786f6
+          type: path
+        - name: granularities
+          value: DAILY
+          type: query
+          description: A list of diagnostic granularities to retrieve for a dataset.
+        - name: granularities
+          value: HOURLY
+          type: query
+          description: A list of diagnostic granularities to retrieve for a dataset.
+          disabled: true
+        - name: datasource_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of datasources you want to filter by.
+          disabled: true
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/datasets/:dataset_id/diagnostics"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: dataset_id
+          value: 0d86b9e9-70f0-4700-a725-3417ba8786f6
+          type: path
+        - name: granularities
+          value: DAILY
+          type: query
+          description: A list of diagnostic granularities to retrieve for a dataset.
+        - name: granularities
+          value: HOURLY
+          type: query
+          description: A list of diagnostic granularities to retrieve for a dataset.
+          disabled: true
+        - name: datasource_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of datasources you want to filter by.
+          disabled: true
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 404 Response
+    description: Not found.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/datasets/:dataset_id/diagnostics"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: dataset_id
+          value: 0d86b9e9-70f0-4700-a725-3417ba8786f6
+          type: path
+        - name: granularities
+          value: DAILY
+          type: query
+          description: A list of diagnostic granularities to retrieve for a dataset.
+        - name: granularities
+          value: HOURLY
+          type: query
+          description: A list of diagnostic granularities to retrieve for a dataset.
+          disabled: true
+        - name: datasource_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of datasources you want to filter by.
+          disabled: true
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/datasets/:dataset_id/diagnostics"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: dataset_id
+          value: 0d86b9e9-70f0-4700-a725-3417ba8786f6
+          type: path
+        - name: granularities
+          value: DAILY
+          type: query
+          description: A list of diagnostic granularities to retrieve for a dataset.
+        - name: granularities
+          value: HOURLY
+          type: query
+          description: A list of diagnostic granularities to retrieve for a dataset.
+          disabled: true
+        - name: datasource_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of datasources you want to filter by.
+          disabled: true
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Get diagnostics for a dataset.

@@ -8,6 +8,13 @@ metadata:
 spec:
   type: website
   lifecycle: production
-  owner: team-a
+  owner: guests
   system: artist-engagement-portal
-  consumesApis: ['component:artist-lookup']
+  consumesApis:
+    [
+      spotify-catalog,
+      spotify-search-browse,
+      spotify-playlists,
+      spotify-library-users,
+      spotify-ads,
+    ]

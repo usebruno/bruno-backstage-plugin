@@ -1,0 +1,170 @@
+info:
+  name: Get CAPI Integration
+  type: http
+  seq: 2
+  tags:
+    - capi-measurement
+
+http:
+  method: GET
+  url: "{{baseUrl}}/businesses/:business_id/capi/:capi_connection_id"
+  params:
+    - name: business_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+    - name: capi_connection_id
+      value: 2fd920ed-a111-43d4-bee2-74d078c479a5
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: The requested CAPI integration.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/capi/:capi_connection_id"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: capi_connection_id
+          value: 2fd920ed-a111-43d4-bee2-74d078c479a5
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "capi_connection_id": "2fd920ed-a111-43d4-bee2-74d078c479a5",
+            "integration_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "name": "Retail Sales",
+            "dataset_id": "0d86b9e9-70f0-4700-a725-3417ba8786f6",
+            "events_received": [
+              {
+                "event_type": "VIEW",
+                "first_event_time": ""
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/capi/:capi_connection_id"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: capi_connection_id
+          value: 2fd920ed-a111-43d4-bee2-74d078c479a5
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/capi/:capi_connection_id"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: capi_connection_id
+          value: 2fd920ed-a111-43d4-bee2-74d078c479a5
+          type: path
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 404 Response
+    description: Not found.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/capi/:capi_connection_id"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: capi_connection_id
+          value: 2fd920ed-a111-43d4-bee2-74d078c479a5
+          type: path
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/capi/:capi_connection_id"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: capi_connection_id
+          value: 2fd920ed-a111-43d4-bee2-74d078c479a5
+          type: path
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Get a CAPI Integration by ID

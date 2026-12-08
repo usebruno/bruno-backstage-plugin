@@ -1,0 +1,581 @@
+info:
+  name: Get Ads by Ad Account ID
+  type: http
+  seq: 2
+  tags:
+    - ads
+
+http:
+  method: GET
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/ads"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: fields
+      value: NAME
+      type: query
+      description: Subset of ad fields to be returned.
+    - name: fields
+      value: CREATED_AT
+      type: query
+      description: Subset of ad fields to be returned.
+    - name: fields
+      value: STATUS
+      type: query
+      description: Subset of ad fields to be returned.
+    - name: ad_set_ids
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: query
+      description: A list of Ad Set IDs to fetch Ads for only the given subset of Ad Sets
+      disabled: true
+    - name: asset_ids
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: query
+      description: A list of Asset IDs to fetch Ads for only the given subset of Assets
+      disabled: true
+    - name: name
+      value: ""
+      type: query
+      description: The string that will be used to filter Ad by name. The filter is case-insensitive and will match any Ad that contains the given string in its name.
+      disabled: true
+    - name: statuses
+      value: ACTIVE
+      type: query
+      description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+      disabled: true
+    - name: statuses
+      value: APPROVED
+      type: query
+      description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+      disabled: true
+    - name: statuses
+      value: ARCHIVED
+      type: query
+      description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+      disabled: true
+    - name: statuses
+      value: FAILED
+      type: query
+      description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+      disabled: true
+    - name: statuses
+      value: PENDING
+      type: query
+      description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+      disabled: true
+    - name: statuses
+      value: PENDING_APPROVAL
+      type: query
+      description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+      disabled: true
+    - name: statuses
+      value: REJECTED
+      type: query
+      description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+      disabled: true
+    - name: statuses
+      value: UNRECOGNIZED
+      type: query
+      description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+      disabled: true
+    - name: limit
+      value: "50"
+      type: query
+      description: Limit or page size for a given response.
+    - name: offset
+      value: "0"
+      type: query
+      description: Starting position of the next record to assist in data pagination.
+    - name: sort_direction
+      value: ASC
+      type: query
+      description: Field by which to order the results of the query.
+      disabled: true
+    - name: sort_direction
+      value: DESC
+      type: query
+      description: Field by which to order the results of the query.
+    - name: sort_field
+      value: CREATED_AT
+      type: query
+    - name: sort_field
+      value: ID
+      type: query
+      disabled: true
+    - name: sort_field
+      value: NAME
+      type: query
+      disabled: true
+    - name: sort_field
+      value: STATUS
+      type: query
+      disabled: true
+    - name: sort_field
+      value: UPDATED_AT
+      type: query
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: A list of ads.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ads"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: fields
+          value: NAME
+          type: query
+          description: Subset of ad fields to be returned.
+        - name: fields
+          value: CREATED_AT
+          type: query
+          description: Subset of ad fields to be returned.
+        - name: fields
+          value: STATUS
+          type: query
+          description: Subset of ad fields to be returned.
+        - name: ad_set_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of Ad Set IDs to fetch Ads for only the given subset of Ad Sets
+          disabled: true
+        - name: asset_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of Asset IDs to fetch Ads for only the given subset of Assets
+          disabled: true
+        - name: name
+          value: ""
+          type: query
+          description: The string that will be used to filter Ad by name. The filter is case-insensitive and will match any Ad that contains the given string in its name.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: APPROVED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: ARCHIVED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: FAILED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: PENDING
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: PENDING_APPROVAL
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: REJECTED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: UNRECOGNIZED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+        - name: sort_field
+          value: ID
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: STATUS
+          type: query
+          disabled: true
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "paging": {
+              "page_size": 50,
+              "total_results": 116,
+              "offset": 0
+            },
+            "ads": [
+              {
+                "advertiser_name": "Heart Dance Recordings",
+                "assets": {
+                  "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "companion_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "logo_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+                },
+                "call_to_action": {
+                  "text": "LEARN_MORE",
+                  "language": "ENGLISH",
+                  "clickthrough_url": "https://www.spotify.com"
+                },
+                "name": "Entity_1",
+                "tagline": "Good Food for Good Dogs",
+                "third_party_tracking": [
+                  {
+                    "measurement_partner": "IAS",
+                    "url": "https://www.example.com/your-landing-page/?utm_campaign=test-campaign&utm_source=email"
+                  }
+                ],
+                "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "created_at": {},
+                "updated_at": {},
+                "start_time": {},
+                "end_time": {},
+                "delivery": "ON",
+                "ad_set_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "status": "PENDING",
+                "reject_reason": "Your ad wasn’t approved. Create a new ad, or contact us at adstudio@spotify.com.",
+                "ad_preview_url": "https://www.adstudio.spotify.com/campaigns/ads/8ae1f562-1b4e-11ee-be56-0242ac120002/preview"
+              },
+              {
+                "advertiser_name": "Heart Dance Recordings",
+                "assets": {
+                  "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "companion_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "logo_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+                },
+                "call_to_action": {
+                  "text": "LEARN_MORE",
+                  "language": "ENGLISH",
+                  "clickthrough_url": "https://www.spotify.com"
+                },
+                "name": "Entity_1",
+                "tagline": "Good Food for Good Dogs",
+                "third_party_tracking": [
+                  {
+                    "measurement_partner": "IAS",
+                    "url": "https://www.example.com/your-landing-page/?utm_campaign=test-campaign&utm_source=email"
+                  }
+                ],
+                "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "created_at": {},
+                "updated_at": {},
+                "start_time": {},
+                "end_time": {},
+                "delivery": "ON",
+                "ad_set_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "status": "PENDING",
+                "reject_reason": "Your ad wasn’t approved. Create a new ad, or contact us at adstudio@spotify.com.",
+                "ad_preview_url": "https://www.adstudio.spotify.com/campaigns/ads/8ae1f562-1b4e-11ee-be56-0242ac120002/preview"
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ads"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: fields
+          value: NAME
+          type: query
+          description: Subset of ad fields to be returned.
+        - name: fields
+          value: CREATED_AT
+          type: query
+          description: Subset of ad fields to be returned.
+        - name: fields
+          value: STATUS
+          type: query
+          description: Subset of ad fields to be returned.
+        - name: ad_set_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of Ad Set IDs to fetch Ads for only the given subset of Ad Sets
+          disabled: true
+        - name: asset_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of Asset IDs to fetch Ads for only the given subset of Assets
+          disabled: true
+        - name: name
+          value: ""
+          type: query
+          description: The string that will be used to filter Ad by name. The filter is case-insensitive and will match any Ad that contains the given string in its name.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: APPROVED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: ARCHIVED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: FAILED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: PENDING
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: PENDING_APPROVAL
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: REJECTED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: UNRECOGNIZED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+        - name: sort_field
+          value: ID
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: STATUS
+          type: query
+          disabled: true
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+          disabled: true
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ads"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: fields
+          value: NAME
+          type: query
+          description: Subset of ad fields to be returned.
+        - name: fields
+          value: CREATED_AT
+          type: query
+          description: Subset of ad fields to be returned.
+        - name: fields
+          value: STATUS
+          type: query
+          description: Subset of ad fields to be returned.
+        - name: ad_set_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of Ad Set IDs to fetch Ads for only the given subset of Ad Sets
+          disabled: true
+        - name: asset_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of Asset IDs to fetch Ads for only the given subset of Assets
+          disabled: true
+        - name: name
+          value: ""
+          type: query
+          description: The string that will be used to filter Ad by name. The filter is case-insensitive and will match any Ad that contains the given string in its name.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: APPROVED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: ARCHIVED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: FAILED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: PENDING
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: PENDING_APPROVAL
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: REJECTED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: UNRECOGNIZED
+          type: query
+          description: The set of enums that will be used to filter Ad by statuses. The filter will match any Ad that has one of the given statuses.
+          disabled: true
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+        - name: sort_field
+          value: ID
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: STATUS
+          type: query
+          disabled: true
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+          disabled: true
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Returns a list of ads for the given ad account.

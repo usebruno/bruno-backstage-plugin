@@ -1,0 +1,133 @@
+info:
+  name: DryRun
+  type: http
+  seq: 2
+  tags:
+    - Templates
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2/dry-run"
+  body:
+    type: json
+    data: |-
+      {
+        "template": {},
+        "values": {},
+        "secrets": {},
+        "directoryContents": [
+          {
+            "path": "",
+            "base64Content": ""
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Ok
+    request:
+      url: "{{baseUrl}}/v2/dry-run"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "template": {},
+            "values": {},
+            "secrets": {},
+            "directoryContents": [
+              {
+                "path": "",
+                "base64Content": ""
+              }
+            ]
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "log": [
+              {
+                "body": {
+                  "message": "",
+                  "status": "cancelled",
+                  "stepId": ""
+                }
+              }
+            ],
+            "directoryContents": [
+              {
+                "path": "",
+                "content": "",
+                "executable": false,
+                "symlink": false,
+                "base64Content": ""
+              }
+            ],
+            "output": {},
+            "steps": [
+              {
+                "id": "",
+                "name": "",
+                "action": ""
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Validation errors.
+    request:
+      url: "{{baseUrl}}/v2/dry-run"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "template": {},
+            "values": {},
+            "secrets": {},
+            "directoryContents": [
+              {
+                "path": "",
+                "base64Content": ""
+              }
+            ]
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "errors": [
+              {
+                "path": [],
+                "property": "",
+                "message": "",
+                "instance": {},
+                "name": "",
+                "argument": false,
+                "stack": ""
+              }
+            ]
+          }
+
+docs: Perform a dry-run of a template

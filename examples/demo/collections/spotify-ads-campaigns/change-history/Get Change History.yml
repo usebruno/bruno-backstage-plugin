@@ -1,0 +1,722 @@
+info:
+  name: Get Change History
+  type: http
+  seq: 1
+  tags:
+    - change-history
+
+http:
+  method: GET
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/change_history"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: entity_type
+      value: CAMPAIGN
+      type: query
+      description: Filter change history rows by entity type.
+      disabled: true
+    - name: entity_type
+      value: AD_SET
+      type: query
+      description: Filter change history rows by entity type.
+      disabled: true
+    - name: entity_type
+      value: AD_ACCOUNT
+      type: query
+      description: Filter change history rows by entity type.
+      disabled: true
+    - name: entity_type
+      value: BUSINESS
+      type: query
+      description: Filter change history rows by entity type.
+      disabled: true
+    - name: entity_type
+      value: CREATIVE
+      type: query
+      description: Filter change history rows by entity type.
+      disabled: true
+    - name: entity_ids
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: query
+      description: Filter to a specific set of entity IDs within the requested ad account.
+      disabled: true
+    - name: entity_name
+      value: Summer Promo
+      type: query
+      description: |
+        Case-insensitive substring match on entity name. Must be used together
+        with entity_type. Resolves matching entities to IDs before querying
+        the audit log, so the result set contains only changes for entities
+        whose name contains this value.
+    - name: change_ids
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: query
+      description: A list of change IDs to fetch only the requested subset of changes.
+      disabled: true
+    - name: actor_ids
+      value: ""
+      type: query
+      description: Filter to changes performed by these principal IDs.
+      disabled: true
+    - name: principal_type
+      value: USER
+      type: query
+      description: Filter to changes performed by actors of this principal type.
+      disabled: true
+    - name: principal_type
+      value: SERVICE
+      type: query
+      description: Filter to changes performed by actors of this principal type.
+      disabled: true
+    - name: change_category
+      value: STATUS
+      type: query
+      description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+      disabled: true
+    - name: change_category
+      value: BUDGET
+      type: query
+      description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+      disabled: true
+    - name: change_category
+      value: TARGETING
+      type: query
+      description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+      disabled: true
+    - name: change_category
+      value: CREATIVE
+      type: query
+      description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+      disabled: true
+    - name: change_category
+      value: SCHEDULING
+      type: query
+      description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+      disabled: true
+    - name: change_category
+      value: SETTINGS
+      type: query
+      description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+      disabled: true
+    - name: change_category
+      value: BILLING
+      type: query
+      description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+      disabled: true
+    - name: created_lte
+      value: ""
+      type: query
+      description: Return changes created on or before this timestamp (inclusive).
+    - name: created_gte
+      value: ""
+      type: query
+      description: |
+        Return changes created on or after this timestamp (inclusive). If
+        omitted, defaults to 30 days before the current time. Values older than
+        the rolling 180-day retention window are clamped to the start of that
+        window.
+    - name: limit
+      value: "50"
+      type: query
+      description: Limit or page size for a given response.
+    - name: offset
+      value: "0"
+      type: query
+      description: Starting position of the next record to assist in data pagination.
+    - name: sort_direction
+      value: ASC
+      type: query
+      description: Field by which to order the results of the query.
+      disabled: true
+    - name: sort_direction
+      value: DESC
+      type: query
+      description: Field by which to order the results of the query.
+    - name: sort_field
+      value: TIMESTAMP
+      type: query
+    - name: sort_field
+      value: ENTITY_TYPE
+      type: query
+      disabled: true
+    - name: sort_field
+      value: PRINCIPAL_TYPE
+      type: query
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: A paged list of change-history rows.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/change_history"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: entity_type
+          value: CAMPAIGN
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_type
+          value: AD_SET
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_type
+          value: AD_ACCOUNT
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_type
+          value: BUSINESS
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_type
+          value: CREATIVE
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: Filter to a specific set of entity IDs within the requested ad account.
+          disabled: true
+        - name: entity_name
+          value: Summer Promo
+          type: query
+          description: |
+            Case-insensitive substring match on entity name. Must be used together
+            with entity_type. Resolves matching entities to IDs before querying
+            the audit log, so the result set contains only changes for entities
+            whose name contains this value.
+        - name: change_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of change IDs to fetch only the requested subset of changes.
+          disabled: true
+        - name: actor_ids
+          value: ""
+          type: query
+          description: Filter to changes performed by these principal IDs.
+          disabled: true
+        - name: principal_type
+          value: USER
+          type: query
+          description: Filter to changes performed by actors of this principal type.
+          disabled: true
+        - name: principal_type
+          value: SERVICE
+          type: query
+          description: Filter to changes performed by actors of this principal type.
+          disabled: true
+        - name: change_category
+          value: STATUS
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: BUDGET
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: TARGETING
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: CREATIVE
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: SCHEDULING
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: SETTINGS
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: BILLING
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: created_lte
+          value: ""
+          type: query
+          description: Return changes created on or before this timestamp (inclusive).
+        - name: created_gte
+          value: ""
+          type: query
+          description: |
+            Return changes created on or after this timestamp (inclusive). If
+            omitted, defaults to 30 days before the current time. Values older than
+            the rolling 180-day retention window are clamped to the start of that
+            window.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: TIMESTAMP
+          type: query
+        - name: sort_field
+          value: ENTITY_TYPE
+          type: query
+          disabled: true
+        - name: sort_field
+          value: PRINCIPAL_TYPE
+          type: query
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "paging": {
+              "page_size": 50,
+              "total_results": 2,
+              "offset": 0
+            },
+            "change_history": [
+              {
+                "change_id": "d936ecbb-3a93-4cfa-b756-c61811c6cdc3",
+                "timestamp": {},
+                "entity_type": "CAMPAIGN",
+                "entity_id": "5bbc4fec-c9a5-4fc6-98f4-e950f40b74c7",
+                "entity_name": "Summer Promo Campaign",
+                "operation": "CHANGED",
+                "actor": {
+                  "principal_id": "user123",
+                  "principal_type": "USER",
+                  "name": "Jane Doe",
+                  "email": "jane@example.com",
+                  "category": "ADVERTISER_USER"
+                },
+                "changes": [
+                  {
+                    "field_type": "name",
+                    "display_label": "Campaign Name",
+                    "change_category": "SETTINGS",
+                    "before": {
+                      "value": "Summer Promo"
+                    },
+                    "after": {
+                      "value": "Summer Promo Campaign"
+                    }
+                  },
+                  {
+                    "field_type": "status",
+                    "display_label": "Status",
+                    "change_category": "STATUS",
+                    "before": {
+                      "value": "PAUSED"
+                    },
+                    "after": {
+                      "value": "ACTIVE"
+                    }
+                  }
+                ]
+              },
+              {
+                "change_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                "timestamp": {},
+                "entity_type": "AD_SET",
+                "entity_id": "1a2b3c4d-5e6f-7890-abcd-ef1234567890",
+                "entity_name": "Audio - US 18-35",
+                "operation": "CHANGED",
+                "actor": {
+                  "principal_id": "api-client-456",
+                  "principal_type": "SERVICE",
+                  "name": "Ad Platform API",
+                  "email": null,
+                  "category": "API_INTEGRATION"
+                },
+                "changes": [
+                  {
+                    "field_type": "budget",
+                    "display_label": "Budget",
+                    "change_category": "BUDGET",
+                    "before": {
+                      "micro_amount": 500000000,
+                      "currency": "USD",
+                      "type": "DAILY"
+                    },
+                    "after": {
+                      "micro_amount": 750000000,
+                      "currency": "USD",
+                      "type": "DAILY"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/change_history"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: entity_type
+          value: CAMPAIGN
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_type
+          value: AD_SET
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_type
+          value: AD_ACCOUNT
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_type
+          value: BUSINESS
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_type
+          value: CREATIVE
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: Filter to a specific set of entity IDs within the requested ad account.
+          disabled: true
+        - name: entity_name
+          value: Summer Promo
+          type: query
+          description: |
+            Case-insensitive substring match on entity name. Must be used together
+            with entity_type. Resolves matching entities to IDs before querying
+            the audit log, so the result set contains only changes for entities
+            whose name contains this value.
+        - name: change_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of change IDs to fetch only the requested subset of changes.
+          disabled: true
+        - name: actor_ids
+          value: ""
+          type: query
+          description: Filter to changes performed by these principal IDs.
+          disabled: true
+        - name: principal_type
+          value: USER
+          type: query
+          description: Filter to changes performed by actors of this principal type.
+          disabled: true
+        - name: principal_type
+          value: SERVICE
+          type: query
+          description: Filter to changes performed by actors of this principal type.
+          disabled: true
+        - name: change_category
+          value: STATUS
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: BUDGET
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: TARGETING
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: CREATIVE
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: SCHEDULING
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: SETTINGS
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: BILLING
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: created_lte
+          value: ""
+          type: query
+          description: Return changes created on or before this timestamp (inclusive).
+        - name: created_gte
+          value: ""
+          type: query
+          description: |
+            Return changes created on or after this timestamp (inclusive). If
+            omitted, defaults to 30 days before the current time. Values older than
+            the rolling 180-day retention window are clamped to the start of that
+            window.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: TIMESTAMP
+          type: query
+        - name: sort_field
+          value: ENTITY_TYPE
+          type: query
+          disabled: true
+        - name: sort_field
+          value: PRINCIPAL_TYPE
+          type: query
+          disabled: true
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/change_history"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: entity_type
+          value: CAMPAIGN
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_type
+          value: AD_SET
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_type
+          value: AD_ACCOUNT
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_type
+          value: BUSINESS
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_type
+          value: CREATIVE
+          type: query
+          description: Filter change history rows by entity type.
+          disabled: true
+        - name: entity_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: Filter to a specific set of entity IDs within the requested ad account.
+          disabled: true
+        - name: entity_name
+          value: Summer Promo
+          type: query
+          description: |
+            Case-insensitive substring match on entity name. Must be used together
+            with entity_type. Resolves matching entities to IDs before querying
+            the audit log, so the result set contains only changes for entities
+            whose name contains this value.
+        - name: change_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of change IDs to fetch only the requested subset of changes.
+          disabled: true
+        - name: actor_ids
+          value: ""
+          type: query
+          description: Filter to changes performed by these principal IDs.
+          disabled: true
+        - name: principal_type
+          value: USER
+          type: query
+          description: Filter to changes performed by actors of this principal type.
+          disabled: true
+        - name: principal_type
+          value: SERVICE
+          type: query
+          description: Filter to changes performed by actors of this principal type.
+          disabled: true
+        - name: change_category
+          value: STATUS
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: BUDGET
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: TARGETING
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: CREATIVE
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: SCHEDULING
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: SETTINGS
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: change_category
+          value: BILLING
+          type: query
+          description: Filter to a single change category. Billing is admin-only and silently ignored for non-admin callers.
+          disabled: true
+        - name: created_lte
+          value: ""
+          type: query
+          description: Return changes created on or before this timestamp (inclusive).
+        - name: created_gte
+          value: ""
+          type: query
+          description: |
+            Return changes created on or after this timestamp (inclusive). If
+            omitted, defaults to 30 days before the current time. Values older than
+            the rolling 180-day retention window are clamped to the start of that
+            window.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: TIMESTAMP
+          type: query
+        - name: sort_field
+          value: ENTITY_TYPE
+          type: query
+          disabled: true
+        - name: sort_field
+          value: PRINCIPAL_TYPE
+          type: query
+          disabled: true
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: |
+  Returns a paged list of change-history rows visible to the calling user
+  within the specified ad account. Each row aggregates the field-level
+  audits of one logical save into a single event with resolved entity
+  name, classified actor, and translated field labels.
+
+  Access control:
+    - Requires a qualifying role on the ad account (admin, contributor,
+      or viewer).
+    - actor.email is null for non-admin callers.
+    - Rows whose change_category is BILLING are excluded for non-admin
+      callers.
+
+  Retention: results are constrained to a rolling 180-day window. The
+  created_gte parameter is clamped up to the floor when older.

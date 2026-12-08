@@ -1,0 +1,123 @@
+info:
+  name: Get business members by business id based on the requesting user's permission
+  type: http
+  seq: 6
+  tags:
+    - businesses
+
+http:
+  method: GET
+  url: "{{baseUrl}}/businesses/:business_id/members"
+  params:
+    - name: business_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: List of all user permissions for a business.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "paging": {
+              "page_size": 0,
+              "total_results": 0,
+              "offset": 0,
+              "current_page": 0
+            },
+            "members": [
+              {
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "role": "BUSINESS_ADMIN",
+                "name": "John Doe",
+                "email_address": "discovery@gmail.com",
+                "member_id": "125335bb419b494dbedd31105d56a49a",
+                "permission_status": "ACCEPTED",
+                "created_at": {},
+                "updated_at": {},
+                "business_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "has_marketing_opt_in": false,
+                "ad_account_invitations": [
+                  {
+                    "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                    "role": "AD_ACCOUNT_ADMIN"
+                  }
+                ],
+                "assigned_ad_accounts": 0
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: |
+  Returns all members and their roles (including invited users) within a given business. Users with expired or cancelled invitations are not returned.
+  By convention, the first member in the response is always the calling user.

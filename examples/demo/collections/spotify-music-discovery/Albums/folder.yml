@@ -1,0 +1,6 @@
+info:
+  name: Albums
+  type: folder
+
+request:
+  auth: inherit

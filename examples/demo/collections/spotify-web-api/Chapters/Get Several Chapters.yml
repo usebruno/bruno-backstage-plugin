@@ -1,0 +1,242 @@
+info:
+  name: Get Several Chapters
+  type: http
+  seq: 2
+  tags:
+    - Chapters
+
+http:
+  method: GET
+  url: "{{baseUrl}}/chapters"
+  params:
+    - name: ids
+      value: 0IsXVP0JmcB2adSE338GkK,3ZXb8FKZGU0EHALYX6uCzU,0D5wENdkdwbqlrHoaJ9g29
+      type: query
+    - name: market
+      value: ES
+      type: query
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://accounts.spotify.com/authorize
+    accessTokenUrl: https://accounts.spotify.com/api/token
+    refreshTokenUrl: "{{oauth_refresh_url}}"
+    callbackUrl: "{{oauth_callback_url}}"
+    credentials:
+      clientId: "{{oauth_client_id}}"
+      clientSecret: "{{oauth_client_secret}}"
+      placement: header
+    scope: app-remote-control playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-library-read user-library-modify user-read-private user-read-email user-follow-read user-follow-modify user-top-read user-read-playback-position user-read-playback-state user-read-recently-played user-read-currently-playing user-modify-playback-state ugc-image-upload streaming
+    state: "{{oauth_state}}"
+    pkce:
+      disabled: true
+    tokenConfig:
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: A set of chapters
+    request:
+      url: "{{baseUrl}}/chapters"
+      method: GET
+      params:
+        - name: ids
+          value: 0IsXVP0JmcB2adSE338GkK,3ZXb8FKZGU0EHALYX6uCzU,0D5wENdkdwbqlrHoaJ9g29
+          type: query
+        - name: market
+          value: ES
+          type: query
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "chapters": [
+              {
+                "audio_preview_url": "https://p.scdn.co/mp3-preview/2f37da1d4221f40b9d1a98cd191f4d6f1646ad17",
+                "available_markets": [],
+                "chapter_number": 1,
+                "description": "We kept on ascending, with occasional periods of quick descent, but in the main always ascending. Suddenly, I became conscious of the fact that the driver was in the act of pulling up the horses in the courtyard of a vast ruined castle, from whose tall black windows came no ray of light, and whose broken battlements showed a jagged line against the moonlit sky.\n",
+                "html_description": "<p>We kept on ascending, with occasional periods of quick descent, but in the main always ascending. Suddenly, I became conscious of the fact that the driver was in the act of pulling up the horses in the courtyard of a vast ruined castle, from whose tall black windows came no ray of light, and whose broken battlements showed a jagged line against the moonlit sky.</p>\n",
+                "duration_ms": 1686230,
+                "explicit": false,
+                "external_urls": {
+                  "spotify": ""
+                },
+                "href": "https://api.spotify.com/v1/episodes/5Xt5DXGzch68nYYamXrNxZ",
+                "id": "5Xt5DXGzch68nYYamXrNxZ",
+                "images": [
+                  {
+                    "url": "https://i.scdn.co/image/ab67616d00001e02ff9ca10b55ce82ae553c8228\n",
+                    "height": 300,
+                    "width": 300
+                  }
+                ],
+                "is_playable": false,
+                "languages": [
+                  "fr",
+                  "en"
+                ],
+                "name": "Starting Your Own Podcast: Tips, Tricks, and Advice From Anchor Creators\n",
+                "release_date": {},
+                "release_date_precision": "day",
+                "resume_point": {
+                  "fully_played": false,
+                  "resume_position_ms": 0
+                },
+                "type": "episode",
+                "uri": "spotify:episode:0zLhl3WsOCQHbe1BPTiHgr",
+                "restrictions": {
+                  "reason": ""
+                },
+                "audiobook": {
+                  "authors": [
+                    {
+                      "name": ""
+                    }
+                  ],
+                  "available_markets": [],
+                  "copyrights": [
+                    {
+                      "text": "",
+                      "type": ""
+                    }
+                  ],
+                  "description": "",
+                  "html_description": "",
+                  "edition": "Unabridged",
+                  "explicit": false,
+                  "external_urls": {
+                    "spotify": ""
+                  },
+                  "href": "",
+                  "id": "",
+                  "images": [
+                    {
+                      "url": "https://i.scdn.co/image/ab67616d00001e02ff9ca10b55ce82ae553c8228\n",
+                      "height": 300,
+                      "width": 300
+                    }
+                  ],
+                  "languages": [],
+                  "media_type": "",
+                  "name": "",
+                  "narrators": [
+                    {
+                      "name": ""
+                    }
+                  ],
+                  "publisher": "",
+                  "type": "audiobook",
+                  "uri": "",
+                  "total_chapters": 0
+                }
+              }
+            ]
+          }
+  - name: 401 Response
+    description: |
+      Bad or expired token. This can happen if the user revoked a token or
+      the access token has expired. You should re-authenticate the user.
+    request:
+      url: "{{baseUrl}}/chapters"
+      method: GET
+      params:
+        - name: ids
+          value: 0IsXVP0JmcB2adSE338GkK,3ZXb8FKZGU0EHALYX6uCzU,0D5wENdkdwbqlrHoaJ9g29
+          type: query
+        - name: market
+          value: ES
+          type: query
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+  - name: 403 Response
+    description: |
+      Bad OAuth request (wrong consumer key, bad nonce, expired
+      timestamp...). Unfortunately, re-authenticating the user won't help here.
+    request:
+      url: "{{baseUrl}}/chapters"
+      method: GET
+      params:
+        - name: ids
+          value: 0IsXVP0JmcB2adSE338GkK,3ZXb8FKZGU0EHALYX6uCzU,0D5wENdkdwbqlrHoaJ9g29
+          type: query
+        - name: market
+          value: ES
+          type: query
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+  - name: 429 Response
+    description: |
+      The app has exceeded its rate limits.
+    request:
+      url: "{{baseUrl}}/chapters"
+      method: GET
+      params:
+        - name: ids
+          value: 0IsXVP0JmcB2adSE338GkK,3ZXb8FKZGU0EHALYX6uCzU,0D5wENdkdwbqlrHoaJ9g29
+          type: query
+        - name: market
+          value: ES
+          type: query
+    response:
+      status: 429
+      statusText: Too Many Requests
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+
+docs: |
+  Get Spotify catalog information for several audiobook chapters identified by their Spotify IDs. Chapters are only available within the US, UK, Canada, Ireland, New Zealand and Australia markets.

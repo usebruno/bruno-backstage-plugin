@@ -1,0 +1,180 @@
+info:
+  name: Accept a user invitation to join a business
+  type: http
+  seq: 5
+  tags:
+    - businesses
+
+http:
+  method: POST
+  url: "{{baseUrl}}/businesses/:business_id/members"
+  params:
+    - name: business_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "name": "John Doe",
+        "email_address": "discovery@gmail.com",
+        "has_marketing_opt_in": false,
+        "invitation_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Metadata of user's permission to a business.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members"
+      method: POST
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "John Doe",
+            "email_address": "discovery@gmail.com",
+            "has_marketing_opt_in": false,
+            "invitation_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "role": "BUSINESS_ADMIN",
+            "name": "John Doe",
+            "email_address": "discovery@gmail.com",
+            "member_id": "125335bb419b494dbedd31105d56a49a",
+            "permission_status": "ACCEPTED",
+            "created_at": {},
+            "updated_at": {},
+            "business_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "has_marketing_opt_in": false,
+            "ad_account_invitations": [
+              {
+                "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "role": "AD_ACCOUNT_ADMIN"
+              }
+            ],
+            "assigned_ad_accounts": 0
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members"
+      method: POST
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "John Doe",
+            "email_address": "discovery@gmail.com",
+            "has_marketing_opt_in": false,
+            "invitation_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members"
+      method: POST
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "John Doe",
+            "email_address": "discovery@gmail.com",
+            "has_marketing_opt_in": false,
+            "invitation_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/members"
+      method: POST
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "John Doe",
+            "email_address": "discovery@gmail.com",
+            "has_marketing_opt_in": false,
+            "invitation_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Accept a user invitation to join a business. This will create a new business user profile and add them to the specified business

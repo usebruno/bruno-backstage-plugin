@@ -1,0 +1,171 @@
+info:
+  name: Create a Draft Ad from a Published Ad
+  type: http
+  seq: 5
+  tags:
+    - ads
+
+http:
+  method: POST
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/ads/:ad_id/drafts"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: ad_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Metadata of created draft ad.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ads/:ad_id/drafts"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: ad_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "created_at": {},
+            "updated_at": {},
+            "ad_set_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "status": "PENDING",
+            "name": "New Ad Draft",
+            "advertiser_name": "Heart Dance Recordings",
+            "assets": {
+              "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+              "companion_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+              "logo_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+              "canvas_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+            },
+            "asset_format": "AUDIO",
+            "tagline": "Good Food for Good Dogs",
+            "third_party_tracking": [
+              {
+                "measurement_partner": "IAS",
+                "url": "https://www.example.com/your-landing-page/?utm_campaign=test-campaign&utm_source=email"
+              }
+            ],
+            "call_to_action": {
+              "key": "LEARN_MORE",
+              "language": "ENGLISH",
+              "clickthrough_url": "https://www.spotify.com"
+            },
+            "placements": [
+              "MUSIC"
+            ],
+            "catalog": {
+              "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+              "name": "Holiday Deals",
+              "catalog_items": [
+                {
+                  "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "asset": {
+                    "asset_type": "IMAGE",
+                    "asset_name": "File name",
+                    "asset_url": "https://example.com/asset_id"
+                  },
+                  "sku": "SKU-7415695",
+                  "position": 3,
+                  "clickthrough_url": "https://www.spotify.com",
+                  "price": {
+                    "micro": 250000000,
+                    "currency_code": "USD"
+                  },
+                  "display_price": "$19.99 USD",
+                  "sale_price": {
+                    "micro": 250000000,
+                    "currency_code": "USD"
+                  },
+                  "display_sale_price": "$14.99 USD",
+                  "tagline": "Good Food for Good Dogs"
+                }
+              ]
+            },
+            "dv_client_code": "2097467",
+            "weight": 10,
+            "draft_hierarchy_version": 1
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ads/:ad_id/drafts"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: ad_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ads/:ad_id/drafts"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: ad_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Creates a draft version of a published ad under a given ad account.

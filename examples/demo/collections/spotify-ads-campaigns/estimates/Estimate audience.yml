@@ -1,0 +1,691 @@
+info:
+  name: Estimate audience
+  type: http
+  seq: 1
+  tags:
+    - estimates
+
+http:
+  method: POST
+  url: "{{baseUrl}}/estimates/audience"
+  body:
+    type: json
+    data: |-
+      {
+        "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+        "start_date": {},
+        "end_date": {},
+        "bid_strategy": "MAX_BID",
+        "bid_micro_amount": 10000000,
+        "asset_format": "AUDIO",
+        "frequency_caps": [
+          {
+            "frequency_unit": "DAY",
+            "max_impressions": 2,
+            "frequency_period": 1
+          },
+          {
+            "frequency_unit": "WEEK",
+            "max_impressions": 2,
+            "frequency_period": 1
+          },
+          {
+            "frequency_unit": "MONTH",
+            "max_impressions": 2,
+            "frequency_period": 1
+          }
+        ],
+        "targets": {
+          "age_ranges": [
+            {
+              "min": 23,
+              "max": 27
+            },
+            {
+              "min": 32,
+              "max": 45
+            }
+          ],
+          "artist_ids": [
+            "06HL4z0CvFAxyc27GXpf02"
+          ],
+          "podcast_episode_topic_ids": [
+            "automotive",
+            "books-and-literature"
+          ],
+          "sensitive_topic_exclusions": {
+            "topics": [
+              {
+                "id": "alcohol",
+                "filter_option": "RESTRICTED"
+              },
+              {
+                "id": "hate-speech",
+                "filter_option": "RESTRICTED"
+              }
+            ]
+          },
+          "playlist_ids": [
+            "holidays",
+            "cooking"
+          ],
+          "interest_ids": [
+            "7ebe6459-5fea-4a50-887d-273c06080c78",
+            "46b303e4-09a4-4c8e-998b-37186ff8120a"
+          ],
+          "platforms": [
+            "IOS"
+          ],
+          "placements": [
+            "MUSIC",
+            "PODCAST"
+          ],
+          "genders": [
+            "MALE",
+            "FEMALE",
+            "NON_BINARY"
+          ],
+          "language": "en",
+          "geo_targets": {
+            "country_code": "US",
+            "region_ids": [
+              "5279468"
+            ],
+            "city_ids": [
+              "4174700"
+            ],
+            "postal_code_ids": [
+              "US:73170"
+            ]
+          },
+          "genre_ids": [
+            "rock",
+            "blues"
+          ]
+        },
+        "delivery_goal": "IMPRESSIONS",
+        "budget": {
+          "micro_amount": 5000000,
+          "type": "DAILY",
+          "currency": "USD"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: Auction forecast
+    request:
+      url: "{{baseUrl}}/estimates/audience"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "start_date": {},
+            "end_date": {},
+            "asset_format": "AUDIO",
+            "delivery_goal": "IMPRESSIONS",
+            "bid_strategy": "MAX_BID",
+            "bid_micro_amount": 10000000,
+            "budget": {
+              "micro_amount": 5000000,
+              "type": "DAILY",
+              "currency": "USD"
+            },
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 2
+              }
+            ],
+            "targets": {
+              "geo_targets": {
+                "country_code": "US"
+              },
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "MUSIC"
+              ]
+            }
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "audience_forecast": [
+              {
+                "estimated_reach_min": 10000,
+                "estimated_reach_max": 21000,
+                "forecast_type": "DAILY"
+              }
+            ],
+            "likely_to_deliver_budget": true
+          }
+  - name: Reserved Music forecast
+    request:
+      url: "{{baseUrl}}/estimates/audience"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "start_date": {},
+            "end_date": {},
+            "asset_format": "AUDIO",
+            "delivery_goal": "IMPRESSIONS",
+            "bid_strategy": "UNSET",
+            "bid_micro_amount": 690000000,
+            "ad_product": "FPMNG",
+            "budget": {
+              "micro_amount": 3000000000000,
+              "type": "LIFETIME",
+              "currency": "JPY"
+            },
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 3
+              }
+            ],
+            "targets": {
+              "geo_targets": {
+                "country_code": "JP"
+              },
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "MUSIC"
+              ]
+            }
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "audience_forecast": [
+              {
+                "estimated_reach_min": 2610400,
+                "estimated_reach_max": 4848000,
+                "forecast_type": "LIFETIME"
+              }
+            ],
+            "likely_to_deliver_budget": true
+          }
+  - name: Reserved Podcasts forecast
+    request:
+      url: "{{baseUrl}}/estimates/audience"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "start_date": {},
+            "end_date": {},
+            "asset_format": "AUDIO",
+            "delivery_goal": "UNSET",
+            "bid_strategy": "UNSET",
+            "bid_micro_amount": 690000000,
+            "ad_product": "CONTENT",
+            "budget": {
+              "micro_amount": 3000000000000,
+              "type": "LIFETIME",
+              "currency": "JPY"
+            },
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 3
+              }
+            ],
+            "targets": {
+              "geo_targets": {
+                "country_code": "JP"
+              },
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "PODCAST"
+              ]
+            }
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "audience_forecast": [
+              {
+                "estimated_reach_min": 1985700,
+                "estimated_reach_max": 3687800,
+                "forecast_type": "LIFETIME"
+              }
+            ],
+            "likely_to_deliver_budget": true
+          }
+  - name: 400 Response (Auction forecast)
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/estimates/audience"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "start_date": {},
+            "end_date": {},
+            "asset_format": "AUDIO",
+            "delivery_goal": "IMPRESSIONS",
+            "bid_strategy": "MAX_BID",
+            "bid_micro_amount": 10000000,
+            "budget": {
+              "micro_amount": 5000000,
+              "type": "DAILY",
+              "currency": "USD"
+            },
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 2
+              }
+            ],
+            "targets": {
+              "geo_targets": {
+                "country_code": "US"
+              },
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "MUSIC"
+              ]
+            }
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "",
+            "messages": [],
+            "error_codes": [
+              {
+                "code": "",
+                "definition": ""
+              }
+            ],
+            "bid_suggestion": {
+              "bid_estimate_min": 14000000,
+              "bid_estimate_max": 21000000,
+              "cost_model": "CPM",
+              "currency": "USD"
+            }
+          }
+  - name: 400 Response (Reserved Music forecast)
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/estimates/audience"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "start_date": {},
+            "end_date": {},
+            "asset_format": "AUDIO",
+            "delivery_goal": "IMPRESSIONS",
+            "bid_strategy": "UNSET",
+            "bid_micro_amount": 690000000,
+            "ad_product": "FPMNG",
+            "budget": {
+              "micro_amount": 3000000000000,
+              "type": "LIFETIME",
+              "currency": "JPY"
+            },
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 3
+              }
+            ],
+            "targets": {
+              "geo_targets": {
+                "country_code": "JP"
+              },
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "MUSIC"
+              ]
+            }
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "",
+            "messages": [],
+            "error_codes": [
+              {
+                "code": "",
+                "definition": ""
+              }
+            ],
+            "bid_suggestion": {
+              "bid_estimate_min": 14000000,
+              "bid_estimate_max": 21000000,
+              "cost_model": "CPM",
+              "currency": "USD"
+            }
+          }
+  - name: 400 Response (Reserved Podcasts forecast)
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/estimates/audience"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "start_date": {},
+            "end_date": {},
+            "asset_format": "AUDIO",
+            "delivery_goal": "UNSET",
+            "bid_strategy": "UNSET",
+            "bid_micro_amount": 690000000,
+            "ad_product": "CONTENT",
+            "budget": {
+              "micro_amount": 3000000000000,
+              "type": "LIFETIME",
+              "currency": "JPY"
+            },
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 3
+              }
+            ],
+            "targets": {
+              "geo_targets": {
+                "country_code": "JP"
+              },
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "PODCAST"
+              ]
+            }
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "",
+            "messages": [],
+            "error_codes": [
+              {
+                "code": "",
+                "definition": ""
+              }
+            ],
+            "bid_suggestion": {
+              "bid_estimate_min": 14000000,
+              "bid_estimate_max": 21000000,
+              "cost_model": "CPM",
+              "currency": "USD"
+            }
+          }
+  - name: 500 Response (Auction forecast)
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/estimates/audience"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "start_date": {},
+            "end_date": {},
+            "asset_format": "AUDIO",
+            "delivery_goal": "IMPRESSIONS",
+            "bid_strategy": "MAX_BID",
+            "bid_micro_amount": 10000000,
+            "budget": {
+              "micro_amount": 5000000,
+              "type": "DAILY",
+              "currency": "USD"
+            },
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 2
+              }
+            ],
+            "targets": {
+              "geo_targets": {
+                "country_code": "US"
+              },
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "MUSIC"
+              ]
+            }
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response (Reserved Music forecast)
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/estimates/audience"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "start_date": {},
+            "end_date": {},
+            "asset_format": "AUDIO",
+            "delivery_goal": "IMPRESSIONS",
+            "bid_strategy": "UNSET",
+            "bid_micro_amount": 690000000,
+            "ad_product": "FPMNG",
+            "budget": {
+              "micro_amount": 3000000000000,
+              "type": "LIFETIME",
+              "currency": "JPY"
+            },
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 3
+              }
+            ],
+            "targets": {
+              "geo_targets": {
+                "country_code": "JP"
+              },
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "MUSIC"
+              ]
+            }
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response (Reserved Podcasts forecast)
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/estimates/audience"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "start_date": {},
+            "end_date": {},
+            "asset_format": "AUDIO",
+            "delivery_goal": "UNSET",
+            "bid_strategy": "UNSET",
+            "bid_micro_amount": 690000000,
+            "ad_product": "CONTENT",
+            "budget": {
+              "micro_amount": 3000000000000,
+              "type": "LIFETIME",
+              "currency": "JPY"
+            },
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 3
+              }
+            ],
+            "targets": {
+              "geo_targets": {
+                "country_code": "JP"
+              },
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "PODCAST"
+              ]
+            }
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Returns audience estimates based on specific ad set parameters.

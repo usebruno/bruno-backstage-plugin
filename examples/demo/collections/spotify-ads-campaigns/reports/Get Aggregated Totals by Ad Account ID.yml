@@ -1,0 +1,638 @@
+info:
+  name: Get Aggregated Totals by Ad Account ID
+  type: http
+  seq: 1
+  tags:
+    - reports
+
+http:
+  method: GET
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/aggregate_reports/totals"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: entity_type
+      value: AD
+      type: query
+      description: |
+        The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+        AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+    - name: entity_type
+      value: AD_SET
+      type: query
+      description: |
+        The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+        AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+      disabled: true
+    - name: entity_type
+      value: CAMPAIGN
+      type: query
+      description: |
+        The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+        AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+      disabled: true
+    - name: entity_type
+      value: AD_ACCOUNT
+      type: query
+      description: |
+        The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+        AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+      disabled: true
+    - name: entity_ids
+      value: 9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f
+      type: query
+      description: Entity IDs to aggregate across. Maximum 50 per request.
+    - name: granularity
+      value: DAY
+      type: query
+      description: |
+        Time breakdown granularity. Supported values are LIFETIME and DAY.
+        HOUR is not supported for aggregated totals.
+        report_start and report_end are required when granularity is DAY,
+        and optional when granularity is LIFETIME. When provided on LIFETIME,
+        the returned row reflects the deduplicated total over that date range
+        (max 90 days). When omitted on LIFETIME, the row reflects the full
+        lifetime of the specified entities.
+      disabled: true
+    - name: granularity
+      value: HOUR
+      type: query
+      description: |
+        Time breakdown granularity. Supported values are LIFETIME and DAY.
+        HOUR is not supported for aggregated totals.
+        report_start and report_end are required when granularity is DAY,
+        and optional when granularity is LIFETIME. When provided on LIFETIME,
+        the returned row reflects the deduplicated total over that date range
+        (max 90 days). When omitted on LIFETIME, the row reflects the full
+        lifetime of the specified entities.
+      disabled: true
+    - name: granularity
+      value: LIFETIME
+      type: query
+      description: |
+        Time breakdown granularity. Supported values are LIFETIME and DAY.
+        HOUR is not supported for aggregated totals.
+        report_start and report_end are required when granularity is DAY,
+        and optional when granularity is LIFETIME. When provided on LIFETIME,
+        the returned row reflects the deduplicated total over that date range
+        (max 90 days). When omitted on LIFETIME, the row reflects the full
+        lifetime of the specified entities.
+    - name: report_start
+      value: ""
+      type: query
+    - name: report_end
+      value: ""
+      type: query
+    - name: fields
+      value: IMPRESSIONS
+      type: query
+      description: |
+        Metrics to include in the response. All values defined by ReportFieldType are supported.
+        Refer to the Metrics Glossary for definitions:
+        https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    - name: fields
+      value: CLICKS
+      type: query
+      description: |
+        Metrics to include in the response. All values defined by ReportFieldType are supported.
+        Refer to the Metrics Glossary for definitions:
+        https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    - name: fields
+      value: PAGE_VIEWS
+      type: query
+      description: |
+        Metrics to include in the response. All values defined by ReportFieldType are supported.
+        Refer to the Metrics Glossary for definitions:
+        https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    - name: fields
+      value: PURCHASES
+      type: query
+      description: |
+        Metrics to include in the response. All values defined by ReportFieldType are supported.
+        Refer to the Metrics Glossary for definitions:
+        https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Aggregated totals for the specified entities and time range.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/aggregate_reports/totals"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: entity_type
+          value: AD
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+        - name: entity_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+          disabled: true
+        - name: entity_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+          disabled: true
+        - name: entity_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+          disabled: true
+        - name: entity_ids
+          value: 9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f
+          type: query
+          description: Entity IDs to aggregate across. Maximum 50 per request.
+        - name: granularity
+          value: DAY
+          type: query
+          description: |
+            Time breakdown granularity. Supported values are LIFETIME and DAY.
+            HOUR is not supported for aggregated totals.
+            report_start and report_end are required when granularity is DAY,
+            and optional when granularity is LIFETIME. When provided on LIFETIME,
+            the returned row reflects the deduplicated total over that date range
+            (max 90 days). When omitted on LIFETIME, the row reflects the full
+            lifetime of the specified entities.
+          disabled: true
+        - name: granularity
+          value: HOUR
+          type: query
+          description: |
+            Time breakdown granularity. Supported values are LIFETIME and DAY.
+            HOUR is not supported for aggregated totals.
+            report_start and report_end are required when granularity is DAY,
+            and optional when granularity is LIFETIME. When provided on LIFETIME,
+            the returned row reflects the deduplicated total over that date range
+            (max 90 days). When omitted on LIFETIME, the row reflects the full
+            lifetime of the specified entities.
+          disabled: true
+        - name: granularity
+          value: LIFETIME
+          type: query
+          description: |
+            Time breakdown granularity. Supported values are LIFETIME and DAY.
+            HOUR is not supported for aggregated totals.
+            report_start and report_end are required when granularity is DAY,
+            and optional when granularity is LIFETIME. When provided on LIFETIME,
+            the returned row reflects the deduplicated total over that date range
+            (max 90 days). When omitted on LIFETIME, the row reflects the full
+            lifetime of the specified entities.
+        - name: report_start
+          value: ""
+          type: query
+        - name: report_end
+          value: ""
+          type: query
+        - name: fields
+          value: IMPRESSIONS
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: CLICKS
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: PAGE_VIEWS
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: PURCHASES
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "granularity": "DAY",
+            "rows": [
+              {
+                "start_time": {},
+                "end_time": {},
+                "stats": [
+                  {
+                    "field_type": "CLICKS",
+                    "field_value": 500
+                  }
+                ]
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/aggregate_reports/totals"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: entity_type
+          value: AD
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+        - name: entity_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+          disabled: true
+        - name: entity_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+          disabled: true
+        - name: entity_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+          disabled: true
+        - name: entity_ids
+          value: 9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f
+          type: query
+          description: Entity IDs to aggregate across. Maximum 50 per request.
+        - name: granularity
+          value: DAY
+          type: query
+          description: |
+            Time breakdown granularity. Supported values are LIFETIME and DAY.
+            HOUR is not supported for aggregated totals.
+            report_start and report_end are required when granularity is DAY,
+            and optional when granularity is LIFETIME. When provided on LIFETIME,
+            the returned row reflects the deduplicated total over that date range
+            (max 90 days). When omitted on LIFETIME, the row reflects the full
+            lifetime of the specified entities.
+          disabled: true
+        - name: granularity
+          value: HOUR
+          type: query
+          description: |
+            Time breakdown granularity. Supported values are LIFETIME and DAY.
+            HOUR is not supported for aggregated totals.
+            report_start and report_end are required when granularity is DAY,
+            and optional when granularity is LIFETIME. When provided on LIFETIME,
+            the returned row reflects the deduplicated total over that date range
+            (max 90 days). When omitted on LIFETIME, the row reflects the full
+            lifetime of the specified entities.
+          disabled: true
+        - name: granularity
+          value: LIFETIME
+          type: query
+          description: |
+            Time breakdown granularity. Supported values are LIFETIME and DAY.
+            HOUR is not supported for aggregated totals.
+            report_start and report_end are required when granularity is DAY,
+            and optional when granularity is LIFETIME. When provided on LIFETIME,
+            the returned row reflects the deduplicated total over that date range
+            (max 90 days). When omitted on LIFETIME, the row reflects the full
+            lifetime of the specified entities.
+        - name: report_start
+          value: ""
+          type: query
+        - name: report_end
+          value: ""
+          type: query
+        - name: fields
+          value: IMPRESSIONS
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: CLICKS
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: PAGE_VIEWS
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: PURCHASES
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/aggregate_reports/totals"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: entity_type
+          value: AD
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+        - name: entity_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+          disabled: true
+        - name: entity_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+          disabled: true
+        - name: entity_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+          disabled: true
+        - name: entity_ids
+          value: 9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f
+          type: query
+          description: Entity IDs to aggregate across. Maximum 50 per request.
+        - name: granularity
+          value: DAY
+          type: query
+          description: |
+            Time breakdown granularity. Supported values are LIFETIME and DAY.
+            HOUR is not supported for aggregated totals.
+            report_start and report_end are required when granularity is DAY,
+            and optional when granularity is LIFETIME. When provided on LIFETIME,
+            the returned row reflects the deduplicated total over that date range
+            (max 90 days). When omitted on LIFETIME, the row reflects the full
+            lifetime of the specified entities.
+          disabled: true
+        - name: granularity
+          value: HOUR
+          type: query
+          description: |
+            Time breakdown granularity. Supported values are LIFETIME and DAY.
+            HOUR is not supported for aggregated totals.
+            report_start and report_end are required when granularity is DAY,
+            and optional when granularity is LIFETIME. When provided on LIFETIME,
+            the returned row reflects the deduplicated total over that date range
+            (max 90 days). When omitted on LIFETIME, the row reflects the full
+            lifetime of the specified entities.
+          disabled: true
+        - name: granularity
+          value: LIFETIME
+          type: query
+          description: |
+            Time breakdown granularity. Supported values are LIFETIME and DAY.
+            HOUR is not supported for aggregated totals.
+            report_start and report_end are required when granularity is DAY,
+            and optional when granularity is LIFETIME. When provided on LIFETIME,
+            the returned row reflects the deduplicated total over that date range
+            (max 90 days). When omitted on LIFETIME, the row reflects the full
+            lifetime of the specified entities.
+        - name: report_start
+          value: ""
+          type: query
+        - name: report_end
+          value: ""
+          type: query
+        - name: fields
+          value: IMPRESSIONS
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: CLICKS
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: PAGE_VIEWS
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: PURCHASES
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/aggregate_reports/totals"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: entity_type
+          value: AD
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+        - name: entity_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+          disabled: true
+        - name: entity_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+          disabled: true
+        - name: entity_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity level to aggregate across. Supported values are CAMPAIGN, AD_SET, and AD.
+            AD_ACCOUNT is not supported; use the getAggregateReport endpoint for account-level totals.
+          disabled: true
+        - name: entity_ids
+          value: 9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f
+          type: query
+          description: Entity IDs to aggregate across. Maximum 50 per request.
+        - name: granularity
+          value: DAY
+          type: query
+          description: |
+            Time breakdown granularity. Supported values are LIFETIME and DAY.
+            HOUR is not supported for aggregated totals.
+            report_start and report_end are required when granularity is DAY,
+            and optional when granularity is LIFETIME. When provided on LIFETIME,
+            the returned row reflects the deduplicated total over that date range
+            (max 90 days). When omitted on LIFETIME, the row reflects the full
+            lifetime of the specified entities.
+          disabled: true
+        - name: granularity
+          value: HOUR
+          type: query
+          description: |
+            Time breakdown granularity. Supported values are LIFETIME and DAY.
+            HOUR is not supported for aggregated totals.
+            report_start and report_end are required when granularity is DAY,
+            and optional when granularity is LIFETIME. When provided on LIFETIME,
+            the returned row reflects the deduplicated total over that date range
+            (max 90 days). When omitted on LIFETIME, the row reflects the full
+            lifetime of the specified entities.
+          disabled: true
+        - name: granularity
+          value: LIFETIME
+          type: query
+          description: |
+            Time breakdown granularity. Supported values are LIFETIME and DAY.
+            HOUR is not supported for aggregated totals.
+            report_start and report_end are required when granularity is DAY,
+            and optional when granularity is LIFETIME. When provided on LIFETIME,
+            the returned row reflects the deduplicated total over that date range
+            (max 90 days). When omitted on LIFETIME, the row reflects the full
+            lifetime of the specified entities.
+        - name: report_start
+          value: ""
+          type: query
+        - name: report_end
+          value: ""
+          type: query
+        - name: fields
+          value: IMPRESSIONS
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: CLICKS
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: PAGE_VIEWS
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: PURCHASES
+          type: query
+          description: |
+            Metrics to include in the response. All values defined by ReportFieldType are supported.
+            Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: |
+  Returns deduplicated metrics aggregated across a set of campaigns, ad sets, or ads.
+  Reach and frequency are deduplicated across all specified entities.

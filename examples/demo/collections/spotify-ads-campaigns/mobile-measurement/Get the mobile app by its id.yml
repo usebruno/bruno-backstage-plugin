@@ -1,0 +1,131 @@
+info:
+  name: Get the mobile app by its id
+  type: http
+  seq: 3
+  tags:
+    - mobile-measurement
+
+http:
+  method: GET
+  url: "{{baseUrl}}/businesses/:business_id/mobile_apps/:mobile_app_id"
+  params:
+    - name: business_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+    - name: mobile_app_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for a mobile app.
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Mobile app response.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/mobile_apps/:mobile_app_id"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: mobile_app_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for a mobile app.
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "name": "My Android App",
+            "platform_app_id": "com.example.myapp",
+            "platform": "ANDROID",
+            "ad_type": "VIEW_THROUGH",
+            "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "ios_app_id": "ABCD123489",
+            "android_app_url": "com.example.myapp",
+            "apple_app_url": "https://apps.apple.com/us/app/my-example-app/id1234567890",
+            "google_play_url": "https://play.google.com/store/apps/details?id=com.example.myapp&hl=en_US",
+            "link_token": "ABCD123489",
+            "mobile_measurement_partner": "KOCHAVA",
+            "dataset_id": "0d86b9e9-70f0-4700-a725-3417ba8786f6",
+            "integration_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "ad_set_count": 0,
+            "is_skad_network": true,
+            "shared_ad_accounts": [
+              {
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "name": "Spotify"
+              }
+            ]
+          }
+  - name: 404 Response
+    description: Not found.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/mobile_apps/:mobile_app_id"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: mobile_app_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for a mobile app.
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/mobile_apps/:mobile_app_id"
+      method: GET
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: mobile_app_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for a mobile app.
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Get the mobile app by its id.

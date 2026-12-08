@@ -1,0 +1,267 @@
+info:
+  name: Create a Draft Ad Set from a Published Ad Set
+  type: http
+  seq: 3
+  tags:
+    - ad-sets
+
+http:
+  method: POST
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets/:ad_set_id/drafts"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: ad_set_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Metadata of created draft ad set.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets/:ad_set_id/drafts"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: ad_set_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "created_at": {},
+            "updated_at": {},
+            "campaign_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "name": "New Draft Ad Set",
+            "start_time": "",
+            "end_time": "",
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "max_impressions": 2,
+                "frequency_period": 1
+              },
+              {
+                "frequency_unit": "WEEK",
+                "max_impressions": 2,
+                "frequency_period": 1
+              },
+              {
+                "frequency_unit": "MONTH",
+                "max_impressions": 2,
+                "frequency_period": 1
+              }
+            ],
+            "dataset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "category": "ADV_1_1",
+            "cost_model": "CPM",
+            "base_rate_micro_amount": 15000000,
+            "cost_modifiers": [
+              {
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "name": "Premium Placement",
+                "rate": 1.25
+              }
+            ],
+            "budget": {
+              "micro_amount": 15000000,
+              "type": "DAILY"
+            },
+            "bid_micro_amount": 1000000,
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 13,
+                  "max": 65
+                }
+              ],
+              "artist_ids": [
+                "06HL4z0CvFAxyc27GXpf02"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "city_ids": [
+                  "4174700"
+                ],
+                "postal_code_ids": [
+                  "US:73170"
+                ],
+                "region_ids": [
+                  "5279468"
+                ]
+              },
+              "genders": [
+                "MALE",
+                "FEMALE",
+                "NON_BINARY"
+              ],
+              "genre_ids": [
+                "rock",
+                "blues"
+              ],
+              "interest_ids": [
+                "7ebe6459-5fea-4a50-887d-273c06080c78",
+                "46b303e4-09a4-4c8e-998b-37186ff8120a"
+              ],
+              "platforms": [
+                "IOS"
+              ],
+              "podcast_episode_topic_ids": [
+                "automotive",
+                "books-and-literature"
+              ],
+              "sensitive_topic_exclusions": {
+                "sensitive_topic_exclusions": {
+                  "topics": [
+                    {
+                      "id": "alcohol",
+                      "filter_option": "RESTRICTED"
+                    },
+                    {
+                      "id": "tobacco",
+                      "filter_option": "LIMITED"
+                    }
+                  ]
+                }
+              },
+              "language": "en",
+              "playlist_ids": [
+                "holidays",
+                "cooking"
+              ],
+              "placements": [
+                "PODCAST",
+                "MUSIC"
+              ],
+              "audience_ids": [
+                "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+              ],
+              "audience_ids_exclusions": [
+                "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+              ],
+              "user_day_parts": [
+                {
+                  "day_of_week": [
+                    "SUNDAY"
+                  ],
+                  "hour_of_day": [
+                    {
+                      "min": 0,
+                      "max": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "pacing": "PACING_EVEN",
+            "asset_format": "AUDIO",
+            "bid_strategy": "MAX_BID",
+            "mobile_app_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "reservation_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "delivery_goal": "UNSET",
+            "promotion": {
+              "promotion_goal": "ARTIST_PROMO",
+              "promotion_target_id": "4q3ewBCX7sLwd24euuV69X",
+              "conversion_events": [
+                {
+                  "tracking_event_type": "IMPRESSION",
+                  "window_duration_ms": 97400000
+                },
+                {
+                  "tracking_event_type": "IMPRESSION",
+                  "window_duration_ms": 86400000
+                }
+              ]
+            },
+            "video_delivery_formats": [
+              "IN_STREAM",
+              "OPT_IN"
+            ],
+            "ias_campaign_id": "",
+            "skad_enabled": true,
+            "success_metric": "E_CPC",
+            "status": "ACTIVE",
+            "slot_positions": [
+              "PRE_ROLL"
+            ],
+            "draft_hierarchy_version": 1
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets/:ad_set_id/drafts"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: ad_set_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets/:ad_set_id/drafts"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: ad_set_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Creates a draft version of a published ad set under a given ad account.

@@ -1,0 +1,189 @@
+info:
+  name: Get Language Targets
+  type: http
+  seq: 5
+  tags:
+    - targets
+
+http:
+  method: GET
+  url: "{{baseUrl}}/targets/languages"
+  params:
+    - name: ids
+      value: en
+      type: query
+      description: A list of unique identifiers for languages.
+    - name: ids
+      value: cz
+      type: query
+      description: A list of unique identifiers for languages.
+    - name: q
+      value: query
+      type: query
+      description: Query to search by keyword via case-insensitive wildcard matching.
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: query
+      description: Optional ad account ID for per-account feature flag resolution. When omitted, returns safe default behavior.
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: A list of language targets.
+    request:
+      url: "{{baseUrl}}/targets/languages"
+      method: GET
+      params:
+        - name: ids
+          value: en
+          type: query
+          description: A list of unique identifiers for languages.
+        - name: ids
+          value: cz
+          type: query
+          description: A list of unique identifiers for languages.
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: Optional ad account ID for per-account feature flag resolution. When omitted, returns safe default behavior.
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "languages": [
+              {
+                "name": "English",
+                "id": "en"
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/targets/languages"
+      method: GET
+      params:
+        - name: ids
+          value: en
+          type: query
+          description: A list of unique identifiers for languages.
+        - name: ids
+          value: cz
+          type: query
+          description: A list of unique identifiers for languages.
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: Optional ad account ID for per-account feature flag resolution. When omitted, returns safe default behavior.
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 404 Response
+    description: Not found.
+    request:
+      url: "{{baseUrl}}/targets/languages"
+      method: GET
+      params:
+        - name: ids
+          value: en
+          type: query
+          description: A list of unique identifiers for languages.
+        - name: ids
+          value: cz
+          type: query
+          description: A list of unique identifiers for languages.
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: Optional ad account ID for per-account feature flag resolution. When omitted, returns safe default behavior.
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/targets/languages"
+      method: GET
+      params:
+        - name: ids
+          value: en
+          type: query
+          description: A list of unique identifiers for languages.
+        - name: ids
+          value: cz
+          type: query
+          description: A list of unique identifiers for languages.
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: Optional ad account ID for per-account feature flag resolution. When omitted, returns safe default behavior.
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Returns language targets information. If no query parameter is provided, all language targets will be returned.

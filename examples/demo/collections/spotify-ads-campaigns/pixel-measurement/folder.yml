@@ -1,0 +1,10 @@
+info:
+  name: pixel-measurement
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Operations to manage pixel measurement.
+  type: text/markdown

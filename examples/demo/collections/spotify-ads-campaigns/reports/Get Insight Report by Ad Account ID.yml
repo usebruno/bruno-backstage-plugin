@@ -1,0 +1,1430 @@
+info:
+  name: Get Insight Report by Ad Account ID
+  type: http
+  seq: 3
+  tags:
+    - reports
+
+http:
+  method: GET
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/insight_reports"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: insight_dimension
+      value: ACT_AND_SET
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: AGE
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: AUDIENCE
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: CITY
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: COUNTRY
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: FORMAT
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: GENDER
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: GENRE
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: INTERESTS
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: METRO
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: PLACEMENT
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: PLACEMENT_TYPE
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: PLATFORM
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: PODCAST_EPISODE_TOPIC
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: REGION
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: insight_dimension
+      value: TONE
+      type: query
+      description: |
+        A reporting dimension for insight breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: fields
+      value: IMPRESSIONS
+      type: query
+      description: |
+        A list of fields requested in the report. This field is required if continuation_token
+        is not set. Refer to the Metrics Glossary for definitions:
+        https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    - name: fields
+      value: STREAMED_IMPRESSIONS
+      type: query
+      description: |
+        A list of fields requested in the report. This field is required if continuation_token
+        is not set. Refer to the Metrics Glossary for definitions:
+        https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    - name: fields
+      value: CLICKS
+      type: query
+      description: |
+        A list of fields requested in the report. This field is required if continuation_token
+        is not set. Refer to the Metrics Glossary for definitions:
+        https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    - name: fields
+      value: SPEND
+      type: query
+      description: |
+        A list of fields requested in the report. This field is required if continuation_token
+        is not set. Refer to the Metrics Glossary for definitions:
+        https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    - name: entity_ids
+      value: 9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f
+      type: query
+      description: |
+        A single campaign or ad set ID by which to filter insight reporting. If this
+        field is set, the entity_ids_type field is required.
+
+        Only one ID at a time is currently supported.
+    - name: entity_ids_type
+      value: AD
+      type: query
+      description: |
+        The entity type of IDs contained in the entity_ids field. If entity_ids is
+        set, this field is required. Furthermore, the only acceptable values for insight
+        reports are AD_SET and CAMPAIGN.
+
+        When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+      disabled: true
+    - name: entity_ids_type
+      value: AD_SET
+      type: query
+      description: |
+        The entity type of IDs contained in the entity_ids field. If entity_ids is
+        set, this field is required. Furthermore, the only acceptable values for insight
+        reports are AD_SET and CAMPAIGN.
+
+        When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+      disabled: true
+    - name: entity_ids_type
+      value: CAMPAIGN
+      type: query
+      description: |
+        The entity type of IDs contained in the entity_ids field. If entity_ids is
+        set, this field is required. Furthermore, the only acceptable values for insight
+        reports are AD_SET and CAMPAIGN.
+
+        When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+      disabled: true
+    - name: entity_ids_type
+      value: AD_ACCOUNT
+      type: query
+      description: |
+        The entity type of IDs contained in the entity_ids field. If entity_ids is
+        set, this field is required. Furthermore, the only acceptable values for insight
+        reports are AD_SET and CAMPAIGN.
+
+        When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+      disabled: true
+    - name: entity_status_type
+      value: AD
+      type: query
+      description: |
+        The entity type of statuses contained in the statuses field. If statuses is
+        set, this field is required. Furthermore, the only acceptable value for insight
+        reports is AD_SET.
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+      disabled: true
+    - name: entity_status_type
+      value: AD_SET
+      type: query
+      description: |
+        The entity type of statuses contained in the statuses field. If statuses is
+        set, this field is required. Furthermore, the only acceptable value for insight
+        reports is AD_SET.
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+      disabled: true
+    - name: entity_status_type
+      value: CAMPAIGN
+      type: query
+      description: |
+        The entity type of statuses contained in the statuses field. If statuses is
+        set, this field is required. Furthermore, the only acceptable value for insight
+        reports is AD_SET.
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+      disabled: true
+    - name: entity_status_type
+      value: AD_ACCOUNT
+      type: query
+      description: |
+        The entity type of statuses contained in the statuses field. If statuses is
+        set, this field is required. Furthermore, the only acceptable value for insight
+        reports is AD_SET.
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+      disabled: true
+    - name: statuses
+      value: ACTIVE
+      type: query
+      description: |
+        A list of one or more campaign, ad set, or ad statuses by which to filter
+        reporting. If this field is set, the entity_status_type field is required.
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: An ad campaign report broken down by requested dimensions.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/insight_reports"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: insight_dimension
+          value: ACT_AND_SET
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: AGE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: AUDIENCE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: CITY
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: COUNTRY
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: FORMAT
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: GENDER
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: GENRE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: INTERESTS
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: METRO
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PLACEMENT
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PLACEMENT_TYPE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PLATFORM
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PODCAST_EPISODE_TOPIC
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: REGION
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: TONE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: fields
+          value: IMPRESSIONS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: STREAMED_IMPRESSIONS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: CLICKS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: SPEND
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: entity_ids
+          value: 9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f
+          type: query
+          description: |
+            A single campaign or ad set ID by which to filter insight reporting. If this
+            field is set, the entity_ids_type field is required.
+
+            Only one ID at a time is currently supported.
+        - name: entity_ids_type
+          value: AD
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_status_type
+          value: AD
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: |
+            A list of one or more campaign, ad set, or ad statuses by which to filter
+            reporting. If this field is set, the entity_status_type field is required.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "granularity": "LIFETIME",
+            "entity": "AD_SET",
+            "insight": "PLATFORM",
+            "rows": [
+              {
+                "id": "7f4c1cc9-9a1d-4b65-b05c-46e5e33b6705",
+                "name": "Ad Set One",
+                "status": "ACTIVE",
+                "insight_value": "IOS",
+                "stats": [
+                  {
+                    "field_type": "CLICKS",
+                    "field_value": 100
+                  },
+                  {
+                    "field_type": "CTR",
+                    "field_value": 0.56
+                  }
+                ]
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/insight_reports"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: insight_dimension
+          value: ACT_AND_SET
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: AGE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: AUDIENCE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: CITY
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: COUNTRY
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: FORMAT
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: GENDER
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: GENRE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: INTERESTS
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: METRO
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PLACEMENT
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PLACEMENT_TYPE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PLATFORM
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PODCAST_EPISODE_TOPIC
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: REGION
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: TONE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: fields
+          value: IMPRESSIONS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: STREAMED_IMPRESSIONS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: CLICKS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: SPEND
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: entity_ids
+          value: 9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f
+          type: query
+          description: |
+            A single campaign or ad set ID by which to filter insight reporting. If this
+            field is set, the entity_ids_type field is required.
+
+            Only one ID at a time is currently supported.
+        - name: entity_ids_type
+          value: AD
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_status_type
+          value: AD
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: |
+            A list of one or more campaign, ad set, or ad statuses by which to filter
+            reporting. If this field is set, the entity_status_type field is required.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 422 Response
+    description: |
+      The request cannot be fulfilled. The `errorCodes` field identifies the reason:
+      `ILLEGAL.INSIGHT_REPORT.INSUFFICIENT_IMPRESSIONS`,
+      `ILLEGAL.INSIGHT_REPORT.INSUFFICIENT_REACH`,
+      `ILLEGAL.INSIGHT_REPORT.INSUFFICIENT_LISTENERS`, or
+      `ILLEGAL.INSIGHT_REPORT.PLACEMENT_UNAVAILABLE`.
+      The first three indicate the ad set has not met minimum data thresholds — poll
+      no more than once per day. The last indicates the placement dimension is
+      permanently unavailable for Sponsored Playlist campaigns and should not be
+      retried.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/insight_reports"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: insight_dimension
+          value: ACT_AND_SET
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: AGE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: AUDIENCE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: CITY
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: COUNTRY
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: FORMAT
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: GENDER
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: GENRE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: INTERESTS
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: METRO
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PLACEMENT
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PLACEMENT_TYPE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PLATFORM
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PODCAST_EPISODE_TOPIC
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: REGION
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: TONE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: fields
+          value: IMPRESSIONS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: STREAMED_IMPRESSIONS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: CLICKS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: SPEND
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: entity_ids
+          value: 9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f
+          type: query
+          description: |
+            A single campaign or ad set ID by which to filter insight reporting. If this
+            field is set, the entity_ids_type field is required.
+
+            Only one ID at a time is currently supported.
+        - name: entity_ids_type
+          value: AD
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_status_type
+          value: AD
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: |
+            A list of one or more campaign, ad set, or ad statuses by which to filter
+            reporting. If this field is set, the entity_status_type field is required.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/insight_reports"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: insight_dimension
+          value: ACT_AND_SET
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: AGE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: AUDIENCE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: CITY
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: COUNTRY
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: FORMAT
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: GENDER
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: GENRE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: INTERESTS
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: METRO
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PLACEMENT
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PLACEMENT_TYPE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PLATFORM
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: PODCAST_EPISODE_TOPIC
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: REGION
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: insight_dimension
+          value: TONE
+          type: query
+          description: |
+            A reporting dimension for insight breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: fields
+          value: IMPRESSIONS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: STREAMED_IMPRESSIONS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: CLICKS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: SPEND
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: entity_ids
+          value: 9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f
+          type: query
+          description: |
+            A single campaign or ad set ID by which to filter insight reporting. If this
+            field is set, the entity_ids_type field is required.
+
+            Only one ID at a time is currently supported.
+        - name: entity_ids_type
+          value: AD
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_status_type
+          value: AD
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: |
+            A list of one or more campaign, ad set, or ad statuses by which to filter
+            reporting. If this field is set, the entity_status_type field is required.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: |
+  Returns ad campaign metrics broken out by audience (i.e., targeting) insights based on
+  requested fields and dimensions.
+
+  Insight data becomes available after an ad has delivered enough activity to meet the
+  applicable reporting threshold. If a request returns a `422` response with one of the
+  insufficient-data error codes, poll no more than once per day. When deciding how long to
+  retry, account for the ad's flight dates. Stop retrying approximately two weeks after the
+  ad's end date because additional data is unlikely to be collected after that point.
+
+  Conversion metrics are only reported for campaigns created, and ad sets started, on or
+  after 2026-08-01; for earlier campaigns and ad sets they are omitted from the response. See
+  `InsightDimensionType` for details.

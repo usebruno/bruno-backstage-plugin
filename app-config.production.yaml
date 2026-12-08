@@ -48,8 +48,6 @@ catalog:
     - type: file
       target: ./examples/demo/catalog-model/all-resources.yaml
     - type: file
-      target: ./examples/demo/catalog-model/acme/org.yaml
-    - type: file
       target: ./examples/demo/local/entities.yaml
     - type: file
       target: ./examples/demo/bruno-entities/bruno-collections.yaml

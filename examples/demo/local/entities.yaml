@@ -5,3 +5,121 @@ metadata:
 spec:
   type: team
   children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: guest
+spec:
+  profile:
+    displayName: Guest User
+    email: guest@example.com
+  memberOf: [guests]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: advertising
+  title: Advertising
+  description: Everything related to advertising
+spec:
+  owner: guests
+---
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: developer-platform
+  title: Developer Platform
+  description: The internal developer platform
+spec:
+  owner: guests
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: ads-platform
+  description: Ad campaign management
+spec:
+  owner: guests
+  domain: advertising
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: backstage
+  description: The Backstage developer portal
+spec:
+  owner: guests
+  domain: developer-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: user-library
+  description: User library and profile service
+spec:
+  type: service
+  lifecycle: production
+  owner: guests
+  system: artist-engagement-portal
+  providesApis: [spotify-library-users]
+  consumesApis: [spotify-catalog]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ads-manager
+  description: Ad campaign manager service
+spec:
+  type: service
+  lifecycle: production
+  owner: guests
+  system: ads-platform
+  providesApis: [spotify-ads]
+  consumesApis: [spotify-podcasts-audiobooks]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: backstage-backend
+  description: The Backstage backend
+spec:
+  type: service
+  lifecycle: production
+  owner: guests
+  system: backstage
+  providesApis:
+    - backstage-catalog
+    - backstage-scaffolder
+    - backstage-search
+    - backstage-notifications-events
+    - internal_backstage_openapi_doc
+  dependsOn: ['resource:backstage-database']
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: backstage-app
+  description: The Backstage frontend app
+spec:
+  type: website
+  lifecycle: production
+  owner: guests
+  system: backstage
+  consumesApis:
+    - backstage-catalog
+    - backstage-scaffolder
+    - backstage-search
+    - backstage-notifications-events
+    - internal_backstage_openapi_doc
+  dependsOn: ['component:backstage-backend']
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: backstage-database
+  description: Stores the Backstage catalog and plugin data
+spec:
+  type: database
+  owner: guests
+  system: backstage

@@ -1,0 +1,10 @@
+info:
+  name: Autocomplete_providers
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Retrieve autocomplete suggestions from registered providers.
+  type: text/markdown

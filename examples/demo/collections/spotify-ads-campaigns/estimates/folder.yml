@@ -1,0 +1,10 @@
+info:
+  name: estimates
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Operations to manage audience forecasting.
+  type: text/markdown

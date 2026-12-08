@@ -1,0 +1,10 @@
+info:
+  name: ad-accounts
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Operations to manage ad accounts.
+  type: text/markdown

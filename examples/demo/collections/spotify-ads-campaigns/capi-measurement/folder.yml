@@ -1,0 +1,10 @@
+info:
+  name: capi-measurement
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Operations to manage Conversion API measurement.
+  type: text/markdown

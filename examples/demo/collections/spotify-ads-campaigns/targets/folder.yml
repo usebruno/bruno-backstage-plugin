@@ -1,0 +1,10 @@
+info:
+  name: targets
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Operations to manage targeting.
+  type: text/markdown

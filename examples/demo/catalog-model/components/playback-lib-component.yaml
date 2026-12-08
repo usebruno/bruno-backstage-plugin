@@ -6,5 +6,6 @@ metadata:
 spec:
   type: library
   lifecycle: experimental
-  owner: team-c
+  owner: guests
   system: audio-playback
+  consumesApis: [spotify-player, spotify-podcasts-audiobooks]

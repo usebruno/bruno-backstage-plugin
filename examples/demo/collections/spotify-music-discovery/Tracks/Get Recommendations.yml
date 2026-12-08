@@ -1,0 +1,1140 @@
+info:
+  name: Get Recommendations
+  type: http
+  seq: 6
+  tags:
+    - Tracks
+
+http:
+  method: GET
+  url: "{{baseUrl}}/recommendations"
+  params:
+    - name: limit
+      value: "20"
+      type: query
+    - name: market
+      value: ES
+      type: query
+    - name: seed_artists
+      value: 4NHQUGzhtTLFvgF5SZesLK
+      type: query
+    - name: seed_genres
+      value: classical,country
+      type: query
+    - name: seed_tracks
+      value: 0c6xIDDpzE81m2q797ordA
+      type: query
+    - name: min_acousticness
+      value: "0"
+      type: query
+      disabled: true
+    - name: max_acousticness
+      value: "0"
+      type: query
+      disabled: true
+    - name: target_acousticness
+      value: "0"
+      type: query
+      disabled: true
+    - name: min_danceability
+      value: "0"
+      type: query
+      disabled: true
+    - name: max_danceability
+      value: "0"
+      type: query
+      disabled: true
+    - name: target_danceability
+      value: "0"
+      type: query
+      disabled: true
+    - name: min_duration_ms
+      value: ""
+      type: query
+      disabled: true
+    - name: max_duration_ms
+      value: ""
+      type: query
+      disabled: true
+    - name: target_duration_ms
+      value: ""
+      type: query
+      disabled: true
+    - name: min_energy
+      value: "0"
+      type: query
+      disabled: true
+    - name: max_energy
+      value: "0"
+      type: query
+      disabled: true
+    - name: target_energy
+      value: "0"
+      type: query
+      disabled: true
+    - name: min_instrumentalness
+      value: "0"
+      type: query
+      disabled: true
+    - name: max_instrumentalness
+      value: "0"
+      type: query
+      disabled: true
+    - name: target_instrumentalness
+      value: "0"
+      type: query
+      disabled: true
+    - name: min_key
+      value: "0"
+      type: query
+      disabled: true
+    - name: max_key
+      value: "0"
+      type: query
+      disabled: true
+    - name: target_key
+      value: "0"
+      type: query
+      disabled: true
+    - name: min_liveness
+      value: "0"
+      type: query
+      disabled: true
+    - name: max_liveness
+      value: "0"
+      type: query
+      disabled: true
+    - name: target_liveness
+      value: "0"
+      type: query
+      disabled: true
+    - name: min_loudness
+      value: ""
+      type: query
+      disabled: true
+    - name: max_loudness
+      value: ""
+      type: query
+      disabled: true
+    - name: target_loudness
+      value: ""
+      type: query
+      disabled: true
+    - name: min_mode
+      value: "0"
+      type: query
+      disabled: true
+    - name: max_mode
+      value: "0"
+      type: query
+      disabled: true
+    - name: target_mode
+      value: "0"
+      type: query
+      disabled: true
+    - name: min_popularity
+      value: "0"
+      type: query
+      disabled: true
+    - name: max_popularity
+      value: "0"
+      type: query
+      disabled: true
+    - name: target_popularity
+      value: "0"
+      type: query
+      disabled: true
+    - name: min_speechiness
+      value: "0"
+      type: query
+      disabled: true
+    - name: max_speechiness
+      value: "0"
+      type: query
+      disabled: true
+    - name: target_speechiness
+      value: "0"
+      type: query
+      disabled: true
+    - name: min_tempo
+      value: ""
+      type: query
+      disabled: true
+    - name: max_tempo
+      value: ""
+      type: query
+      disabled: true
+    - name: target_tempo
+      value: ""
+      type: query
+      disabled: true
+    - name: min_time_signature
+      value: ""
+      type: query
+      disabled: true
+    - name: max_time_signature
+      value: ""
+      type: query
+      disabled: true
+    - name: target_time_signature
+      value: ""
+      type: query
+      disabled: true
+    - name: min_valence
+      value: "0"
+      type: query
+      disabled: true
+    - name: max_valence
+      value: "0"
+      type: query
+      disabled: true
+    - name: target_valence
+      value: "0"
+      type: query
+      disabled: true
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://accounts.spotify.com/authorize
+    accessTokenUrl: https://accounts.spotify.com/api/token
+    refreshTokenUrl: "{{oauth_refresh_url}}"
+    callbackUrl: "{{oauth_callback_url}}"
+    credentials:
+      clientId: "{{oauth_client_id}}"
+      clientSecret: "{{oauth_client_secret}}"
+      placement: header
+    scope: app-remote-control playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-library-read user-library-modify user-read-private user-read-email user-follow-read user-follow-modify user-top-read user-read-playback-position user-read-playback-state user-read-recently-played user-read-currently-playing user-modify-playback-state ugc-image-upload streaming
+    state: "{{oauth_state}}"
+    pkce:
+      disabled: true
+    tokenConfig:
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: A set of recommendations
+    request:
+      url: "{{baseUrl}}/recommendations"
+      method: GET
+      params:
+        - name: limit
+          value: "20"
+          type: query
+        - name: market
+          value: ES
+          type: query
+        - name: seed_artists
+          value: 4NHQUGzhtTLFvgF5SZesLK
+          type: query
+        - name: seed_genres
+          value: classical,country
+          type: query
+        - name: seed_tracks
+          value: 0c6xIDDpzE81m2q797ordA
+          type: query
+        - name: min_acousticness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_acousticness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_acousticness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_danceability
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_danceability
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_danceability
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_duration_ms
+          value: ""
+          type: query
+          disabled: true
+        - name: max_duration_ms
+          value: ""
+          type: query
+          disabled: true
+        - name: target_duration_ms
+          value: ""
+          type: query
+          disabled: true
+        - name: min_energy
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_energy
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_energy
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_instrumentalness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_instrumentalness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_instrumentalness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_key
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_key
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_key
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_liveness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_liveness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_liveness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_loudness
+          value: ""
+          type: query
+          disabled: true
+        - name: max_loudness
+          value: ""
+          type: query
+          disabled: true
+        - name: target_loudness
+          value: ""
+          type: query
+          disabled: true
+        - name: min_mode
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_mode
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_mode
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_popularity
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_popularity
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_popularity
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_speechiness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_speechiness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_speechiness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_tempo
+          value: ""
+          type: query
+          disabled: true
+        - name: max_tempo
+          value: ""
+          type: query
+          disabled: true
+        - name: target_tempo
+          value: ""
+          type: query
+          disabled: true
+        - name: min_time_signature
+          value: ""
+          type: query
+          disabled: true
+        - name: max_time_signature
+          value: ""
+          type: query
+          disabled: true
+        - name: target_time_signature
+          value: ""
+          type: query
+          disabled: true
+        - name: min_valence
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_valence
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_valence
+          value: "0"
+          type: query
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "seeds": [
+              {
+                "afterFilteringSize": 0,
+                "afterRelinkingSize": 0,
+                "href": "",
+                "id": "",
+                "initialPoolSize": 0,
+                "type": ""
+              }
+            ],
+            "tracks": [
+              {
+                "album": {
+                  "album_type": "compilation",
+                  "total_tracks": 9,
+                  "available_markets": [
+                    "CA",
+                    "BR",
+                    "IT"
+                  ],
+                  "external_urls": {
+                    "spotify": ""
+                  },
+                  "href": "",
+                  "id": "2up3OPMp9Tb4dAKM2erWXQ",
+                  "images": [
+                    {
+                      "url": "https://i.scdn.co/image/ab67616d00001e02ff9ca10b55ce82ae553c8228\n",
+                      "height": 300,
+                      "width": 300
+                    }
+                  ],
+                  "name": "",
+                  "release_date": "1981-12",
+                  "release_date_precision": "year",
+                  "restrictions": {
+                    "reason": "market"
+                  },
+                  "type": "album",
+                  "uri": "spotify:album:2up3OPMp9Tb4dAKM2erWXQ",
+                  "artists": [
+                    {
+                      "external_urls": {
+                        "spotify": ""
+                      },
+                      "href": "",
+                      "id": "",
+                      "name": "",
+                      "type": "artist",
+                      "uri": ""
+                    }
+                  ]
+                },
+                "artists": [
+                  {
+                    "external_urls": {
+                      "spotify": ""
+                    },
+                    "href": "",
+                    "id": "",
+                    "name": "",
+                    "type": "artist",
+                    "uri": ""
+                  }
+                ],
+                "available_markets": [],
+                "disc_number": 0,
+                "duration_ms": 0,
+                "explicit": false,
+                "external_ids": {
+                  "isrc": "",
+                  "ean": "",
+                  "upc": ""
+                },
+                "external_urls": {
+                  "spotify": ""
+                },
+                "href": "",
+                "id": "",
+                "is_playable": false,
+                "linked_from": {},
+                "restrictions": {
+                  "reason": ""
+                },
+                "name": "",
+                "popularity": 0,
+                "preview_url": "",
+                "track_number": 0,
+                "type": "track",
+                "uri": "",
+                "is_local": false
+              }
+            ]
+          }
+  - name: 401 Response
+    description: |
+      Bad or expired token. This can happen if the user revoked a token or
+      the access token has expired. You should re-authenticate the user.
+    request:
+      url: "{{baseUrl}}/recommendations"
+      method: GET
+      params:
+        - name: limit
+          value: "20"
+          type: query
+        - name: market
+          value: ES
+          type: query
+        - name: seed_artists
+          value: 4NHQUGzhtTLFvgF5SZesLK
+          type: query
+        - name: seed_genres
+          value: classical,country
+          type: query
+        - name: seed_tracks
+          value: 0c6xIDDpzE81m2q797ordA
+          type: query
+        - name: min_acousticness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_acousticness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_acousticness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_danceability
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_danceability
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_danceability
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_duration_ms
+          value: ""
+          type: query
+          disabled: true
+        - name: max_duration_ms
+          value: ""
+          type: query
+          disabled: true
+        - name: target_duration_ms
+          value: ""
+          type: query
+          disabled: true
+        - name: min_energy
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_energy
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_energy
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_instrumentalness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_instrumentalness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_instrumentalness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_key
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_key
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_key
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_liveness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_liveness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_liveness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_loudness
+          value: ""
+          type: query
+          disabled: true
+        - name: max_loudness
+          value: ""
+          type: query
+          disabled: true
+        - name: target_loudness
+          value: ""
+          type: query
+          disabled: true
+        - name: min_mode
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_mode
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_mode
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_popularity
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_popularity
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_popularity
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_speechiness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_speechiness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_speechiness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_tempo
+          value: ""
+          type: query
+          disabled: true
+        - name: max_tempo
+          value: ""
+          type: query
+          disabled: true
+        - name: target_tempo
+          value: ""
+          type: query
+          disabled: true
+        - name: min_time_signature
+          value: ""
+          type: query
+          disabled: true
+        - name: max_time_signature
+          value: ""
+          type: query
+          disabled: true
+        - name: target_time_signature
+          value: ""
+          type: query
+          disabled: true
+        - name: min_valence
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_valence
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_valence
+          value: "0"
+          type: query
+          disabled: true
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+  - name: 403 Response
+    description: |
+      Bad OAuth request (wrong consumer key, bad nonce, expired
+      timestamp...). Unfortunately, re-authenticating the user won't help here.
+    request:
+      url: "{{baseUrl}}/recommendations"
+      method: GET
+      params:
+        - name: limit
+          value: "20"
+          type: query
+        - name: market
+          value: ES
+          type: query
+        - name: seed_artists
+          value: 4NHQUGzhtTLFvgF5SZesLK
+          type: query
+        - name: seed_genres
+          value: classical,country
+          type: query
+        - name: seed_tracks
+          value: 0c6xIDDpzE81m2q797ordA
+          type: query
+        - name: min_acousticness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_acousticness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_acousticness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_danceability
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_danceability
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_danceability
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_duration_ms
+          value: ""
+          type: query
+          disabled: true
+        - name: max_duration_ms
+          value: ""
+          type: query
+          disabled: true
+        - name: target_duration_ms
+          value: ""
+          type: query
+          disabled: true
+        - name: min_energy
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_energy
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_energy
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_instrumentalness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_instrumentalness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_instrumentalness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_key
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_key
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_key
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_liveness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_liveness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_liveness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_loudness
+          value: ""
+          type: query
+          disabled: true
+        - name: max_loudness
+          value: ""
+          type: query
+          disabled: true
+        - name: target_loudness
+          value: ""
+          type: query
+          disabled: true
+        - name: min_mode
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_mode
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_mode
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_popularity
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_popularity
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_popularity
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_speechiness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_speechiness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_speechiness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_tempo
+          value: ""
+          type: query
+          disabled: true
+        - name: max_tempo
+          value: ""
+          type: query
+          disabled: true
+        - name: target_tempo
+          value: ""
+          type: query
+          disabled: true
+        - name: min_time_signature
+          value: ""
+          type: query
+          disabled: true
+        - name: max_time_signature
+          value: ""
+          type: query
+          disabled: true
+        - name: target_time_signature
+          value: ""
+          type: query
+          disabled: true
+        - name: min_valence
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_valence
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_valence
+          value: "0"
+          type: query
+          disabled: true
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+  - name: 429 Response
+    description: |
+      The app has exceeded its rate limits.
+    request:
+      url: "{{baseUrl}}/recommendations"
+      method: GET
+      params:
+        - name: limit
+          value: "20"
+          type: query
+        - name: market
+          value: ES
+          type: query
+        - name: seed_artists
+          value: 4NHQUGzhtTLFvgF5SZesLK
+          type: query
+        - name: seed_genres
+          value: classical,country
+          type: query
+        - name: seed_tracks
+          value: 0c6xIDDpzE81m2q797ordA
+          type: query
+        - name: min_acousticness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_acousticness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_acousticness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_danceability
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_danceability
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_danceability
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_duration_ms
+          value: ""
+          type: query
+          disabled: true
+        - name: max_duration_ms
+          value: ""
+          type: query
+          disabled: true
+        - name: target_duration_ms
+          value: ""
+          type: query
+          disabled: true
+        - name: min_energy
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_energy
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_energy
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_instrumentalness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_instrumentalness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_instrumentalness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_key
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_key
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_key
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_liveness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_liveness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_liveness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_loudness
+          value: ""
+          type: query
+          disabled: true
+        - name: max_loudness
+          value: ""
+          type: query
+          disabled: true
+        - name: target_loudness
+          value: ""
+          type: query
+          disabled: true
+        - name: min_mode
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_mode
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_mode
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_popularity
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_popularity
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_popularity
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_speechiness
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_speechiness
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_speechiness
+          value: "0"
+          type: query
+          disabled: true
+        - name: min_tempo
+          value: ""
+          type: query
+          disabled: true
+        - name: max_tempo
+          value: ""
+          type: query
+          disabled: true
+        - name: target_tempo
+          value: ""
+          type: query
+          disabled: true
+        - name: min_time_signature
+          value: ""
+          type: query
+          disabled: true
+        - name: max_time_signature
+          value: ""
+          type: query
+          disabled: true
+        - name: target_time_signature
+          value: ""
+          type: query
+          disabled: true
+        - name: min_valence
+          value: "0"
+          type: query
+          disabled: true
+        - name: max_valence
+          value: "0"
+          type: query
+          disabled: true
+        - name: target_valence
+          value: "0"
+          type: query
+          disabled: true
+    response:
+      status: 429
+      statusText: Too Many Requests
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+
+docs: |
+  Recommendations are generated based on the available information for a given seed entity and matched against similar artists and tracks. If there is sufficient information about the provided seeds, a list of tracks will be returned together with pool size details.
+
+  For artists and tracks that are very new or obscure there might not be enough data to generate a list of tracks.

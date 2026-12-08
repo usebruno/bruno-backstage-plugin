@@ -1,0 +1,213 @@
+info:
+  name: Get Followed Artists
+  type: http
+  seq: 4
+  tags:
+    - Users
+
+http:
+  method: GET
+  url: "{{baseUrl}}/me/following"
+  params:
+    - name: type
+      value: artist
+      type: query
+    - name: after
+      value: 0I2XqVXqHScXjHhk6AYYRe
+      type: query
+    - name: limit
+      value: "20"
+      type: query
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://accounts.spotify.com/authorize
+    accessTokenUrl: https://accounts.spotify.com/api/token
+    refreshTokenUrl: "{{oauth_refresh_url}}"
+    callbackUrl: "{{oauth_callback_url}}"
+    credentials:
+      clientId: "{{oauth_client_id}}"
+      clientSecret: "{{oauth_client_secret}}"
+      placement: header
+    scope: app-remote-control playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-library-read user-library-modify user-read-private user-read-email user-follow-read user-follow-modify user-top-read user-read-playback-position user-read-playback-state user-read-recently-played user-read-currently-playing user-modify-playback-state ugc-image-upload streaming
+    state: "{{oauth_state}}"
+    pkce:
+      disabled: true
+    tokenConfig:
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: A paged set of artists
+    request:
+      url: "{{baseUrl}}/me/following"
+      method: GET
+      params:
+        - name: type
+          value: artist
+          type: query
+        - name: after
+          value: 0I2XqVXqHScXjHhk6AYYRe
+          type: query
+        - name: limit
+          value: "20"
+          type: query
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "artists": {
+              "href": "",
+              "limit": 0,
+              "next": "",
+              "cursors": {
+                "after": "",
+                "before": ""
+              },
+              "total": 0,
+              "items": [
+                {
+                  "external_urls": {
+                    "spotify": ""
+                  },
+                  "followers": {
+                    "href": "",
+                    "total": 0
+                  },
+                  "genres": [
+                    "Prog rock",
+                    "Grunge"
+                  ],
+                  "href": "",
+                  "id": "",
+                  "images": [
+                    {
+                      "url": "https://i.scdn.co/image/ab67616d00001e02ff9ca10b55ce82ae553c8228\n",
+                      "height": 300,
+                      "width": 300
+                    }
+                  ],
+                  "name": "",
+                  "popularity": 0,
+                  "type": "artist",
+                  "uri": ""
+                }
+              ]
+            }
+          }
+  - name: 401 Response
+    description: |
+      Bad or expired token. This can happen if the user revoked a token or
+      the access token has expired. You should re-authenticate the user.
+    request:
+      url: "{{baseUrl}}/me/following"
+      method: GET
+      params:
+        - name: type
+          value: artist
+          type: query
+        - name: after
+          value: 0I2XqVXqHScXjHhk6AYYRe
+          type: query
+        - name: limit
+          value: "20"
+          type: query
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+  - name: 403 Response
+    description: |
+      Bad OAuth request (wrong consumer key, bad nonce, expired
+      timestamp...). Unfortunately, re-authenticating the user won't help here.
+    request:
+      url: "{{baseUrl}}/me/following"
+      method: GET
+      params:
+        - name: type
+          value: artist
+          type: query
+        - name: after
+          value: 0I2XqVXqHScXjHhk6AYYRe
+          type: query
+        - name: limit
+          value: "20"
+          type: query
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+  - name: 429 Response
+    description: |
+      The app has exceeded its rate limits.
+    request:
+      url: "{{baseUrl}}/me/following"
+      method: GET
+      params:
+        - name: type
+          value: artist
+          type: query
+        - name: after
+          value: 0I2XqVXqHScXjHhk6AYYRe
+          type: query
+        - name: limit
+          value: "20"
+          type: query
+    response:
+      status: 429
+      statusText: Too Many Requests
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+
+docs: |
+  Get the current user's followed artists.

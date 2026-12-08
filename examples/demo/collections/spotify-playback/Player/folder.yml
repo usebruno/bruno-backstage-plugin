@@ -1,0 +1,6 @@
+info:
+  name: Player
+  type: folder
+
+request:
+  auth: inherit

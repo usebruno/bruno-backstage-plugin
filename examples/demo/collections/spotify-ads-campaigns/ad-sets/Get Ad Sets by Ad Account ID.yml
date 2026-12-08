@@ -1,0 +1,1011 @@
+info:
+  name: Get Ad Sets by Ad Account ID
+  type: http
+  seq: 5
+  tags:
+    - ad-sets
+
+http:
+  method: GET
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: limit
+      value: "50"
+      type: query
+      description: Limit or page size for a given response.
+    - name: offset
+      value: "0"
+      type: query
+      description: Starting position of the next record to assist in data pagination.
+    - name: sort_direction
+      value: ASC
+      type: query
+      description: Field by which to order the results of the query.
+      disabled: true
+    - name: sort_direction
+      value: DESC
+      type: query
+      description: Field by which to order the results of the query.
+    - name: sort_field
+      value: BID
+      type: query
+      disabled: true
+    - name: sort_field
+      value: CREATED_AT
+      type: query
+    - name: sort_field
+      value: UPDATED_AT
+      type: query
+      disabled: true
+    - name: sort_field
+      value: NAME
+      type: query
+      disabled: true
+    - name: sort_field
+      value: STATUS
+      type: query
+      disabled: true
+    - name: sort_field
+      value: BUDGET
+      type: query
+      disabled: true
+    - name: sort_field
+      value: START_DATE_TIME
+      type: query
+      disabled: true
+    - name: sort_field
+      value: END_DATE_TIME
+      type: query
+      disabled: true
+    - name: campaign_ids
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: query
+      description: A list of Campaign IDs to fetch Ad Sets for only the given subset of Campaigns
+      disabled: true
+    - name: name
+      value: ""
+      type: query
+      description: The string that will be used to filter Ad Set by name. The filter is case-insensitive and will match any Ad Set that contains the given string in its name.
+      disabled: true
+    - name: statuses
+      value: ACTIVE
+      type: query
+      description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+      disabled: true
+    - name: statuses
+      value: ACTIVE_RESTRICTED
+      type: query
+      description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+      disabled: true
+    - name: statuses
+      value: APPROVED
+      type: query
+      description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+      disabled: true
+    - name: statuses
+      value: ARCHIVED
+      type: query
+      description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+      disabled: true
+    - name: statuses
+      value: COMPLETED
+      type: query
+      description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+      disabled: true
+    - name: statuses
+      value: PENDING_APPROVAL
+      type: query
+      description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+      disabled: true
+    - name: statuses
+      value: READY
+      type: query
+      description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+      disabled: true
+    - name: statuses
+      value: REJECTED
+      type: query
+      description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+      disabled: true
+    - name: delivery
+      value: ON
+      type: query
+      description: Filter ad sets by delivery status.
+      disabled: true
+    - name: delivery
+      value: OFF
+      type: query
+      description: Filter ad sets by delivery status.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) {
+          bru.setVar('getAds_ad_account_id', $request.path.ad_account_id);
+          bru.setVar('getAds_ad_set_ids', res.body.ad_set.id);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Ad set response.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: BID
+          type: query
+          disabled: true
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: STATUS
+          type: query
+          disabled: true
+        - name: sort_field
+          value: BUDGET
+          type: query
+          disabled: true
+        - name: sort_field
+          value: START_DATE_TIME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: END_DATE_TIME
+          type: query
+          disabled: true
+        - name: campaign_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of Campaign IDs to fetch Ad Sets for only the given subset of Campaigns
+          disabled: true
+        - name: name
+          value: ""
+          type: query
+          description: The string that will be used to filter Ad Set by name. The filter is case-insensitive and will match any Ad Set that contains the given string in its name.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: ACTIVE_RESTRICTED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: APPROVED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: ARCHIVED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: COMPLETED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: PENDING_APPROVAL
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: READY
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: REJECTED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: delivery
+          value: ON
+          type: query
+          description: Filter ad sets by delivery status.
+          disabled: true
+        - name: delivery
+          value: OFF
+          type: query
+          description: Filter ad sets by delivery status.
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "paging": {
+              "page_size": 50,
+              "total_results": 116,
+              "offset": 0
+            },
+            "ad_sets": [
+              {
+                "name": "Test Ad set",
+                "start_time": {},
+                "end_time": {},
+                "frequency_caps": [
+                  {
+                    "frequency_unit": "DAY",
+                    "frequency_period": 1,
+                    "max_impressions": 2
+                  }
+                ],
+                "bid_micro_amount": 10000000,
+                "delivery": "ON",
+                "id": "39ff503e-4baa-4e7a-9dd2-4b3f49653801",
+                "category": "ADV_1_1",
+                "campaign_id": "709076fe-2570-4dd9-94db-acc163e60fd8",
+                "cost_model": "CPM",
+                "created_at": {},
+                "updated_at": {},
+                "asset_format": "AUDIO",
+                "budget": {
+                  "micro_amount": 500000000,
+                  "type": "DAILY",
+                  "currency": "USD"
+                },
+                "promotion": {
+                  "promotion_goal": "ARTIST_PROMO",
+                  "promotion_target_id": "1dfeR4HaWDbWqFHLkxsg1d",
+                  "conversion_events": [
+                    {
+                      "tracking_event_type": "IMPRESSION",
+                      "window_duration_ms": 86400000
+                    }
+                  ]
+                },
+                "bid_strategy": "MAX_BID",
+                "bid_optimization_goal": "CLICKS",
+                "reject_reason": "",
+                "status": "PENDING_APPROVAL",
+                "targets": {
+                  "age_ranges": [
+                    {
+                      "min": 18,
+                      "max": 65
+                    }
+                  ],
+                  "artist_ids": [
+                    "1dfeR4HaWDbWqFHLkxsg1d"
+                  ],
+                  "geo_targets": {
+                    "country_code": "US",
+                    "city_ids": [],
+                    "postal_code_ids": [
+                      "US:73170"
+                    ],
+                    "region_ids": [
+                      "5101760"
+                    ]
+                  },
+                  "genders": [
+                    "MALE"
+                  ],
+                  "genre_ids": [
+                    "alternative",
+                    "blues"
+                  ],
+                  "interest_ids": [
+                    "46b303e4-09a4-4c8e-998b-37186ff8120a",
+                    "365a5223-0024-4579-a881-3b08e8720021"
+                  ],
+                  "platforms": [
+                    "IOS"
+                  ],
+                  "placements": [
+                    "PODCAST",
+                    "MUSIC"
+                  ],
+                  "podcast_episode_topic_ids": [
+                    "automotive",
+                    "books-and-literature"
+                  ],
+                  "sensitive_topic_exclusions": {
+                    "topics": [
+                      {
+                        "id": "tobacco",
+                        "filter_option": "RESTRICTED"
+                      },
+                      {
+                        "id": "alcohol",
+                        "filter_option": "PARTIAL"
+                      }
+                    ]
+                  },
+                  "language": "en",
+                  "playlist_ids": [
+                    "holidays",
+                    "cooking"
+                  ]
+                }
+              },
+              {
+                "name": "Test Ad set",
+                "start_time": {},
+                "end_time": {},
+                "frequency_caps": [
+                  {
+                    "frequency_unit": "DAY",
+                    "frequency_period": 1,
+                    "max_impressions": 2
+                  }
+                ],
+                "bid_micro_amount": 10000000,
+                "delivery": "ON",
+                "id": "86b54faf-3430-480b-80fd-4b1bad9cee7c",
+                "category": "ADV_1_1",
+                "campaign_id": "709076fe-2570-4dd9-94db-acc163e60fd8",
+                "cost_model": "CPM",
+                "created_at": {},
+                "updated_at": {},
+                "asset_format": "AUDIO",
+                "budget": {
+                  "micro_amount": 500000000,
+                  "type": "DAILY",
+                  "currency": "USD"
+                },
+                "promotion": {
+                  "promotion_goal": "ARTIST_PROMO",
+                  "promotion_target_id": "1dfeR4HaWDbWqFHLkxsg1d",
+                  "conversion_events": [
+                    {
+                      "tracking_event_type": "IMPRESSION",
+                      "window_duration_ms": 86400000
+                    }
+                  ]
+                },
+                "bid_strategy": "MAX_BID",
+                "reject_reason": "",
+                "status": "PENDING_APPROVAL",
+                "targets": {
+                  "age_ranges": [
+                    {
+                      "min": 18,
+                      "max": 65
+                    }
+                  ],
+                  "artist_ids": [
+                    "1dfeR4HaWDbWqFHLkxsg1d"
+                  ],
+                  "geo_targets": {
+                    "country_code": "US",
+                    "city_ids": [],
+                    "postal_code_ids": [
+                      "US:73170"
+                    ],
+                    "region_ids": [
+                      "5101760"
+                    ]
+                  },
+                  "genders": [
+                    "MALE"
+                  ],
+                  "genre_ids": [
+                    "alternative",
+                    "blues"
+                  ],
+                  "interest_ids": [
+                    "46b303e4-09a4-4c8e-998b-37186ff8120a",
+                    "365a5223-0024-4579-a881-3b08e8720021"
+                  ],
+                  "platforms": [
+                    "IOS"
+                  ],
+                  "placements": [
+                    "PODCAST",
+                    "MUSIC"
+                  ],
+                  "podcast_episode_topic_ids": [
+                    "automotive",
+                    "books-and-literature"
+                  ],
+                  "sensitive_topic_exclusions": {
+                    "topics": [
+                      {
+                        "id": "tobacco",
+                        "filter_option": "RESTRICTED"
+                      },
+                      {
+                        "id": "alcohol",
+                        "filter_option": "PARTIAL"
+                      }
+                    ]
+                  },
+                  "language": "en",
+                  "playlist_ids": [
+                    "holidays",
+                    "cooking"
+                  ]
+                }
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: BID
+          type: query
+          disabled: true
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: STATUS
+          type: query
+          disabled: true
+        - name: sort_field
+          value: BUDGET
+          type: query
+          disabled: true
+        - name: sort_field
+          value: START_DATE_TIME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: END_DATE_TIME
+          type: query
+          disabled: true
+        - name: campaign_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of Campaign IDs to fetch Ad Sets for only the given subset of Campaigns
+          disabled: true
+        - name: name
+          value: ""
+          type: query
+          description: The string that will be used to filter Ad Set by name. The filter is case-insensitive and will match any Ad Set that contains the given string in its name.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: ACTIVE_RESTRICTED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: APPROVED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: ARCHIVED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: COMPLETED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: PENDING_APPROVAL
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: READY
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: REJECTED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: delivery
+          value: ON
+          type: query
+          description: Filter ad sets by delivery status.
+          disabled: true
+        - name: delivery
+          value: OFF
+          type: query
+          description: Filter ad sets by delivery status.
+          disabled: true
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: BID
+          type: query
+          disabled: true
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: STATUS
+          type: query
+          disabled: true
+        - name: sort_field
+          value: BUDGET
+          type: query
+          disabled: true
+        - name: sort_field
+          value: START_DATE_TIME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: END_DATE_TIME
+          type: query
+          disabled: true
+        - name: campaign_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of Campaign IDs to fetch Ad Sets for only the given subset of Campaigns
+          disabled: true
+        - name: name
+          value: ""
+          type: query
+          description: The string that will be used to filter Ad Set by name. The filter is case-insensitive and will match any Ad Set that contains the given string in its name.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: ACTIVE_RESTRICTED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: APPROVED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: ARCHIVED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: COMPLETED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: PENDING_APPROVAL
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: READY
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: REJECTED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: delivery
+          value: ON
+          type: query
+          description: Filter ad sets by delivery status.
+          disabled: true
+        - name: delivery
+          value: OFF
+          type: query
+          description: Filter ad sets by delivery status.
+          disabled: true
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 404 Response
+    description: Not found.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: BID
+          type: query
+          disabled: true
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: STATUS
+          type: query
+          disabled: true
+        - name: sort_field
+          value: BUDGET
+          type: query
+          disabled: true
+        - name: sort_field
+          value: START_DATE_TIME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: END_DATE_TIME
+          type: query
+          disabled: true
+        - name: campaign_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of Campaign IDs to fetch Ad Sets for only the given subset of Campaigns
+          disabled: true
+        - name: name
+          value: ""
+          type: query
+          description: The string that will be used to filter Ad Set by name. The filter is case-insensitive and will match any Ad Set that contains the given string in its name.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: ACTIVE_RESTRICTED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: APPROVED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: ARCHIVED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: COMPLETED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: PENDING_APPROVAL
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: READY
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: REJECTED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: delivery
+          value: ON
+          type: query
+          description: Filter ad sets by delivery status.
+          disabled: true
+        - name: delivery
+          value: OFF
+          type: query
+          description: Filter ad sets by delivery status.
+          disabled: true
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: BID
+          type: query
+          disabled: true
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: STATUS
+          type: query
+          disabled: true
+        - name: sort_field
+          value: BUDGET
+          type: query
+          disabled: true
+        - name: sort_field
+          value: START_DATE_TIME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: END_DATE_TIME
+          type: query
+          disabled: true
+        - name: campaign_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of Campaign IDs to fetch Ad Sets for only the given subset of Campaigns
+          disabled: true
+        - name: name
+          value: ""
+          type: query
+          description: The string that will be used to filter Ad Set by name. The filter is case-insensitive and will match any Ad Set that contains the given string in its name.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: ACTIVE_RESTRICTED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: APPROVED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: ARCHIVED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: COMPLETED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: PENDING_APPROVAL
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: READY
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: statuses
+          value: REJECTED
+          type: query
+          description: The set of enums that will be used to filter Ad Set by statuses. The filter will match any Ad Set that has one of the given statuses.
+          disabled: true
+        - name: delivery
+          value: ON
+          type: query
+          description: Filter ad sets by delivery status.
+          disabled: true
+        - name: delivery
+          value: OFF
+          type: query
+          description: Filter ad sets by delivery status.
+          disabled: true
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Get all ad sets for the ad account.

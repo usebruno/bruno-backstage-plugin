@@ -1,0 +1,6 @@
+info:
+  name: Library
+  type: folder
+
+request:
+  auth: inherit

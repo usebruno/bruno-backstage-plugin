@@ -1,0 +1,106 @@
+info:
+  name: UpdateNotificationsLegacy
+  type: http
+  seq: 5
+  tags:
+    - Notifications
+
+http:
+  method: POST
+  url: "{{baseUrl}}/notifications/update"
+  body:
+    type: json
+    data: |-
+      {
+        "ids": [],
+        "read": false,
+        "saved": false
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: The notifications that were updated.
+    request:
+      url: "{{baseUrl}}/notifications/update"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ids": [],
+            "read": false,
+            "saved": false
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "id": "",
+              "user": "",
+              "created": "",
+              "saved": "",
+              "read": "",
+              "updated": "",
+              "origin": "",
+              "payload": {
+                "title": "",
+                "description": "",
+                "link": "",
+                "severity": "critical",
+                "topic": "",
+                "scope": "",
+                "icon": "",
+                "metadata": {}
+              }
+            }
+          ]
+  - name: default Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/notifications/update"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ids": [],
+            "read": false,
+            "saved": false
+          }
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json; charset=utf-8
+      body:
+        type: text
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+
+docs: Deprecated alias for `POST /notifications/update`.

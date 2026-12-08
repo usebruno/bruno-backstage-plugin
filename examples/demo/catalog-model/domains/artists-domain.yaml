@@ -11,6 +11,6 @@ metadata:
       title: Domain Metrics Dashboard
       icon: dashboard
 spec:
-  owner: team-a
+  owner: guests
   subdomainOf: audio
   type: product-group

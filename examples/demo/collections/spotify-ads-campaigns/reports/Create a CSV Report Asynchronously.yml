@@ -1,0 +1,227 @@
+info:
+  name: Create a CSV Report Asynchronously
+  type: http
+  seq: 4
+  tags:
+    - reports
+
+http:
+  method: POST
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/async_reports"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Device type performance",
+        "granularity": "LIFETIME",
+        "dimensions": [
+          "CAMPAIGN_NAME"
+        ],
+        "statuses": [
+          "ACTIVE",
+          "COMPLETED"
+        ],
+        "metrics": [
+          "IMPRESSIONS_ON_SPOTIFY",
+          "CLICKS",
+          "CTR"
+        ],
+        "insight_dimension": "DEVICE_TYPE"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Response
+    description: Response containing the CSV report ID.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/async_reports"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Device type performance",
+            "granularity": "LIFETIME",
+            "dimensions": [
+              "CAMPAIGN_NAME"
+            ],
+            "statuses": [
+              "ACTIVE",
+              "COMPLETED"
+            ],
+            "metrics": [
+              "IMPRESSIONS_ON_SPOTIFY",
+              "CLICKS",
+              "CTR"
+            ],
+            "insight_dimension": "DEVICE_TYPE"
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/async_reports"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Device type performance",
+            "granularity": "LIFETIME",
+            "dimensions": [
+              "CAMPAIGN_NAME"
+            ],
+            "statuses": [
+              "ACTIVE",
+              "COMPLETED"
+            ],
+            "metrics": [
+              "IMPRESSIONS_ON_SPOTIFY",
+              "CLICKS",
+              "CTR"
+            ],
+            "insight_dimension": "DEVICE_TYPE"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/async_reports"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Device type performance",
+            "granularity": "LIFETIME",
+            "dimensions": [
+              "CAMPAIGN_NAME"
+            ],
+            "statuses": [
+              "ACTIVE",
+              "COMPLETED"
+            ],
+            "metrics": [
+              "IMPRESSIONS_ON_SPOTIFY",
+              "CLICKS",
+              "CTR"
+            ],
+            "insight_dimension": "DEVICE_TYPE"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/async_reports"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Device type performance",
+            "granularity": "LIFETIME",
+            "dimensions": [
+              "CAMPAIGN_NAME"
+            ],
+            "statuses": [
+              "ACTIVE",
+              "COMPLETED"
+            ],
+            "metrics": [
+              "IMPRESSIONS_ON_SPOTIFY",
+              "CLICKS",
+              "CTR"
+            ],
+            "insight_dimension": "DEVICE_TYPE"
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: |
+  Create a CSV report asynchronously.
+  The status of the CSV generation and the CSV itself (once available) can be found either in the 'Reports' section of Spotify Ads Manager
+  or from the Get Async Report endpoint.

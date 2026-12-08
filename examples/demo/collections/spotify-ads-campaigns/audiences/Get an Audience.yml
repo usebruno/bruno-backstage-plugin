@@ -1,0 +1,207 @@
+info:
+  name: Get an Audience
+  type: http
+  seq: 4
+  tags:
+    - audiences
+
+http:
+  method: GET
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences/:audience_id"
+  params:
+    - name: audience_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: An audience.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences/:audience_id"
+      method: GET
+      params:
+        - name: audience_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "created_at": {},
+            "updated_at": {},
+            "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "name": "US - 18-24 - All gender",
+            "description": "For spring promotion campaign",
+            "type": "CUSTOM",
+            "subtype": "CUSTOMER_LIST",
+            "size": {
+              "min": 0,
+              "max": 0
+            },
+            "status": "ARCHIVED",
+            "sources": [
+              "UNKNOWN"
+            ],
+            "seed_audience_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "seed_audience_name": "US - 18-24 - All gender",
+            "lookalike_audience_ids": [
+              "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+            ],
+            "datasets": [
+              {
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "name": ""
+              }
+            ],
+            "included_events": [
+              "ADDTOCART"
+            ],
+            "excluded_events": [
+              "PURCHASE"
+            ],
+            "lookback_days": 30,
+            "campaign_ids": [
+              "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+            ],
+            "ad_set_ids": [
+              "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+            ],
+            "exposure_type": "IMPRESSIONS",
+            "audience_category": ""
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences/:audience_id"
+      method: GET
+      params:
+        - name: audience_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences/:audience_id"
+      method: GET
+      params:
+        - name: audience_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 404 Response
+    description: Not found.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences/:audience_id"
+      method: GET
+      params:
+        - name: audience_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences/:audience_id"
+      method: GET
+      params:
+        - name: audience_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Returns an audience.

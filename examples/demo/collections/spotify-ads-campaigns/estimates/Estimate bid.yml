@@ -1,0 +1,430 @@
+info:
+  name: Estimate bid
+  type: http
+  seq: 2
+  tags:
+    - estimates
+
+http:
+  method: POST
+  url: "{{baseUrl}}/estimates/bid"
+  body:
+    type: json
+    data: |-
+      {
+        "start_date": {},
+        "end_date": {},
+        "asset_format": "AUDIO",
+        "delivery_goal": "IMPRESSIONS",
+        "bid_strategy": "MAX_BID",
+        "currency": "USD",
+        "frequency_caps": [
+          {
+            "frequency_unit": "DAY",
+            "max_impressions": 2,
+            "frequency_period": 1
+          },
+          {
+            "frequency_unit": "WEEK",
+            "max_impressions": 2,
+            "frequency_period": 1
+          },
+          {
+            "frequency_unit": "MONTH",
+            "max_impressions": 2,
+            "frequency_period": 1
+          }
+        ],
+        "targets": {
+          "age_ranges": [
+            {
+              "min": 23,
+              "max": 27
+            },
+            {
+              "min": 32,
+              "max": 45
+            }
+          ],
+          "artist_ids": [
+            "06HL4z0CvFAxyc27GXpf02"
+          ],
+          "geo_targets": {
+            "country_code": "US",
+            "region_ids": [
+              "5279468"
+            ],
+            "city_ids": [
+              "4174700"
+            ],
+            "postal_code_ids": [
+              "US:73170"
+            ]
+          },
+          "genders": [
+            "MALE",
+            "FEMALE",
+            "NON_BINARY"
+          ],
+          "genre_ids": [
+            "rock",
+            "blues"
+          ],
+          "interest_ids": [
+            "7ebe6459-5fea-4a50-887d-273c06080c78",
+            "46b303e4-09a4-4c8e-998b-37186ff8120a"
+          ],
+          "platforms": [
+            "IOS"
+          ],
+          "placements": [
+            "MUSIC",
+            "PODCAST"
+          ],
+          "podcast_episode_topic_ids": [
+            "automotive",
+            "books-and-literature"
+          ],
+          "sensitive_topic_exclusions": {
+            "filter_option": "PARTIAL"
+          },
+          "language": "en",
+          "playlist_ids": [
+            "holidays",
+            "cooking"
+          ]
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Bid estimate response
+    request:
+      url: "{{baseUrl}}/estimates/bid"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "start_date": {},
+            "end_date": {},
+            "asset_format": "AUDIO",
+            "delivery_goal": "IMPRESSIONS",
+            "bid_strategy": "MAX_BID",
+            "currency": "USD",
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "max_impressions": 2,
+                "frequency_period": 1
+              },
+              {
+                "frequency_unit": "WEEK",
+                "max_impressions": 2,
+                "frequency_period": 1
+              },
+              {
+                "frequency_unit": "MONTH",
+                "max_impressions": 2,
+                "frequency_period": 1
+              }
+            ],
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 23,
+                  "max": 27
+                },
+                {
+                  "min": 32,
+                  "max": 45
+                }
+              ],
+              "artist_ids": [
+                "06HL4z0CvFAxyc27GXpf02"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "region_ids": [
+                  "5279468"
+                ],
+                "city_ids": [
+                  "4174700"
+                ],
+                "postal_code_ids": [
+                  "US:73170"
+                ]
+              },
+              "genders": [
+                "MALE",
+                "FEMALE",
+                "NON_BINARY"
+              ],
+              "genre_ids": [
+                "rock",
+                "blues"
+              ],
+              "interest_ids": [
+                "7ebe6459-5fea-4a50-887d-273c06080c78",
+                "46b303e4-09a4-4c8e-998b-37186ff8120a"
+              ],
+              "platforms": [
+                "IOS"
+              ],
+              "placements": [
+                "MUSIC",
+                "PODCAST"
+              ],
+              "podcast_episode_topic_ids": [
+                "automotive",
+                "books-and-literature"
+              ],
+              "sensitive_topic_exclusions": {
+                "filter_option": "PARTIAL"
+              },
+              "language": "en",
+              "playlist_ids": [
+                "holidays",
+                "cooking"
+              ]
+            }
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "bid_estimate_min": 14000000,
+            "bid_estimate_max": 21000000,
+            "cost_model": "CPM",
+            "currency": "USD"
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/estimates/bid"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "start_date": {},
+            "end_date": {},
+            "asset_format": "AUDIO",
+            "delivery_goal": "IMPRESSIONS",
+            "bid_strategy": "MAX_BID",
+            "currency": "USD",
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "max_impressions": 2,
+                "frequency_period": 1
+              },
+              {
+                "frequency_unit": "WEEK",
+                "max_impressions": 2,
+                "frequency_period": 1
+              },
+              {
+                "frequency_unit": "MONTH",
+                "max_impressions": 2,
+                "frequency_period": 1
+              }
+            ],
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 23,
+                  "max": 27
+                },
+                {
+                  "min": 32,
+                  "max": 45
+                }
+              ],
+              "artist_ids": [
+                "06HL4z0CvFAxyc27GXpf02"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "region_ids": [
+                  "5279468"
+                ],
+                "city_ids": [
+                  "4174700"
+                ],
+                "postal_code_ids": [
+                  "US:73170"
+                ]
+              },
+              "genders": [
+                "MALE",
+                "FEMALE",
+                "NON_BINARY"
+              ],
+              "genre_ids": [
+                "rock",
+                "blues"
+              ],
+              "interest_ids": [
+                "7ebe6459-5fea-4a50-887d-273c06080c78",
+                "46b303e4-09a4-4c8e-998b-37186ff8120a"
+              ],
+              "platforms": [
+                "IOS"
+              ],
+              "placements": [
+                "MUSIC",
+                "PODCAST"
+              ],
+              "podcast_episode_topic_ids": [
+                "automotive",
+                "books-and-literature"
+              ],
+              "sensitive_topic_exclusions": {
+                "filter_option": "PARTIAL"
+              },
+              "language": "en",
+              "playlist_ids": [
+                "holidays",
+                "cooking"
+              ]
+            }
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/estimates/bid"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "start_date": {},
+            "end_date": {},
+            "asset_format": "AUDIO",
+            "delivery_goal": "IMPRESSIONS",
+            "bid_strategy": "MAX_BID",
+            "currency": "USD",
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "max_impressions": 2,
+                "frequency_period": 1
+              },
+              {
+                "frequency_unit": "WEEK",
+                "max_impressions": 2,
+                "frequency_period": 1
+              },
+              {
+                "frequency_unit": "MONTH",
+                "max_impressions": 2,
+                "frequency_period": 1
+              }
+            ],
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 23,
+                  "max": 27
+                },
+                {
+                  "min": 32,
+                  "max": 45
+                }
+              ],
+              "artist_ids": [
+                "06HL4z0CvFAxyc27GXpf02"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "region_ids": [
+                  "5279468"
+                ],
+                "city_ids": [
+                  "4174700"
+                ],
+                "postal_code_ids": [
+                  "US:73170"
+                ]
+              },
+              "genders": [
+                "MALE",
+                "FEMALE",
+                "NON_BINARY"
+              ],
+              "genre_ids": [
+                "rock",
+                "blues"
+              ],
+              "interest_ids": [
+                "7ebe6459-5fea-4a50-887d-273c06080c78",
+                "46b303e4-09a4-4c8e-998b-37186ff8120a"
+              ],
+              "platforms": [
+                "IOS"
+              ],
+              "placements": [
+                "MUSIC",
+                "PODCAST"
+              ],
+              "podcast_episode_topic_ids": [
+                "automotive",
+                "books-and-literature"
+              ],
+              "sensitive_topic_exclusions": {
+                "filter_option": "PARTIAL"
+              },
+              "language": "en",
+              "playlist_ids": [
+                "holidays",
+                "cooking"
+              ]
+            }
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Returns a bid estimate (recommended bid range) based on specific ad set parameters.

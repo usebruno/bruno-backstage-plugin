@@ -1,0 +1,117 @@
+info:
+  name: RefreshEntity
+  type: http
+  seq: 1
+  tags:
+    - Entity
+
+http:
+  method: POST
+  url: "{{baseUrl}}/refresh"
+  body:
+    type: json
+    data: |-
+      {
+        "authorizationToken": "",
+        "entityRef": ""
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Refreshed
+    request:
+      url: "{{baseUrl}}/refresh"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "authorizationToken": "",
+            "entityRef": ""
+          }
+    response:
+      status: 200
+      statusText: OK
+      body:
+        type: text
+        data: ""
+  - name: 400 Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/refresh"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "authorizationToken": "",
+            "entityRef": ""
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": "",
+              "stack": "",
+              "code": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+  - name: default Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/refresh"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "authorizationToken": "",
+            "entityRef": ""
+          }
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": "",
+              "stack": "",
+              "code": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+
+docs: Refresh the entity related to entityRef.

@@ -1,0 +1,6 @@
+info:
+  name: Entity
+  type: folder
+
+request:
+  auth: inherit

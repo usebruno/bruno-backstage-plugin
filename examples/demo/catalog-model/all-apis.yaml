@@ -5,5 +5,15 @@ metadata:
   description: A collection of all Backstage example APIs
 spec:
   targets:
-    - ./apis/spotify-api.yaml
+    - ./apis/spotify-catalog-api.yaml
+    - ./apis/spotify-search-browse-api.yaml
+    - ./apis/spotify-player-api.yaml
+    - ./apis/spotify-playlists-api.yaml
+    - ./apis/spotify-library-users-api.yaml
+    - ./apis/spotify-podcasts-audiobooks-api.yaml
+    - ./apis/spotify-ads-api.yaml
+    - ./apis/backstage-catalog-api.yaml
+    - ./apis/backstage-scaffolder-api.yaml
+    - ./apis/backstage-search-api.yaml
+    - ./apis/backstage-notifications-events-api.yaml
     - ./apis/backstage-openapi-api.yaml

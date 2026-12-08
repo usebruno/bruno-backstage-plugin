@@ -1,0 +1,779 @@
+info:
+  name: Get Campaigns by Ad Account ID
+  type: http
+  seq: 1
+  tags:
+    - campaigns
+
+http:
+  method: GET
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/campaigns"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: campaign_ids
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: query
+      description: A list of campaigns to return.
+      disabled: true
+    - name: name
+      value: ""
+      type: query
+      description: The string that will be used to filter campaigns by name. The filter is case-insensitive and will match any campaign that contains the given string in its name.
+      disabled: true
+    - name: ad_set_statuses
+      value: ACTIVE
+      type: query
+      description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+      disabled: true
+    - name: ad_set_statuses
+      value: ACTIVE_RESTRICTED
+      type: query
+      description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+      disabled: true
+    - name: ad_set_statuses
+      value: APPROVED
+      type: query
+      description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+      disabled: true
+    - name: ad_set_statuses
+      value: ARCHIVED
+      type: query
+      description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+      disabled: true
+    - name: ad_set_statuses
+      value: COMPLETED
+      type: query
+      description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+      disabled: true
+    - name: ad_set_statuses
+      value: PENDING_APPROVAL
+      type: query
+      description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+      disabled: true
+    - name: ad_set_statuses
+      value: READY
+      type: query
+      description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+      disabled: true
+    - name: ad_set_statuses
+      value: REJECTED
+      type: query
+      description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+      disabled: true
+    - name: statuses
+      value: UNSET
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: ACTIVE
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: PAUSED
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: ARCHIVED
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: AGENT_CONTROLLED
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: ACTIVE_RESTRICTED
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: PENDING_ADVERTISER_REVIEW
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: AWAITING_ADVERTISER_APPROVAL
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: ADVERTISER_APPROVED
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: statuses
+      value: UNRECOGNIZED
+      type: query
+      description: Filter by campaign's status
+      disabled: true
+    - name: fields
+      value: NAME
+      type: query
+      description: Subset of campaign fields to be returned.
+    - name: fields
+      value: CREATED_AT
+      type: query
+      description: Subset of campaign fields to be returned.
+    - name: fields
+      value: STATUS
+      type: query
+      description: Subset of campaign fields to be returned.
+    - name: sort_field
+      value: ID
+      type: query
+      disabled: true
+    - name: sort_field
+      value: NAME
+      type: query
+      disabled: true
+    - name: sort_field
+      value: CREATED_AT
+      type: query
+    - name: sort_field
+      value: UPDATED_AT
+      type: query
+      disabled: true
+    - name: sort_field
+      value: STATUS
+      type: query
+      disabled: true
+    - name: sort_direction
+      value: ASC
+      type: query
+      description: Field by which to order the results of the query.
+      disabled: true
+    - name: sort_direction
+      value: DESC
+      type: query
+      description: Field by which to order the results of the query.
+    - name: limit
+      value: "50"
+      type: query
+      description: Limit or page size for a given response.
+    - name: offset
+      value: "0"
+      type: query
+      description: Starting position of the next record to assist in data pagination.
+    - name: salesforce_sales_order
+      value: ""
+      type: query
+      description: Filter by campaign's Salesforce sales order
+      disabled: true
+    - name: updated_at_gt
+      value: ""
+      type: query
+      description: Filter campaigns with updated_at greater than the given value. Takes precedence over updated_at_gte when both are provided.
+      disabled: true
+    - name: updated_at_gte
+      value: ""
+      type: query
+      description: Filter campaigns with updated_at greater than or equal to the given value. Ignored when updated_at_gt is provided.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) {
+          bru.setVar('getAdSetsByAdAccountId_ad_account_id', $request.path.ad_account_id);
+          bru.setVar('getAdSetsByAdAccountId_campaign_ids', res.body.campaign.id);
+          bru.setVar('getOpportunitiesByAdAccountId_ad_account_id', $request.path.ad_account_id);
+          bru.setVar('getOpportunitiesByAdAccountId_search_key', res.body.campaign.salesforceOpportunity);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: A list of campaigns.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/campaigns"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: campaign_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of campaigns to return.
+          disabled: true
+        - name: name
+          value: ""
+          type: query
+          description: The string that will be used to filter campaigns by name. The filter is case-insensitive and will match any campaign that contains the given string in its name.
+          disabled: true
+        - name: ad_set_statuses
+          value: ACTIVE
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: ACTIVE_RESTRICTED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: APPROVED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: ARCHIVED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: COMPLETED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: PENDING_APPROVAL
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: READY
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: REJECTED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: statuses
+          value: UNSET
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: PAUSED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ARCHIVED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: AGENT_CONTROLLED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ACTIVE_RESTRICTED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: PENDING_ADVERTISER_REVIEW
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: AWAITING_ADVERTISER_APPROVAL
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ADVERTISER_APPROVED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: UNRECOGNIZED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: fields
+          value: NAME
+          type: query
+          description: Subset of campaign fields to be returned.
+        - name: fields
+          value: CREATED_AT
+          type: query
+          description: Subset of campaign fields to be returned.
+        - name: fields
+          value: STATUS
+          type: query
+          description: Subset of campaign fields to be returned.
+        - name: sort_field
+          value: ID
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+          disabled: true
+        - name: sort_field
+          value: STATUS
+          type: query
+          disabled: true
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: salesforce_sales_order
+          value: ""
+          type: query
+          description: Filter by campaign's Salesforce sales order
+          disabled: true
+        - name: updated_at_gt
+          value: ""
+          type: query
+          description: Filter campaigns with updated_at greater than the given value. Takes precedence over updated_at_gte when both are provided.
+          disabled: true
+        - name: updated_at_gte
+          value: ""
+          type: query
+          description: Filter campaigns with updated_at greater than or equal to the given value. Ignored when updated_at_gt is provided.
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "paging": {
+              "page_size": 0,
+              "total_results": 0,
+              "offset": 0,
+              "current_page": 0
+            },
+            "campaigns": [
+              {
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "name": "Spotify Ads Summer Campaign 2022",
+                "created_at": {},
+                "updated_at": {},
+                "purchase_order": "ORDER_1",
+                "status": "ACTIVE",
+                "objective": "EVEN_IMPRESSION_DELIVERY",
+                "delivery_goal_group": "UNSET"
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/campaigns"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: campaign_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of campaigns to return.
+          disabled: true
+        - name: name
+          value: ""
+          type: query
+          description: The string that will be used to filter campaigns by name. The filter is case-insensitive and will match any campaign that contains the given string in its name.
+          disabled: true
+        - name: ad_set_statuses
+          value: ACTIVE
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: ACTIVE_RESTRICTED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: APPROVED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: ARCHIVED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: COMPLETED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: PENDING_APPROVAL
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: READY
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: REJECTED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: statuses
+          value: UNSET
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: PAUSED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ARCHIVED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: AGENT_CONTROLLED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ACTIVE_RESTRICTED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: PENDING_ADVERTISER_REVIEW
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: AWAITING_ADVERTISER_APPROVAL
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ADVERTISER_APPROVED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: UNRECOGNIZED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: fields
+          value: NAME
+          type: query
+          description: Subset of campaign fields to be returned.
+        - name: fields
+          value: CREATED_AT
+          type: query
+          description: Subset of campaign fields to be returned.
+        - name: fields
+          value: STATUS
+          type: query
+          description: Subset of campaign fields to be returned.
+        - name: sort_field
+          value: ID
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+          disabled: true
+        - name: sort_field
+          value: STATUS
+          type: query
+          disabled: true
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: salesforce_sales_order
+          value: ""
+          type: query
+          description: Filter by campaign's Salesforce sales order
+          disabled: true
+        - name: updated_at_gt
+          value: ""
+          type: query
+          description: Filter campaigns with updated_at greater than the given value. Takes precedence over updated_at_gte when both are provided.
+          disabled: true
+        - name: updated_at_gte
+          value: ""
+          type: query
+          description: Filter campaigns with updated_at greater than or equal to the given value. Ignored when updated_at_gt is provided.
+          disabled: true
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/campaigns"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: campaign_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          description: A list of campaigns to return.
+          disabled: true
+        - name: name
+          value: ""
+          type: query
+          description: The string that will be used to filter campaigns by name. The filter is case-insensitive and will match any campaign that contains the given string in its name.
+          disabled: true
+        - name: ad_set_statuses
+          value: ACTIVE
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: ACTIVE_RESTRICTED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: APPROVED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: ARCHIVED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: COMPLETED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: PENDING_APPROVAL
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: READY
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: ad_set_statuses
+          value: REJECTED
+          type: query
+          description: The set of enums that will be used to filter campaigns by their ad set statuses. The filter will match any campaign that has at least one ad set with the given status.
+          disabled: true
+        - name: statuses
+          value: UNSET
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: PAUSED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ARCHIVED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: AGENT_CONTROLLED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ACTIVE_RESTRICTED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: PENDING_ADVERTISER_REVIEW
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: AWAITING_ADVERTISER_APPROVAL
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: ADVERTISER_APPROVED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: statuses
+          value: UNRECOGNIZED
+          type: query
+          description: Filter by campaign's status
+          disabled: true
+        - name: fields
+          value: NAME
+          type: query
+          description: Subset of campaign fields to be returned.
+        - name: fields
+          value: CREATED_AT
+          type: query
+          description: Subset of campaign fields to be returned.
+        - name: fields
+          value: STATUS
+          type: query
+          description: Subset of campaign fields to be returned.
+        - name: sort_field
+          value: ID
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+          disabled: true
+        - name: sort_field
+          value: STATUS
+          type: query
+          disabled: true
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: salesforce_sales_order
+          value: ""
+          type: query
+          description: Filter by campaign's Salesforce sales order
+          disabled: true
+        - name: updated_at_gt
+          value: ""
+          type: query
+          description: Filter campaigns with updated_at greater than the given value. Takes precedence over updated_at_gte when both are provided.
+          disabled: true
+        - name: updated_at_gte
+          value: ""
+          type: query
+          description: Filter campaigns with updated_at greater than or equal to the given value. Ignored when updated_at_gt is provided.
+          disabled: true
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Returns list of campaigns linked to an ad account.

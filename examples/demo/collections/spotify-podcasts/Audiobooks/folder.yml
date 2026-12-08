@@ -1,0 +1,6 @@
+info:
+  name: Audiobooks
+  type: folder
+
+request:
+  auth: inherit

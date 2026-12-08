@@ -1,0 +1,10 @@
+info:
+  name: ad-categories
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Operations to manage ad categories.
+  type: text/markdown

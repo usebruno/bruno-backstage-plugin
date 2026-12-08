@@ -1,0 +1,10 @@
+info:
+  name: Templating_extensions
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: List available template filters and global functions and values.
+  type: text/markdown

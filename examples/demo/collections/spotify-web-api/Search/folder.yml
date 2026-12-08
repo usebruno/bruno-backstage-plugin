@@ -1,0 +1,6 @@
+info:
+  name: Search
+  type: folder
+
+request:
+  auth: inherit

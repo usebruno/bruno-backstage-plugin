@@ -1,0 +1,10 @@
+info:
+  name: Tasks
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Create, list, inspect, cancel, and retry tasks, and retrieve task events.
+  type: text/markdown

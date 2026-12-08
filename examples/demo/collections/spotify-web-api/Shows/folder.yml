@@ -1,0 +1,6 @@
+info:
+  name: Shows
+  type: folder
+
+request:
+  auth: inherit

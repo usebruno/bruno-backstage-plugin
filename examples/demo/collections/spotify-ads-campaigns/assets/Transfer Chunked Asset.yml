@@ -1,0 +1,179 @@
+info:
+  name: Transfer Chunked Asset
+  type: http
+  seq: 7
+  tags:
+    - assets
+
+http:
+  method: POST
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/assets/:asset_id/chunked_upload/transfer"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: asset_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+  body:
+    type: multipart-form
+    data:
+      - name: upload_session_id
+        type: text
+        value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+        description: A unique identifier for the entity.
+      - name: upload_section
+        type: text
+        value: "1"
+      - name: media
+        type: file
+        value: []
+      - name: asset_type
+        type: text
+        value: IMAGE
+        description: The type of asset.
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: A boolean success indicator.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/assets/:asset_id/chunked_upload/transfer"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: asset_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: multipart-form
+        data:
+          - name: upload_session_id
+            type: text
+            value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+            description: A unique identifier for the entity.
+          - name: upload_section
+            type: text
+            value: "1"
+          - name: media
+            type: file
+            value: []
+          - name: asset_type
+            type: text
+            value: IMAGE
+            description: The type of asset.
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/assets/:asset_id/chunked_upload/transfer"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: asset_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: multipart-form
+        data:
+          - name: upload_session_id
+            type: text
+            value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+            description: A unique identifier for the entity.
+          - name: upload_section
+            type: text
+            value: "1"
+          - name: media
+            type: file
+            value: []
+          - name: asset_type
+            type: text
+            value: IMAGE
+            description: The type of asset.
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/assets/:asset_id/chunked_upload/transfer"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: asset_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: multipart-form
+        data:
+          - name: upload_session_id
+            type: text
+            value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+            description: A unique identifier for the entity.
+          - name: upload_section
+            type: text
+            value: "1"
+          - name: media
+            type: file
+            value: []
+          - name: asset_type
+            type: text
+            value: IMAGE
+            description: The type of asset.
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Continues the upload session of a chunked asset by transferring one section of binary media data. Supports uploads of file chunks up to 20MB in size. Asset type can be either image, audio, or video.

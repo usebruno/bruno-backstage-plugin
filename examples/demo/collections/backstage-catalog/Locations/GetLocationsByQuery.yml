@@ -1,0 +1,101 @@
+info:
+  name: GetLocationsByQuery
+  type: http
+  seq: 3
+  tags:
+    - Locations
+
+http:
+  method: POST
+  url: "{{baseUrl}}/locations/by-query"
+  body:
+    type: json
+    data: |-
+      {
+        "cursor": "",
+        "limit": 0,
+        "query": {}
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Ok
+    request:
+      url: "{{baseUrl}}/locations/by-query"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "cursor": "",
+            "limit": 0,
+            "query": {}
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "items": [
+              {
+                "target": "",
+                "type": "",
+                "id": "",
+                "entityRef": ""
+              }
+            ],
+            "totalItems": 0,
+            "pageInfo": {
+              "nextCursor": ""
+            }
+          }
+  - name: default Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/locations/by-query"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "cursor": "",
+            "limit": 0,
+            "query": {}
+          }
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": "",
+              "stack": "",
+              "code": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+
+docs: Query for locations

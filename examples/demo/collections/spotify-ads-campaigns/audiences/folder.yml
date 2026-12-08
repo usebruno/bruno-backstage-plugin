@@ -1,0 +1,10 @@
+info:
+  name: audiences
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Operations to manage audiences.
+  type: text/markdown

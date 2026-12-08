@@ -1,0 +1,240 @@
+info:
+  name: Get Track's Audio Analysis
+  type: http
+  seq: 5
+  tags:
+    - Tracks
+
+http:
+  method: GET
+  url: "{{baseUrl}}/audio-analysis/:id"
+  params:
+    - name: id
+      value: 11dFghVXANMlKmJXsNCbNl
+      type: path
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://accounts.spotify.com/authorize
+    accessTokenUrl: https://accounts.spotify.com/api/token
+    refreshTokenUrl: "{{oauth_refresh_url}}"
+    callbackUrl: "{{oauth_callback_url}}"
+    credentials:
+      clientId: "{{oauth_client_id}}"
+      clientSecret: "{{oauth_client_secret}}"
+      placement: header
+    scope: app-remote-control playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-library-read user-library-modify user-read-private user-read-email user-follow-read user-follow-modify user-top-read user-read-playback-position user-read-playback-state user-read-recently-played user-read-currently-playing user-modify-playback-state ugc-image-upload streaming
+    state: "{{oauth_state}}"
+    pkce:
+      disabled: true
+    tokenConfig:
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Audio analysis for one track
+    request:
+      url: "{{baseUrl}}/audio-analysis/:id"
+      method: GET
+      params:
+        - name: id
+          value: 11dFghVXANMlKmJXsNCbNl
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "meta": {
+              "analyzer_version": "4.0.0",
+              "platform": "Linux",
+              "detailed_status": "OK",
+              "status_code": 0,
+              "timestamp": 1495193577,
+              "analysis_time": 6.93906,
+              "input_process": "libvorbisfile L+R 44100->22050"
+            },
+            "track": {
+              "num_samples": 4585515,
+              "duration": 207.95985,
+              "sample_md5": "",
+              "offset_seconds": 0,
+              "window_seconds": 0,
+              "analysis_sample_rate": 22050,
+              "analysis_channels": 1,
+              "end_of_fade_in": 0,
+              "start_of_fade_out": 201.13705,
+              "loudness": -5.883,
+              "tempo": 118.211,
+              "tempo_confidence": 0.73,
+              "time_signature": 4,
+              "time_signature_confidence": 0.994,
+              "key": 9,
+              "key_confidence": 0.408,
+              "mode": 0,
+              "mode_confidence": 0.485,
+              "codestring": "",
+              "code_version": 3.15,
+              "echoprintstring": "",
+              "echoprint_version": 4.15,
+              "synchstring": "",
+              "synch_version": 1,
+              "rhythmstring": "",
+              "rhythm_version": 1
+            },
+            "bars": [
+              {
+                "start": 0.49567,
+                "duration": 2.18749,
+                "confidence": 0.925
+              }
+            ],
+            "beats": [
+              {
+                "start": 0.49567,
+                "duration": 2.18749,
+                "confidence": 0.925
+              }
+            ],
+            "sections": [
+              {
+                "start": 0,
+                "duration": 6.97092,
+                "confidence": 1,
+                "loudness": -14.938,
+                "tempo": 113.178,
+                "tempo_confidence": 0.647,
+                "key": 9,
+                "key_confidence": 0.297,
+                "mode": -1,
+                "mode_confidence": 0.471,
+                "time_signature": 4,
+                "time_signature_confidence": 1
+              }
+            ],
+            "segments": [
+              {
+                "start": 0.70154,
+                "duration": 0.19891,
+                "confidence": 0.435,
+                "loudness_start": -23.053,
+                "loudness_max": -14.25,
+                "loudness_max_time": 0.07305,
+                "loudness_end": 0,
+                "pitches": [
+                  0.212,
+                  0.141,
+                  0.294
+                ],
+                "timbre": [
+                  42.115,
+                  64.373,
+                  -0.233
+                ]
+              }
+            ],
+            "tatums": [
+              {
+                "start": 0.49567,
+                "duration": 2.18749,
+                "confidence": 0.925
+              }
+            ]
+          }
+  - name: 401 Response
+    description: |
+      Bad or expired token. This can happen if the user revoked a token or
+      the access token has expired. You should re-authenticate the user.
+    request:
+      url: "{{baseUrl}}/audio-analysis/:id"
+      method: GET
+      params:
+        - name: id
+          value: 11dFghVXANMlKmJXsNCbNl
+          type: path
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+  - name: 403 Response
+    description: |
+      Bad OAuth request (wrong consumer key, bad nonce, expired
+      timestamp...). Unfortunately, re-authenticating the user won't help here.
+    request:
+      url: "{{baseUrl}}/audio-analysis/:id"
+      method: GET
+      params:
+        - name: id
+          value: 11dFghVXANMlKmJXsNCbNl
+          type: path
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+  - name: 429 Response
+    description: |
+      The app has exceeded its rate limits.
+    request:
+      url: "{{baseUrl}}/audio-analysis/:id"
+      method: GET
+      params:
+        - name: id
+          value: 11dFghVXANMlKmJXsNCbNl
+          type: path
+    response:
+      status: 429
+      statusText: Too Many Requests
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+
+docs: |
+  Get a low-level audio analysis for a track in the Spotify catalog. The audio analysis describes the track’s structure and musical content, including rhythm, pitch, and timbre.

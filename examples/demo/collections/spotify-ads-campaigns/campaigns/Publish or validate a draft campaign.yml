@@ -1,0 +1,170 @@
+info:
+  name: Publish or validate a draft campaign
+  type: http
+  seq: 10
+  tags:
+    - campaigns
+
+http:
+  method: POST
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/drafts/campaigns/:draft_campaign_id"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: draft_campaign_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "action": "PUBLISH",
+        "draft_hierarchy_version": 1
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Published campaign.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/drafts/campaigns/:draft_campaign_id"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: draft_campaign_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "action": "PUBLISH",
+            "draft_hierarchy_version": 1
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "campaign": {
+              "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+              "name": "Spotify Ads Summer Campaign 2022",
+              "created_at": {},
+              "updated_at": {},
+              "purchase_order": "ORDER_1",
+              "status": "ACTIVE",
+              "objective": "EVEN_IMPRESSION_DELIVERY",
+              "delivery_goal_group": "UNSET"
+            },
+            "validation_errors": [
+              {
+                "validation_entity_type": "CAMPAIGN",
+                "validation_entity_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "message": "Ad set targeting is required",
+                "error_codes": [
+                  "INVALID.AD_SET.START_TIME_TOO_CLOSE"
+                ],
+                "recovery_class": ""
+              }
+            ],
+            "warnings": [
+              {
+                "validation_entity_type": "AD",
+                "validation_entity_id": "9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f",
+                "message": "SKAd measurement could not be set up, contact support",
+                "error_codes": [
+                  "UNKNOWN.SKAD.REGISTRATION_FAILED"
+                ]
+              }
+            ],
+            "trace_id": ""
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/drafts/campaigns/:draft_campaign_id"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: draft_campaign_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "action": "PUBLISH",
+            "draft_hierarchy_version": 1
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/drafts/campaigns/:draft_campaign_id"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: draft_campaign_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "action": "PUBLISH",
+            "draft_hierarchy_version": 1
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Publish or validate a drafted campaign and its associated ad sets and ads.

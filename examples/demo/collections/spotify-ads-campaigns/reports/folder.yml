@@ -1,0 +1,10 @@
+info:
+  name: reports
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Operations to manage reporting.
+  type: text/markdown

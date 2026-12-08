@@ -1,0 +1,10 @@
+info:
+  name: ads
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Operations to manage ads.
+  type: text/markdown

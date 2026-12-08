@@ -1,0 +1,433 @@
+info:
+  name: List Audiences accessible to an Ad Account
+  type: http
+  seq: 2
+  tags:
+    - audiences
+
+http:
+  method: GET
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: audience_ids
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: query
+      disabled: true
+    - name: audience_types
+      value: CUSTOM
+      type: query
+    - name: audience_types
+      value: LOOKALIKE
+      type: query
+      disabled: true
+    - name: q
+      value: query
+      type: query
+      description: Query to search by keyword via case-insensitive wildcard matching.
+    - name: limit
+      value: "50"
+      type: query
+      description: Limit or page size for a given response.
+    - name: offset
+      value: "0"
+      type: query
+      description: Starting position of the next record to assist in data pagination.
+    - name: sort_direction
+      value: ASC
+      type: query
+      description: Field by which to order the results of the query.
+      disabled: true
+    - name: sort_direction
+      value: DESC
+      type: query
+      description: Field by which to order the results of the query.
+    - name: sort_field
+      value: NAME
+      type: query
+      disabled: true
+    - name: sort_field
+      value: UPDATED_AT
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: A list of audiences.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: audience_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          disabled: true
+        - name: audience_types
+          value: CUSTOM
+          type: query
+        - name: audience_types
+          value: LOOKALIKE
+          type: query
+          disabled: true
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "paging": {
+              "page_size": 0,
+              "total_results": 0,
+              "offset": 0,
+              "current_page": 0
+            },
+            "audiences": [
+              {
+                "created_at": {},
+                "updated_at": {},
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "name": "US - 18-24 - All gender",
+                "description": "For spring promotion campaign",
+                "type": "CUSTOM",
+                "subtype": "CUSTOMER_LIST",
+                "size": {
+                  "min": 0,
+                  "max": 0
+                },
+                "status": "ARCHIVED",
+                "sources": [
+                  "UNKNOWN"
+                ],
+                "seed_audience_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "seed_audience_name": "US - 18-24 - All gender",
+                "lookalike_audience_ids": [
+                  "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+                ],
+                "datasets": [
+                  {
+                    "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                    "name": ""
+                  }
+                ],
+                "included_events": [
+                  "ADDTOCART"
+                ],
+                "excluded_events": [
+                  "PURCHASE"
+                ],
+                "lookback_days": 30,
+                "campaign_ids": [
+                  "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+                ],
+                "ad_set_ids": [
+                  "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+                ],
+                "exposure_type": "IMPRESSIONS",
+                "audience_category": ""
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: audience_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          disabled: true
+        - name: audience_types
+          value: CUSTOM
+          type: query
+        - name: audience_types
+          value: LOOKALIKE
+          type: query
+          disabled: true
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: audience_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          disabled: true
+        - name: audience_types
+          value: CUSTOM
+          type: query
+        - name: audience_types
+          value: LOOKALIKE
+          type: query
+          disabled: true
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 404 Response
+    description: Not found.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: audience_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          disabled: true
+        - name: audience_types
+          value: CUSTOM
+          type: query
+        - name: audience_types
+          value: LOOKALIKE
+          type: query
+          disabled: true
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/audiences"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: audience_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          disabled: true
+        - name: audience_types
+          value: CUSTOM
+          type: query
+        - name: audience_types
+          value: LOOKALIKE
+          type: query
+          disabled: true
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+        - name: sort_direction
+          value: ASC
+          type: query
+          description: Field by which to order the results of the query.
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+          description: Field by which to order the results of the query.
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: sort_field
+          value: UPDATED_AT
+          type: query
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Returns a list of audiences accessible to the ad account.

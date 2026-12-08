@@ -1,0 +1,473 @@
+info:
+  name: Get Assets by Ad Account
+  type: http
+  seq: 1
+  tags:
+    - assets
+
+http:
+  method: GET
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/assets"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: asset_ids
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: query
+      disabled: true
+    - name: asset_types
+      value: AUDIO
+      type: query
+      disabled: true
+    - name: asset_types
+      value: IMAGE
+      type: query
+      disabled: true
+    - name: asset_types
+      value: VIDEO
+      type: query
+      disabled: true
+    - name: asset_subtypes
+      value: AUDIO_AD
+      type: query
+      disabled: true
+    - name: asset_subtypes
+      value: BACKGROUND_MUSIC
+      type: query
+      disabled: true
+    - name: statuses
+      value: ERROR
+      type: query
+      disabled: true
+    - name: statuses
+      value: PROCESSING
+      type: query
+      disabled: true
+    - name: statuses
+      value: READY
+      type: query
+      disabled: true
+    - name: statuses
+      value: WAITING_UPLOAD
+      type: query
+      disabled: true
+    - name: aspect_ratios
+      value: HORIZONTAL_16_9
+      type: query
+      disabled: true
+    - name: aspect_ratios
+      value: HORIZONTAL_1_91_1
+      type: query
+      disabled: true
+    - name: aspect_ratios
+      value: HORIZONTAL_1_2_1
+      type: query
+      disabled: true
+    - name: aspect_ratios
+      value: SQUARE
+      type: query
+      disabled: true
+    - name: aspect_ratios
+      value: VERTICAL_9_16
+      type: query
+      disabled: true
+    - name: name
+      value: ""
+      type: query
+      disabled: true
+    - name: sort_direction
+      value: ASC
+      type: query
+      disabled: true
+    - name: sort_direction
+      value: DESC
+      type: query
+    - name: sort_field
+      value: CREATED_AT
+      type: query
+      disabled: true
+    - name: sort_field
+      value: NAME
+      type: query
+      disabled: true
+    - name: limit
+      value: "50"
+      type: query
+      description: Limit or page size for a given response.
+    - name: offset
+      value: "0"
+      type: query
+      description: Starting position of the next record to assist in data pagination.
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: List of asset metadata objects.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/assets"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: asset_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          disabled: true
+        - name: asset_types
+          value: AUDIO
+          type: query
+          disabled: true
+        - name: asset_types
+          value: IMAGE
+          type: query
+          disabled: true
+        - name: asset_types
+          value: VIDEO
+          type: query
+          disabled: true
+        - name: asset_subtypes
+          value: AUDIO_AD
+          type: query
+          disabled: true
+        - name: asset_subtypes
+          value: BACKGROUND_MUSIC
+          type: query
+          disabled: true
+        - name: statuses
+          value: ERROR
+          type: query
+          disabled: true
+        - name: statuses
+          value: PROCESSING
+          type: query
+          disabled: true
+        - name: statuses
+          value: READY
+          type: query
+          disabled: true
+        - name: statuses
+          value: WAITING_UPLOAD
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: HORIZONTAL_16_9
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: HORIZONTAL_1_91_1
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: HORIZONTAL_1_2_1
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: SQUARE
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: VERTICAL_9_16
+          type: query
+          disabled: true
+        - name: name
+          value: ""
+          type: query
+          disabled: true
+        - name: sort_direction
+          value: ASC
+          type: query
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "paging": {
+              "page_size": 50,
+              "total_results": 116,
+              "offset": 0
+            },
+            "assets": [
+              {
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "name": "logoImage.png",
+                "status": "READY",
+                "url": "https://i.scdn.co/image/123",
+                "created_at": {},
+                "updated_at": {},
+                "file_type": "JPEG",
+                "asset_type": "IMAGE"
+              },
+              {
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "name": "logoImage.png",
+                "status": "READY",
+                "url": "https://i.scdn.co/image/123",
+                "created_at": {},
+                "updated_at": {},
+                "file_type": "JPEG",
+                "asset_type": "IMAGE"
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/assets"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: asset_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          disabled: true
+        - name: asset_types
+          value: AUDIO
+          type: query
+          disabled: true
+        - name: asset_types
+          value: IMAGE
+          type: query
+          disabled: true
+        - name: asset_types
+          value: VIDEO
+          type: query
+          disabled: true
+        - name: asset_subtypes
+          value: AUDIO_AD
+          type: query
+          disabled: true
+        - name: asset_subtypes
+          value: BACKGROUND_MUSIC
+          type: query
+          disabled: true
+        - name: statuses
+          value: ERROR
+          type: query
+          disabled: true
+        - name: statuses
+          value: PROCESSING
+          type: query
+          disabled: true
+        - name: statuses
+          value: READY
+          type: query
+          disabled: true
+        - name: statuses
+          value: WAITING_UPLOAD
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: HORIZONTAL_16_9
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: HORIZONTAL_1_91_1
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: HORIZONTAL_1_2_1
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: SQUARE
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: VERTICAL_9_16
+          type: query
+          disabled: true
+        - name: name
+          value: ""
+          type: query
+          disabled: true
+        - name: sort_direction
+          value: ASC
+          type: query
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/assets"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: asset_ids
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: query
+          disabled: true
+        - name: asset_types
+          value: AUDIO
+          type: query
+          disabled: true
+        - name: asset_types
+          value: IMAGE
+          type: query
+          disabled: true
+        - name: asset_types
+          value: VIDEO
+          type: query
+          disabled: true
+        - name: asset_subtypes
+          value: AUDIO_AD
+          type: query
+          disabled: true
+        - name: asset_subtypes
+          value: BACKGROUND_MUSIC
+          type: query
+          disabled: true
+        - name: statuses
+          value: ERROR
+          type: query
+          disabled: true
+        - name: statuses
+          value: PROCESSING
+          type: query
+          disabled: true
+        - name: statuses
+          value: READY
+          type: query
+          disabled: true
+        - name: statuses
+          value: WAITING_UPLOAD
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: HORIZONTAL_16_9
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: HORIZONTAL_1_91_1
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: HORIZONTAL_1_2_1
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: SQUARE
+          type: query
+          disabled: true
+        - name: aspect_ratios
+          value: VERTICAL_9_16
+          type: query
+          disabled: true
+        - name: name
+          value: ""
+          type: query
+          disabled: true
+        - name: sort_direction
+          value: ASC
+          type: query
+          disabled: true
+        - name: sort_direction
+          value: DESC
+          type: query
+        - name: sort_field
+          value: CREATED_AT
+          type: query
+          disabled: true
+        - name: sort_field
+          value: NAME
+          type: query
+          disabled: true
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+        - name: offset
+          value: "0"
+          type: query
+          description: Starting position of the next record to assist in data pagination.
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Returns list of asset metadata in descending order via the creation time within each asset type for a given ad account ID.

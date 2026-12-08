@@ -1,0 +1,486 @@
+info:
+  name: Update Ad Set
+  type: http
+  seq: 2
+  tags:
+    - ad-sets
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets/:ad_set_id"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: ad_set_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Updated Ad Set"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Ad set response with updated fields.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets/:ad_set_id"
+      method: PATCH
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: ad_set_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Test Ad set",
+            "delivery": "ON",
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 23,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "PODCAST",
+                "MUSIC"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "city_ids": [],
+                "postal_code_ids": [
+                  "US:73170"
+                ],
+                "region_ids": []
+              },
+              "genders": [
+                "FEMALE"
+              ],
+              "genre_ids": [
+                "blues"
+              ],
+              "interest_ids": [
+                "365a5223-0024-4579-a881-3b08e8720021"
+              ],
+              "sensitive_topic_exclusions": {
+                "filter_option": "RESTRICTED"
+              },
+              "platforms": [
+                "IOS"
+              ],
+              "playlist_ids": [
+                "holidays"
+              ]
+            }
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Test Ad set",
+            "start_time": {},
+            "end_time": {},
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 2
+              }
+            ],
+            "bid_micro_amount": 10000000,
+            "delivery": "ON",
+            "id": "d936ecbb-3a93-4cfa-b756-c61811c6cdc3",
+            "category": "ADV_1_1",
+            "campaign_id": "5bbc4fec-c9a5-4fc6-98f4-e950f40b74c7",
+            "cost_model": "CPM",
+            "created_at": {},
+            "updated_at": {},
+            "asset_format": "AUDIO",
+            "pacing": "PACING_EVEN",
+            "budget": {
+              "micro_amount": 500000000,
+              "type": "DAILY",
+              "currency": "USD"
+            },
+            "promotion": {
+              "promotion_goal": "ARTIST_PROMO",
+              "promotion_target_id": "1dfeR4HaWDbWqFHLkxsg1d",
+              "conversion_events": [
+                {
+                  "tracking_event_type": "IMPRESSION",
+                  "window_duration_ms": 86400000
+                }
+              ]
+            },
+            "bid_strategy": "MAX_BID",
+            "status": "PENDING_APPROVAL",
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "PODCAST",
+                "MUSIC"
+              ],
+              "artist_ids": [
+                "1dfeR4HaWDbWqFHLkxsg1d"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "city_ids": [],
+                "postal_code_ids": [
+                  "US:73170"
+                ],
+                "region_ids": [
+                  "5101760"
+                ]
+              },
+              "genders": [
+                "MALE",
+                "FEMALE"
+              ],
+              "genre_ids": [
+                "blues",
+                "alternative"
+              ],
+              "interest_ids": [
+                "365a5223-0024-4579-a881-3b08e8720021",
+                "46b303e4-09a4-4c8e-998b-37186ff8120a"
+              ],
+              "platforms": [
+                "IOS"
+              ],
+              "podcast_episode_topic_ids": [
+                "books-and-literature",
+                "automotive"
+              ],
+              "sensitive_topic_exclusions": {
+                "filter_option": "RESTRICTED"
+              },
+              "language": "en",
+              "playlist_ids": [
+                "cooking",
+                "holidays"
+              ]
+            }
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets/:ad_set_id"
+      method: PATCH
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: ad_set_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Test Ad set",
+            "delivery": "ON",
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 23,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "PODCAST",
+                "MUSIC"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "city_ids": [],
+                "postal_code_ids": [
+                  "US:73170"
+                ],
+                "region_ids": []
+              },
+              "genders": [
+                "FEMALE"
+              ],
+              "genre_ids": [
+                "blues"
+              ],
+              "interest_ids": [
+                "365a5223-0024-4579-a881-3b08e8720021"
+              ],
+              "sensitive_topic_exclusions": {
+                "filter_option": "RESTRICTED"
+              },
+              "platforms": [
+                "IOS"
+              ],
+              "playlist_ids": [
+                "holidays"
+              ]
+            }
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets/:ad_set_id"
+      method: PATCH
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: ad_set_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Test Ad set",
+            "delivery": "ON",
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 23,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "PODCAST",
+                "MUSIC"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "city_ids": [],
+                "postal_code_ids": [
+                  "US:73170"
+                ],
+                "region_ids": []
+              },
+              "genders": [
+                "FEMALE"
+              ],
+              "genre_ids": [
+                "blues"
+              ],
+              "interest_ids": [
+                "365a5223-0024-4579-a881-3b08e8720021"
+              ],
+              "sensitive_topic_exclusions": {
+                "filter_option": "RESTRICTED"
+              },
+              "platforms": [
+                "IOS"
+              ],
+              "playlist_ids": [
+                "holidays"
+              ]
+            }
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 404 Response
+    description: Not found.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets/:ad_set_id"
+      method: PATCH
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: ad_set_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Test Ad set",
+            "delivery": "ON",
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 23,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "PODCAST",
+                "MUSIC"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "city_ids": [],
+                "postal_code_ids": [
+                  "US:73170"
+                ],
+                "region_ids": []
+              },
+              "genders": [
+                "FEMALE"
+              ],
+              "genre_ids": [
+                "blues"
+              ],
+              "interest_ids": [
+                "365a5223-0024-4579-a881-3b08e8720021"
+              ],
+              "sensitive_topic_exclusions": {
+                "filter_option": "RESTRICTED"
+              },
+              "platforms": [
+                "IOS"
+              ],
+              "playlist_ids": [
+                "holidays"
+              ]
+            }
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets/:ad_set_id"
+      method: PATCH
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: ad_set_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Test Ad set",
+            "delivery": "ON",
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 23,
+                  "max": 65
+                }
+              ],
+              "placements": [
+                "PODCAST",
+                "MUSIC"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "city_ids": [],
+                "postal_code_ids": [
+                  "US:73170"
+                ],
+                "region_ids": []
+              },
+              "genders": [
+                "FEMALE"
+              ],
+              "genre_ids": [
+                "blues"
+              ],
+              "interest_ids": [
+                "365a5223-0024-4579-a881-3b08e8720021"
+              ],
+              "sensitive_topic_exclusions": {
+                "filter_option": "RESTRICTED"
+              },
+              "platforms": [
+                "IOS"
+              ],
+              "playlist_ids": [
+                "holidays"
+              ]
+            }
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Partially update an ad set information based on payload.

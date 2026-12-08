@@ -1,0 +1,10 @@
+info:
+  name: mobile-measurement
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Operations to manage mobile measurement.
+  type: text/markdown

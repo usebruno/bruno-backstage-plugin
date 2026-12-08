@@ -1,23 +1,131 @@
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno
 metadata:
-  name: spotify-collection
-  title: Spotify Web API Collection
+  name: spotify-web-api-collection
+  title: Spotify Web API
 spec:
   type: collection
   owner: guests
-  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/spotify
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/spotify-web-api
   partOf:
-    - api:default/spotify
+    - api:default/spotify-catalog
+    - api:default/spotify-search-browse
+    - api:default/spotify-player
+    - api:default/spotify-playlists
+    - api:default/spotify-library-users
+    - api:default/spotify-podcasts-audiobooks
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: spotify-music-discovery-collection
+  title: Spotify Music Discovery
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/spotify-music-discovery
+  partOf:
+    - api:default/spotify-catalog
+    - api:default/spotify-search-browse
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: spotify-playback-collection
+  title: Spotify Playback
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/spotify-playback
+  partOf:
+    - api:default/spotify-player
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: spotify-playlists-library-collection
+  title: Spotify Playlists & Library
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/spotify-playlists-library
+  partOf:
+    - api:default/spotify-playlists
+    - api:default/spotify-library-users
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: spotify-podcasts-collection
+  title: Spotify Podcasts
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/spotify-podcasts
+  partOf:
+    - api:default/spotify-podcasts-audiobooks
+    - api:default/spotify-library-users
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: spotify-ads-campaigns-collection
+  title: Spotify Ads Campaigns
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/spotify-ads-campaigns
+  partOf:
+    - api:default/spotify-ads
 ---
 apiVersion: usebruno.com/v1alpha1
 kind: Bruno
 metadata:
   name: backstage-collection
-  title: Backstage API Collection
+  title: Backstage Platform
 spec:
   type: collection
   owner: guests
   url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/backstage
   partOf:
+    - api:default/backstage-catalog
+    - api:default/backstage-scaffolder
+    - api:default/backstage-search
     - api:default/internal_backstage_openapi_doc
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: backstage-catalog-collection
+  title: Backstage Catalog
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/backstage-catalog
+  partOf:
+    - api:default/backstage-catalog
+    - api:default/internal_backstage_openapi_doc
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: backstage-scaffolder-collection
+  title: Backstage Scaffolder
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/backstage-scaffolder
+  partOf:
+    - api:default/backstage-scaffolder
+---
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: backstage-notifications-events-collection
+  title: Backstage Notifications & Events
+spec:
+  type: collection
+  owner: guests
+  url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/backstage-notifications-events
+  partOf:
+    - api:default/backstage-notifications-events

@@ -1,0 +1,173 @@
+info:
+  name: Delete CAPI Auth Token
+  type: http
+  seq: 6
+  tags:
+    - capi-measurement
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/businesses/:business_id/capi/:capi_connection_id/tokens/:capi_auth_token_id"
+  params:
+    - name: business_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+    - name: capi_connection_id
+      value: 2fd920ed-a111-43d4-bee2-74d078c479a5
+      type: path
+    - name: capi_auth_token_id
+      value: bb7a8ba9-f77a-11ee-ae13-42010a8e0056
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 Response
+    description: The token has been deleted.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/capi/:capi_connection_id/tokens/:capi_auth_token_id"
+      method: DELETE
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: capi_connection_id
+          value: 2fd920ed-a111-43d4-bee2-74d078c479a5
+          type: path
+        - name: capi_auth_token_id
+          value: bb7a8ba9-f77a-11ee-ae13-42010a8e0056
+          type: path
+    response:
+      status: 204
+      statusText: No Content
+      body:
+        type: text
+        data: ""
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/capi/:capi_connection_id/tokens/:capi_auth_token_id"
+      method: DELETE
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: capi_connection_id
+          value: 2fd920ed-a111-43d4-bee2-74d078c479a5
+          type: path
+        - name: capi_auth_token_id
+          value: bb7a8ba9-f77a-11ee-ae13-42010a8e0056
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/capi/:capi_connection_id/tokens/:capi_auth_token_id"
+      method: DELETE
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: capi_connection_id
+          value: 2fd920ed-a111-43d4-bee2-74d078c479a5
+          type: path
+        - name: capi_auth_token_id
+          value: bb7a8ba9-f77a-11ee-ae13-42010a8e0056
+          type: path
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 404 Response
+    description: Not found.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/capi/:capi_connection_id/tokens/:capi_auth_token_id"
+      method: DELETE
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: capi_connection_id
+          value: 2fd920ed-a111-43d4-bee2-74d078c479a5
+          type: path
+        - name: capi_auth_token_id
+          value: bb7a8ba9-f77a-11ee-ae13-42010a8e0056
+          type: path
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/capi/:capi_connection_id/tokens/:capi_auth_token_id"
+      method: DELETE
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+        - name: capi_connection_id
+          value: 2fd920ed-a111-43d4-bee2-74d078c479a5
+          type: path
+        - name: capi_auth_token_id
+          value: bb7a8ba9-f77a-11ee-ae13-42010a8e0056
+          type: path
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Soft delete the authentication token

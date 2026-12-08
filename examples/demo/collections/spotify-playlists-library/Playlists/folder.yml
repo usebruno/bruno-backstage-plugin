@@ -1,0 +1,6 @@
+info:
+  name: Playlists
+  type: folder
+
+request:
+  auth: inherit

@@ -1,0 +1,10 @@
+info:
+  name: measurement-datasets
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: Operations to manage measurement datasets.
+  type: text/markdown

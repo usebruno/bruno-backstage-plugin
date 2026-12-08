@@ -1,0 +1,518 @@
+info:
+  name: Bulk Create Draft Ads
+  type: http
+  seq: 9
+  tags:
+    - ads
+
+http:
+  method: POST
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/drafts/ads/bulk"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+  body:
+    type: json
+    data: |-
+      {
+        "ad_drafts": [
+          {
+            "ad_set_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "status": "PENDING",
+            "name": "New Ad Draft",
+            "advertiser_name": "Heart Dance Recordings",
+            "assets": {
+              "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+              "companion_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+              "logo_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+              "canvas_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+            },
+            "asset_format": "AUDIO",
+            "tagline": "Good Food for Good Dogs",
+            "third_party_tracking": [
+              {
+                "measurement_partner": "IAS",
+                "url": "https://www.example.com/your-landing-page/?utm_campaign=test-campaign&utm_source=email"
+              }
+            ],
+            "call_to_action": {
+              "key": "LEARN_MORE",
+              "language": "ENGLISH",
+              "clickthrough_url": "https://www.spotify.com"
+            },
+            "placements": [
+              "MUSIC"
+            ],
+            "catalog": {
+              "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+              "name": "Holiday Deals",
+              "catalog_items": [
+                {
+                  "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "asset": {
+                    "asset_type": "IMAGE",
+                    "asset_name": "File name",
+                    "asset_url": "https://example.com/asset_id"
+                  },
+                  "sku": "SKU-7415695",
+                  "position": 3,
+                  "clickthrough_url": "https://www.spotify.com",
+                  "price": {
+                    "micro": 250000000,
+                    "currency_code": "USD"
+                  },
+                  "display_price": "$19.99 USD",
+                  "sale_price": {
+                    "micro": 250000000,
+                    "currency_code": "USD"
+                  },
+                  "display_sale_price": "$14.99 USD",
+                  "tagline": "Good Food for Good Dogs"
+                }
+              ]
+            },
+            "dv_client_code": "2097467",
+            "weight": 10
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: All draft ads created successfully.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/drafts/ads/bulk"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "ad_drafts": [
+              {
+                "ad_set_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "status": "PENDING",
+                "name": "New Ad Draft",
+                "advertiser_name": "Heart Dance Recordings",
+                "assets": {
+                  "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "companion_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "logo_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "canvas_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+                },
+                "asset_format": "AUDIO",
+                "tagline": "Good Food for Good Dogs",
+                "third_party_tracking": [
+                  {
+                    "measurement_partner": "IAS",
+                    "url": "https://www.example.com/your-landing-page/?utm_campaign=test-campaign&utm_source=email"
+                  }
+                ],
+                "call_to_action": {
+                  "key": "LEARN_MORE",
+                  "language": "ENGLISH",
+                  "clickthrough_url": "https://www.spotify.com"
+                },
+                "placements": [
+                  "MUSIC"
+                ],
+                "catalog": {
+                  "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "name": "Holiday Deals",
+                  "catalog_items": [
+                    {
+                      "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                      "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                      "asset": {
+                        "asset_type": "IMAGE",
+                        "asset_name": "File name",
+                        "asset_url": "https://example.com/asset_id"
+                      },
+                      "sku": "SKU-7415695",
+                      "position": 3,
+                      "clickthrough_url": "https://www.spotify.com",
+                      "price": {
+                        "micro": 250000000,
+                        "currency_code": "USD"
+                      },
+                      "display_price": "$19.99 USD",
+                      "sale_price": {
+                        "micro": 250000000,
+                        "currency_code": "USD"
+                      },
+                      "display_sale_price": "$14.99 USD",
+                      "tagline": "Good Food for Good Dogs"
+                    }
+                  ]
+                },
+                "dv_client_code": "2097467",
+                "weight": 10
+              }
+            ]
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "ad_drafts": [
+              {
+                "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "created_at": {},
+                "updated_at": {},
+                "ad_set_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "status": "PENDING",
+                "name": "New Ad Draft",
+                "advertiser_name": "Heart Dance Recordings",
+                "assets": {
+                  "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "companion_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "logo_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "canvas_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+                },
+                "asset_format": "AUDIO",
+                "tagline": "Good Food for Good Dogs",
+                "third_party_tracking": [
+                  {
+                    "measurement_partner": "IAS",
+                    "url": "https://www.example.com/your-landing-page/?utm_campaign=test-campaign&utm_source=email"
+                  }
+                ],
+                "call_to_action": {
+                  "key": "LEARN_MORE",
+                  "language": "ENGLISH",
+                  "clickthrough_url": "https://www.spotify.com"
+                },
+                "placements": [
+                  "MUSIC"
+                ],
+                "catalog": {
+                  "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "name": "Holiday Deals",
+                  "catalog_items": [
+                    {
+                      "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                      "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                      "asset": {
+                        "asset_type": "IMAGE",
+                        "asset_name": "File name",
+                        "asset_url": "https://example.com/asset_id"
+                      },
+                      "sku": "SKU-7415695",
+                      "position": 3,
+                      "clickthrough_url": "https://www.spotify.com",
+                      "price": {
+                        "micro": 250000000,
+                        "currency_code": "USD"
+                      },
+                      "display_price": "$19.99 USD",
+                      "sale_price": {
+                        "micro": 250000000,
+                        "currency_code": "USD"
+                      },
+                      "display_sale_price": "$14.99 USD",
+                      "tagline": "Good Food for Good Dogs"
+                    }
+                  ]
+                },
+                "dv_client_code": "2097467",
+                "weight": 10,
+                "draft_hierarchy_version": 1
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request. No drafts were created.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/drafts/ads/bulk"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "ad_drafts": [
+              {
+                "ad_set_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "status": "PENDING",
+                "name": "New Ad Draft",
+                "advertiser_name": "Heart Dance Recordings",
+                "assets": {
+                  "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "companion_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "logo_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "canvas_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+                },
+                "asset_format": "AUDIO",
+                "tagline": "Good Food for Good Dogs",
+                "third_party_tracking": [
+                  {
+                    "measurement_partner": "IAS",
+                    "url": "https://www.example.com/your-landing-page/?utm_campaign=test-campaign&utm_source=email"
+                  }
+                ],
+                "call_to_action": {
+                  "key": "LEARN_MORE",
+                  "language": "ENGLISH",
+                  "clickthrough_url": "https://www.spotify.com"
+                },
+                "placements": [
+                  "MUSIC"
+                ],
+                "catalog": {
+                  "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "name": "Holiday Deals",
+                  "catalog_items": [
+                    {
+                      "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                      "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                      "asset": {
+                        "asset_type": "IMAGE",
+                        "asset_name": "File name",
+                        "asset_url": "https://example.com/asset_id"
+                      },
+                      "sku": "SKU-7415695",
+                      "position": 3,
+                      "clickthrough_url": "https://www.spotify.com",
+                      "price": {
+                        "micro": 250000000,
+                        "currency_code": "USD"
+                      },
+                      "display_price": "$19.99 USD",
+                      "sale_price": {
+                        "micro": 250000000,
+                        "currency_code": "USD"
+                      },
+                      "display_sale_price": "$14.99 USD",
+                      "tagline": "Good Food for Good Dogs"
+                    }
+                  ]
+                },
+                "dv_client_code": "2097467",
+                "weight": 10
+              }
+            ]
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 409 Response
+    description: A published ad in the request already has an ad draft. No drafts were created.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/drafts/ads/bulk"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "ad_drafts": [
+              {
+                "ad_set_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "status": "PENDING",
+                "name": "New Ad Draft",
+                "advertiser_name": "Heart Dance Recordings",
+                "assets": {
+                  "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "companion_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "logo_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "canvas_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+                },
+                "asset_format": "AUDIO",
+                "tagline": "Good Food for Good Dogs",
+                "third_party_tracking": [
+                  {
+                    "measurement_partner": "IAS",
+                    "url": "https://www.example.com/your-landing-page/?utm_campaign=test-campaign&utm_source=email"
+                  }
+                ],
+                "call_to_action": {
+                  "key": "LEARN_MORE",
+                  "language": "ENGLISH",
+                  "clickthrough_url": "https://www.spotify.com"
+                },
+                "placements": [
+                  "MUSIC"
+                ],
+                "catalog": {
+                  "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "name": "Holiday Deals",
+                  "catalog_items": [
+                    {
+                      "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                      "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                      "asset": {
+                        "asset_type": "IMAGE",
+                        "asset_name": "File name",
+                        "asset_url": "https://example.com/asset_id"
+                      },
+                      "sku": "SKU-7415695",
+                      "position": 3,
+                      "clickthrough_url": "https://www.spotify.com",
+                      "price": {
+                        "micro": 250000000,
+                        "currency_code": "USD"
+                      },
+                      "display_price": "$19.99 USD",
+                      "sale_price": {
+                        "micro": 250000000,
+                        "currency_code": "USD"
+                      },
+                      "display_sale_price": "$14.99 USD",
+                      "tagline": "Good Food for Good Dogs"
+                    }
+                  ]
+                },
+                "dv_client_code": "2097467",
+                "weight": 10
+              }
+            ]
+          }
+    response:
+      status: 409
+      statusText: Conflict
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/drafts/ads/bulk"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "ad_drafts": [
+              {
+                "ad_set_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "status": "PENDING",
+                "name": "New Ad Draft",
+                "advertiser_name": "Heart Dance Recordings",
+                "assets": {
+                  "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "companion_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "logo_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "canvas_asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a"
+                },
+                "asset_format": "AUDIO",
+                "tagline": "Good Food for Good Dogs",
+                "third_party_tracking": [
+                  {
+                    "measurement_partner": "IAS",
+                    "url": "https://www.example.com/your-landing-page/?utm_campaign=test-campaign&utm_source=email"
+                  }
+                ],
+                "call_to_action": {
+                  "key": "LEARN_MORE",
+                  "language": "ENGLISH",
+                  "clickthrough_url": "https://www.spotify.com"
+                },
+                "placements": [
+                  "MUSIC"
+                ],
+                "catalog": {
+                  "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                  "name": "Holiday Deals",
+                  "catalog_items": [
+                    {
+                      "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                      "asset_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                      "asset": {
+                        "asset_type": "IMAGE",
+                        "asset_name": "File name",
+                        "asset_url": "https://example.com/asset_id"
+                      },
+                      "sku": "SKU-7415695",
+                      "position": 3,
+                      "clickthrough_url": "https://www.spotify.com",
+                      "price": {
+                        "micro": 250000000,
+                        "currency_code": "USD"
+                      },
+                      "display_price": "$19.99 USD",
+                      "sale_price": {
+                        "micro": 250000000,
+                        "currency_code": "USD"
+                      },
+                      "display_sale_price": "$14.99 USD",
+                      "tagline": "Good Food for Good Dogs"
+                    }
+                  ]
+                },
+                "dv_client_code": "2097467",
+                "weight": 10
+              }
+            ]
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Creates multiple draft ads under a given ad account in a single atomic request. All items succeed or the entire request fails.

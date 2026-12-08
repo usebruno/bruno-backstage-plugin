@@ -1,0 +1,150 @@
+info:
+  name: Update a Campaign
+  type: http
+  seq: 4
+  tags:
+    - campaigns
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/campaigns/:campaign_id"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: campaign_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Spotify Ads Summer Campaign 2022",
+        "purchase_order": "ORDER_1",
+        "status": "ACTIVE"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Metadata for a single campaign.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/campaigns/:campaign_id"
+      method: PATCH
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: campaign_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Spotify Ads Summer Campaign 2022",
+            "purchase_order": "ORDER_1",
+            "status": "ACTIVE"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "name": "Spotify Ads Summer Campaign 2022",
+            "created_at": {},
+            "updated_at": {},
+            "purchase_order": "ORDER_1",
+            "status": "ACTIVE",
+            "objective": "EVEN_IMPRESSION_DELIVERY",
+            "delivery_goal_group": "UNSET"
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/campaigns/:campaign_id"
+      method: PATCH
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: campaign_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Spotify Ads Summer Campaign 2022",
+            "purchase_order": "ORDER_1",
+            "status": "ACTIVE"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/campaigns/:campaign_id"
+      method: PATCH
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: campaign_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Spotify Ads Summer Campaign 2022",
+            "purchase_order": "ORDER_1",
+            "status": "ACTIVE"
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Updates the given existing campaign.

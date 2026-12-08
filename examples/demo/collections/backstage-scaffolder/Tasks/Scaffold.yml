@@ -1,0 +1,92 @@
+info:
+  name: Scaffold
+  type: http
+  seq: 2
+  tags:
+    - Tasks
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2/tasks"
+  body:
+    type: json
+    data: |-
+      {
+        "templateRef": "",
+        "values": {},
+        "secrets": {}
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Response
+    description: Created
+    request:
+      url: "{{baseUrl}}/v2/tasks"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "templateRef": "",
+            "values": {},
+            "secrets": {}
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": ""
+          }
+  - name: 400 Response
+    description: Validation errors.
+    request:
+      url: "{{baseUrl}}/v2/tasks"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "templateRef": "",
+            "values": {},
+            "secrets": {}
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "errors": [
+              {
+                "path": [],
+                "property": "",
+                "message": "",
+                "instance": {},
+                "name": "",
+                "argument": false,
+                "stack": ""
+              }
+            ]
+          }
+
+docs: |-
+  Executes the scaffolding of a component, given a template and its
+  parameter values.

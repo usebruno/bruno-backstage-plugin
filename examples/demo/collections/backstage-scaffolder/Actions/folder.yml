@@ -1,0 +1,10 @@
+info:
+  name: Actions
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: List installed template actions.
+  type: text/markdown

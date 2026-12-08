@@ -1,0 +1,195 @@
+info:
+  name: Invite a user to a business
+  type: http
+  seq: 12
+  tags:
+    - businesses
+
+http:
+  method: POST
+  url: "{{baseUrl}}/businesses/:business_id/invitations"
+  params:
+    - name: business_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "email_address": "discovery@gmail.com",
+        "business_role": "BUSINESS_ADMIN",
+        "ad_account_invitations": [
+          {
+            "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "role": "AD_ACCOUNT_ADMIN"
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Metadata of user's invitation to a business.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/invitations"
+      method: POST
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "email_address": "discovery@gmail.com",
+            "business_role": "BUSINESS_ADMIN",
+            "ad_account_invitations": [
+              {
+                "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "role": "AD_ACCOUNT_ADMIN"
+              }
+            ]
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "role": "BUSINESS_ADMIN",
+            "email_address": "discovery@gmail.com",
+            "invitation_status": "ACCEPTED",
+            "created_at": {},
+            "updated_at": {},
+            "ad_account_invitations": [
+              {
+                "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "role": "AD_ACCOUNT_ADMIN"
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/invitations"
+      method: POST
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "email_address": "discovery@gmail.com",
+            "business_role": "BUSINESS_ADMIN",
+            "ad_account_invitations": [
+              {
+                "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "role": "AD_ACCOUNT_ADMIN"
+              }
+            ]
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/invitations"
+      method: POST
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "email_address": "discovery@gmail.com",
+            "business_role": "BUSINESS_ADMIN",
+            "ad_account_invitations": [
+              {
+                "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "role": "AD_ACCOUNT_ADMIN"
+              }
+            ]
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/businesses/:business_id/invitations"
+      method: POST
+      params:
+        - name: business_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "email_address": "discovery@gmail.com",
+            "business_role": "BUSINESS_ADMIN",
+            "ad_account_invitations": [
+              {
+                "ad_account_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+                "role": "AD_ACCOUNT_ADMIN"
+              }
+            ]
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Invite a user to join a business.

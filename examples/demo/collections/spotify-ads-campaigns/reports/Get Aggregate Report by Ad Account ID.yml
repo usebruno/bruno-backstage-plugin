@@ -1,0 +1,1169 @@
+info:
+  name: Get Aggregate Report by Ad Account ID
+  type: http
+  seq: 2
+  tags:
+    - reports
+
+http:
+  method: GET
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/aggregate_reports"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+    - name: entity_type
+      value: AD
+      type: query
+      description: |
+        A reporting dimension for entity-level breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: entity_type
+      value: AD_SET
+      type: query
+      description: |
+        A reporting dimension for entity-level breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: entity_type
+      value: CAMPAIGN
+      type: query
+      description: |
+        A reporting dimension for entity-level breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: entity_type
+      value: AD_ACCOUNT
+      type: query
+      description: |
+        A reporting dimension for entity-level breakdowns. This field is required if
+        continuation_token is not set.
+      disabled: true
+    - name: fields
+      value: IMPRESSIONS
+      type: query
+      description: |
+        A list of fields requested in the report. This field is required if continuation_token
+        is not set. Refer to the Metrics Glossary for definitions:
+        https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    - name: fields
+      value: STREAMED_IMPRESSIONS
+      type: query
+      description: |
+        A list of fields requested in the report. This field is required if continuation_token
+        is not set. Refer to the Metrics Glossary for definitions:
+        https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    - name: fields
+      value: CLICKS
+      type: query
+      description: |
+        A list of fields requested in the report. This field is required if continuation_token
+        is not set. Refer to the Metrics Glossary for definitions:
+        https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    - name: fields
+      value: SPEND
+      type: query
+      description: |
+        A list of fields requested in the report. This field is required if continuation_token
+        is not set. Refer to the Metrics Glossary for definitions:
+        https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+    - name: report_start
+      value: ""
+      type: query
+    - name: report_end
+      value: ""
+      type: query
+    - name: granularity
+      value: DAY
+      type: query
+      description: |
+        A reporting granularity for time breakdowns. Supported values are LIFETIME, DAY, HOUR.
+        For DAY and HOUR, each row of the response for a particular entity will contain time series
+        data within the range of report_start and report_end broken down by day or hourly,
+        respectively.
+      disabled: true
+    - name: granularity
+      value: HOUR
+      type: query
+      description: |
+        A reporting granularity for time breakdowns. Supported values are LIFETIME, DAY, HOUR.
+        For DAY and HOUR, each row of the response for a particular entity will contain time series
+        data within the range of report_start and report_end broken down by day or hourly,
+        respectively.
+      disabled: true
+    - name: granularity
+      value: LIFETIME
+      type: query
+      description: |
+        A reporting granularity for time breakdowns. Supported values are LIFETIME, DAY, HOUR.
+        For DAY and HOUR, each row of the response for a particular entity will contain time series
+        data within the range of report_start and report_end broken down by day or hourly,
+        respectively.
+    - name: include_parent_entity
+      value: "false"
+      type: query
+      description: |
+        If include_parent_entity=true, the report will also include information about the parent in
+        the ad hierarchy for each returned entity. This parameter defaults to false.
+
+        Examples:
+
+        Aggregate report broken down by AD_SET, including parent CAMPAIGN information
+        ?entity_type=AD_SET&include_parent_entity=true
+
+        Aggregate report broken down by AD, including parent AD_SET information
+        ?entity_type=AD&include_parent_entity=true
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT and CAMPAIGN entity_type requests, as they are already considered top-level types.
+        2. This parameter is only valid for aggregate requests and not audience insight requests.
+        3. Passing this parameter without an entity_type set is not allowed.
+    - name: entity_ids
+      value: 9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f
+      type: query
+      description: |
+        A list of one or more campaign, ad set, or ad IDs by which to filter
+        aggregate reporting. If this field is set, the entity_ids_type field is required.
+
+        A maximum of 50 entities can be requested.
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests, since the ID is derived from the ad_account_id.
+    - name: entity_ids_type
+      value: AD
+      type: query
+      description: |
+        The entity type of IDs contained in the entity_ids field. If entity_ids is
+        set, this field is required. Furthermore, the only acceptable values for insight
+        reports are AD_SET and CAMPAIGN.
+
+        When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+      disabled: true
+    - name: entity_ids_type
+      value: AD_SET
+      type: query
+      description: |
+        The entity type of IDs contained in the entity_ids field. If entity_ids is
+        set, this field is required. Furthermore, the only acceptable values for insight
+        reports are AD_SET and CAMPAIGN.
+
+        When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+      disabled: true
+    - name: entity_ids_type
+      value: CAMPAIGN
+      type: query
+      description: |
+        The entity type of IDs contained in the entity_ids field. If entity_ids is
+        set, this field is required. Furthermore, the only acceptable values for insight
+        reports are AD_SET and CAMPAIGN.
+
+        When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+      disabled: true
+    - name: entity_ids_type
+      value: AD_ACCOUNT
+      type: query
+      description: |
+        The entity type of IDs contained in the entity_ids field. If entity_ids is
+        set, this field is required. Furthermore, the only acceptable values for insight
+        reports are AD_SET and CAMPAIGN.
+
+        When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+      disabled: true
+    - name: entity_status_type
+      value: AD
+      type: query
+      description: |
+        The entity type of statuses contained in the statuses field. If statuses is
+        set, this field is required. Furthermore, the only acceptable value for insight
+        reports is AD_SET.
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+      disabled: true
+    - name: entity_status_type
+      value: AD_SET
+      type: query
+      description: |
+        The entity type of statuses contained in the statuses field. If statuses is
+        set, this field is required. Furthermore, the only acceptable value for insight
+        reports is AD_SET.
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+      disabled: true
+    - name: entity_status_type
+      value: CAMPAIGN
+      type: query
+      description: |
+        The entity type of statuses contained in the statuses field. If statuses is
+        set, this field is required. Furthermore, the only acceptable value for insight
+        reports is AD_SET.
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+      disabled: true
+    - name: entity_status_type
+      value: AD_ACCOUNT
+      type: query
+      description: |
+        The entity type of statuses contained in the statuses field. If statuses is
+        set, this field is required. Furthermore, the only acceptable value for insight
+        reports is AD_SET.
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+      disabled: true
+    - name: statuses
+      value: ACTIVE
+      type: query
+      description: |
+        A list of one or more campaign, ad set, or ad statuses by which to filter
+        reporting. If this field is set, the entity_status_type field is required.
+
+        Restrictions:
+        1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+    - name: continuation_token
+      value: AMC-fuxpGRIqFcOUEzDEdWQsM5Iy7mkRThKFo94mEys6RF1lzeKyq1sOlWU4RsdjSsgDWR2D7An1nFgLXNBU9hocKnWQ9jRsps6kCLqKd7Q77zNEhHm_Xlb6J_Fci6kK7tXVM3U6H8OajjcTA18eFcr-kv0etZJZBWlMhtP84xj4WiVDZnPWaMo7AL3jRrHH32grJ3eRA2PAoZmhg80=
+      type: query
+      description: |
+        A base64 encoded and encrypted string used for pagination, returned in the response of previous calls to this endpoint.
+        When this parameter is supplied, no other parameters should be used, as they will be ignored by the endpoint, and the response will contain a warning message.
+    - name: limit
+      value: "50"
+      type: query
+      description: Limit or page size for a given response.
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: |
+      An aggregated ad campaign report broken down by requested entity dimension.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/aggregate_reports"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: entity_type
+          value: AD
+          type: query
+          description: |
+            A reporting dimension for entity-level breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: entity_type
+          value: AD_SET
+          type: query
+          description: |
+            A reporting dimension for entity-level breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: entity_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            A reporting dimension for entity-level breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: entity_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            A reporting dimension for entity-level breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: fields
+          value: IMPRESSIONS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: STREAMED_IMPRESSIONS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: CLICKS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: SPEND
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: report_start
+          value: ""
+          type: query
+        - name: report_end
+          value: ""
+          type: query
+        - name: granularity
+          value: DAY
+          type: query
+          description: |
+            A reporting granularity for time breakdowns. Supported values are LIFETIME, DAY, HOUR.
+            For DAY and HOUR, each row of the response for a particular entity will contain time series
+            data within the range of report_start and report_end broken down by day or hourly,
+            respectively.
+          disabled: true
+        - name: granularity
+          value: HOUR
+          type: query
+          description: |
+            A reporting granularity for time breakdowns. Supported values are LIFETIME, DAY, HOUR.
+            For DAY and HOUR, each row of the response for a particular entity will contain time series
+            data within the range of report_start and report_end broken down by day or hourly,
+            respectively.
+          disabled: true
+        - name: granularity
+          value: LIFETIME
+          type: query
+          description: |
+            A reporting granularity for time breakdowns. Supported values are LIFETIME, DAY, HOUR.
+            For DAY and HOUR, each row of the response for a particular entity will contain time series
+            data within the range of report_start and report_end broken down by day or hourly,
+            respectively.
+        - name: include_parent_entity
+          value: "false"
+          type: query
+          description: |
+            If include_parent_entity=true, the report will also include information about the parent in
+            the ad hierarchy for each returned entity. This parameter defaults to false.
+
+            Examples:
+
+            Aggregate report broken down by AD_SET, including parent CAMPAIGN information
+            ?entity_type=AD_SET&include_parent_entity=true
+
+            Aggregate report broken down by AD, including parent AD_SET information
+            ?entity_type=AD&include_parent_entity=true
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT and CAMPAIGN entity_type requests, as they are already considered top-level types.
+            2. This parameter is only valid for aggregate requests and not audience insight requests.
+            3. Passing this parameter without an entity_type set is not allowed.
+        - name: entity_ids
+          value: 9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f
+          type: query
+          description: |
+            A list of one or more campaign, ad set, or ad IDs by which to filter
+            aggregate reporting. If this field is set, the entity_ids_type field is required.
+
+            A maximum of 50 entities can be requested.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, since the ID is derived from the ad_account_id.
+        - name: entity_ids_type
+          value: AD
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_status_type
+          value: AD
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: |
+            A list of one or more campaign, ad set, or ad statuses by which to filter
+            reporting. If this field is set, the entity_status_type field is required.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+        - name: continuation_token
+          value: AMC-fuxpGRIqFcOUEzDEdWQsM5Iy7mkRThKFo94mEys6RF1lzeKyq1sOlWU4RsdjSsgDWR2D7An1nFgLXNBU9hocKnWQ9jRsps6kCLqKd7Q77zNEhHm_Xlb6J_Fci6kK7tXVM3U6H8OajjcTA18eFcr-kv0etZJZBWlMhtP84xj4WiVDZnPWaMo7AL3jRrHH32grJ3eRA2PAoZmhg80=
+          type: query
+          description: |
+            A base64 encoded and encrypted string used for pagination, returned in the response of previous calls to this endpoint.
+            When this parameter is supplied, no other parameters should be used, as they will be ignored by the endpoint, and the response will contain a warning message.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "continuation_token": "AMC-fuxpGRIqFcOUEzDEdWQsM5Iy7mkRThKFo94mEys6RF1lzeKyq1sOlWU4RsdjSsgDWR2D7An1nFgLXNBU9hocKnWQ9jRsps6kCLqKd7Q77zNEhHm_Xlb6J_Fci6kK7tXVM3U6H8OajjcTA18eFcr-kv0etZJZBWlMhtP84xj4WiVDZnPWaMo7AL3jRrHH32grJ3eRA2PAoZmhg80=",
+            "report_start": {},
+            "report_end": {},
+            "granularity": "HOUR",
+            "rows": [
+              {
+                "entity_type": "AD_SET",
+                "entity_id": "9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f",
+                "entity_name": "Ad Set 1",
+                "entity_status": "ACTIVE",
+                "start_time": {},
+                "end_time": {},
+                "stats": [
+                  {
+                    "field_type": "IMPRESSIONS",
+                    "field_value": 1920
+                  },
+                  {
+                    "field_type": "STREAMED_IMPRESSIONS",
+                    "field_value": 1920
+                  },
+                  {
+                    "field_type": "CLICKS",
+                    "field_value": 9
+                  },
+                  {
+                    "field_type": "SPEND",
+                    "field_value": 17.482913
+                  }
+                ]
+              }
+            ],
+            "warnings": [
+              {
+                "entity_type": "AD_SET",
+                "entity_id": "9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f",
+                "entity_name": "Ad Set 1",
+                "entity_status": "ACTIVE",
+                "start_time": {},
+                "end_time": {},
+                "stats": [
+                  {
+                    "field_type": "IMPRESSIONS",
+                    "field_value": 1920
+                  },
+                  {
+                    "field_type": "STREAMED_IMPRESSIONS",
+                    "field_value": 1920
+                  },
+                  {
+                    "field_type": "CLICKS",
+                    "field_value": 9
+                  },
+                  {
+                    "field_type": "SPEND",
+                    "field_value": 17.482913
+                  }
+                ]
+              },
+              {
+                "entity_type": "AD_SET",
+                "entity_id": "9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f",
+                "entity_name": "Ad Set 1",
+                "entity_status": "ACTIVE",
+                "start_time": {},
+                "end_time": {},
+                "stats": [
+                  {
+                    "field_type": "IMPRESSIONS",
+                    "field_value": 1811
+                  },
+                  {
+                    "field_type": "STREAMED_IMPRESSIONS",
+                    "field_value": 1811
+                  },
+                  {
+                    "field_type": "CLICKS",
+                    "field_value": 14
+                  },
+                  {
+                    "field_type": "SPEND",
+                    "field_value": 16.994382
+                  }
+                ]
+              },
+              {
+                "entity_type": "AD_SET",
+                "entity_id": "9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f",
+                "entity_name": "Ad Set 1",
+                "entity_status": "ACTIVE",
+                "start_time": {},
+                "end_time": {},
+                "stats": [
+                  {
+                    "field_type": "IMPRESSIONS",
+                    "field_value": 1888
+                  },
+                  {
+                    "field_type": "STREAMED_IMPRESSIONS",
+                    "field_value": 1888
+                  },
+                  {
+                    "field_type": "CLICKS",
+                    "field_value": 15
+                  },
+                  {
+                    "field_type": "SPEND",
+                    "field_value": 17.112837
+                  }
+                ]
+              },
+              {
+                "entity_type": "AD_SET",
+                "entity_id": "9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f",
+                "entity_name": "Ad Set 1",
+                "entity_status": "ACTIVE",
+                "start_time": {},
+                "end_time": {},
+                "stats": [
+                  {
+                    "field_type": "IMPRESSIONS",
+                    "field_value": 1855
+                  },
+                  {
+                    "field_type": "STREAMED_IMPRESSIONS",
+                    "field_value": 1855
+                  },
+                  {
+                    "field_type": "CLICKS",
+                    "field_value": 11
+                  },
+                  {
+                    "field_type": "SPEND",
+                    "field_value": 16.785441
+                  }
+                ]
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/aggregate_reports"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: entity_type
+          value: AD
+          type: query
+          description: |
+            A reporting dimension for entity-level breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: entity_type
+          value: AD_SET
+          type: query
+          description: |
+            A reporting dimension for entity-level breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: entity_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            A reporting dimension for entity-level breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: entity_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            A reporting dimension for entity-level breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: fields
+          value: IMPRESSIONS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: STREAMED_IMPRESSIONS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: CLICKS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: SPEND
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: report_start
+          value: ""
+          type: query
+        - name: report_end
+          value: ""
+          type: query
+        - name: granularity
+          value: DAY
+          type: query
+          description: |
+            A reporting granularity for time breakdowns. Supported values are LIFETIME, DAY, HOUR.
+            For DAY and HOUR, each row of the response for a particular entity will contain time series
+            data within the range of report_start and report_end broken down by day or hourly,
+            respectively.
+          disabled: true
+        - name: granularity
+          value: HOUR
+          type: query
+          description: |
+            A reporting granularity for time breakdowns. Supported values are LIFETIME, DAY, HOUR.
+            For DAY and HOUR, each row of the response for a particular entity will contain time series
+            data within the range of report_start and report_end broken down by day or hourly,
+            respectively.
+          disabled: true
+        - name: granularity
+          value: LIFETIME
+          type: query
+          description: |
+            A reporting granularity for time breakdowns. Supported values are LIFETIME, DAY, HOUR.
+            For DAY and HOUR, each row of the response for a particular entity will contain time series
+            data within the range of report_start and report_end broken down by day or hourly,
+            respectively.
+        - name: include_parent_entity
+          value: "false"
+          type: query
+          description: |
+            If include_parent_entity=true, the report will also include information about the parent in
+            the ad hierarchy for each returned entity. This parameter defaults to false.
+
+            Examples:
+
+            Aggregate report broken down by AD_SET, including parent CAMPAIGN information
+            ?entity_type=AD_SET&include_parent_entity=true
+
+            Aggregate report broken down by AD, including parent AD_SET information
+            ?entity_type=AD&include_parent_entity=true
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT and CAMPAIGN entity_type requests, as they are already considered top-level types.
+            2. This parameter is only valid for aggregate requests and not audience insight requests.
+            3. Passing this parameter without an entity_type set is not allowed.
+        - name: entity_ids
+          value: 9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f
+          type: query
+          description: |
+            A list of one or more campaign, ad set, or ad IDs by which to filter
+            aggregate reporting. If this field is set, the entity_ids_type field is required.
+
+            A maximum of 50 entities can be requested.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, since the ID is derived from the ad_account_id.
+        - name: entity_ids_type
+          value: AD
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_status_type
+          value: AD
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: |
+            A list of one or more campaign, ad set, or ad statuses by which to filter
+            reporting. If this field is set, the entity_status_type field is required.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+        - name: continuation_token
+          value: AMC-fuxpGRIqFcOUEzDEdWQsM5Iy7mkRThKFo94mEys6RF1lzeKyq1sOlWU4RsdjSsgDWR2D7An1nFgLXNBU9hocKnWQ9jRsps6kCLqKd7Q77zNEhHm_Xlb6J_Fci6kK7tXVM3U6H8OajjcTA18eFcr-kv0etZJZBWlMhtP84xj4WiVDZnPWaMo7AL3jRrHH32grJ3eRA2PAoZmhg80=
+          type: query
+          description: |
+            A base64 encoded and encrypted string used for pagination, returned in the response of previous calls to this endpoint.
+            When this parameter is supplied, no other parameters should be used, as they will be ignored by the endpoint, and the response will contain a warning message.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/aggregate_reports"
+      method: GET
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+        - name: entity_type
+          value: AD
+          type: query
+          description: |
+            A reporting dimension for entity-level breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: entity_type
+          value: AD_SET
+          type: query
+          description: |
+            A reporting dimension for entity-level breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: entity_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            A reporting dimension for entity-level breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: entity_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            A reporting dimension for entity-level breakdowns. This field is required if
+            continuation_token is not set.
+          disabled: true
+        - name: fields
+          value: IMPRESSIONS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: STREAMED_IMPRESSIONS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: CLICKS
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: fields
+          value: SPEND
+          type: query
+          description: |
+            A list of fields requested in the report. This field is required if continuation_token
+            is not set. Refer to the Metrics Glossary for definitions:
+            https://developer.spotify.com/documentation/ads-api/guides#metrics-glossary
+        - name: report_start
+          value: ""
+          type: query
+        - name: report_end
+          value: ""
+          type: query
+        - name: granularity
+          value: DAY
+          type: query
+          description: |
+            A reporting granularity for time breakdowns. Supported values are LIFETIME, DAY, HOUR.
+            For DAY and HOUR, each row of the response for a particular entity will contain time series
+            data within the range of report_start and report_end broken down by day or hourly,
+            respectively.
+          disabled: true
+        - name: granularity
+          value: HOUR
+          type: query
+          description: |
+            A reporting granularity for time breakdowns. Supported values are LIFETIME, DAY, HOUR.
+            For DAY and HOUR, each row of the response for a particular entity will contain time series
+            data within the range of report_start and report_end broken down by day or hourly,
+            respectively.
+          disabled: true
+        - name: granularity
+          value: LIFETIME
+          type: query
+          description: |
+            A reporting granularity for time breakdowns. Supported values are LIFETIME, DAY, HOUR.
+            For DAY and HOUR, each row of the response for a particular entity will contain time series
+            data within the range of report_start and report_end broken down by day or hourly,
+            respectively.
+        - name: include_parent_entity
+          value: "false"
+          type: query
+          description: |
+            If include_parent_entity=true, the report will also include information about the parent in
+            the ad hierarchy for each returned entity. This parameter defaults to false.
+
+            Examples:
+
+            Aggregate report broken down by AD_SET, including parent CAMPAIGN information
+            ?entity_type=AD_SET&include_parent_entity=true
+
+            Aggregate report broken down by AD, including parent AD_SET information
+            ?entity_type=AD&include_parent_entity=true
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT and CAMPAIGN entity_type requests, as they are already considered top-level types.
+            2. This parameter is only valid for aggregate requests and not audience insight requests.
+            3. Passing this parameter without an entity_type set is not allowed.
+        - name: entity_ids
+          value: 9a7b6c5d-4e3f-4b21-8c99-bf1c2a3d4e5f
+          type: query
+          description: |
+            A list of one or more campaign, ad set, or ad IDs by which to filter
+            aggregate reporting. If this field is set, the entity_ids_type field is required.
+
+            A maximum of 50 entities can be requested.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, since the ID is derived from the ad_account_id.
+        - name: entity_ids_type
+          value: AD
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_ids_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity type of IDs contained in the entity_ids field. If entity_ids is
+            set, this field is required. Furthermore, the only acceptable values for insight
+            reports are AD_SET and CAMPAIGN.
+
+            When using a granularity that is not LIFETIME, entity id types must match the type of the entity requested
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests, as the ID is derived from ad_account_id and the type is always considered AD_ACCOUNT.
+          disabled: true
+        - name: entity_status_type
+          value: AD
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: AD_SET
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: CAMPAIGN
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: entity_status_type
+          value: AD_ACCOUNT
+          type: query
+          description: |
+            The entity type of statuses contained in the statuses field. If statuses is
+            set, this field is required. Furthermore, the only acceptable value for insight
+            reports is AD_SET.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+          disabled: true
+        - name: statuses
+          value: ACTIVE
+          type: query
+          description: |
+            A list of one or more campaign, ad set, or ad statuses by which to filter
+            reporting. If this field is set, the entity_status_type field is required.
+
+            Restrictions:
+            1. This parameter is not valid for AD_ACCOUNT entity_type requests.
+        - name: continuation_token
+          value: AMC-fuxpGRIqFcOUEzDEdWQsM5Iy7mkRThKFo94mEys6RF1lzeKyq1sOlWU4RsdjSsgDWR2D7An1nFgLXNBU9hocKnWQ9jRsps6kCLqKd7Q77zNEhHm_Xlb6J_Fci6kK7tXVM3U6H8OajjcTA18eFcr-kv0etZJZBWlMhtP84xj4WiVDZnPWaMo7AL3jRrHH32grJ3eRA2PAoZmhg80=
+          type: query
+          description: |
+            A base64 encoded and encrypted string used for pagination, returned in the response of previous calls to this endpoint.
+            When this parameter is supplied, no other parameters should be used, as they will be ignored by the endpoint, and the response will contain a warning message.
+        - name: limit
+          value: "50"
+          type: query
+          description: Limit or page size for a given response.
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Returns aggregated ad campaign metrics based on requested fields and dimensions.

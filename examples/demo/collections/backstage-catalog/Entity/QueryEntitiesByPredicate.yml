@@ -1,0 +1,215 @@
+info:
+  name: QueryEntitiesByPredicate
+  type: http
+  seq: 9
+  tags:
+    - Entity
+
+http:
+  method: POST
+  url: "{{baseUrl}}/entities/by-query"
+  body:
+    type: json
+    data: |-
+      {
+        "cursor": "",
+        "limit": 0,
+        "offset": 0,
+        "orderBy": [
+          {
+            "field": "",
+            "order": "asc"
+          }
+        ],
+        "fullTextFilter": {
+          "term": "",
+          "fields": []
+        },
+        "fields": [],
+        "totalItems": "include",
+        "query": {}
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Ok
+    request:
+      url: "{{baseUrl}}/entities/by-query"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "cursor": "",
+            "limit": 0,
+            "offset": 0,
+            "orderBy": [
+              {
+                "field": "",
+                "order": "asc"
+              }
+            ],
+            "fullTextFilter": {
+              "term": "",
+              "fields": []
+            },
+            "fields": [],
+            "totalItems": "include",
+            "query": {}
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "items": [
+              {
+                "relations": [
+                  {
+                    "targetRef": "",
+                    "type": ""
+                  }
+                ],
+                "spec": {},
+                "metadata": {
+                  "links": [
+                    {
+                      "type": "",
+                      "icon": "",
+                      "title": "",
+                      "url": ""
+                    }
+                  ],
+                  "tags": [],
+                  "annotations": {},
+                  "labels": {},
+                  "description": "",
+                  "title": "",
+                  "namespace": "",
+                  "name": "",
+                  "etag": "",
+                  "uid": ""
+                },
+                "kind": "",
+                "apiVersion": ""
+              }
+            ],
+            "totalItems": 0,
+            "pageInfo": {
+              "nextCursor": "",
+              "prevCursor": ""
+            }
+          }
+  - name: 400 Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/entities/by-query"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "cursor": "",
+            "limit": 0,
+            "offset": 0,
+            "orderBy": [
+              {
+                "field": "",
+                "order": "asc"
+              }
+            ],
+            "fullTextFilter": {
+              "term": "",
+              "fields": []
+            },
+            "fields": [],
+            "totalItems": "include",
+            "query": {}
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": "",
+              "stack": "",
+              "code": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+  - name: default Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/entities/by-query"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "cursor": "",
+            "limit": 0,
+            "offset": 0,
+            "orderBy": [
+              {
+                "field": "",
+                "order": "asc"
+              }
+            ],
+            "fullTextFilter": {
+              "term": "",
+              "fields": []
+            },
+            "fields": [],
+            "totalItems": "include",
+            "query": {}
+          }
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": "",
+              "stack": "",
+              "code": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+
+docs: Query entities using predicate-based filters.

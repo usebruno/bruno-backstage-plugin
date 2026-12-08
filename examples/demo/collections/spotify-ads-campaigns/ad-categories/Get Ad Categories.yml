@@ -1,0 +1,157 @@
+info:
+  name: Get Ad Categories
+  type: http
+  seq: 1
+  tags:
+    - ad-categories
+
+http:
+  method: GET
+  url: "{{baseUrl}}/ad_categories"
+  params:
+    - name: q
+      value: query
+      type: query
+      description: Query to search by keyword via case-insensitive wildcard matching.
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: A list of ad categories.
+    request:
+      url: "{{baseUrl}}/ad_categories"
+      method: GET
+      params:
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "categories": [
+              {
+                "id": "ADV_1_8",
+                "parent_category": "Automotive",
+                "name": "Automotive - Auto Towing and Repair"
+              }
+            ]
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_categories"
+      method: GET
+      params:
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/ad_categories"
+      method: GET
+      params:
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 404 Response
+    description: Not found.
+    request:
+      url: "{{baseUrl}}/ad_categories"
+      method: GET
+      params:
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_categories"
+      method: GET
+      params:
+        - name: q
+          value: query
+          type: query
+          description: Query to search by keyword via case-insensitive wildcard matching.
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: |
+  Returns ad category information based on given query parameter.
+  If no query parameter is provided, all categories will be returned.

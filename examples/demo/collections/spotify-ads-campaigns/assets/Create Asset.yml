@@ -1,0 +1,141 @@
+info:
+  name: Create Asset
+  type: http
+  seq: 2
+  tags:
+    - assets
+
+http:
+  method: POST
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/assets"
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+  body:
+    type: json
+    data: |-
+      {
+        "asset_type": "IMAGE",
+        "asset_subtype": "USER_UPLOADED_AUDIO",
+        "name": "logoImage.png"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: The newly created asset metadata
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/assets"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "asset_type": "IMAGE",
+            "asset_subtype": "USER_UPLOADED_AUDIO",
+            "name": "logoImage.png"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "name": "logoImage.png",
+            "asset_type": "IMAGE",
+            "status": "READY",
+            "url": "https://i.scdn.co/image/123",
+            "created_at": {},
+            "updated_at": {},
+            "file_type": "JPEG",
+            "aspect_ratio": "HORIZONTAL_16_9",
+            "width": 720,
+            "height": 1280
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/assets"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "asset_type": "IMAGE",
+            "asset_subtype": "USER_UPLOADED_AUDIO",
+            "name": "logoImage.png"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/assets"
+      method: POST
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "asset_type": "IMAGE",
+            "asset_subtype": "USER_UPLOADED_AUDIO",
+            "name": "logoImage.png"
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Creates an asset belonging to provided ad account and returns asset metadata. Asset type can be either image, audio, or video.

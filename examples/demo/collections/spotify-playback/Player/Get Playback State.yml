@@ -1,0 +1,301 @@
+info:
+  name: Get Playback State
+  type: http
+  seq: 1
+  tags:
+    - Player
+
+http:
+  method: GET
+  url: "{{baseUrl}}/me/player"
+  params:
+    - name: market
+      value: ES
+      type: query
+    - name: additional_types
+      value: ""
+      type: query
+      disabled: true
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://accounts.spotify.com/authorize
+    accessTokenUrl: https://accounts.spotify.com/api/token
+    refreshTokenUrl: "{{oauth_refresh_url}}"
+    callbackUrl: "{{oauth_callback_url}}"
+    credentials:
+      clientId: "{{oauth_client_id}}"
+      clientSecret: "{{oauth_client_secret}}"
+      placement: header
+    scope: app-remote-control playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-library-read user-library-modify user-read-private user-read-email user-follow-read user-follow-modify user-top-read user-read-playback-position user-read-playback-state user-read-recently-played user-read-currently-playing user-modify-playback-state ugc-image-upload streaming
+    state: "{{oauth_state}}"
+    pkce:
+      disabled: true
+    tokenConfig:
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Information about playback
+    request:
+      url: "{{baseUrl}}/me/player"
+      method: GET
+      params:
+        - name: market
+          value: ES
+          type: query
+        - name: additional_types
+          value: ""
+          type: query
+          disabled: true
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "device": {
+              "id": "",
+              "is_active": false,
+              "is_private_session": false,
+              "is_restricted": false,
+              "name": "Kitchen speaker",
+              "type": "computer",
+              "volume_percent": 59,
+              "supports_volume": false
+            },
+            "repeat_state": "",
+            "shuffle_state": false,
+            "context": {
+              "type": "",
+              "href": "",
+              "external_urls": {
+                "spotify": ""
+              },
+              "uri": ""
+            },
+            "timestamp": 0,
+            "progress_ms": 0,
+            "is_playing": false,
+            "item": {
+              "album": {
+                "album_type": "compilation",
+                "total_tracks": 9,
+                "available_markets": [
+                  "CA",
+                  "BR",
+                  "IT"
+                ],
+                "external_urls": {
+                  "spotify": ""
+                },
+                "href": "",
+                "id": "2up3OPMp9Tb4dAKM2erWXQ",
+                "images": [
+                  {
+                    "url": "https://i.scdn.co/image/ab67616d00001e02ff9ca10b55ce82ae553c8228\n",
+                    "height": 300,
+                    "width": 300
+                  }
+                ],
+                "name": "",
+                "release_date": "1981-12",
+                "release_date_precision": "year",
+                "restrictions": {
+                  "reason": "market"
+                },
+                "type": "album",
+                "uri": "spotify:album:2up3OPMp9Tb4dAKM2erWXQ",
+                "artists": [
+                  {
+                    "external_urls": {
+                      "spotify": ""
+                    },
+                    "href": "",
+                    "id": "",
+                    "name": "",
+                    "type": "artist",
+                    "uri": ""
+                  }
+                ]
+              },
+              "artists": [
+                {
+                  "external_urls": {
+                    "spotify": ""
+                  },
+                  "href": "",
+                  "id": "",
+                  "name": "",
+                  "type": "artist",
+                  "uri": ""
+                }
+              ],
+              "available_markets": [],
+              "disc_number": 0,
+              "duration_ms": 0,
+              "explicit": false,
+              "external_ids": {
+                "isrc": "",
+                "ean": "",
+                "upc": ""
+              },
+              "external_urls": {
+                "spotify": ""
+              },
+              "href": "",
+              "id": "",
+              "is_playable": false,
+              "linked_from": {},
+              "restrictions": {
+                "reason": ""
+              },
+              "name": "",
+              "popularity": 0,
+              "preview_url": "",
+              "track_number": 0,
+              "type": "track",
+              "uri": "",
+              "is_local": false
+            },
+            "currently_playing_type": "",
+            "actions": {
+              "interrupting_playback": false,
+              "pausing": false,
+              "resuming": false,
+              "seeking": false,
+              "skipping_next": false,
+              "skipping_prev": false,
+              "toggling_repeat_context": false,
+              "toggling_shuffle": false,
+              "toggling_repeat_track": false,
+              "transferring_playback": false
+            }
+          }
+  - name: 204 Response
+    description: Playback not available or active
+    request:
+      url: "{{baseUrl}}/me/player"
+      method: GET
+      params:
+        - name: market
+          value: ES
+          type: query
+        - name: additional_types
+          value: ""
+          type: query
+          disabled: true
+    response:
+      status: 204
+      statusText: No Content
+      body:
+        type: text
+        data: ""
+  - name: 401 Response
+    description: |
+      Bad or expired token. This can happen if the user revoked a token or
+      the access token has expired. You should re-authenticate the user.
+    request:
+      url: "{{baseUrl}}/me/player"
+      method: GET
+      params:
+        - name: market
+          value: ES
+          type: query
+        - name: additional_types
+          value: ""
+          type: query
+          disabled: true
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+  - name: 403 Response
+    description: |
+      Bad OAuth request (wrong consumer key, bad nonce, expired
+      timestamp...). Unfortunately, re-authenticating the user won't help here.
+    request:
+      url: "{{baseUrl}}/me/player"
+      method: GET
+      params:
+        - name: market
+          value: ES
+          type: query
+        - name: additional_types
+          value: ""
+          type: query
+          disabled: true
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+  - name: 429 Response
+    description: |
+      The app has exceeded its rate limits.
+    request:
+      url: "{{baseUrl}}/me/player"
+      method: GET
+      params:
+        - name: market
+          value: ES
+          type: query
+        - name: additional_types
+          value: ""
+          type: query
+          disabled: true
+    response:
+      status: 429
+      statusText: Too Many Requests
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "status": 0,
+              "message": ""
+            }
+          }
+
+docs: |
+  Get information about the user’s current playback state, including track or episode, progress, and active device.

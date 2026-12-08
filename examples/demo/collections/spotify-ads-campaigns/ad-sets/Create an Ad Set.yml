@@ -1,0 +1,853 @@
+info:
+  name: Create an Ad Set
+  type: http
+  seq: 4
+  tags:
+    - ad-sets
+
+http:
+  method: POST
+  url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets"
+  headers:
+    - name: Idempotency-Key
+      value: ""
+      description: |
+        Optional client-generated key (UUID recommended) that uniquely identifies this logical operation. If a retry is sent with the same key, the server returns a reference to the original resource instead of re-executing the operation.
+      disabled: true
+  params:
+    - name: ad_account_id
+      value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+      type: path
+      description: A unique identifier for an Ad Account.
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Test Ad set",
+        "category": "ADV_1_1",
+        "campaign_id": "5bbc4fec-c9a5-4fc6-98f4-e950f40b74c7",
+        "start_time": {},
+        "end_time": {},
+        "pacing": "PACING_EVEN",
+        "frequency_caps": [
+          {
+            "frequency_unit": "DAY",
+            "frequency_period": 1,
+            "max_impressions": 2
+          }
+        ],
+        "budget": {
+          "micro_amount": 500000000,
+          "type": "DAILY"
+        },
+        "asset_format": "AUDIO",
+        "targets": {
+          "age_ranges": [
+            {
+              "min": 18,
+              "max": 65
+            }
+          ],
+          "artist_ids": [
+            "1dfeR4HaWDbWqFHLkxsg1d"
+          ],
+          "geo_targets": {
+            "country_code": "US",
+            "region_ids": [
+              "5101760"
+            ],
+            "postal_code_ids": [
+              "US:73170"
+            ]
+          },
+          "genders": [
+            "MALE",
+            "FEMALE"
+          ],
+          "genre_ids": [
+            "alternative",
+            "blues"
+          ],
+          "interest_ids": [
+            "365a5223-0024-4579-a881-3b08e8720021",
+            "46b303e4-09a4-4c8e-998b-37186ff8120a"
+          ],
+          "platforms": [
+            "IOS"
+          ],
+          "podcast_episode_topic_ids": [
+            "automotive",
+            "books-and-literature"
+          ],
+          "sensitive_topic_exclusions": {
+            "topics": [
+              {
+                "id": "tobacco",
+                "filter_option": "RESTRICTED"
+              },
+              {
+                "id": "alcohol",
+                "filter_option": "PARTIAL"
+              }
+            ]
+          },
+          "language": "en",
+          "playlist_ids": [
+            "holidays",
+            "cooking"
+          ],
+          "placements": [
+            "PODCAST",
+            "MUSIC"
+          ]
+        },
+        "promotion": {
+          "promotion_goal": "ARTIST_PROMO",
+          "promotion_target_id": "1dfeR4HaWDbWqFHLkxsg1d",
+          "conversion_events": [
+            {
+              "tracking_event_type": "IMPRESSION",
+              "window_duration_ms": 86400000
+            }
+          ]
+        },
+        "bid_strategy": "MAX_BID",
+        "bid_micro_amount": 1000000
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Response
+    description: Ad set response.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets"
+      method: POST
+      headers:
+        - name: Idempotency-Key
+          value: ""
+          description: |
+            Optional client-generated key (UUID recommended) that uniquely identifies this logical operation. If a retry is sent with the same key, the server returns a reference to the original resource instead of re-executing the operation.
+          disabled: true
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Test Ad set",
+            "category": "ADV_1_1",
+            "campaign_id": "5bbc4fec-c9a5-4fc6-98f4-e950f40b74c7",
+            "start_time": {},
+            "end_time": {},
+            "pacing": "PACING_EVEN",
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 2
+              }
+            ],
+            "budget": {
+              "micro_amount": 500000000,
+              "type": "DAILY"
+            },
+            "asset_format": "AUDIO",
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "artist_ids": [
+                "1dfeR4HaWDbWqFHLkxsg1d"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "region_ids": [
+                  "5101760"
+                ],
+                "postal_code_ids": [
+                  "US:73170"
+                ]
+              },
+              "genders": [
+                "MALE",
+                "FEMALE"
+              ],
+              "genre_ids": [
+                "alternative",
+                "blues"
+              ],
+              "interest_ids": [
+                "365a5223-0024-4579-a881-3b08e8720021",
+                "46b303e4-09a4-4c8e-998b-37186ff8120a"
+              ],
+              "placements": [
+                "PODCAST",
+                "MUSIC"
+              ],
+              "platforms": [
+                "IOS"
+              ],
+              "podcast_episode_topic_ids": [
+                "automotive",
+                "books-and-literature"
+              ],
+              "sensitive_topic_exclusions": {
+                "topics": [
+                  {
+                    "id": "tobacco",
+                    "filter_option": "RESTRICTED"
+                  },
+                  {
+                    "id": "alcohol",
+                    "filter_option": "PARTIAL"
+                  }
+                ]
+              },
+              "language": "en",
+              "playlist_ids": [
+                "holidays",
+                "cooking"
+              ]
+            },
+            "promotion": {
+              "promotion_goal": "ARTIST_PROMO",
+              "promotion_target_id": "1dfeR4HaWDbWqFHLkxsg1d",
+              "conversion_events": [
+                {
+                  "tracking_event_type": "IMPRESSION",
+                  "window_duration_ms": 86400000
+                }
+              ]
+            },
+            "bid_strategy": "MAX_BID",
+            "bid_micro_amount": 10000000
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Test Ad set",
+            "start_time": {},
+            "end_time": {},
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 2
+              }
+            ],
+            "bid_micro_amount": 10000000,
+            "delivery": "ON",
+            "id": "d936ecbb-3a93-4cfa-b756-c61811c6cdc3",
+            "category": "ADV_1_1",
+            "campaign_id": "5bbc4fec-c9a5-4fc6-98f4-e950f40b74c7",
+            "cost_model": "CPM",
+            "created_at": {},
+            "updated_at": {},
+            "asset_format": "AUDIO",
+            "budget": {
+              "micro_amount": 500000000,
+              "type": "DAILY",
+              "currency": "USD"
+            },
+            "promotion": {
+              "promotion_goal": "ARTIST_PROMO",
+              "promotion_target_id": "1dfeR4HaWDbWqFHLkxsg1d",
+              "conversion_events": [
+                {
+                  "tracking_event_type": "IMPRESSION",
+                  "window_duration_ms": 86400000
+                }
+              ]
+            },
+            "bid_strategy": "MAX_BID",
+            "status": "PENDING_APPROVAL",
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "artist_ids": [
+                "1dfeR4HaWDbWqFHLkxsg1d"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "city_ids": [],
+                "postal_code_ids": [
+                  "US:73170"
+                ],
+                "region_ids": [
+                  "5101760"
+                ]
+              },
+              "genders": [
+                "MALE",
+                "FEMALE"
+              ],
+              "genre_ids": [
+                "blues",
+                "alternative"
+              ],
+              "interest_ids": [
+                "365a5223-0024-4579-a881-3b08e8720021",
+                "46b303e4-09a4-4c8e-998b-37186ff8120a"
+              ],
+              "platforms": [
+                "IOS"
+              ],
+              "placements": [
+                "PODCAST",
+                "MUSIC"
+              ],
+              "podcast_episode_topic_ids": [
+                "books-and-literature",
+                "automotive"
+              ],
+              "sensitive_topic_exclusions": {
+                "topics": [
+                  {
+                    "id": "tobacco",
+                    "filter_option": "RESTRICTED"
+                  },
+                  {
+                    "id": "alcohol",
+                    "filter_option": "PARTIAL"
+                  }
+                ]
+              },
+              "language": "en",
+              "playlist_ids": [
+                "cooking",
+                "holidays"
+              ]
+            }
+          }
+  - name: 400 Response
+    description: Bad request.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets"
+      method: POST
+      headers:
+        - name: Idempotency-Key
+          value: ""
+          description: |
+            Optional client-generated key (UUID recommended) that uniquely identifies this logical operation. If a retry is sent with the same key, the server returns a reference to the original resource instead of re-executing the operation.
+          disabled: true
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Test Ad set",
+            "category": "ADV_1_1",
+            "campaign_id": "5bbc4fec-c9a5-4fc6-98f4-e950f40b74c7",
+            "start_time": {},
+            "end_time": {},
+            "pacing": "PACING_EVEN",
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 2
+              }
+            ],
+            "budget": {
+              "micro_amount": 500000000,
+              "type": "DAILY"
+            },
+            "asset_format": "AUDIO",
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "artist_ids": [
+                "1dfeR4HaWDbWqFHLkxsg1d"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "region_ids": [
+                  "5101760"
+                ],
+                "postal_code_ids": [
+                  "US:73170"
+                ]
+              },
+              "genders": [
+                "MALE",
+                "FEMALE"
+              ],
+              "genre_ids": [
+                "alternative",
+                "blues"
+              ],
+              "interest_ids": [
+                "365a5223-0024-4579-a881-3b08e8720021",
+                "46b303e4-09a4-4c8e-998b-37186ff8120a"
+              ],
+              "placements": [
+                "PODCAST",
+                "MUSIC"
+              ],
+              "platforms": [
+                "IOS"
+              ],
+              "podcast_episode_topic_ids": [
+                "automotive",
+                "books-and-literature"
+              ],
+              "sensitive_topic_exclusions": {
+                "topics": [
+                  {
+                    "id": "tobacco",
+                    "filter_option": "RESTRICTED"
+                  },
+                  {
+                    "id": "alcohol",
+                    "filter_option": "PARTIAL"
+                  }
+                ]
+              },
+              "language": "en",
+              "playlist_ids": [
+                "holidays",
+                "cooking"
+              ]
+            },
+            "promotion": {
+              "promotion_goal": "ARTIST_PROMO",
+              "promotion_target_id": "1dfeR4HaWDbWqFHLkxsg1d",
+              "conversion_events": [
+                {
+                  "tracking_event_type": "IMPRESSION",
+                  "window_duration_ms": 86400000
+                }
+              ]
+            },
+            "bid_strategy": "MAX_BID",
+            "bid_micro_amount": 10000000
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 403 Response
+    description: Forbidden.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets"
+      method: POST
+      headers:
+        - name: Idempotency-Key
+          value: ""
+          description: |
+            Optional client-generated key (UUID recommended) that uniquely identifies this logical operation. If a retry is sent with the same key, the server returns a reference to the original resource instead of re-executing the operation.
+          disabled: true
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Test Ad set",
+            "category": "ADV_1_1",
+            "campaign_id": "5bbc4fec-c9a5-4fc6-98f4-e950f40b74c7",
+            "start_time": {},
+            "end_time": {},
+            "pacing": "PACING_EVEN",
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 2
+              }
+            ],
+            "budget": {
+              "micro_amount": 500000000,
+              "type": "DAILY"
+            },
+            "asset_format": "AUDIO",
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "artist_ids": [
+                "1dfeR4HaWDbWqFHLkxsg1d"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "region_ids": [
+                  "5101760"
+                ],
+                "postal_code_ids": [
+                  "US:73170"
+                ]
+              },
+              "genders": [
+                "MALE",
+                "FEMALE"
+              ],
+              "genre_ids": [
+                "alternative",
+                "blues"
+              ],
+              "interest_ids": [
+                "365a5223-0024-4579-a881-3b08e8720021",
+                "46b303e4-09a4-4c8e-998b-37186ff8120a"
+              ],
+              "placements": [
+                "PODCAST",
+                "MUSIC"
+              ],
+              "platforms": [
+                "IOS"
+              ],
+              "podcast_episode_topic_ids": [
+                "automotive",
+                "books-and-literature"
+              ],
+              "sensitive_topic_exclusions": {
+                "topics": [
+                  {
+                    "id": "tobacco",
+                    "filter_option": "RESTRICTED"
+                  },
+                  {
+                    "id": "alcohol",
+                    "filter_option": "PARTIAL"
+                  }
+                ]
+              },
+              "language": "en",
+              "playlist_ids": [
+                "holidays",
+                "cooking"
+              ]
+            },
+            "promotion": {
+              "promotion_goal": "ARTIST_PROMO",
+              "promotion_target_id": "1dfeR4HaWDbWqFHLkxsg1d",
+              "conversion_events": [
+                {
+                  "tracking_event_type": "IMPRESSION",
+                  "window_duration_ms": 86400000
+                }
+              ]
+            },
+            "bid_strategy": "MAX_BID",
+            "bid_micro_amount": 10000000
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+  - name: 409 Response
+    description: Idempotency conflict.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets"
+      method: POST
+      headers:
+        - name: Idempotency-Key
+          value: ""
+          description: |
+            Optional client-generated key (UUID recommended) that uniquely identifies this logical operation. If a retry is sent with the same key, the server returns a reference to the original resource instead of re-executing the operation.
+          disabled: true
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Test Ad set",
+            "category": "ADV_1_1",
+            "campaign_id": "5bbc4fec-c9a5-4fc6-98f4-e950f40b74c7",
+            "start_time": {},
+            "end_time": {},
+            "pacing": "PACING_EVEN",
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 2
+              }
+            ],
+            "budget": {
+              "micro_amount": 500000000,
+              "type": "DAILY"
+            },
+            "asset_format": "AUDIO",
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "artist_ids": [
+                "1dfeR4HaWDbWqFHLkxsg1d"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "region_ids": [
+                  "5101760"
+                ],
+                "postal_code_ids": [
+                  "US:73170"
+                ]
+              },
+              "genders": [
+                "MALE",
+                "FEMALE"
+              ],
+              "genre_ids": [
+                "alternative",
+                "blues"
+              ],
+              "interest_ids": [
+                "365a5223-0024-4579-a881-3b08e8720021",
+                "46b303e4-09a4-4c8e-998b-37186ff8120a"
+              ],
+              "placements": [
+                "PODCAST",
+                "MUSIC"
+              ],
+              "platforms": [
+                "IOS"
+              ],
+              "podcast_episode_topic_ids": [
+                "automotive",
+                "books-and-literature"
+              ],
+              "sensitive_topic_exclusions": {
+                "topics": [
+                  {
+                    "id": "tobacco",
+                    "filter_option": "RESTRICTED"
+                  },
+                  {
+                    "id": "alcohol",
+                    "filter_option": "PARTIAL"
+                  }
+                ]
+              },
+              "language": "en",
+              "playlist_ids": [
+                "holidays",
+                "cooking"
+              ]
+            },
+            "promotion": {
+              "promotion_goal": "ARTIST_PROMO",
+              "promotion_target_id": "1dfeR4HaWDbWqFHLkxsg1d",
+              "conversion_events": [
+                {
+                  "tracking_event_type": "IMPRESSION",
+                  "window_duration_ms": 86400000
+                }
+              ]
+            },
+            "bid_strategy": "MAX_BID",
+            "bid_micro_amount": 10000000
+          }
+    response:
+      status: 409
+      statusText: Conflict
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a",
+            "error_code": "IDEMPOTENCY_REQUEST_ALREADY_COMPLETED",
+            "message": "",
+            "resource_type": "",
+            "resource_id": "",
+            "resource_uri": ""
+          }
+  - name: 500 Response
+    description: Internal server error.
+    request:
+      url: "{{baseUrl}}/ad_accounts/:ad_account_id/ad_sets"
+      method: POST
+      headers:
+        - name: Idempotency-Key
+          value: ""
+          description: |
+            Optional client-generated key (UUID recommended) that uniquely identifies this logical operation. If a retry is sent with the same key, the server returns a reference to the original resource instead of re-executing the operation.
+          disabled: true
+      params:
+        - name: ad_account_id
+          value: ce4ff15e-f04d-48b9-9ddf-fb3c85fbd57a
+          type: path
+          description: A unique identifier for an Ad Account.
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Test Ad set",
+            "category": "ADV_1_1",
+            "campaign_id": "5bbc4fec-c9a5-4fc6-98f4-e950f40b74c7",
+            "start_time": {},
+            "end_time": {},
+            "pacing": "PACING_EVEN",
+            "frequency_caps": [
+              {
+                "frequency_unit": "DAY",
+                "frequency_period": 1,
+                "max_impressions": 2
+              }
+            ],
+            "budget": {
+              "micro_amount": 500000000,
+              "type": "DAILY"
+            },
+            "asset_format": "AUDIO",
+            "targets": {
+              "age_ranges": [
+                {
+                  "min": 18,
+                  "max": 65
+                }
+              ],
+              "artist_ids": [
+                "1dfeR4HaWDbWqFHLkxsg1d"
+              ],
+              "geo_targets": {
+                "country_code": "US",
+                "region_ids": [
+                  "5101760"
+                ],
+                "postal_code_ids": [
+                  "US:73170"
+                ]
+              },
+              "genders": [
+                "MALE",
+                "FEMALE"
+              ],
+              "genre_ids": [
+                "alternative",
+                "blues"
+              ],
+              "interest_ids": [
+                "365a5223-0024-4579-a881-3b08e8720021",
+                "46b303e4-09a4-4c8e-998b-37186ff8120a"
+              ],
+              "placements": [
+                "PODCAST",
+                "MUSIC"
+              ],
+              "platforms": [
+                "IOS"
+              ],
+              "podcast_episode_topic_ids": [
+                "automotive",
+                "books-and-literature"
+              ],
+              "sensitive_topic_exclusions": {
+                "topics": [
+                  {
+                    "id": "tobacco",
+                    "filter_option": "RESTRICTED"
+                  },
+                  {
+                    "id": "alcohol",
+                    "filter_option": "PARTIAL"
+                  }
+                ]
+              },
+              "language": "en",
+              "playlist_ids": [
+                "holidays",
+                "cooking"
+              ]
+            },
+            "promotion": {
+              "promotion_goal": "ARTIST_PROMO",
+              "promotion_target_id": "1dfeR4HaWDbWqFHLkxsg1d",
+              "conversion_events": [
+                {
+                  "tracking_event_type": "IMPRESSION",
+                  "window_duration_ms": 86400000
+                }
+              ]
+            },
+            "bid_strategy": "MAX_BID",
+            "bid_micro_amount": 10000000
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sp_trace_id": "800c5a14-b8fd-4dc0-a4fa-38184111f67a",
+            "messages": [
+              "Custom Error Message"
+            ]
+          }
+
+docs: Create a new ad set.

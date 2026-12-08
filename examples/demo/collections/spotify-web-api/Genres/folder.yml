@@ -1,0 +1,6 @@
+info:
+  name: Genres
+  type: folder
+
+request:
+  auth: inherit

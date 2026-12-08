@@ -1,0 +1,73 @@
+info:
+  name: GetLocations
+  type: http
+  seq: 2
+  tags:
+    - Locations
+
+http:
+  method: GET
+  url: "{{baseUrl}}/locations"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Ok
+    request:
+      url: "{{baseUrl}}/locations"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "data": {
+                "target": "",
+                "type": "",
+                "id": "",
+                "entityRef": ""
+              }
+            }
+          ]
+  - name: default Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/locations"
+      method: GET
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": "",
+              "stack": "",
+              "code": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+
+docs: Get all locations

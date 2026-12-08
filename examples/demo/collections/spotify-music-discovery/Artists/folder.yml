@@ -1,0 +1,6 @@
+info:
+  name: Artists
+  type: folder
+
+request:
+  auth: inherit

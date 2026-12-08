@@ -1,0 +1,138 @@
+info:
+  name: GetEntityByUid
+  type: http
+  seq: 3
+  tags:
+    - Entity
+
+http:
+  method: GET
+  url: "{{baseUrl}}/entities/by-uid/:uid"
+  params:
+    - name: uid
+      value: ""
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Ok
+    request:
+      url: "{{baseUrl}}/entities/by-uid/:uid"
+      method: GET
+      params:
+        - name: uid
+          value: ""
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "relations": [
+              {
+                "targetRef": "",
+                "type": ""
+              }
+            ],
+            "spec": {},
+            "metadata": {
+              "links": [
+                {
+                  "type": "",
+                  "icon": "",
+                  "title": "",
+                  "url": ""
+                }
+              ],
+              "tags": [],
+              "annotations": {},
+              "labels": {},
+              "description": "",
+              "title": "",
+              "namespace": "",
+              "name": "",
+              "etag": "",
+              "uid": ""
+            },
+            "kind": "",
+            "apiVersion": ""
+          }
+  - name: 400 Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/entities/by-uid/:uid"
+      method: GET
+      params:
+        - name: uid
+          value: ""
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": "",
+              "stack": "",
+              "code": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+  - name: default Response
+    description: An error response from the backend.
+    request:
+      url: "{{baseUrl}}/entities/by-uid/:uid"
+      method: GET
+      params:
+        - name: uid
+          value: ""
+          type: path
+    response:
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": {
+              "name": "",
+              "message": "",
+              "stack": "",
+              "code": ""
+            },
+            "request": {
+              "method": "",
+              "url": ""
+            },
+            "response": {
+              "statusCode": 0
+            }
+          }
+
+docs: Get a single entity by the UID.
