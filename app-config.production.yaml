@@ -38,7 +38,15 @@ auth:
 catalog:
   locations:
     - type: url
-      target: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/blob/add-demo-catalog-collections/catalog/all.yaml
+      target: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/blob/add-demo-catalog-collections/catalog/all-apis.yaml
+    - type: url
+      target: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/blob/add-demo-catalog-collections/catalog/all-components.yaml
+    - type: url
+      target: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/blob/add-demo-catalog-collections/catalog/all-domains.yaml
+    - type: url
+      target: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/blob/add-demo-catalog-collections/catalog/all-resources.yaml
+    - type: url
+      target: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/blob/add-demo-catalog-collections/catalog/all-systems.yaml
     - type: url
       target: https://github.com/vasharma05-bruno/bruno-backstage-plugin-demo-data/blob/add-demo-catalog-collections/catalog/org.yaml
     - type: url
