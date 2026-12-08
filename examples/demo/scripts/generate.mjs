@@ -175,6 +175,7 @@ const COLLECTIONS = [
   {
     folder: 'spotify-web-api',
     title: 'Spotify Web API',
+    owner: 'engineering',
     partOf: [
       'spotify-catalog',
       'spotify-search-browse',
@@ -187,32 +188,38 @@ const COLLECTIONS = [
   {
     folder: 'spotify-music-discovery',
     title: 'Spotify Music Discovery',
+    owner: 'artists-team',
     partOf: ['spotify-catalog', 'spotify-search-browse'],
   },
   {
     folder: 'spotify-playback',
     title: 'Spotify Playback',
+    owner: 'playback-team',
     partOf: ['spotify-player'],
   },
   {
     folder: 'spotify-playlists-library',
     title: 'Spotify Playlists & Library',
+    owner: 'playback-team',
     partOf: ['spotify-playlists', 'spotify-library-users'],
   },
   {
     folder: 'spotify-podcasts',
     title: 'Spotify Podcasts',
+    owner: 'podcast-team',
     partOf: ['spotify-podcasts-audiobooks', 'spotify-library-users'],
   },
   {
     folder: 'spotify-ads-campaigns',
     title: 'Spotify Ads Campaigns',
+    owner: 'ads-team',
     partOf: ['spotify-ads'],
   },
   {
     folder: 'backstage',
     entityName: 'backstage-collection',
     title: 'Backstage Platform',
+    owner: 'platform-team',
     partOf: [
       'backstage-catalog',
       'backstage-scaffolder',
@@ -224,17 +231,20 @@ const COLLECTIONS = [
   {
     folder: 'backstage-catalog',
     title: 'Backstage Catalog',
+    owner: 'platform-team',
     partOf: ['backstage-catalog', 'internal_backstage_openapi_doc'],
     input: 'backstage-catalog',
   },
   {
     folder: 'backstage-scaffolder',
     title: 'Backstage Scaffolder',
+    owner: 'platform-team',
     partOf: ['backstage-scaffolder'],
   },
   {
     folder: 'backstage-notifications-events',
     title: 'Backstage Notifications & Events',
+    owner: 'platform-team',
     partOf: ['backstage-notifications-events'],
   },
 ];
@@ -538,7 +548,7 @@ function brunoEntitiesYaml() {
       },
       spec: {
         type: 'collection',
-        owner: 'guests',
+        owner: collection.owner,
         url: `${COLLECTION_URL_BASE}/${collection.folder}`,
         partOf: collection.partOf.map(name => `api:default/${name}`),
       },

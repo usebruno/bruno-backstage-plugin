@@ -5,7 +5,7 @@ metadata:
   title: Spotify Web API
 spec:
   type: collection
-  owner: guests
+  owner: engineering
   url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/spotify-web-api
   partOf:
     - api:default/spotify-catalog
@@ -22,7 +22,7 @@ metadata:
   title: Spotify Music Discovery
 spec:
   type: collection
-  owner: guests
+  owner: artists-team
   url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/spotify-music-discovery
   partOf:
     - api:default/spotify-catalog
@@ -35,7 +35,7 @@ metadata:
   title: Spotify Playback
 spec:
   type: collection
-  owner: guests
+  owner: playback-team
   url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/spotify-playback
   partOf:
     - api:default/spotify-player
@@ -47,7 +47,7 @@ metadata:
   title: Spotify Playlists & Library
 spec:
   type: collection
-  owner: guests
+  owner: playback-team
   url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/spotify-playlists-library
   partOf:
     - api:default/spotify-playlists
@@ -60,7 +60,7 @@ metadata:
   title: Spotify Podcasts
 spec:
   type: collection
-  owner: guests
+  owner: podcast-team
   url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/spotify-podcasts
   partOf:
     - api:default/spotify-podcasts-audiobooks
@@ -73,7 +73,7 @@ metadata:
   title: Spotify Ads Campaigns
 spec:
   type: collection
-  owner: guests
+  owner: ads-team
   url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/spotify-ads-campaigns
   partOf:
     - api:default/spotify-ads
@@ -85,7 +85,7 @@ metadata:
   title: Backstage Platform
 spec:
   type: collection
-  owner: guests
+  owner: platform-team
   url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/backstage
   partOf:
     - api:default/backstage-catalog
@@ -100,7 +100,7 @@ metadata:
   title: Backstage Catalog
 spec:
   type: collection
-  owner: guests
+  owner: platform-team
   url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/backstage-catalog
   partOf:
     - api:default/backstage-catalog
@@ -113,7 +113,7 @@ metadata:
   title: Backstage Scaffolder
 spec:
   type: collection
-  owner: guests
+  owner: platform-team
   url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/backstage-scaffolder
   partOf:
     - api:default/backstage-scaffolder
@@ -125,7 +125,7 @@ metadata:
   title: Backstage Notifications & Events
 spec:
   type: collection
-  owner: guests
+  owner: platform-team
   url: https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections/backstage-notifications-events
   partOf:
     - api:default/backstage-notifications-events
