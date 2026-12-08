@@ -1,7 +1,8 @@
 # bruno-backstage-plugin
 
 A [Backstage](https://backstage.io) demo instance, owned by [Bruno](https://www.usebruno.com),
-for showcasing Bruno's Backstage plugins.
+for showcasing Bruno's Backstage plugins. It runs live at
+[**backstage.usebruno.com**](https://backstage.usebruno.com).
 
 The repository serves two distinct purposes, and the top-level directories split along that line:
 
@@ -9,6 +10,12 @@ The repository serves two distinct purposes, and the top-level directories split
 | ----------- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `packages/` | No         | The demo Backstage instance. Private, exists only to run the showcase.                                                  |
 | `plugins/`  | Partly     | The frontend and backend plugins, published to npm under `@usebruno/`. `bruno-common` is private and bundled into both. |
+
+The APIs and Bruno collections you see in the demo, locally and on backstage.usebruno.com, come
+from a separate repository,
+[**bruno-backstage-plugin-demo-data**](https://github.com/usebruno/bruno-backstage-plugin-demo-data).
+To add or change demo data, open a pull request there. See [The demo catalog](#the-demo-catalog)
+for how the demo loads it.
 
 If you are here to **use a Bruno plugin in your own Backstage app**, you do not need this
 repository — install the package from npm and follow its README:
