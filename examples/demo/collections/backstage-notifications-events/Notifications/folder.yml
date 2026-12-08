@@ -1,6 +1,0 @@
-info:
-  name: Notifications
-  type: folder
-
-request:
-  auth: inherit

@@ -12,8 +12,3 @@ spec:
     - ./apis/spotify-library-users-api.yaml
     - ./apis/spotify-podcasts-audiobooks-api.yaml
     - ./apis/spotify-ads-api.yaml
-    - ./apis/backstage-catalog-api.yaml
-    - ./apis/backstage-scaffolder-api.yaml
-    - ./apis/backstage-search-api.yaml
-    - ./apis/backstage-notifications-events-api.yaml
-    - ./apis/backstage-openapi-api.yaml

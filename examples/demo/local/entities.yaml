@@ -31,7 +31,6 @@ spec:
     - playback-team
     - podcast-team
     - ads-team
-    - platform-team
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Group
@@ -82,19 +81,6 @@ spec:
   type: team
   profile:
     displayName: Ads Team
-  parent: engineering
-  children: []
----
-apiVersion: backstage.io/v1alpha1
-kind: Group
-metadata:
-  name: platform-team
-  title: Platform Team
-  description: Runs the Backstage developer portal.
-spec:
-  type: team
-  profile:
-    displayName: Platform Team
   parent: engineering
   children: []
 ---
@@ -199,36 +185,6 @@ spec:
   memberOf: [ads-team]
 ---
 apiVersion: backstage.io/v1alpha1
-kind: User
-metadata:
-  name: zoe-nguyen
-spec:
-  profile:
-    displayName: Zoe Nguyen
-    email: zoe.nguyen@example.com
-  memberOf: [platform-team]
----
-apiVersion: backstage.io/v1alpha1
-kind: User
-metadata:
-  name: arjun-mehta
-spec:
-  profile:
-    displayName: Arjun Mehta
-    email: arjun.mehta@example.com
-  memberOf: [platform-team]
----
-apiVersion: backstage.io/v1alpha1
-kind: User
-metadata:
-  name: hannah-schmidt
-spec:
-  profile:
-    displayName: Hannah Schmidt
-    email: hannah.schmidt@example.com
-  memberOf: [platform-team]
----
-apiVersion: backstage.io/v1alpha1
 kind: Domain
 metadata:
   name: advertising
@@ -238,15 +194,6 @@ spec:
   owner: ads-team
 ---
 apiVersion: backstage.io/v1alpha1
-kind: Domain
-metadata:
-  name: developer-platform
-  title: Developer Platform
-  description: The internal developer platform
-spec:
-  owner: platform-team
----
-apiVersion: backstage.io/v1alpha1
 kind: System
 metadata:
   name: ads-platform
@@ -254,15 +201,6 @@ metadata:
 spec:
   owner: ads-team
   domain: advertising
----
-apiVersion: backstage.io/v1alpha1
-kind: System
-metadata:
-  name: backstage
-  description: The Backstage developer portal
-spec:
-  owner: platform-team
-  domain: developer-platform
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -289,49 +227,3 @@ spec:
   system: ads-platform
   providesApis: [spotify-ads]
   consumesApis: [spotify-podcasts-audiobooks]
----
-apiVersion: backstage.io/v1alpha1
-kind: Component
-metadata:
-  name: backstage-backend
-  description: The Backstage backend
-spec:
-  type: service
-  lifecycle: production
-  owner: platform-team
-  system: backstage
-  providesApis:
-    - backstage-catalog
-    - backstage-scaffolder
-    - backstage-search
-    - backstage-notifications-events
-    - internal_backstage_openapi_doc
-  dependsOn: ['resource:backstage-database']
----
-apiVersion: backstage.io/v1alpha1
-kind: Component
-metadata:
-  name: backstage-app
-  description: The Backstage frontend app
-spec:
-  type: website
-  lifecycle: production
-  owner: platform-team
-  system: backstage
-  consumesApis:
-    - backstage-catalog
-    - backstage-scaffolder
-    - backstage-search
-    - backstage-notifications-events
-    - internal_backstage_openapi_doc
-  dependsOn: ['component:backstage-backend']
----
-apiVersion: backstage.io/v1alpha1
-kind: Resource
-metadata:
-  name: backstage-database
-  description: Stores the Backstage catalog and plugin data
-spec:
-  type: database
-  owner: platform-team
-  system: backstage

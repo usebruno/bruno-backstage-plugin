@@ -17,7 +17,6 @@ const BRUNO_ENTITIES_FILE = path.join(
 const COLLECTION_URL_BASE =
   'https://github.com/usebruno/bruno-backstage-plugin/tree/updating-demo-data/examples/demo/collections';
 const BRU_VERSION = '1.16.0';
-const BACKSTAGE_COMMIT = 'c06dbf852650baa5fe940c375b44245a4f3fe252';
 const HTTP_METHODS = [
   'get',
   'put',
@@ -37,26 +36,6 @@ const SOURCES = {
   spotifyAds: {
     file: path.join(import.meta.dirname, 'sources', 'spotify-ads-api-v3.yaml'),
     sha256: '304dcdc36afd0665085f3d9ba6c5f0879a55b4ed484b5060f913435c475a2f93',
-  },
-  catalog: {
-    plugin: 'catalog',
-    sha256: 'd5fcc9753842135bd789d60a3eeeac1bea307b5acb2691faedffad01d6c9f246',
-  },
-  scaffolder: {
-    plugin: 'scaffolder',
-    sha256: 'bd16868ebd23257af43b0685b14cf46853781793e26fc1006ae3e9b64f2745be',
-  },
-  search: {
-    plugin: 'search',
-    sha256: 'b53b7597776d5102713e172c0c0c7db680b41cdd6dd8d1153e21fa70045236af',
-  },
-  notifications: {
-    plugin: 'notifications',
-    sha256: 'a6a1f260951b9e2e62df646dec05c8020eb7b2a12553719fe6da5a14c5432e3c',
-  },
-  events: {
-    plugin: 'events',
-    sha256: 'b59516297bfa27394d6c2ae82a6e17741a15cb505feff55c39358c966e106f2e',
   },
 };
 
@@ -137,38 +116,6 @@ const APIS = [
     system: 'ads-platform',
     owner: 'ads-team',
   },
-  {
-    name: 'backstage-catalog',
-    title: 'Backstage Catalog API',
-    description: 'The Backstage software catalog backend API.',
-    tag: 'backstage',
-    system: 'backstage',
-    owner: 'platform-team',
-  },
-  {
-    name: 'backstage-scaffolder',
-    title: 'Backstage Scaffolder API',
-    description: 'The Backstage scaffolder backend API.',
-    tag: 'backstage',
-    system: 'backstage',
-    owner: 'platform-team',
-  },
-  {
-    name: 'backstage-search',
-    title: 'Backstage Search API',
-    description: 'The Backstage search backend API.',
-    tag: 'backstage',
-    system: 'backstage',
-    owner: 'platform-team',
-  },
-  {
-    name: 'backstage-notifications-events',
-    title: 'Backstage Notifications & Events API',
-    description: 'The Backstage notifications and events backend APIs.',
-    tag: 'backstage',
-    system: 'backstage',
-    owner: 'platform-team',
-  },
 ];
 
 const COLLECTIONS = [
@@ -215,65 +162,19 @@ const COLLECTIONS = [
     owner: 'ads-team',
     partOf: ['spotify-ads'],
   },
-  {
-    folder: 'backstage',
-    entityName: 'backstage-collection',
-    title: 'Backstage Platform',
-    owner: 'platform-team',
-    partOf: [
-      'backstage-catalog',
-      'backstage-scaffolder',
-      'backstage-search',
-      'internal_backstage_openapi_doc',
-    ],
-    input: 'internal_backstage_openapi_doc',
-  },
-  {
-    folder: 'backstage-catalog',
-    title: 'Backstage Catalog',
-    owner: 'platform-team',
-    partOf: ['backstage-catalog', 'internal_backstage_openapi_doc'],
-    input: 'backstage-catalog',
-  },
-  {
-    folder: 'backstage-scaffolder',
-    title: 'Backstage Scaffolder',
-    owner: 'platform-team',
-    partOf: ['backstage-scaffolder'],
-  },
-  {
-    folder: 'backstage-notifications-events',
-    title: 'Backstage Notifications & Events',
-    owner: 'platform-team',
-    partOf: ['backstage-notifications-events'],
-  },
 ];
 
 function sha256(text) {
   return createHash('sha256').update(text).digest('hex');
 }
 
-async function loadSource({ file, plugin, sha256: expected }) {
-  const text = file
-    ? fs.readFileSync(file, 'utf8')
-    : await fetchText(
-        `https://raw.githubusercontent.com/backstage/backstage/${BACKSTAGE_COMMIT}/plugins/${plugin}-backend/src/schema/openapi.yaml`,
-      );
+function loadSource({ file, sha256: expected }) {
+  const text = fs.readFileSync(file, 'utf8');
   const actual = sha256(text);
   if (actual !== expected) {
-    throw new Error(
-      `${file ?? plugin}: sha256 ${actual} does not match ${expected}`,
-    );
+    throw new Error(`${file}: sha256 ${actual} does not match ${expected}`);
   }
   return YAML.parse(text);
-}
-
-async function fetchText(url) {
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`${url}: HTTP ${res.status}`);
-  }
-  return res.text();
 }
 
 function operations(spec) {
@@ -401,21 +302,6 @@ function splitWebApi(source) {
   return specs;
 }
 
-function prefixPlugin(spec, prefix, tag) {
-  const paths = {};
-  for (const [route, item] of Object.entries(spec.paths)) {
-    const full = route === '/' ? prefix : `${prefix}${route}`;
-    paths[full] = Object.fromEntries(
-      Object.entries(item).map(([key, value]) =>
-        HTTP_METHODS.includes(key) && !value.tags
-          ? [key, { ...value, tags: [tag] }]
-          : [key, value],
-      ),
-    );
-  }
-  return { ...spec, paths, tags: [...(spec.tags ?? []), { name: tag }] };
-}
-
 function merge(specs, title) {
   const [first, ...others] = specs;
   for (const spec of others) {
@@ -494,14 +380,6 @@ function apiEntityYaml(api, spec) {
   return text;
 }
 
-function readApiDefinition(name) {
-  const file = fs
-    .readdirSync(APIS_DIR)
-    .map(f => path.join(APIS_DIR, f))
-    .find(f => YAML.parse(fs.readFileSync(f, 'utf8')).metadata.name === name);
-  return YAML.parse(YAML.parse(fs.readFileSync(file, 'utf8')).spec.definition);
-}
-
 function importCollection(collection, spec, tmpRoot) {
   const work = path.join(tmpRoot, collection.folder);
   const out = path.join(work, 'out');
@@ -543,7 +421,7 @@ function brunoEntitiesYaml() {
       apiVersion: 'usebruno.com/v1alpha1',
       kind: 'Bruno',
       metadata: {
-        name: collection.entityName ?? `${collection.folder}-collection`,
+        name: `${collection.folder}-collection`,
         title: collection.title,
       },
       spec: {
@@ -556,7 +434,7 @@ function brunoEntitiesYaml() {
   ).join('---\n');
 }
 
-async function main() {
+function main() {
   const bruVersion = execFileSync('bru', ['--version'], {
     encoding: 'utf8',
   }).trim();
@@ -566,7 +444,7 @@ async function main() {
 
   const sources = {};
   for (const [key, source] of Object.entries(SOURCES)) {
-    sources[key] = await loadSource(source);
+    sources[key] = loadSource(source);
   }
 
   const specs = {
@@ -577,22 +455,6 @@ async function main() {
       'https://api-partner.spotify.com/ads/v3',
     ),
   };
-  for (const plugin of ['catalog', 'scaffolder', 'search']) {
-    specs[`backstage-${plugin}`] = withMeta(
-      sources[plugin],
-      apiTitle(`backstage-${plugin}`),
-      `https://demo.backstage.io/api/${plugin}`,
-    );
-  }
-  specs['backstage-notifications-events'] = merge(
-    [
-      prefixPlugin(sources.notifications, '/notifications', 'Notifications'),
-      prefixPlugin(sources.events, '/events', 'Events'),
-    ].map(spec =>
-      withMeta(spec, apiTitle('backstage-notifications-events'), 'https://demo.backstage.io/api'),
-    ),
-    apiTitle('backstage-notifications-events'),
-  );
 
   for (const api of APIS) {
     fs.writeFileSync(
@@ -604,12 +466,10 @@ async function main() {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bruno-demo-'));
   try {
     for (const collection of COLLECTIONS) {
-      const spec = collection.input
-        ? specs[collection.input] ?? readApiDefinition(collection.input)
-        : merge(
-            collection.partOf.map(name => specs[name]),
-            collection.title,
-          );
+      const spec = merge(
+        collection.partOf.map(name => specs[name]),
+        collection.title,
+      );
       importCollection(collection, spec, tmpRoot);
     }
   } finally {
@@ -619,4 +479,4 @@ async function main() {
   fs.writeFileSync(BRUNO_ENTITIES_FILE, brunoEntitiesYaml());
 }
 
-await main();
+main();
