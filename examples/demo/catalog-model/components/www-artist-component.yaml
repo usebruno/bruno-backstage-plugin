@@ -8,7 +8,7 @@ metadata:
 spec:
   type: website
   lifecycle: production
-  owner: guests
+  owner: artists-team
   system: artist-engagement-portal
   consumesApis:
     [

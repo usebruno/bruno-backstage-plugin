@@ -34,7 +34,7 @@ metadata:
 spec:
   type: service
   lifecycle: experimental
-  owner: guests
+  owner: artists-team
   system: artist-engagement-portal
   providesApis: [spotify-catalog]
   dependsOn: ['resource:artists-db']

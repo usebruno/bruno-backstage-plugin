@@ -17,13 +17,225 @@ spec:
   memberOf: [guests]
 ---
 apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: engineering
+  title: Engineering
+  description: The engineering organization
+spec:
+  type: organization
+  profile:
+    displayName: Engineering
+  children:
+    - artists-team
+    - playback-team
+    - podcast-team
+    - ads-team
+    - platform-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: artists-team
+  title: Artists Team
+  description: Builds artist pages, artist search and the user library.
+spec:
+  type: team
+  profile:
+    displayName: Artists Team
+  parent: engineering
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: playback-team
+  title: Playback Team
+  description: Owns audio playback, playlists and the playback SDK.
+spec:
+  type: team
+  profile:
+    displayName: Playback Team
+  parent: engineering
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: podcast-team
+  title: Podcast Team
+  description: Builds podcast and audiobook experiences.
+spec:
+  type: team
+  profile:
+    displayName: Podcast Team
+  parent: engineering
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: ads-team
+  title: Ads Team
+  description: Runs the advertising platform and ad campaigns.
+spec:
+  type: team
+  profile:
+    displayName: Ads Team
+  parent: engineering
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform-team
+  title: Platform Team
+  description: Runs the Backstage developer portal.
+spec:
+  type: team
+  profile:
+    displayName: Platform Team
+  parent: engineering
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: maya-patel
+spec:
+  profile:
+    displayName: Maya Patel
+    email: maya.patel@example.com
+  memberOf: [artists-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: liam-chen
+spec:
+  profile:
+    displayName: Liam Chen
+    email: liam.chen@example.com
+  memberOf: [artists-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: sofia-rossi
+spec:
+  profile:
+    displayName: Sofia Rossi
+    email: sofia.rossi@example.com
+  memberOf: [artists-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: noah-kim
+spec:
+  profile:
+    displayName: Noah Kim
+    email: noah.kim@example.com
+  memberOf: [playback-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: ava-johnson
+spec:
+  profile:
+    displayName: Ava Johnson
+    email: ava.johnson@example.com
+  memberOf: [playback-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: ethan-garcia
+spec:
+  profile:
+    displayName: Ethan Garcia
+    email: ethan.garcia@example.com
+  memberOf: [playback-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: olivia-brown
+spec:
+  profile:
+    displayName: Olivia Brown
+    email: olivia.brown@example.com
+  memberOf: [podcast-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: lucas-martin
+spec:
+  profile:
+    displayName: Lucas Martin
+    email: lucas.martin@example.com
+  memberOf: [podcast-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: emma-wilson
+spec:
+  profile:
+    displayName: Emma Wilson
+    email: emma.wilson@example.com
+  memberOf: [ads-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: mateo-lopez
+spec:
+  profile:
+    displayName: Mateo Lopez
+    email: mateo.lopez@example.com
+  memberOf: [ads-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: zoe-nguyen
+spec:
+  profile:
+    displayName: Zoe Nguyen
+    email: zoe.nguyen@example.com
+  memberOf: [platform-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: arjun-mehta
+spec:
+  profile:
+    displayName: Arjun Mehta
+    email: arjun.mehta@example.com
+  memberOf: [platform-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: hannah-schmidt
+spec:
+  profile:
+    displayName: Hannah Schmidt
+    email: hannah.schmidt@example.com
+  memberOf: [platform-team]
+---
+apiVersion: backstage.io/v1alpha1
 kind: Domain
 metadata:
   name: advertising
   title: Advertising
   description: Everything related to advertising
 spec:
-  owner: guests
+  owner: ads-team
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Domain
@@ -32,7 +244,7 @@ metadata:
   title: Developer Platform
   description: The internal developer platform
 spec:
-  owner: guests
+  owner: platform-team
 ---
 apiVersion: backstage.io/v1alpha1
 kind: System
@@ -40,7 +252,7 @@ metadata:
   name: ads-platform
   description: Ad campaign management
 spec:
-  owner: guests
+  owner: ads-team
   domain: advertising
 ---
 apiVersion: backstage.io/v1alpha1
@@ -49,7 +261,7 @@ metadata:
   name: backstage
   description: The Backstage developer portal
 spec:
-  owner: guests
+  owner: platform-team
   domain: developer-platform
 ---
 apiVersion: backstage.io/v1alpha1
@@ -60,7 +272,7 @@ metadata:
 spec:
   type: service
   lifecycle: production
-  owner: guests
+  owner: artists-team
   system: artist-engagement-portal
   providesApis: [spotify-library-users]
   consumesApis: [spotify-catalog]
@@ -73,7 +285,7 @@ metadata:
 spec:
   type: service
   lifecycle: production
-  owner: guests
+  owner: ads-team
   system: ads-platform
   providesApis: [spotify-ads]
   consumesApis: [spotify-podcasts-audiobooks]
@@ -86,7 +298,7 @@ metadata:
 spec:
   type: service
   lifecycle: production
-  owner: guests
+  owner: platform-team
   system: backstage
   providesApis:
     - backstage-catalog
@@ -104,7 +316,7 @@ metadata:
 spec:
   type: website
   lifecycle: production
-  owner: guests
+  owner: platform-team
   system: backstage
   consumesApis:
     - backstage-catalog
@@ -121,5 +333,5 @@ metadata:
   description: Stores the Backstage catalog and plugin data
 spec:
   type: database
-  owner: guests
+  owner: platform-team
   system: backstage

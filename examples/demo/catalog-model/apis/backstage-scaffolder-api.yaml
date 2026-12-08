@@ -10,7 +10,7 @@ metadata:
 spec:
   type: openapi
   lifecycle: production
-  owner: guests
+  owner: platform-team
   system: backstage
   definition: |
     openapi: 3.1.0

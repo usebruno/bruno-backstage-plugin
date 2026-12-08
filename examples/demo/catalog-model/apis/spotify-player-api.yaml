@@ -10,7 +10,7 @@ metadata:
 spec:
   type: openapi
   lifecycle: production
-  owner: guests
+  owner: playback-team
   system: audio-playback
   definition: |
     openapi: 3.0.3

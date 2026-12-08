@@ -9,7 +9,7 @@ metadata:
 spec:
   type: service
   lifecycle: production
-  owner: guests
+  owner: playback-team
   system: audio-playback
   providesApis: [spotify-player, spotify-playlists]
   consumesApis: [spotify-library-users]

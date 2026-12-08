@@ -10,7 +10,7 @@ metadata:
 spec:
   type: openapi
   lifecycle: production
-  owner: guests
+  owner: podcast-team
   system: podcast
   definition: |
     openapi: 3.0.3

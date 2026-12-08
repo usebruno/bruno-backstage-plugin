@@ -11,6 +11,6 @@ metadata:
 spec:
   type: service
   lifecycle: production
-  owner: guests
+  owner: playback-team
   system: audio-playback
   consumesApis: [spotify-player, spotify-playlists]

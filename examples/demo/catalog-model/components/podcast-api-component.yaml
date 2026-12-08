@@ -8,7 +8,7 @@ metadata:
 spec:
   type: service
   lifecycle: experimental
-  owner: guests
+  owner: podcast-team
   system: podcast
   providesApis: [spotify-podcasts-audiobooks]
   consumesApis: [spotify-library-users, spotify-ads]

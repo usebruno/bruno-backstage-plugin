@@ -6,6 +6,6 @@ metadata:
   tags:
     - portal
 spec:
-  owner: guests
+  owner: artists-team
   domain: artists
   type: service

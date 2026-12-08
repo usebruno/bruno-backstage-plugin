@@ -4,6 +4,6 @@ metadata:
   name: audio-playback
   description: Audio playback system
 spec:
-  owner: guests
+  owner: playback-team
   domain: playback
   type: feature-set

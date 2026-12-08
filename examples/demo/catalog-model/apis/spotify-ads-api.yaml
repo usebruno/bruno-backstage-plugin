@@ -10,7 +10,7 @@ metadata:
 spec:
   type: openapi
   lifecycle: production
-  owner: guests
+  owner: ads-team
   system: ads-platform
   definition: |
     openapi: 3.0.3

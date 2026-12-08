@@ -8,7 +8,7 @@ metadata:
 spec:
   type: service
   lifecycle: production
-  owner: guests
+  owner: artists-team
   system: artist-engagement-portal
   providesApis: [spotify-search-browse]
   consumesApis: [spotify-catalog]

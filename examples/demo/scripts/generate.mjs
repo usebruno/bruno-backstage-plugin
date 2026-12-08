@@ -85,6 +85,7 @@ const APIS = [
       'Albums, artists, tracks, genres and markets from the Spotify Web API.',
     tag: 'spotify',
     system: 'artist-engagement-portal',
+    owner: 'artists-team',
   },
   {
     name: 'spotify-search-browse',
@@ -92,6 +93,7 @@ const APIS = [
     description: 'Search and browse categories from the Spotify Web API.',
     tag: 'spotify',
     system: 'artist-engagement-portal',
+    owner: 'artists-team',
   },
   {
     name: 'spotify-player',
@@ -99,6 +101,7 @@ const APIS = [
     description: 'Playback state and player control from the Spotify Web API.',
     tag: 'spotify',
     system: 'audio-playback',
+    owner: 'playback-team',
   },
   {
     name: 'spotify-playlists',
@@ -106,6 +109,7 @@ const APIS = [
     description: 'Playlist management from the Spotify Web API.',
     tag: 'spotify',
     system: 'audio-playback',
+    owner: 'playback-team',
   },
   {
     name: 'spotify-library-users',
@@ -114,6 +118,7 @@ const APIS = [
       'Saved items, follows and user profiles from the Spotify Web API.',
     tag: 'spotify',
     system: 'artist-engagement-portal',
+    owner: 'artists-team',
   },
   {
     name: 'spotify-podcasts-audiobooks',
@@ -122,6 +127,7 @@ const APIS = [
       'Shows, episodes, audiobooks and chapters from the Spotify Web API.',
     tag: 'spotify',
     system: 'podcast',
+    owner: 'podcast-team',
   },
   {
     name: 'spotify-ads',
@@ -129,6 +135,7 @@ const APIS = [
     description: 'The Spotify Ads API v3 for managing ad campaigns.',
     tag: 'spotify',
     system: 'ads-platform',
+    owner: 'ads-team',
   },
   {
     name: 'backstage-catalog',
@@ -136,6 +143,7 @@ const APIS = [
     description: 'The Backstage software catalog backend API.',
     tag: 'backstage',
     system: 'backstage',
+    owner: 'platform-team',
   },
   {
     name: 'backstage-scaffolder',
@@ -143,6 +151,7 @@ const APIS = [
     description: 'The Backstage scaffolder backend API.',
     tag: 'backstage',
     system: 'backstage',
+    owner: 'platform-team',
   },
   {
     name: 'backstage-search',
@@ -150,6 +159,7 @@ const APIS = [
     description: 'The Backstage search backend API.',
     tag: 'backstage',
     system: 'backstage',
+    owner: 'platform-team',
   },
   {
     name: 'backstage-notifications-events',
@@ -157,6 +167,7 @@ const APIS = [
     description: 'The Backstage notifications and events backend APIs.',
     tag: 'backstage',
     system: 'backstage',
+    owner: 'platform-team',
   },
 ];
 
@@ -456,7 +467,7 @@ function apiEntityYaml(api, spec) {
     spec: {
       type: 'openapi',
       lifecycle: 'production',
-      owner: 'guests',
+      owner: api.owner,
       system: api.system,
     },
   };
