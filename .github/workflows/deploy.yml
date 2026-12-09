@@ -1,0 +1,80 @@
+name: Deploy Backstage
+
+on:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'deploy = pull image and restart, setup = one-time box setup (nginx, SSL, Docker)'
+        required: true
+        type: choice
+        default: deploy
+        options:
+          - deploy
+          - setup
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout bruno-ansible repository
+        uses: actions/checkout@v7
+        with:
+          repository: teambruno/bruno-ansible
+          token: ${{ secrets.GH_TOKEN }}
+          ref: main
+          path: bruno-ansible
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+
+      - name: Install Ansible
+        run: |
+          sudo apt update
+          sudo apt-add-repository ppa:ansible/ansible -y
+          sudo apt update
+          sudo apt install ansible-core -y
+
+      - name: Install AWS CLI
+        run: |
+          sudo apt-get install -y python3-pip
+          pip3 install --user awscli
+
+      - name: Install AWS SSM
+        run: |
+          curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb" -o "session-manager-plugin.deb"
+          sudo dpkg -i session-manager-plugin.deb
+          session-manager-plugin
+
+      - name: Configure AWS Credentials
+        run: aws configure set aws_access_key_id ${{ secrets.AWS_ACCESS_KEY_ID }} && aws configure set aws_secret_access_key ${{ secrets.AWS_SECRET_ACCESS_KEY }} && aws configure set region ${{ secrets.AWS_REGION }}
+
+      - name: Install Ansible Collections
+        run: |
+          ansible-galaxy collection install community.general
+          ansible-galaxy collection install community.docker:3.10.2
+
+      - name: Create Vault Password File
+        env:
+          VAULT_PASSWORD: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+        run: |
+          echo "$VAULT_PASSWORD" > vault_pass.txt
+        working-directory: bruno-ansible
+
+      - name: Setup SSH Key
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.HOST_SSH_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+      - name: Run Ansible Playbook
+        env:
+          ANSIBLE_TAGS: ${{ inputs.tags }}
+        run: |
+          ansible-playbook playbooks/bruno-backstage.yml --vault-password-file vault_pass.txt --tags "$ANSIBLE_TAGS"
+        working-directory: bruno-ansible

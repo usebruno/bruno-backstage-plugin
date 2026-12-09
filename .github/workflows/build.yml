@@ -1,0 +1,52 @@
+name: Build Backstage
+
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: 'Build and publish docker image'
+        required: true
+        default: 'true'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+
+    env:
+      IMAGE_NAME: bruno-backstage
+      AWS_ACCOUNT_ID: 767397862016
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: yarn
+
+      - name: Build Backend
+        run: |
+          yarn install --immutable
+          yarn tsc
+          yarn build:backend
+
+      - name: Configure AWS Credentials
+        run: aws configure set aws_access_key_id ${{ secrets.AWS_ACCESS_KEY_ID }} && aws configure set aws_secret_access_key ${{ secrets.AWS_SECRET_ACCESS_KEY }} && aws configure set region ${{ secrets.AWS_REGION }}
+
+      - name: Authenticate with ECR registry
+        run: |
+          aws ecr get-login-password --region us-east-1 | docker login -u AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com
+
+      - name: Build Docker Image
+        run: |
+          docker build . -f packages/backend/Dockerfile -t $IMAGE_NAME:latest
+          docker tag $IMAGE_NAME:latest $AWS_ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/$IMAGE_NAME:latest
+          docker tag $IMAGE_NAME:latest $AWS_ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/$IMAGE_NAME:${{ github.sha }}
+
+      - name: Publish Docker Image
+        run: |
+          docker push $AWS_ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/$IMAGE_NAME:latest
+          docker push $AWS_ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/$IMAGE_NAME:${{ github.sha }}
