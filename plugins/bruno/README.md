@@ -2,10 +2,13 @@
 
 Frontend plugin that brings [Bruno](https://www.usebruno.com) API collections into the Backstage
 catalog. Collections are catalog entities of kind `Bruno`, served by
-[`@usebruno/backstage-plugin-bruno-backend`](../bruno-backend/README.md).
+[`@usebruno/backstage-plugin-bruno-backend`](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno-backend/README.md).
 
 The plugin supports both the [new frontend system](https://backstage.io/docs/frontend-system/) and
-the old (legacy) frontend system.
+the old (legacy) frontend system. The [bruno-backstage-plugin](https://github.com/usebruno/bruno-backstage-plugin) repository has a
+complete Backstage app with both plugins installed that you can refer to.
+
+You can try the plugin live at [backstage.usebruno.com](https://backstage.usebruno.com), and the full documentation is in the [Bruno docs](https://docs.usebruno.com/integrations/backstage/overview).
 
 ## Features
 
@@ -28,7 +31,7 @@ button shows in a toolbar above the collection instead.
 ## Prerequisites
 
 - The backend plugin and its catalog module are installed. See the
-  [backend README](../bruno-backend/README.md):
+  [backend README](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno-backend/README.md):
 
   ```ts
   // packages/backend/src/index.ts
@@ -169,7 +172,8 @@ app:
 
 If your Backstage app uses the old frontend system, you need to wire the plugin into your app
 manually as outlined in this section. If you are on the new frontend system, you can skip this.
-[`packages/app-legacy`](../../packages/app-legacy) in this repository is a complete working example.
+The `packages/app-legacy` app in the [bruno-backstage-plugin](https://github.com/usebruno/bruno-backstage-plugin) repository is a complete
+working example.
 
 Requirements:
 
@@ -429,8 +433,8 @@ Requirements:
 | `catalog.import.entityFilename` | `catalog-info.yaml` | File name used for the descriptor in pull requests opened by the add page.                                       |
 
 The backend reads the rest of the `bruno` config (`collections`, `cacheTtlSeconds`,
-`failureTtlSeconds`). See the [backend README](../bruno-backend/README.md), which also covers the
-[permissions](../bruno-backend/README.md#permissions).
+`failureTtlSeconds`). See the [backend README](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno-backend/README.md), which also covers the
+[permissions](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno-backend/README.md#permissions).
 
 ## Exports
 
@@ -442,6 +446,7 @@ The backend reads the rest of the `bruno` config (`collections`, `cacheTtlSecond
 ## Development
 
 Run `yarn start` in this directory to serve the plugin on its own through
-[`dev/index.tsx`](./dev/index.tsx). This uses the new frontend system and still needs the backend
-running. To run the whole demo, run `yarn start` from the repository root for the new frontend
+`dev/index.tsx`. This uses the new frontend system and still needs the backend
+running. To run the whole demo, run `yarn start` from the root of the
+[bruno-backstage-plugin](https://github.com/usebruno/bruno-backstage-plugin) repository for the new frontend
 system, or `yarn start:legacy` for the legacy app.
