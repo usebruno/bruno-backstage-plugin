@@ -10,11 +10,7 @@ import {
   makeStyles,
   Typography,
 } from '@material-ui/core';
-import {
-  toastApiRef,
-  useApi,
-  useTranslationRef,
-} from '@backstage/frontend-plugin-api';
+import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
 import { Progress } from '@backstage/core-components';
 import {
   Entity,
@@ -28,6 +24,7 @@ import {
 } from '@usebruno/backstage-plugin-bruno-common';
 import { brunoApiRef } from '../../api/BrunoApi';
 import { OPTION_FIELDS } from '../../hooks/useCatalogOptions';
+import useSuccessToast from '../../hooks/useSuccessToast';
 import { validateEntityTitle } from '../../lib/entityName';
 import { errorMessage } from '../../lib/errorMessage';
 import CollectionRefFields from '../CollectionRefFields';
@@ -91,7 +88,7 @@ const EditCollectionForm = ({
   const classes = useStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
   const brunoApi = useApi(brunoApiRef);
-  const toastApi = useApi(toastApiRef);
+  const showToast = useSuccessToast();
 
   const [title, setTitle] = useState(initial.title);
   const [partOf, setPartOf] = useState<Entity[]>(initial.partOf);
@@ -116,11 +113,9 @@ const EditCollectionForm = ({
     setError(null);
     try {
       await brunoApi.updateCollection(entity.metadata.name, changes);
-      toastApi.post({
+      showToast({
         title: t('editDialog.savedToast.title', { name: entity.metadata.name }),
         description: t('editDialog.savedToast.description'),
-        status: 'success',
-        timeout: 5000,
       });
       onConfirm();
     } catch (e) {

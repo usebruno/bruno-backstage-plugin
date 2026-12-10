@@ -100,6 +100,6 @@ test.describe('Bruno entity page', () => {
 
     const api = new ApiEntityPage(page, 'github-rest-api');
     await api.open();
-    await expect(api.viewCollectionButton(NAME)).toBeVisible();
+    await expect(api.collectionLink(NAME)).toBeVisible();
   });
 });

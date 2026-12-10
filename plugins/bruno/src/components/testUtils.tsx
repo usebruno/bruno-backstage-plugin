@@ -44,6 +44,14 @@ export const catalogReactAlphaMock = (
         .entityDataTableColumns.createEntityRefColumn(options),
     createOwnerColumn: () => factoryColumn('owner'),
     createSpecLifecycleColumn: () => factoryColumn('lifecycle'),
+    createSpecTypeColumn: () =>
+      jest
+        .requireActual('@backstage/plugin-catalog-react/alpha')
+        .entityDataTableColumns.createSpecTypeColumn(),
+    createMetadataDescriptionColumn: () =>
+      jest
+        .requireActual('@backstage/plugin-catalog-react/alpha')
+        .entityDataTableColumns.createMetadataDescriptionColumn(),
   },
 });
 

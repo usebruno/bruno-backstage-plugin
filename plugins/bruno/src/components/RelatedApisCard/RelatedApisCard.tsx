@@ -4,7 +4,6 @@ import {
   entityDataTableColumns,
   EntityRelationCard,
 } from '@backstage/plugin-catalog-react/alpha';
-import { CellText } from '@backstage/ui';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { brunoTranslationRef } from '../../translation';
 
@@ -18,17 +17,17 @@ const RelatedApisCard: React.FC = () => {
       isSortable: false,
     },
     {
-      id: 'type',
-      label: t('relatedApisCard.columns.type'),
-      cell: row => <CellText title={(row.spec?.type as string) ?? '--'} />,
+      ...entityDataTableColumns.createSpecTypeColumn(),
+      header: undefined,
+      isSortable: false,
     },
     {
       ...entityDataTableColumns.createSpecLifecycleColumn(),
     },
     {
-      id: 'description',
-      label: t('relatedApisCard.columns.description'),
-      cell: row => <CellText title={row.metadata.description ?? '--'} />,
+      ...entityDataTableColumns.createMetadataDescriptionColumn(),
+      header: undefined,
+      isSortable: false,
     },
   ];
 

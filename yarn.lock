@@ -12786,8 +12786,22 @@ __metadata:
     react-use: "npm:^17.2.4"
     yaml: "npm:^2.9.0"
   peerDependencies:
+    "@backstage/core-components": ^0.18.10
+    "@backstage/core-plugin-api": ^1.12.6
+    "@backstage/frontend-plugin-api": ^0.17.0 || ^0.18.0 || ^1.0.0
+    "@backstage/integration-react": ^1.2.18
+    "@backstage/plugin-app-react": ^0.2.3 || ^0.3.0
+    "@backstage/plugin-auth-react": ^0.1.27
+    "@backstage/plugin-catalog": ^2.0.5
+    "@backstage/plugin-catalog-import": ^0.13.13
+    "@backstage/plugin-catalog-react": ^3.0.0 || ^4.0.0
+    "@backstage/plugin-permission-react": ^0.5.1
+    "@backstage/ui": ^0.15.0 || ^0.16.0 || ^0.17.0 || ^0.18.0 || ^0.19.0 || ^0.20.0
     react: ^18.0.0
     react-router-dom: ^6.30.2
+  peerDependenciesMeta:
+    "@backstage/plugin-app-react":
+      optional: true
   languageName: unknown
   linkType: soft
 
