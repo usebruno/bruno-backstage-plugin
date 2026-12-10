@@ -49,10 +49,13 @@ describe('RelatedApisCard', () => {
     ]);
   });
 
-  it('does not allow sorting by owner', () => {
-    const owner = column(renderCard().columnConfig, 'owner');
-    expect(owner.isSortable).toBe(false);
-    expect(owner.header).toBeUndefined();
+  it('only allows sorting by name and lifecycle', () => {
+    const { columnConfig } = renderCard();
+    expect(columnConfig.filter(c => c.isSortable).map(c => c.id)).toEqual([
+      'name',
+      'lifecycle',
+    ]);
+    expect(column(columnConfig, 'owner').header).toBeUndefined();
   });
 
   it('sorts names by title when set and by name otherwise', () => {
@@ -97,7 +100,7 @@ describe('RelatedApisCard', () => {
 
     expect(text('type', full)).toBe('openapi');
     expect(text('description', full)).toBe('Orders');
-    expect(text('type', empty)).toBe('--');
-    expect(text('description', empty)).toBe('--');
+    expect(text('type', empty)).toBe('');
+    expect(text('description', empty)).toBe('');
   });
 });

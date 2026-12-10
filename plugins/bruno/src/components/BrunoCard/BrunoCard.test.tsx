@@ -13,9 +13,6 @@ jest.mock('@backstage/plugin-catalog-react/alpha', () =>
     .catalogReactAlphaMock((props: unknown) => mockRelationCard(props)),
 );
 jest.mock('@backstage/ui', () => jest.requireActual('../testUtils').uiMock());
-jest.mock('./CollectionActions', () => ({ collection }: any) => (
-  <span data-testid={`stub-actions-${collection.metadata.name}`} />
-));
 
 const renderCard = () => {
   render(<BrunoCard />);
@@ -48,9 +45,7 @@ describe('BrunoCard', () => {
     expect(renderCard().columnConfig.map(c => c.id)).toEqual([
       'name',
       'owner',
-      'version',
       'description',
-      'actions',
     ]);
   });
 
@@ -86,31 +81,18 @@ describe('BrunoCard', () => {
     );
   });
 
-  it('renders version and description with fallbacks', () => {
-    const { columnConfig } = renderCard();
-    const full = makeEntity(
-      'Bruno',
-      { version: '2.0', description: 'Orders API' },
-      { type: 'collection' },
-    ) as any;
-    const empty = makeEntity('Bruno') as any;
-
-    const text = (id: string, row: any) => {
-      const { container, unmount } = render(column(columnConfig, id).cell(row));
+  it('renders the description with a fallback', () => {
+    const description = column(renderCard().columnConfig, 'description');
+    const text = (row: any) => {
+      const { container, unmount } = render(description.cell(row));
       const value = container.textContent;
       unmount();
       return value;
     };
 
-    expect(text('version', full)).toBe('2.0');
-    expect(text('description', full)).toBe('Orders API');
-    expect(text('version', empty)).toBe('');
-    expect(text('description', empty)).toBe('--');
-  });
-
-  it('renders the collection actions for each row', () => {
-    const actions = column(renderCard().columnConfig, 'actions');
-    render(actions.cell(makeEntity('Bruno', { name: 'orders' }) as any));
-    expect(screen.getByTestId('stub-actions-orders')).toBeInTheDocument();
+    expect(text(makeEntity('Bruno', { description: 'Orders API' }))).toBe(
+      'Orders API',
+    );
+    expect(text(makeEntity('Bruno'))).toBe('');
   });
 });

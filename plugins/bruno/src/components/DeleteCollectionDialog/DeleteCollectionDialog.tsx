@@ -9,13 +9,10 @@ import {
   makeStyles,
   Typography,
 } from '@material-ui/core';
-import {
-  toastApiRef,
-  useApi,
-  useTranslationRef,
-} from '@backstage/frontend-plugin-api';
+import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
 import { Entity } from '@backstage/catalog-model';
 import { brunoApiRef } from '../../api/BrunoApi';
+import useSuccessToast from '../../hooks/useSuccessToast';
 import { errorMessage } from '../../lib/errorMessage';
 import { brunoTranslationRef } from '../../translation';
 
@@ -41,7 +38,7 @@ const DeleteCollectionDialog: React.FC<DeleteCollectionDialogProps> = ({
   const classes = useStyles();
   const { t } = useTranslationRef(brunoTranslationRef);
   const brunoApi = useApi(brunoApiRef);
-  const toastApi = useApi(toastApiRef);
+  const showToast = useSuccessToast();
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const name = entity.metadata.name;
@@ -51,11 +48,9 @@ const DeleteCollectionDialog: React.FC<DeleteCollectionDialogProps> = ({
     setError(null);
     try {
       await brunoApi.deleteCollection(name);
-      toastApi.post({
+      showToast({
         title: t('deleteDialog.deletedToast.title', { name }),
         description: t('deleteDialog.deletedToast.description'),
-        status: 'success',
-        timeout: 5000,
       });
       onConfirm();
     } catch (e) {
