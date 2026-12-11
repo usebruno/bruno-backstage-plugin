@@ -66,21 +66,23 @@ yarn --cwd packages/app add @usebruno/backstage-plugin-bruno
 
 The plugin supports Backstage 1.51 and later. The Backstage frontend libraries, especially those of the new frontend system, change quickly between releases. If the plugin pinned its own versions, your app would often end up with a second copy of a package next to its own, and the plugin and the app would no longer share the same contexts and extensions, which breaks the app. Using peer dependencies instead lets the plugin use the versions your app already has, so your app has to install them:
 
-| Package                              | Version                            |
-| ------------------------------------ | ---------------------------------- |
-| `@backstage/core-components`         | `^0.18.10`                         |
-| `@backstage/core-plugin-api`         | `^1.12.6`                          |
-| `@backstage/frontend-plugin-api`     | `^0.17.0 \|\| ^0.18.0 \|\| ^1.0.0` |
-| `@backstage/integration-react`       | `^1.2.18`                          |
-| `@backstage/plugin-app-react`        | `^0.2.3 \|\| ^0.3.0` (optional)    |
-| `@backstage/plugin-auth-react`       | `^0.1.27`                          |
-| `@backstage/plugin-catalog`          | `^2.0.5`                           |
-| `@backstage/plugin-catalog-import`   | `^0.13.13`                         |
-| `@backstage/plugin-catalog-react`    | `^3.0.0 \|\| ^4.0.0`               |
-| `@backstage/plugin-permission-react` | `^0.5.1`                           |
-| `@backstage/ui`                      | `^0.15.0` to `^0.20.0`             |
-| `react`                              | `^18.0.0`                          |
-| `react-router-dom`                   | `^6.30.2`                          |
+**Packages**
+
+- `@backstage/core-components`
+- `@backstage/core-plugin-api`
+- `@backstage/frontend-plugin-api`
+- `@backstage/integration-react`
+- `@backstage/plugin-app-react`
+- `@backstage/plugin-auth-react`
+- `@backstage/plugin-catalog`
+- `@backstage/plugin-catalog-import`
+- `@backstage/plugin-catalog-react`
+- `@backstage/plugin-permission-react`
+- `@backstage/ui`
+- `react`
+- `react-router-dom`
+
+Refer the [package.json](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno/package.json) to know the exact versions of packages being used as a peer dependency.
 
 An app created with `@backstage/create-app` already has most of them. Yarn lists any that are missing as peer dependency warnings when you install the plugin; add each one to `packages/app` at the version of your Backstage release, which you can find in the release manifest at `https://versions.backstage.io/v1/releases/<version>/manifest.json`, for example:
 
