@@ -64,6 +64,32 @@ button shows in a toolbar above the collection instead.
 yarn --cwd packages/app add @usebruno/backstage-plugin-bruno
 ```
 
+The plugin supports Backstage 1.51 and later. The Backstage frontend libraries, especially those of the new frontend system, change quickly between releases. If the plugin pinned its own versions, your app would often end up with a second copy of a package next to its own, and the plugin and the app would no longer share the same contexts and extensions, which breaks the app. Using peer dependencies instead lets the plugin use the versions your app already has, so your app has to install them:
+
+**Packages**
+
+- `@backstage/core-components`
+- `@backstage/core-plugin-api`
+- `@backstage/frontend-plugin-api`
+- `@backstage/integration-react`
+- `@backstage/plugin-app-react`
+- `@backstage/plugin-auth-react`
+- `@backstage/plugin-catalog`
+- `@backstage/plugin-catalog-import`
+- `@backstage/plugin-catalog-react`
+- `@backstage/plugin-permission-react`
+- `@backstage/ui`
+- `react`
+- `react-router-dom`
+
+Refer the [package.json](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno/package.json) to know the exact versions of packages being used as a peer dependency.
+
+An app created with `@backstage/create-app` already has most of them. Yarn lists any that are missing as peer dependency warnings when you install the plugin; add each one to `packages/app` at the version of your Backstage release, which you can find in the release manifest at `https://versions.backstage.io/v1/releases/<version>/manifest.json`, for example:
+
+```sh
+yarn --cwd packages/app add @backstage/plugin-auth-react@^0.1.27
+```
+
 Then follow the section for your app's frontend system.
 
 ## New Frontend System
@@ -450,3 +476,7 @@ Run `yarn start` in this directory to serve the plugin on its own through
 running. To run the whole demo, run `yarn start` from the root of the
 [bruno-backstage-plugin](https://github.com/usebruno/bruno-backstage-plugin) repository for the new frontend
 system, or `yarn start:legacy` for the legacy app.
+
+## License
+
+[MIT](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno/LICENSE)
