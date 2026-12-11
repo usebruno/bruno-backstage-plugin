@@ -476,3 +476,7 @@ Run `yarn start` in this directory to serve the plugin on its own through
 running. To run the whole demo, run `yarn start` from the root of the
 [bruno-backstage-plugin](https://github.com/usebruno/bruno-backstage-plugin) repository for the new frontend
 system, or `yarn start:legacy` for the legacy app.
+
+## License
+
+[MIT](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno/LICENSE)
