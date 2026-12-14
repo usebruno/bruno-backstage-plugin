@@ -13,6 +13,9 @@ jest.mock('@backstage/plugin-catalog-react/alpha', () =>
     .catalogReactAlphaMock((props: unknown) => mockRelationCard(props)),
 );
 jest.mock('@backstage/ui', () => jest.requireActual('../testUtils').uiMock());
+jest.mock('./CollectionActions', () => ({ collection }: any) => (
+  <span data-testid={`stub-actions-${collection.metadata.name}`} />
+));
 
 const renderCard = () => {
   render(<BrunoCard />);
@@ -45,7 +48,9 @@ describe('BrunoCard', () => {
     expect(renderCard().columnConfig.map(c => c.id)).toEqual([
       'name',
       'owner',
+      'version',
       'description',
+      'actions',
     ]);
   });
 
@@ -94,5 +99,24 @@ describe('BrunoCard', () => {
       'Orders API',
     );
     expect(text(makeEntity('Bruno'))).toBe('');
+  });
+
+  it('renders the version with a fallback', () => {
+    const versionColumn = column(renderCard().columnConfig, 'version');
+    const text = (row: any) => {
+      const { container, unmount } = render(versionColumn.cell(row));
+      const value = container.textContent;
+      unmount();
+      return value;
+    };
+
+    expect(text(makeEntity('Bruno', { version: '2.0' }))).toBe('2.0');
+    expect(text(makeEntity('Bruno'))).toBe('');
+  });
+
+  it('renders the collection actions for each row', () => {
+    const actions = column(renderCard().columnConfig, 'actions');
+    render(actions.cell(makeEntity('Bruno', { name: 'orders' }) as any));
+    expect(screen.getByTestId('stub-actions-orders')).toBeInTheDocument();
   });
 });

@@ -1,6 +1,8 @@
 import { failOnBrowserErrors } from '@backstage/e2e-test-utils/playwright';
 import { test, expect } from '../../support/fixtures';
+import { FIXTURE_REPO, brunoDeepLink } from '../../support/github';
 import { ApiEntityPage } from '../../support/pages/ApiEntityPage';
+import { entityPath } from '../../support/pages/BrunoEntityPage';
 import { CollectionView } from '../../support/pages/CollectionView';
 
 failOnBrowserErrors();
@@ -18,7 +20,13 @@ test.describe('API entity page', () => {
     await api.open();
 
     await expect(page.getByText('Bruno Collections')).toBeVisible();
-    for (const column of ['Name', 'Owner', 'Description']) {
+    for (const column of [
+      'Name',
+      'Owner',
+      'Version',
+      'Description',
+      'Actions',
+    ]) {
       await expect(
         page.getByRole('columnheader', { name: column, exact: true }).first(),
       ).toBeVisible();
@@ -40,6 +48,35 @@ test.describe('API entity page', () => {
     await expect(
       page.getByText('No Bruno collection documents this API yet.'),
     ).toBeVisible();
+  });
+
+  test('opens a collection in Bruno from the card', async ({
+    page,
+    context,
+  }) => {
+    await context.route('https://fetch.usebruno.com/**', route =>
+      route.fulfill({ body: '' }),
+    );
+    const api = new ApiEntityPage(page, 'sarvam-ai');
+    await api.open();
+
+    const opened = context.waitForEvent('page');
+    await api.openInBrunoButton(CONFIG_NAME).click();
+
+    await expect(await opened).toHaveURL(brunoDeepLink(FIXTURE_REPO));
+  });
+
+  test('opens the collection tab of a collection from the card', async ({
+    page,
+  }) => {
+    const api = new ApiEntityPage(page, 'sarvam-ai');
+    await api.open();
+
+    await api.viewCollectionButton(CONFIG_NAME).click();
+
+    await expect(page).toHaveURL(
+      `${entityPath('bruno', CONFIG_NAME)}/collection`,
+    );
   });
 
   test('shows the only collection directly', async ({ page }) => {
