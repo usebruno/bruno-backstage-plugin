@@ -6,7 +6,10 @@ import {
 } from '@backstage/plugin-catalog-react/alpha';
 import { Cell, CellText } from '@backstage/ui';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
-import { BRUNO_KIND, BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
+import {
+  BRUNO_KIND,
+  BrunoEntity,
+} from '@usebruno/backstage-plugin-bruno-common';
 import { version } from '../../lib/brunoEntity';
 import CollectionActions from './CollectionActions';
 import { brunoTranslationRef } from '../../translation';
