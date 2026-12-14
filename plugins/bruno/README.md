@@ -82,7 +82,7 @@ The plugin supports Backstage 1.51 and later. The Backstage frontend libraries, 
 - `react`
 - `react-router-dom`
 
-Refer the [package.json](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno/package.json) to know the exact versions of packages being used as a peer dependency.
+See the [package.json](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno/package.json) for the exact version range of each peer dependency.
 
 An app created with `@backstage/create-app` already has most of them. Yarn lists any that are missing as peer dependency warnings when you install the plugin; add each one to `packages/app` at the version of your Backstage release, which you can find in the release manifest at `https://versions.backstage.io/v1/releases/<version>/manifest.json`, for example:
 
