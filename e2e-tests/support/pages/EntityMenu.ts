@@ -5,7 +5,9 @@ export class EntityMenu {
   constructor(readonly page: Page, readonly target: TargetConfig) {}
 
   async open() {
-    await this.page.getByRole('button', { name: 'More actions' }).click();
+    await this.page
+      .getByRole('button', { name: /^(More actions|more)$/ })
+      .click();
   }
 
   item(name: string) {
