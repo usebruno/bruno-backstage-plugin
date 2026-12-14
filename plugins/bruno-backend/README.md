@@ -2,27 +2,27 @@
 
 The backend for the Bruno Backstage plugin. The plugin registers the Bruno permissions, keeps the collections added from the Bruno UI in its database, and serves the `/api/bruno` routes that list, probe, add, update and delete those collections and render a Bruno entity's collection docs. The `catalogModuleBruno` catalog module adds the `Bruno` kind processor, which reads each collection's `opencollection.yml` or `bruno.json` from `spec.url` and emits the ownership and `spec.partOf` relations, and an entity provider that creates Bruno entities from `bruno.collections` in config and from the UI-added collections.
 
-The frontend is [`@usebruno/backstage-plugin-bruno`](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno/README.md). The [bruno-backstage-plugin](https://github.com/usebruno/bruno-backstage-plugin) repository has a complete Backstage app with both plugins installed that you can refer to.
+The frontend is [`@usebruno/backstage-plugin`](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno/README.md). The [bruno-backstage-plugin](https://github.com/usebruno/bruno-backstage-plugin) repository has a complete Backstage app with both plugins installed that you can refer to.
 
 You can try the plugin live at [backstage.usebruno.com](https://backstage.usebruno.com), and the full documentation is in the [Bruno docs](https://docs.usebruno.com/integrations/backstage/overview).
 
 ## Installation
 
-This plugin is installed via the `@usebruno/backstage-plugin-bruno-backend` package. To install it to your backend package, run the following command:
+This plugin is installed via the `@usebruno/backstage-plugin-backend` package. To install it to your backend package, run the following command:
 
 ```bash
 # From your root directory
-yarn --cwd packages/backend add @usebruno/backstage-plugin-bruno-backend
+yarn --cwd packages/backend add @usebruno/backstage-plugin-backend
 ```
 
 Then add the plugin and its catalog module to your backend in `packages/backend/src/index.ts`:
 
 ```ts
-import { catalogModuleBruno } from '@usebruno/backstage-plugin-bruno-backend';
+import { catalogModuleBruno } from '@usebruno/backstage-plugin-backend';
 
 const backend = createBackend();
 // ...
-backend.add(import('@usebruno/backstage-plugin-bruno-backend'));
+backend.add(import('@usebruno/backstage-plugin-backend'));
 backend.add(catalogModuleBruno);
 ```
 
@@ -41,7 +41,7 @@ These routes also require `bruno.allowRuntimeWrites: true`; when it is false the
 The resource permissions are authorized against the Bruno collection's entity ref, so a policy can use the catalog's conditions, for example `catalogConditions.isEntityOwner`:
 
 ```ts
-import { brunoCollectionDeletePermission } from '@usebruno/backstage-plugin-bruno-backend';
+import { brunoCollectionDeletePermission } from '@usebruno/backstage-plugin-backend';
 
 if (isPermission(request.permission, brunoCollectionDeletePermission)) {
   return createCatalogConditionalDecision(

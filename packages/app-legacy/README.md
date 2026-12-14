@@ -26,7 +26,7 @@ because `app-config.yaml` lists http://localhost:3010 in `auth.experimentalExtra
 
 ## How the Bruno plugin is wired
 
-Everything comes from the root export of `@usebruno/backstage-plugin-bruno`:
+Everything comes from the root export of `@usebruno/backstage-plugin`:
 
 | File                                    | Bruno exports used                                                                                                                                                                                                                                                                                                                                      |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

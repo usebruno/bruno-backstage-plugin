@@ -3,7 +3,7 @@ import { usePermission } from '@backstage/plugin-permission-react';
 import {
   brunoCollectionDeletePermission,
   brunoCollectionUpdatePermission,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import useRuntimeWritesEnabled from './useRuntimeWritesEnabled';
 
 export default function useUiCollectionPermissions(entity?: Entity): {

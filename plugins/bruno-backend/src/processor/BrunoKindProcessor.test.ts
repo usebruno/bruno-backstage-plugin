@@ -15,7 +15,7 @@ import {
   BRUNO_API_VERSION,
   DEFINITION_OMITTED_ANNOTATION,
   ORIGIN_ANNOTATION,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import {
   BrunoManifestProbe,
   CachedCollection,

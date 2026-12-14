@@ -7,7 +7,7 @@ import {
   brunoCollectionCreatePermission,
   brunoCollectionDeletePermission,
   brunoCollectionUpdatePermission,
-} from '@usebruno/backstage-plugin-bruno-backend';
+} from '@usebruno/backstage-plugin-backend';
 import { DemoPermissionPolicy } from './permissionPolicy';
 
 const policy = new DemoPermissionPolicy();

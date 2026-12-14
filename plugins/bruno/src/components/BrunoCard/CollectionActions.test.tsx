@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
+import { BrunoEntity } from '@usebruno/backstage-plugin-common';
 import CollectionActions from './CollectionActions';
 
 jest.mock('@backstage/plugin-catalog-react', () => ({

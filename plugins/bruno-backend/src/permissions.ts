@@ -1,4 +1,4 @@
-import * as common from '@usebruno/backstage-plugin-bruno-common';
+import * as common from '@usebruno/backstage-plugin-common';
 
 export const brunoPermissions = common.brunoPermissions;
 export const brunoCollectionCreatePermission =

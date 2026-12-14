@@ -1,5 +1,5 @@
 import { Entity } from '@backstage/catalog-model';
-import { ORIGIN_ANNOTATION } from '@usebruno/backstage-plugin-bruno-common';
+import { ORIGIN_ANNOTATION } from '@usebruno/backstage-plugin-common';
 import { isApiEntity, isBrunoEntity, isUiBrunoEntity } from './utils';
 
 const entity = (kind: string, origin?: string): Entity => ({

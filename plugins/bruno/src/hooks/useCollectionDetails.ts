@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Entity } from '@backstage/catalog-model';
-import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
+import { CollectionManifest } from '@usebruno/backstage-plugin-common';
 
 export interface CollectionDetails {
   name: string;

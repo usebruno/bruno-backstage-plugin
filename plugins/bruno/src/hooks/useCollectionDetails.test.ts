@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { Entity } from '@backstage/catalog-model';
-import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
+import { CollectionManifest } from '@usebruno/backstage-plugin-common';
 import useCollectionDetails from './useCollectionDetails';
 
 const URL = 'https://github.com/o/r/tree/main/collections/orders';

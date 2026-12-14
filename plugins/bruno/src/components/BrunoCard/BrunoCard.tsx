@@ -5,7 +5,7 @@ import {
   entityDataTableColumns,
 } from '@backstage/plugin-catalog-react/alpha';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
-import { BRUNO_KIND } from '@usebruno/backstage-plugin-bruno-common';
+import { BRUNO_KIND } from '@usebruno/backstage-plugin-common';
 import { brunoTranslationRef } from '../../translation';
 
 const BrunoCard: React.FC = () => {

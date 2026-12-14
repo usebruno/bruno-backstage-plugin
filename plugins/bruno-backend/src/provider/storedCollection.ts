@@ -2,7 +2,7 @@ import { AuthService, DiscoveryService } from '@backstage/backend-plugin-api';
 import {
   BRUNO_PLUGIN_ID,
   ListCollectionsResponse,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import { HTTP_TIMEOUT_MS } from '../constants';
 import { StoredCollection, StoredCollectionReader } from './types';
 

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
+import { CollectionManifest } from '@usebruno/backstage-plugin-common';
 import { Probe } from '../../api/types';
 import CollectionUrlInput from './CollectionUrlInput';
 

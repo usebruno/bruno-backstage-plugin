@@ -8,7 +8,7 @@ import {
   DEFINITION_OMITTED_ANNOTATION,
   BRUNO_PLUGIN_ID,
   BrunoEntity,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import useContentAreaBounds from '../../hooks/useContentAreaBounds';
 import useUnpinnedSidebar from '../../hooks/useUnpinnedSidebar';
 import { entityTitle } from '../../lib/brunoEntity';

@@ -3,7 +3,7 @@ import type { LocationSpec } from '@backstage/plugin-catalog-common';
 import {
   BrunoOrigin,
   ORIGIN_ANNOTATION,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 
 const ORIGINS: BrunoOrigin[] = ['descriptor', 'config', 'file', 'ui'];
 

@@ -4,7 +4,7 @@ import {
 } from '@backstage/backend-plugin-api';
 import { createLazyTable } from './lazyTable';
 import { ConflictError } from '@backstage/errors';
-import { UiCollectionRow } from '@usebruno/backstage-plugin-bruno-common';
+import { UiCollectionRow } from '@usebruno/backstage-plugin-common';
 
 const TABLE_NAME = 'bruno_ui_collections';
 

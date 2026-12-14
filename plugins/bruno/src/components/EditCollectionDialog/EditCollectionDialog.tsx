@@ -21,7 +21,7 @@ import { catalogApiRef } from '@backstage/plugin-catalog-react';
 import {
   BrunoEntity,
   UpdateCollectionRequest,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import { brunoApiRef } from '../../api/BrunoApi';
 import { OPTION_FIELDS } from '../../hooks/useCatalogOptions';
 import useSuccessToast from '../../hooks/useSuccessToast';

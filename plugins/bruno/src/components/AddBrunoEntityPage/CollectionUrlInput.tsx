@@ -11,7 +11,7 @@ import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import useCollectionProbe from '../../hooks/useCollectionProbe';
 import { Probe } from '../../api/types';
 import ProbeVerdict from './ProbeVerdict';
-import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
+import { CollectionManifest } from '@usebruno/backstage-plugin-common';
 import ProbeAdornment from './ProbeAdornment';
 import DetailsTable from './DetailsTable';
 import { brunoTranslationRef } from '../../translation';

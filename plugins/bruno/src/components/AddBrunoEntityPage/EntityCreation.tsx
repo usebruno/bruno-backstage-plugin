@@ -1,5 +1,5 @@
 import { INGESTION_FLOW } from '../../constants';
-import { AddCollectionResponse } from '@usebruno/backstage-plugin-bruno-common';
+import { AddCollectionResponse } from '@usebruno/backstage-plugin-common';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import CreatePullRequestFlow, {
   PullRequestOutcome,

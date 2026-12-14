@@ -1,7 +1,7 @@
 import { LoggerService } from '@backstage/backend-plugin-api';
 import { Config } from '@backstage/config';
 import { assertError } from '@backstage/errors';
-import { ALLOW_RUNTIME_WRITES } from '@usebruno/backstage-plugin-bruno-common';
+import { ALLOW_RUNTIME_WRITES } from '@usebruno/backstage-plugin-common';
 import { CacheConfig } from './types';
 import { BrunoCollectionConfig } from '../provider/types';
 import { errorMessage } from '../utils/errors';

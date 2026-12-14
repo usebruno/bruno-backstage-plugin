@@ -4,7 +4,7 @@ import ImportContactsIcon from '@material-ui/icons/ImportContacts';
 import { Link } from '@backstage/core-components';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { useEntityRefLink } from '@backstage/plugin-catalog-react';
-import { BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
+import { BrunoEntity } from '@usebruno/backstage-plugin-common';
 import { sourceUrl } from '../../lib/brunoEntity';
 import { openInBruno } from '../../lib/brunoLink';
 import { BrunoIconColor } from '../BrunoLogo';

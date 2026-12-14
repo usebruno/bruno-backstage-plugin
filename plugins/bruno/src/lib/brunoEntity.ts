@@ -1,5 +1,5 @@
 import { Entity } from '@backstage/catalog-model';
-import { type BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
+import { type BrunoEntity } from '@usebruno/backstage-plugin-common';
 import { parse } from 'yaml';
 
 export function sourceUrl(entity: Entity): string | undefined {

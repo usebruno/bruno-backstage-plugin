@@ -1,8 +1,8 @@
-# @usebruno/backstage-plugin-bruno
+# @usebruno/backstage-plugin
 
 Frontend plugin that brings [Bruno](https://www.usebruno.com) API collections into the Backstage
 catalog. Collections are catalog entities of kind `Bruno`, served by
-[`@usebruno/backstage-plugin-bruno-backend`](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno-backend/README.md).
+[`@usebruno/backstage-plugin-backend`](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno-backend/README.md).
 
 The plugin supports both the [new frontend system](https://backstage.io/docs/frontend-system/) and
 the old (legacy) frontend system. The [bruno-backstage-plugin](https://github.com/usebruno/bruno-backstage-plugin) repository has a
@@ -35,9 +35,9 @@ button shows in a toolbar above the collection instead.
 
   ```ts
   // packages/backend/src/index.ts
-  import { catalogModuleBruno } from '@usebruno/backstage-plugin-bruno-backend';
+  import { catalogModuleBruno } from '@usebruno/backstage-plugin-backend';
 
-  backend.add(import('@usebruno/backstage-plugin-bruno-backend'));
+  backend.add(import('@usebruno/backstage-plugin-backend'));
   backend.add(catalogModuleBruno);
   ```
 
@@ -61,14 +61,14 @@ button shows in a toolbar above the collection instead.
 
 ```sh
 # From your Backstage root directory
-yarn --cwd packages/app add @usebruno/backstage-plugin-bruno
+yarn --cwd packages/app add @usebruno/backstage-plugin
 ```
 
 Then follow the section for your app's frontend system.
 
 ## New Frontend System
 
-The plugin is the default export of `@usebruno/backstage-plugin-bruno/alpha`. If your app enables
+The plugin is the default export of `@usebruno/backstage-plugin/alpha`. If your app enables
 feature discovery (`app.packages` in `app-config.yaml`), installing the package is enough to load it:
 
 ```yaml
@@ -90,7 +90,7 @@ import { createApp } from '@backstage/frontend-defaults';
 import {
   brunoAppModule,
   brunoCatalogModule,
-} from '@usebruno/backstage-plugin-bruno/alpha';
+} from '@usebruno/backstage-plugin/alpha';
 
 export default createApp({
   features: [brunoAppModule, brunoCatalogModule],
@@ -105,7 +105,7 @@ import { createApp } from '@backstage/frontend-defaults';
 import brunoPlugin, {
   brunoAppModule,
   brunoCatalogModule,
-} from '@usebruno/backstage-plugin-bruno/alpha';
+} from '@usebruno/backstage-plugin/alpha';
 
 export default createApp({
   features: [brunoPlugin, brunoAppModule, brunoCatalogModule],
@@ -204,7 +204,7 @@ Requirements:
      BrunoDashboardPage,
      BrunoKindIcon,
      brunoPlugin,
-   } from '@usebruno/backstage-plugin-bruno';
+   } from '@usebruno/backstage-plugin';
 
    const app = createApp({
      apis,
@@ -253,7 +253,7 @@ Requirements:
      entityPresentationApiRef,
    } from '@backstage/plugin-catalog-react';
    import { DefaultEntityPresentationApi } from '@backstage/plugin-catalog';
-   import { BrunoKindIcon } from '@usebruno/backstage-plugin-bruno';
+   import { BrunoKindIcon } from '@usebruno/backstage-plugin';
 
    export const apis: AnyApiFactory[] = [
      createApiFactory({
@@ -292,7 +292,7 @@ Requirements:
      isBrunoEntity,
      isUiBrunoEntity,
      useUiCollectionPermissions,
-   } from '@usebruno/backstage-plugin-bruno';
+   } from '@usebruno/backstage-plugin';
 
    const apiPage = (
      <EntityLayout>
@@ -420,7 +420,7 @@ Requirements:
 4. Add a sidebar item in `packages/app/src/components/Root/Root.tsx`:
 
    ```tsx
-   import { BrunoKindIcon } from '@usebruno/backstage-plugin-bruno';
+   import { BrunoKindIcon } from '@usebruno/backstage-plugin';
 
    <SidebarItem icon={BrunoKindIcon} to="bruno" text="Bruno" />;
    ```
@@ -438,10 +438,10 @@ The backend reads the rest of the `bruno` config (`collections`, `cacheTtlSecond
 
 ## Exports
 
-| Entry point                              | Exports                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@usebruno/backstage-plugin-bruno`       | `brunoPlugin`, `BrunoDashboardPage`, `AddBrunoEntityPage`, `EntityBrunoCollectionsCard`, `EntityBrunoCollectionInfoCard`, `EntityBrunoRelatedApisCard`, `EntityBrunoCollectionContent`, `EntityBrunoApiCollectionsContent`, `EntityBrunoEditCollectionDialog`, `EntityBrunoDeleteCollectionDialog`, `EntityBrunoCollectionDialogProps` (type), `isBrunoEntity`, `isUiBrunoEntity`, `useUiCollectionPermissions`, `BrunoKindIcon`, `BrunoIconColor`, `brunoApiRef`, `BrunoApi` (type), `BrunoClient` |
-| `@usebruno/backstage-plugin-bruno/alpha` | default (new frontend system plugin), `brunoAppModule`, `brunoCatalogModule`, `brunoTranslationRef`                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Entry point                        | Exports                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@usebruno/backstage-plugin`       | `brunoPlugin`, `BrunoDashboardPage`, `AddBrunoEntityPage`, `EntityBrunoCollectionsCard`, `EntityBrunoCollectionInfoCard`, `EntityBrunoRelatedApisCard`, `EntityBrunoCollectionContent`, `EntityBrunoApiCollectionsContent`, `EntityBrunoEditCollectionDialog`, `EntityBrunoDeleteCollectionDialog`, `EntityBrunoCollectionDialogProps` (type), `isBrunoEntity`, `isUiBrunoEntity`, `useUiCollectionPermissions`, `BrunoKindIcon`, `BrunoIconColor`, `brunoApiRef`, `BrunoApi` (type), `BrunoClient` |
+| `@usebruno/backstage-plugin/alpha` | default (new frontend system plugin), `brunoAppModule`, `brunoCatalogModule`, `brunoTranslationRef`                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ## Development
 

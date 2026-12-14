@@ -44,9 +44,9 @@ catalog, scaffolder, techdocs, auth, permissions, search, kubernetes, notificati
 MCP actions — the demo adds the Bruno plugin and its catalog module:
 
 ```ts
-import { catalogModuleBruno } from '@usebruno/backstage-plugin-bruno-backend';
+import { catalogModuleBruno } from '@usebruno/backstage-plugin-backend';
 
-backend.add(import('@usebruno/backstage-plugin-bruno-backend'));
+backend.add(import('@usebruno/backstage-plugin-backend'));
 backend.add(catalogModuleBruno);
 ```
 

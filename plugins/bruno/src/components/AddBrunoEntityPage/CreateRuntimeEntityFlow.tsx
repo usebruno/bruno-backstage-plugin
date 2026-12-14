@@ -10,7 +10,7 @@ import { useApi, useTranslationRef } from '@backstage/frontend-plugin-api';
 import {
   AddCollectionResponse,
   BRUNO_KIND,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import { brunoApiRef } from '../../api/BrunoApi';
 import { CollectionDetails } from '../../hooks/useCollectionDetails';
 import useCatalogInfo from '../../hooks/useCatalogInfo';

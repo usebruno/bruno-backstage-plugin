@@ -10,7 +10,7 @@ import {
   EntityContentBlueprint,
   EntityContextMenuItemBlueprint,
 } from '@backstage/plugin-catalog-react/alpha';
-import { ORIGIN_ANNOTATION } from '@usebruno/backstage-plugin-bruno-common';
+import { ORIGIN_ANNOTATION } from '@usebruno/backstage-plugin-common';
 import { makeEntity } from '../components/testUtils';
 import { addBrunoEntityRouteRef, brunoDashboardRouteRef } from '../routes';
 import {

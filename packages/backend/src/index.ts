@@ -1,5 +1,5 @@
 import { createBackend } from '@backstage/backend-defaults';
-import { catalogModuleBruno } from '@usebruno/backstage-plugin-bruno-backend';
+import { catalogModuleBruno } from '@usebruno/backstage-plugin-backend';
 
 const backend = createBackend();
 
@@ -65,6 +65,6 @@ backend.add(import('@backstage/plugin-signals-backend'));
 // mcp actions plugin
 backend.add(import('@backstage/plugin-mcp-actions-backend'));
 
-backend.add(import('@usebruno/backstage-plugin-bruno-backend'));
+backend.add(import('@usebruno/backstage-plugin-backend'));
 backend.add(catalogModuleBruno);
 backend.start();

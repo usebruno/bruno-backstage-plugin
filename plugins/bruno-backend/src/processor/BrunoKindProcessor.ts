@@ -27,7 +27,7 @@ import {
   BrunoOrigin,
   DEFINITION_OMITTED_ANNOTATION,
   ORIGIN_ANNOTATION,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import { deriveOrigin, keep, sameAnnotations } from './utils';
 import { BrunoManifestProbe, CachedCollection } from '../manifest/types';
 import { isNotFound } from '../manifest/utils';
