@@ -1,4 +1,4 @@
-import { BRUNO_API_VERSION } from '@usebruno/backstage-plugin-bruno-common';
+import { BRUNO_API_VERSION } from '@usebruno/backstage-plugin-common';
 import {
   brunoEntityV1alpha1Schema,
   brunoEntityValidator,

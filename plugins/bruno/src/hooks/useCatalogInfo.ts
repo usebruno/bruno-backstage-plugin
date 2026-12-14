@@ -3,7 +3,7 @@ import { stringifyEntityRef } from '@backstage/catalog-model';
 import {
   buildBrunoEntity,
   toCatalogInfoYaml,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import { CollectionDetails } from './useCollectionDetails';
 
 export default function useCatalogInfo(

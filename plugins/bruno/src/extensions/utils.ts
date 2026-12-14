@@ -2,7 +2,7 @@ import { Entity } from '@backstage/catalog-model';
 import {
   BRUNO_KIND,
   ORIGIN_ANNOTATION,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 
 export function isApiEntity(entity: Entity): boolean {
   return entity.kind.toLocaleLowerCase('en-US') === 'api';

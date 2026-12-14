@@ -1,5 +1,5 @@
 {
-  "name": "@usebruno/backstage-plugin-bruno-backend",
+  "name": "@usebruno/backstage-plugin-backend",
   "version": "0.1.0",
   "description": "Bruno backend plugin for Backstage",
   "license": "MIT",
@@ -30,8 +30,8 @@
     "role": "backend-plugin",
     "pluginId": "bruno",
     "pluginPackages": [
-      "@usebruno/backstage-plugin-bruno",
-      "@usebruno/backstage-plugin-bruno-backend"
+      "@usebruno/backstage-plugin",
+      "@usebruno/backstage-plugin-backend"
     ]
   },
   "scripts": {

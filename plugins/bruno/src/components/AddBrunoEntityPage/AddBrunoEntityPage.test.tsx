@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { act, render, screen } from '@testing-library/react';
-import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
+import { CollectionManifest } from '@usebruno/backstage-plugin-common';
 import AddBrunoEntityPage from './AddBrunoEntityPage';
 
 const mockUrlInput = jest.fn();

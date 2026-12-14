@@ -20,8 +20,8 @@ for how the demo loads it.
 If you are here to **use a Bruno plugin in your own Backstage app**, you do not need this
 repository — install the package from npm and follow its README:
 
-- [`@usebruno/backstage-plugin-bruno`](./plugins/bruno/README.md) — frontend plugin
-- [`@usebruno/backstage-plugin-bruno-backend`](./plugins/bruno-backend/README.md) — backend plugin
+- [`@usebruno/backstage-plugin`](./plugins/bruno/README.md) — frontend plugin
+- [`@usebruno/backstage-plugin-backend`](./plugins/bruno-backend/README.md) — backend plugin
 
 If you are here to **develop the plugins or run the demo**, read on.
 
@@ -97,9 +97,9 @@ packages/
   app-legacy/       Demo frontend on the legacy frontend system (private, not published)
   backend/          Demo backend   (private, not published)
 plugins/
-  bruno/            @usebruno/backstage-plugin-bruno           (frontend, published)
-  bruno-backend/    @usebruno/backstage-plugin-bruno-backend   (backend, published)
-  bruno-common/     @usebruno/backstage-plugin-bruno-common    (shared code, private, inlined into both plugins at build time)
+  bruno/            @usebruno/backstage-plugin           (frontend, published)
+  bruno-backend/    @usebruno/backstage-plugin-backend   (backend, published)
+  bruno-common/     @usebruno/backstage-plugin-common    (shared code, private, inlined into both plugins at build time)
 e2e-tests/          Playwright tests for the whole app
 app-config.yaml     Main config for local development
 app-config.legacy.yaml  Port override for the legacy frontend
@@ -130,12 +130,12 @@ app:
   packages: all
 ```
 
-`@usebruno/backstage-plugin-bruno` declares `"role": "frontend-plugin"`, so it qualifies and lands in
+`@usebruno/backstage-plugin` declares `"role": "frontend-plugin"`, so it qualifies and lands in
 that generated file alongside the 17 `@backstage/*` frontend plugins. Adding a frontend plugin to
 `packages/app/package.json` is therefore the entire installation step.
 
 When a package's `exports` contain `./alpha`, the bundler takes the default export of both `.` and
-`./alpha`. Bruno's `FrontendPlugin` is the default export of `@usebruno/backstage-plugin-bruno/alpha`;
+`./alpha`. Bruno's `FrontendPlugin` is the default export of `@usebruno/backstage-plugin/alpha`;
 the package root has no default export, so discovery only loads the `/alpha` plugin. The root
 carries the legacy frontend plugin (`brunoPlugin` with its page and entity components) and the
 shared pieces (`isBrunoEntity`, `isUiBrunoEntity`, `BrunoKindIcon`, `brunoApiRef`, `BrunoClient`,
@@ -144,16 +144,16 @@ shared pieces (`isBrunoEntity`, `isUiBrunoEntity`, `BrunoKindIcon`, `brunoApiRef
 The `features` array in `src/App.tsx` is only needed for features the bundler cannot discover —
 modules that are not a package's default export. Here those are `navModule`, `homeModule` and `signInModule`
 from `packages/app/src/modules/`, plus `brunoAppModule` and `brunoCatalogModule` from
-`@usebruno/backstage-plugin-bruno/alpha`.
+`@usebruno/backstage-plugin/alpha`.
 
 **Backend — always explicit.** The backend system has no equivalent discovery, so every plugin is
 listed by hand in `packages/backend/src/index.ts`. Bruno needs the plugin and its catalog module,
 which registers the `Bruno` kind processor and the collection entity provider:
 
 ```ts
-import { catalogModuleBruno } from '@usebruno/backstage-plugin-bruno-backend';
+import { catalogModuleBruno } from '@usebruno/backstage-plugin-backend';
 
-backend.add(import('@usebruno/backstage-plugin-bruno-backend'));
+backend.add(import('@usebruno/backstage-plugin-backend'));
 backend.add(catalogModuleBruno);
 ```
 

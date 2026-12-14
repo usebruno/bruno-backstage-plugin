@@ -3,7 +3,7 @@ import {
   BRUNO_API_VERSION,
   BRUNO_COLLECTION_TYPE,
   BRUNO_KIND,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import type { BrunoEntity } from '../types';
 
 export const brunoEntityV1alpha1Schema = {

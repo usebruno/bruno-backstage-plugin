@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { Entity } from '@backstage/catalog-model';
 import { renderInTestApp, TestAppOptions } from '@backstage/test-utils';
 import { AsyncEntityProvider } from '@backstage/plugin-catalog-react';
-import { ORIGIN_ANNOTATION } from '@usebruno/backstage-plugin-bruno-common';
+import { ORIGIN_ANNOTATION } from '@usebruno/backstage-plugin-common';
 import { catalogIndexRouteRef } from '../../routes';
 import { makeEntity } from '../testUtils';
 import {

@@ -3,7 +3,7 @@ import { Entity } from '@backstage/catalog-model';
 import {
   brunoCollectionDeletePermission,
   brunoCollectionUpdatePermission,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import { makeEntity } from '../components/testUtils';
 import useUiCollectionPermissions from './useUiCollectionPermissions';
 

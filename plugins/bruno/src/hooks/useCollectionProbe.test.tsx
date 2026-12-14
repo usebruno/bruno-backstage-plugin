@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { TestApiProvider } from '@backstage/frontend-test-utils';
 import { ResponseError } from '@backstage/errors';
-import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
+import { CollectionManifest } from '@usebruno/backstage-plugin-common';
 import { brunoApiRef } from '../api/BrunoApi';
 import useCollectionProbe from './useCollectionProbe';
 

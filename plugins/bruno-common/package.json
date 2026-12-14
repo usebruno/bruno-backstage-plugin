@@ -1,8 +1,8 @@
 {
-  "name": "@usebruno/backstage-plugin-bruno-common",
+  "name": "@usebruno/backstage-plugin-common",
   "version": "0.1.0",
   "private": true,
-  "description": "Internal shared code for the Bruno plugins, inlined into @usebruno/backstage-plugin-bruno and @usebruno/backstage-plugin-bruno-backend at build time",
+  "description": "Internal shared code for the Bruno plugins, inlined into @usebruno/backstage-plugin and @usebruno/backstage-plugin-backend at build time",
   "license": "MIT",
   "keywords": [
     "backstage",

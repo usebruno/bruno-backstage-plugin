@@ -3,7 +3,7 @@ import { Link, LinkButton } from '@backstage/core-components';
 import { useRouteRef } from '@backstage/core-plugin-api';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import { EntityRefLink } from '@backstage/plugin-catalog-react';
-import { AddCollectionResponse } from '@usebruno/backstage-plugin-bruno-common';
+import { AddCollectionResponse } from '@usebruno/backstage-plugin-common';
 import { PullRequestOutcome } from './CreatePullRequestFlow';
 import { brunoDashboardRouteRef } from '../../routes';
 import { brunoTranslationRef } from '../../translation';

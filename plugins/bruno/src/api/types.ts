@@ -1,4 +1,4 @@
-import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
+import { CollectionManifest } from '@usebruno/backstage-plugin-common';
 
 export type Probe =
   | { status: 'empty' }

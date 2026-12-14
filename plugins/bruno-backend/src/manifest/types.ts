@@ -1,4 +1,4 @@
-import { CollectionManifest } from '@usebruno/backstage-plugin-bruno-common';
+import { CollectionManifest } from '@usebruno/backstage-plugin-common';
 import { TreeIdentity } from '../types';
 
 export type { CollectionManifest };

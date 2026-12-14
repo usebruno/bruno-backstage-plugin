@@ -70,7 +70,7 @@ import {
   isBrunoEntity,
   isUiBrunoEntity,
   useUiCollectionPermissions,
-} from '@usebruno/backstage-plugin-bruno';
+} from '@usebruno/backstage-plugin';
 
 const techdocsContent = (
   <EntityTechdocsContent>

@@ -4,7 +4,7 @@ import {
   BRUNO_KIND,
   BrunoOrigin,
   ORIGIN_ANNOTATION,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import { BrunoEntity } from '../types';
 import { SourceOrigin } from './types';
 

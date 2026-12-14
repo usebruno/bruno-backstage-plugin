@@ -6,7 +6,7 @@ import { signInModule } from './modules/signIn';
 import {
   brunoAppModule,
   brunoCatalogModule,
-} from '@usebruno/backstage-plugin-bruno/alpha';
+} from '@usebruno/backstage-plugin/alpha';
 
 export default createApp({
   features: [

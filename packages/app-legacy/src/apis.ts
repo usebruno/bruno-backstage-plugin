@@ -20,7 +20,7 @@ import {
   entityPresentationApiRef,
 } from '@backstage/plugin-catalog-react';
 import { DefaultEntityPresentationApi } from '@backstage/plugin-catalog';
-import { BrunoKindIcon } from '@usebruno/backstage-plugin-bruno';
+import { BrunoKindIcon } from '@usebruno/backstage-plugin';
 
 export const apis: AnyApiFactory[] = [
   createApiFactory({

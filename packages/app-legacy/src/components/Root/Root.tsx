@@ -26,7 +26,7 @@ import SearchIcon from '@material-ui/icons/Search';
 import { MyGroupsSidebarItem } from '@backstage/plugin-org';
 import GroupIcon from '@material-ui/icons/People';
 import { NotificationsSidebarItem } from '@backstage/plugin-notifications';
-import { BrunoKindIcon } from '@usebruno/backstage-plugin-bruno';
+import { BrunoKindIcon } from '@usebruno/backstage-plugin';
 
 const useSidebarLogoStyles = makeStyles({
   root: {

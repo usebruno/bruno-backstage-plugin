@@ -1,4 +1,4 @@
-import { BrunoConfig } from '@usebruno/backstage-plugin-bruno-common';
+import { BrunoConfig } from '@usebruno/backstage-plugin-common';
 
 export interface Config {
   bruno?: BrunoConfig;

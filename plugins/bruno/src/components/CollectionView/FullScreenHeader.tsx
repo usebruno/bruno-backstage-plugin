@@ -5,7 +5,7 @@ import CloseIcon from '@material-ui/icons/Close';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
 import { Entity } from '@backstage/catalog-model';
 import { useTranslationRef } from '@backstage/frontend-plugin-api';
-import { BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
+import { BrunoEntity } from '@usebruno/backstage-plugin-common';
 import { BrunoKindIcon } from '../BrunoLogo';
 import { brunoTranslationRef } from '../../translation';
 import EntityCrumb from './EntityCrumb';

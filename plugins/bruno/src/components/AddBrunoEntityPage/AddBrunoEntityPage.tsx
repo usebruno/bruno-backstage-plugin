@@ -13,7 +13,7 @@ import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import {
   brunoCollectionCreatePermission,
   CollectionManifest,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import CollectionUrlInput from './CollectionUrlInput';
 import CollectionMetaFields from './CollectionMetaFields';
 import EntityCreation from './EntityCreation';

@@ -2,7 +2,7 @@ import { makeValidator } from '@backstage/catalog-model';
 import {
   MAX_ENTITY_NAME_LENGTH,
   MAX_ENTITY_TITLE_LENGTH,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import { BrunoTranslationFunction } from '../translation';
 
 const validators = makeValidator();

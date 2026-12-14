@@ -9,7 +9,7 @@ import {
   ProbeCollectionResponse,
   UpdateCollectionRequest,
   UpdateCollectionResponse,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import { BrunoApi } from './BrunoApi';
 
 export class BrunoClient implements BrunoApi {

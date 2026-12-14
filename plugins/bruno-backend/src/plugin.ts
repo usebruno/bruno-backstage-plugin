@@ -10,7 +10,7 @@ import { createManifestProbe } from './manifest/manifestProbe';
 import {
   BRUNO_PLUGIN_ID,
   brunoPermissions,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 
 /**
  * brunoPlugin backend plugin

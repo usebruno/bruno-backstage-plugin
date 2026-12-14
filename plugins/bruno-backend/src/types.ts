@@ -1,4 +1,4 @@
-export type { BrunoEntity } from '@usebruno/backstage-plugin-bruno-common';
+export type { BrunoEntity } from '@usebruno/backstage-plugin-common';
 
 export interface TreeIdentity {
   httpEtag: string | null;

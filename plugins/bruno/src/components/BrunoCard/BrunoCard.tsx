@@ -9,7 +9,7 @@ import { useTranslationRef } from '@backstage/frontend-plugin-api';
 import {
   BRUNO_KIND,
   BrunoEntity,
-} from '@usebruno/backstage-plugin-bruno-common';
+} from '@usebruno/backstage-plugin-common';
 import { version } from '../../lib/brunoEntity';
 import CollectionActions from './CollectionActions';
 import { brunoTranslationRef } from '../../translation';
