@@ -1,6 +1,6 @@
 {
   "name": "@usebruno/backstage-backend",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "main": "dist/index.cjs.js",
   "types": "src/index.ts",
   "private": true,
@@ -46,7 +46,7 @@
     "@backstage/plugin-techdocs-backend": "^2.2.3",
     "@backstage/plugin-user-settings-backend": "^0.4.6",
     "@usebruno/backstage-app": "link:../app",
-    "@usebruno/backstage-plugin-backend": "workspace:^",
+    "@usebruno/backstage-plugin-backend": "^0.1.1",
     "better-sqlite3": "^12.0.0",
     "node-gyp": "^10.0.0",
     "pg": "^8.11.3"

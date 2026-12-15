@@ -1,6 +1,6 @@
 {
   "name": "@usebruno/backstage-app-legacy",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "bundled": true,
   "backstage": {
@@ -43,7 +43,7 @@
     "@backstage/ui": "^0.17.1",
     "@material-ui/core": "^4.12.2",
     "@material-ui/icons": "^4.9.1",
-    "@usebruno/backstage-plugin": "workspace:^",
+    "@usebruno/backstage-plugin": "^0.1.1",
     "react": "^18.0.2",
     "react-dom": "^18.0.2",
     "react-router": "^6.30.2",
