@@ -24,6 +24,9 @@ import useRuntimeWritesEnabled from '../../hooks/useRuntimeWritesEnabled';
 import { INGESTION_FLOW, INGESTION_FLOW_KEYS } from '../../constants';
 import { brunoTranslationRef } from '../../translation';
 
+const BRUNO_BACKSTAGE_DOC_URL =
+  'https://docs.usebruno.com/integrations/backstage/overview';
+
 const AddBrunoEntityPage: React.FC = () => {
   const { t } = useTranslationRef(brunoTranslationRef);
   const [collectionUrl, setCollectionUrl] = useState<string | null>(null);
@@ -205,7 +208,7 @@ const AddBrunoEntityPage: React.FC = () => {
               titleTypographyProps={{ component: 'h3' }}
               deepLink={{
                 title: t('addCollectionPage.intro.learnMore'),
-                link: 'https://docs.usebruno.com/backstage/',
+                link: BRUNO_BACKSTAGE_DOC_URL,
               }}
             >
               <Typography variant="body2" paragraph>
