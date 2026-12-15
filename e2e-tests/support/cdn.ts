@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-const BRUNO_CDN = 'https://staging.cdn.usebruno.com/**';
+const BRUNO_CDN = 'https://cdn.usebruno.com/**';
 
 const API_DOCS_STUB =
   'window.Bruno = { apiDocs: function () { return { updateOptions: function () {} }; } };';

@@ -3,7 +3,7 @@ import type { Config } from '@backstage/config';
 import { DEFINITION_OMITTED_ANNOTATION } from '@usebruno/backstage-plugin-common';
 import type { Entity } from '@backstage/catalog-model';
 
-const CDN = 'https://staging.cdn.usebruno.com/api-docs';
+const CDN = 'https://cdn.usebruno.com/api-docs';
 
 export function escapeHtml(s: string): string {
   return s

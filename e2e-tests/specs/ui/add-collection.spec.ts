@@ -27,7 +27,10 @@ test.describe('Add Bruno collection wizard', () => {
       ).toBeVisible();
       await expect(
         page.getByRole('link', { name: 'Learn more about Bruno Entities' }),
-      ).toHaveAttribute('href', 'https://docs.usebruno.com/backstage/');
+      ).toHaveAttribute(
+        'href',
+        'https://docs.usebruno.com/integrations/backstage/overview',
+      );
     });
 
     for (const { url, message } of [
