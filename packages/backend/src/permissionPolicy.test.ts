@@ -42,7 +42,7 @@ describe('DemoPermissionPolicy', () => {
     ['group:default/bruno-editors', [DENY, DENY, ALLOW]],
     ['group:default/bruno-viewers', [DENY, DENY, DENY]],
     ['group:default/guests', [ALLOW, ALLOW, ALLOW]],
-    ['group:default/other', [DENY, DENY, DENY]],
+    ['group:default/other', [ALLOW, ALLOW, ALLOW]],
   ])('decides create, delete and update for %s', async (ref, expected) => {
     const who = user('user:default/someone', ref);
     expect([
@@ -50,6 +50,20 @@ describe('DemoPermissionPolicy', () => {
       await decide(brunoCollectionDeletePermission, who),
       await decide(brunoCollectionUpdatePermission, who),
     ]).toEqual(expected);
+  });
+
+  it('allows a signed-in user who is in no mapped group', async () => {
+    const who = user('user:default/vineet');
+    expect([
+      await decide(brunoCollectionCreatePermission, who),
+      await decide(brunoCollectionDeletePermission, who),
+      await decide(brunoCollectionUpdatePermission, who),
+    ]).toEqual([ALLOW, ALLOW, ALLOW]);
+  });
+
+  it('keeps the mapped group decision when the user has other refs too', async () => {
+    const who = user('user:default/carol', 'group:default/bruno-viewers');
+    expect(await decide(brunoCollectionUpdatePermission, who)).toBe(DENY);
   });
 
   it('denies Bruno permissions without a user', async () => {

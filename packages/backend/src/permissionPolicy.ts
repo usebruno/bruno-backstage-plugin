@@ -32,9 +32,15 @@ export class DemoPermissionPolicy implements PermissionPolicy {
     if (!ALL_BRUNO_PERMISSIONS.includes(request.permission.name)) {
       return { result: AuthorizeResult.ALLOW };
     }
-    const allowed = (user?.info.ownershipEntityRefs ?? []).some(ref =>
-      BRUNO_PERMISSIONS_BY_OWNER[ref]?.includes(request.permission.name),
+    const mapped = (user?.info.ownershipEntityRefs ?? []).filter(
+      ref => ref in BRUNO_PERMISSIONS_BY_OWNER,
     );
+    const allowed =
+      mapped.length > 0
+        ? mapped.some(ref =>
+            BRUNO_PERMISSIONS_BY_OWNER[ref].includes(request.permission.name),
+          )
+        : !!user;
     return { result: allowed ? AuthorizeResult.ALLOW : AuthorizeResult.DENY };
   }
 }
