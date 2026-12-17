@@ -87,4 +87,17 @@ describe('buildEntity', () => {
       url: 'https://x/pets',
     });
   });
+
+  it.each(['ui', 'config'] as const)(
+    'sets an empty edit-url for %s collections',
+    origin => {
+      const entity = buildEntity({
+        name: 'pets',
+        url: 'https://x/pets',
+        partOf: [],
+        origin,
+      });
+      expect(entity.metadata.annotations?.['backstage.io/edit-url']).toBe('');
+    },
+  );
 });
