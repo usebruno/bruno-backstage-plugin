@@ -57,7 +57,9 @@ export function buildEntity(input: {
       annotations: {
         'backstage.io/managed-by-location': location,
         'backstage.io/managed-by-origin-location': location,
-        ...(origin === 'ui' && { 'backstage.io/edit-url': '' }),
+        ...((origin === 'ui' || origin === 'config') && {
+          'backstage.io/edit-url': '',
+        }),
         'backstage.io/source-location': `${location}/`,
         [ORIGIN_ANNOTATION]: origin,
       },
