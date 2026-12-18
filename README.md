@@ -63,7 +63,7 @@ The same code runs as two instances, which differ only in config:
 |                 | Public demo                               | Staging                                                                   |
 | --------------- | ----------------------------------------- | ------------------------------------------------------------------------- |
 | Config          | `app-config.yaml`                         | `app-config.yaml` + `app-config.staging.yaml`                             |
-| Sign-in         | Automatic, as `guest`                     | GitHub OAuth, `usebruno.com` emails only                                  |
+| Sign-in         | Automatic, as `guest`                     | Choice of guest or GitHub OAuth                                           |
 | Permissions     | Disabled, every signed-in user can do all | Enabled, with the demo policy                                             |
 | Run locally     | `yarn start`, `yarn start:legacy`         | `yarn start:staging`, `yarn start:legacy:staging`                         |
 | Run with Docker | `docker compose up`                       | `docker compose -f docker-compose.yaml -f docker-compose.staging.yaml up` |
@@ -72,11 +72,12 @@ Staging needs a [GitHub OAuth app](https://backstage.io/docs/auth/github/provide
 URL is `<backend base URL>/api/auth/github/handler/frame`. Put its client ID and secret in `.env` as
 `AUTH_GITHUB_CLIENT_ID` and `AUTH_GITHUB_CLIENT_SECRET` (see `.env.example`).
 
-Staging offers only GitHub sign-in. Only GitHub accounts whose public email is a `usebruno.com`
-address can sign in, as `user:default/<email local part>`, and they get every Bruno permission from
-the demo policy. Guest sign-in is turned off outside development. See the
-[backend README](packages/backend/README.md#configuration) for testing permissions with the Admin,
-Editor and Viewer sign-in cards.
+The staging sign-in page offers both guest and GitHub, and signs in automatically only with the
+provider a visitor chose before. Any GitHub account can sign in to staging. There is no
+organization or team restriction: every GitHub user signs in as `user:default/<username>`, is a
+member of `group:default/guests`, and gets every Bruno permission from the demo policy. Guest signs
+in as `user:default/guest`, which is also a member of `group:default/guests`, so guests get every
+Bruno permission on staging too.
 
 Both instances load their catalog and collections from the
 [demo data repository](https://github.com/usebruno/bruno-backstage-plugin-demo-data) (see
@@ -102,7 +103,7 @@ plugins/
 e2e-tests/          Playwright tests for the whole app
 app-config.yaml     Main config for local development
 app-config.legacy.yaml  Port override for the legacy frontend
-app-config.staging.yaml Staging overrides: GitHub sign-in, permissions
+app-config.staging.yaml Staging overrides: guest and GitHub sign-in, permissions
 ```
 
 Each package has its own README covering its specifics:

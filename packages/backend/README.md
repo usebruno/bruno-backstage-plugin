@@ -58,7 +58,7 @@ source rather than a published version. It is served under `/api/bruno`.
 | Concern     | Local (`app-config.yaml`)    | Production (`app-config.production.yaml`)      | Staging (`app-config.staging.yaml`)     |
 | ----------- | ---------------------------- | ---------------------------------------------- | --------------------------------------- |
 | Database    | `better-sqlite3`, `:memory:` | PostgreSQL via `POSTGRES_*` env vars           | Inherited                               |
-| Auth        | Guest provider               | Guest provider, `auth.environment: production` | GitHub provider (`usebruno.com` only)   |
+| Auth        | Guest provider               | Guest provider, `auth.environment: production` | Guest and GitHub providers              |
 | Permissions | Disabled                     | Inherited                                      | Demo policy (`src/permissionPolicy.ts`) |
 | Base URL    | `http://localhost:7007`      | `http://localhost:7007`                        | Inherited                               |
 
@@ -66,14 +66,19 @@ The staging file is loaded on top of the other two: `yarn start:staging` from th
 locally, or `docker-compose.staging.yaml` in Docker. See the
 [root README](../../README.md#instances) for the two instances.
 
-Staging signs GitHub users in with the built-in `emailLocalPartMatchingUserEntityName` resolver,
-limited to public `usebruno.com` emails, and turns off guest sign-in outside development.
+`src/githubAuthModule.ts` registers the GitHub provider with the custom `usernameWithGuestsGroup`
+sign-in resolver, passed in code as described in
+[Building Custom Resolvers](https://backstage.io/docs/auth/identity-resolver#building-custom-resolvers),
+so `app-config.staging.yaml` sets no `signIn.resolvers`. It signs a GitHub user in as
+`user:default/<username>` with membership of `group:default/guests`, without requiring the user in
+the catalog. Any GitHub account can sign in to staging and gets every Bruno permission; there is no
+organization or team restriction. Staging also keeps the guest provider: `user:default/guest` is a
+member of `group:default/guests` too, so guests get every Bruno permission on staging as well.
 
 The demo policy allows everything except the Bruno permissions, which it grants by user or group membership:
-`user:default/guest`, `group:default/guests`, `group:default/bruno-admins` and `user:default/devsi` get all of
-them, `group:default/bruno-editors`, `user:default/lokesh` and `user:default/abhishek.devgan` only `bruno.collection.update`, and
-`group:default/bruno-viewers` and `user:default/aparna` none. A signed-in user in none of these gets all of them.
-The `bruno-*` groups and their users exist only in the end-to-end catalog (`e2e-tests/catalog/org.yaml`).
+`user:default/guest`, `group:default/guests` and `group:default/bruno-admins` get all of them, `group:default/bruno-editors`
+only `bruno.collection.update`, and `group:default/bruno-viewers` none. The `bruno-*` groups and their users exist only in the end-to-end catalog
+(`e2e-tests/catalog/org.yaml`), which also enables permissions.
 
 Because the development database is **in-memory**, the catalog is rebuilt from scratch on every
 restart. Nothing persists between runs.
