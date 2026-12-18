@@ -34,3 +34,6 @@ auth:
     guest:
       # For Demo only: lets visitors sign in as guest under NODE_ENV=production.
       dangerouslyAllowOutsideDevelopment: true
+
+bruno:
+  allowRuntimeWrites: false

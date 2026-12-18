@@ -1,15 +1,32 @@
 app:
-  signInProviders: [guest, github]
+  signInProviders: [github]
 
 auth:
   providers:
+    # Disables guest sign-in (development always allows it).
+    guest:
+      dangerouslyAllowOutsideDevelopment: false
+    # Only public usebruno.com emails can sign in.
     github:
       development:
         clientId: ${AUTH_GITHUB_CLIENT_ID}
         clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
+        signIn:
+          resolvers:
+            - resolver: emailLocalPartMatchingUserEntityName
+              allowedDomains: [usebruno.com]
+              dangerouslyAllowSignInWithoutUserInCatalog: true
       production:
         clientId: ${AUTH_GITHUB_CLIENT_ID}
         clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
+        signIn:
+          resolvers:
+            - resolver: emailLocalPartMatchingUserEntityName
+              allowedDomains: [usebruno.com]
+              dangerouslyAllowSignInWithoutUserInCatalog: true
 
 permission:
   enabled: true
+
+bruno:
+  allowRuntimeWrites: true

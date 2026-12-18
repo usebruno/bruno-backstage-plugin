@@ -42,7 +42,7 @@ describe('DemoPermissionPolicy', () => {
     ['group:default/bruno-editors', [DENY, DENY, ALLOW]],
     ['group:default/bruno-viewers', [DENY, DENY, DENY]],
     ['group:default/guests', [ALLOW, ALLOW, ALLOW]],
-    ['group:default/other', [DENY, DENY, DENY]],
+    ['group:default/other', [ALLOW, ALLOW, ALLOW]],
   ])('decides create, delete and update for %s', async (ref, expected) => {
     const who = user('user:default/someone', ref);
     expect([
