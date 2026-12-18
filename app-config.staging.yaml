@@ -27,3 +27,6 @@ auth:
 
 permission:
   enabled: true
+
+bruno:
+  allowRuntimeWrites: true
