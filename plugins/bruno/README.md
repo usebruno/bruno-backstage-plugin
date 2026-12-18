@@ -1,129 +1,76 @@
-# @usebruno/backstage-plugin
+# Bruno Plugin for Backstage
 
-Frontend plugin that brings [Bruno](https://www.usebruno.com) API collections into the Backstage
-catalog. Collections are catalog entities of kind `Bruno`, served by
-[`@usebruno/backstage-plugin-backend`](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno-backend/README.md).
+Bring your [Bruno](https://www.usebruno.com) collections into [Backstage](https://backstage.io) and link them to the APIs they test.
 
-The plugin supports both the [new frontend system](https://backstage.io/docs/frontend-system/) and
-the old (legacy) frontend system. The [bruno-backstage-plugin](https://github.com/usebruno/bruno-backstage-plugin) repository has a
-complete Backstage app with both plugins installed that you can refer to.
+[Live demo](https://backstage.usebruno.com) | [Documentation](https://docs.usebruno.com/integrations/backstage/overview) | [GitHub](https://github.com/usebruno/bruno-backstage-plugin)
 
-You can try the plugin live at [backstage.usebruno.com](https://backstage.usebruno.com), and the full documentation is in the [Bruno docs](https://docs.usebruno.com/integrations/backstage/overview).
+![Bruno dashboard in Backstage](https://raw.githubusercontent.com/usebruno/bruno-backstage-plugin/main/assets/dashboard.png)
 
 ## Features
 
-- **Bruno dashboard** (`/bruno`): lists every Bruno collection in the catalog.
-- **Add Bruno collection** (`/bruno/add`): registers a collection from a repository URL, either
-  through a pull request or, when runtime writes are enabled and the user holds the
-  `bruno.collection.create` permission, directly.
-- **API entity page**: a card listing the collections linked to the API, and a **Collection** tab
-  that renders them.
-- **Bruno entity page**: a **Bruno** card with an **Open in Bruno** button and the collection
-  docs, a card with the related APIs, a **Collection** tab that renders the
-  collection, and **Edit** and **Delete** in the entity ⋮ menu for collections created in the UI.
-- **Bruno kind icon**: used for `Bruno` entities across the catalog.
+- **Link collections to your APIs.** Each API page lists its Bruno collections.
+- **Preview a collection.** Browse its requests, parameters and code snippets in Backstage.
+- **Find every collection in one place.** Search by name, or filter by owner and tag.
+- **Add a collection from Backstage.** The plugin opens a pull request on GitHub for you.
+- **Open in Bruno.** Go from Backstage to the Bruno app with one click.
 
-The **Collection** tab places its full screen button at the end of the entity tab row. It finds the
-row by inspecting the page, and supports the stock `EntityLayout` in both frontend systems. With a
-custom entity header layout or custom tabs, or when the row is too narrow to hold the button, the
-button shows in a toolbar above the collection instead.
+## Table of Contents
 
-## Prerequisites
+- [Requirements](#requirements)
+- [Setup](#setup)
+  - [1. Install the packages](#1-install-the-packages)
+  - [2. Set up the backend](#2-set-up-the-backend)
+  - [3. Set up the frontend](#3-set-up-the-frontend)
+  - [4. Update app-config.yaml](#4-update-app-configyaml)
+  - [5. Check that it works](#5-check-that-it-works)
+- [Legacy frontend system](#legacy-frontend-system)
+- [Add a collection](#add-a-collection)
+- [Pull requests from Backstage](#pull-requests-from-backstage)
+- [Configuration](#configuration)
+- [Permissions](#permissions)
+- [Customize the plugin](#customize-the-plugin)
+- [Peer dependencies](#peer-dependencies)
 
-- The backend plugin and its catalog module are installed. See the
-  [backend README](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno-backend/README.md):
+## Requirements
 
-  ```ts
-  // packages/backend/src/index.ts
-  import { catalogModuleBruno } from '@usebruno/backstage-plugin-backend';
+- Backstage 1.51 or later (tested up to 1.57)
+- The new backend system
+- The new or legacy frontend system
+- Collections stored on GitHub, GitHub Enterprise, GitLab or Bitbucket Cloud
 
-  backend.add(import('@usebruno/backstage-plugin-backend'));
-  backend.add(catalogModuleBruno);
-  ```
+## Setup
 
-- The catalog accepts the `Bruno` kind:
+### 1. Install the packages
 
-  ```yaml
-  # app-config.yaml
-  catalog:
-    rules:
-      - allow: [Component, System, API, Resource, Location, Bruno]
-  ```
-
-- The app imports the Backstage UI stylesheet, which the plugin's components depend on:
-
-  ```ts
-  // packages/app/src/index.tsx
-  import '@backstage/ui/css/styles.css';
-  ```
-
-## Installation
+The plugin has a frontend and a backend package, and you need both. From your Backstage root:
 
 ```sh
-# From your Backstage root directory
 yarn --cwd packages/app add @usebruno/backstage-plugin
+yarn --cwd packages/backend add @usebruno/backstage-plugin-backend
 ```
 
-The plugin supports Backstage 1.51 and later. The Backstage frontend libraries, especially those of the new frontend system, change quickly between releases. If the plugin pinned its own versions, your app would often end up with a second copy of a package next to its own, and the plugin and the app would no longer share the same contexts and extensions, which breaks the app. Using peer dependencies instead lets the plugin use the versions your app already has, so your app has to install them:
+If Yarn warns about missing packages, see [Peer dependencies](#peer-dependencies).
 
-**Packages**
+### 2. Set up the backend
 
-- `@backstage/core-components`
-- `@backstage/core-plugin-api`
-- `@backstage/frontend-plugin-api`
-- `@backstage/integration-react`
-- `@backstage/plugin-app-react`
-- `@backstage/plugin-auth-react`
-- `@backstage/plugin-catalog`
-- `@backstage/plugin-catalog-import`
-- `@backstage/plugin-catalog-react`
-- `@backstage/plugin-permission-react`
-- `@backstage/ui`
-- `react`
-- `react-router-dom`
+```ts
+// packages/backend/src/index.ts
+import { catalogModuleBruno } from '@usebruno/backstage-plugin-backend';
 
-See the [package.json](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno/package.json) for the exact version range of each peer dependency.
-
-An app created with `@backstage/create-app` already has most of them. Yarn lists any that are missing as peer dependency warnings when you install the plugin; add each one to `packages/app` at the version of your Backstage release, which you can find in the release manifest at `https://versions.backstage.io/v1/releases/<version>/manifest.json`, for example:
-
-```sh
-yarn --cwd packages/app add @backstage/plugin-auth-react@^0.1.27
+backend.add(import('@usebruno/backstage-plugin-backend'));
+backend.add(catalogModuleBruno);
 ```
 
-Then follow the section for your app's frontend system.
+### 3. Set up the frontend
 
-## New Frontend System
+Import the Backstage UI stylesheet if your app doesn't already:
 
-The plugin is the default export of `@usebruno/backstage-plugin/alpha`. If your app enables
-feature discovery (`app.packages` in `app-config.yaml`), installing the package is enough to load it:
-
-```yaml
-# app-config.yaml
-app:
-  packages: all
+```ts
+// packages/app/src/index.tsx
+import '@backstage/ui/css/styles.css';
 ```
 
-The same entry point exports two modules. Discovery only picks up default exports, so add them to
-`createApp` yourself:
-
-- `brunoAppModule` registers the `kind:bruno` icon.
-- `brunoCatalogModule` overrides the catalog's entity presentation API so `Bruno` entities show the
-  Bruno icon.
-
-```tsx
-// packages/app/src/App.tsx
-import { createApp } from '@backstage/frontend-defaults';
-import {
-  brunoAppModule,
-  brunoCatalogModule,
-} from '@usebruno/backstage-plugin/alpha';
-
-export default createApp({
-  features: [brunoAppModule, brunoCatalogModule],
-});
-```
-
-Without feature discovery, add the plugin to `features` as well:
+Then add the plugin to your app. If your app uses the legacy frontend system, follow [these steps](#legacy-frontend-system) instead and come back for step 4.
 
 ```tsx
 // packages/app/src/App.tsx
@@ -134,39 +81,325 @@ import brunoPlugin, {
 } from '@usebruno/backstage-plugin/alpha';
 
 export default createApp({
-  features: [brunoPlugin, brunoAppModule, brunoCatalogModule],
+  features: [
+    // ...your existing features
+    brunoPlugin,
+    brunoAppModule,
+    brunoCatalogModule,
+  ],
 });
 ```
 
-`brunoCatalogModule` provides `api:catalog/entity-presentation`. If your app already overrides that
-API, leave the module out and pass `kindIcons: { bruno: BrunoKindIcon }` to your own
-`DefaultEntityPresentationApi.create` call.
+- If your app sets `app.packages: all`, Backstage finds `brunoPlugin` by itself and you can leave it out. Keep the two modules, which add the Bruno icon.
+- If your app already overrides the catalog's entity presentation API, leave out `brunoCatalogModule` and pass `kindIcons: { bruno: BrunoKindIcon }` to your own override.
 
-### Extensions
+### 4. Update app-config.yaml
 
-All extensions are enabled by default.
+Add `Bruno` to the kinds your catalog allows, and give Backstage access to the repositories that hold your collections:
 
-| Extension id                                          | Where                       |
-| ----------------------------------------------------- | --------------------------- |
-| `page:bruno`                                          | `/bruno`                    |
-| `page:bruno/add`                                      | `/bruno/add`                |
-| `entity-card:bruno/collections`                       | API entity overview         |
-| `entity-content:bruno/api-collection`                 | API entity, `/collection`   |
-| `entity-card:bruno/collection-info`                   | Bruno entity overview       |
-| `entity-card:bruno/related-apis`                      | Bruno entity overview       |
-| `entity-content:bruno/collection`                     | Bruno entity, `/collection` |
-| `entity-context-menu-item:bruno/edit-ui-collection`   | UI-created Bruno entities   |
-| `entity-context-menu-item:bruno/delete-ui-collection` | UI-created Bruno entities   |
-| `api:bruno/bruno`                                     | Bruno API client            |
+```yaml
+# app-config.yaml
+catalog:
+  rules:
+    - allow: [Component, System, API, Resource, Location, Bruno]
 
-You configure or disable them under `app.extensions`. Bruno entities have no TechDocs, so you may
-also want to hide the TechDocs tab and link for them:
+integrations:
+  github:
+    - host: github.com
+      token: ${GITHUB_TOKEN}
+```
+
+If you already have these sections, add to them instead of replacing them.
+
+- Public GitHub repositories work without a token, but GitHub limits you to 60 requests an hour.
+- A GitHub fine-grained token needs read access to **Contents** and **Metadata**.
+- GitLab and Bitbucket Cloud need their own entry. See the Backstage guides for [GitLab](https://backstage.io/docs/integrations/gitlab/locations) and [Bitbucket Cloud](https://backstage.io/docs/integrations/bitbucketCloud/locations).
+
+### 5. Check that it works
+
+Restart Backstage and open `/bruno`. You should see an empty Bruno dashboard. Next, [add a collection](#add-a-collection).
+
+## Legacy frontend system
+
+Your app needs:
+
+- `@backstage/app-defaults` 1.7.9 or later, with `<AlertDisplay />` in the app
+- The catalog import page (`CatalogImportPage`)
+- `scmIntegrationsApiRef` in `apis.ts`, as in the default Backstage app
+
+Our [example legacy app](https://github.com/usebruno/bruno-backstage-plugin/tree/main/packages/app-legacy/src) has all of these steps in place.
+
+**1. Add the pages and the Bruno icon**
+
+```tsx
+// packages/app/src/App.tsx
+import { catalogPlugin } from '@backstage/plugin-catalog';
+import {
+  AddBrunoEntityPage,
+  BrunoDashboardPage,
+  BrunoKindIcon,
+  brunoPlugin,
+} from '@usebruno/backstage-plugin';
+
+const app = createApp({
+  // ...your existing options
+  icons: { 'kind:bruno': BrunoKindIcon },
+  bindRoutes({ bind }) {
+    // ...your existing bindings
+    bind(brunoPlugin.externalRoutes, {
+      catalogIndex: catalogPlugin.routes.catalogIndex,
+    });
+  },
+});
+
+// Inside <FlatRoutes>
+<Route path="/bruno" element={<BrunoDashboardPage />} />
+<Route path="/bruno/add" element={<AddBrunoEntityPage />} />
+```
+
+**2. Show the Bruno icon in the catalog**
+
+```ts
+// packages/app/src/apis.ts
+import { AnyApiFactory, createApiFactory } from '@backstage/core-plugin-api';
+import { DefaultEntityPresentationApi } from '@backstage/plugin-catalog';
+import {
+  catalogApiRef,
+  entityPresentationApiRef,
+} from '@backstage/plugin-catalog-react';
+import { BrunoKindIcon } from '@usebruno/backstage-plugin';
+
+export const apis: AnyApiFactory[] = [
+  // ...your existing APIs
+  createApiFactory({
+    api: entityPresentationApiRef,
+    deps: { catalogApi: catalogApiRef },
+    factory: ({ catalogApi }) =>
+      DefaultEntityPresentationApi.create({
+        catalogApi,
+        kindIcons: { bruno: BrunoKindIcon },
+      }),
+  }),
+];
+```
+
+**3. Add Bruno to the sidebar**
+
+```tsx
+// packages/app/src/components/Root/Root.tsx
+import { BrunoKindIcon } from '@usebruno/backstage-plugin';
+
+<SidebarItem icon={BrunoKindIcon} to="bruno" text="Bruno" />;
+```
+
+**4. Add Bruno to your entity pages**
+
+```tsx
+// packages/app/src/components/catalog/EntityPage.tsx
+import {
+  EntityBrunoApiCollectionsContent,
+  EntityBrunoCollectionContent,
+  EntityBrunoCollectionInfoCard,
+  EntityBrunoCollectionsCard,
+  EntityBrunoRelatedApisCard,
+  isBrunoEntity,
+} from '@usebruno/backstage-plugin';
+
+// Add the card and the tab to your existing API page
+const apiPage = (
+  <EntityLayout>
+    <EntityLayout.Route path="/" title="Overview">
+      <Grid container spacing={3}>
+        {/* ...your existing cards */}
+        <Grid item md={6} xs={12}>
+          <EntityBrunoCollectionsCard />
+        </Grid>
+      </Grid>
+    </EntityLayout.Route>
+    {/* ...your existing tabs */}
+    <EntityLayout.Route path="/collection" title="Collection">
+      <EntityBrunoApiCollectionsContent />
+    </EntityLayout.Route>
+  </EntityLayout>
+);
+
+// Add a page for Bruno collections
+const brunoPage = (
+  <EntityLayout>
+    <EntityLayout.Route path="/" title="Overview">
+      <Grid container spacing={3}>
+        <Grid item md={8} xs={12}>
+          <EntityBrunoCollectionInfoCard />
+        </Grid>
+        <Grid item md={4} xs={12}>
+          <EntityAboutCard />
+        </Grid>
+        <Grid item md={8} xs={12}>
+          <EntityBrunoRelatedApisCard />
+        </Grid>
+      </Grid>
+    </EntityLayout.Route>
+    <EntityLayout.Route path="/collection" title="Collection">
+      <EntityBrunoCollectionContent />
+    </EntityLayout.Route>
+  </EntityLayout>
+);
+
+export const entityPage = (
+  <EntitySwitch>
+    {/* ...your existing cases */}
+    <EntitySwitch.Case if={isBrunoEntity} children={brunoPage} />
+  </EntitySwitch>
+);
+```
+
+Keep the path of both tabs as `/collection`, because the plugin links to it.
+
+**5. Optional: add Edit and Delete to the menu**
+
+You only need this if you set `bruno.allowRuntimeWrites` to `true`. Copy `BrunoEntityLayout` from the [example `EntityPage.tsx`](https://github.com/usebruno/bruno-backstage-plugin/blob/main/packages/app-legacy/src/components/catalog/EntityPage.tsx) and use it in place of `EntityLayout` in `brunoPage`.
+
+Now go back to [step 4 of the setup](#4-update-app-configyaml).
+
+## Add a collection
+
+There are three ways to add a collection.
+
+**With a `catalog-info.yaml` file (recommended).** Put it next to your collection, then register it in Backstage like any other catalog file:
+
+```yaml
+apiVersion: usebruno.com/v1alpha1
+kind: Bruno
+metadata:
+  name: payments-collection
+  title: Payments API
+spec:
+  type: collection
+  owner: group:default/team-payments
+  partOf:
+    - api:default/payments-api
+```
+
+| Field            | Required | Description                                                                                             |
+| ---------------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| `spec.type`      | Yes      | Always `collection`                                                                                     |
+| `spec.owner`     | No       | The team or user that owns the collection                                                               |
+| `spec.partOf`    | No       | The APIs this collection covers                                                                         |
+| `spec.url`       | No       | URL of the collection folder. Set it if the collection is not in the same folder as `catalog-info.yaml` |
+| `metadata.title` | No       | Taken from the collection if you leave it out                                                           |
+
+**From `app-config.yaml`.** Useful when a platform team manages the list:
+
+```yaml
+bruno:
+  collections:
+    - type: url
+      name: payments
+      url: https://github.com/acme/apis/tree/main/collections/payments
+      owner: group:default/team-payments
+      partOf: [api:default/payments-api]
+```
+
+**From Backstage.** Open `/bruno/add`, paste the URL of the collection folder and follow the steps. To let it open pull requests, finish the next section.
+
+## Pull requests from Backstage
+
+The form at `/bruno/add` opens pull requests on GitHub and GitHub Enterprise, using the signed-in user's own GitHub account. On GitLab and Bitbucket Cloud, users download the `catalog-info.yaml` and add it themselves.
+
+To turn pull requests on:
+
+1. Create a [GitHub OAuth app](https://backstage.io/docs/auth/github/provider) with the callback URL `<backend URL>/api/auth/github/handler/frame`.
+2. Install the GitHub auth module:
+
+   ```sh
+   yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-github-provider
+   ```
+
+   ```ts
+   // packages/backend/src/index.ts
+   backend.add(import('@backstage/plugin-auth-backend-module-github-provider'));
+   ```
+
+3. Add the app's ID and secret:
+
+   ```yaml
+   # app-config.yaml
+   auth:
+     providers:
+       github:
+         development:
+           clientId: ${AUTH_GITHUB_CLIENT_ID}
+           clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
+   ```
+
+   `development` must match your `auth.environment`, so use `production` in production.
+
+Users don't have to sign in to Backstage with GitHub. They are asked to authorize it when they open a pull request.
+
+## Configuration
+
+All settings are optional.
+
+```yaml
+# app-config.yaml
+bruno:
+  allowRuntimeWrites: false
+  cacheTtlSeconds: 1800
+  failureTtlSeconds: 60
+  collections: []
+```
+
+| Key                             | Default             | Description                                                                                                          |
+| ------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `bruno.allowRuntimeWrites`      | `false`             | Lets users add, edit and delete collections directly in Backstage. When `false`, they can only open a pull request   |
+| `bruno.collections`             | `[]`                | Collections to add to the catalog. `type`, `name` and `url` are required. `title`, `owner` and `partOf` are optional |
+| `bruno.cacheTtlSeconds`         | `1800`              | How long a collection is cached before the plugin checks Git again                                                   |
+| `bruno.failureTtlSeconds`       | `60`                | How long a failed read is cached before the plugin tries again                                                       |
+| `catalog.import.entityFilename` | `catalog-info.yaml` | Name of the file added by the pull request                                                                           |
+
+## Permissions
+
+These permissions apply when `bruno.allowRuntimeWrites` is `true`. When it is `false`, all three actions are refused.
+
+| Permission                | Controls                                 |
+| ------------------------- | ---------------------------------------- |
+| `bruno.collection.create` | Adding a collection in Backstage         |
+| `bruno.collection.update` | Editing a collection added in Backstage  |
+| `bruno.collection.delete` | Deleting a collection added in Backstage |
+
+**Important:** turn on the Backstage [permission framework](https://backstage.io/docs/permissions/overview) before you set `allowRuntimeWrites` to `true`. Without it, every signed-in user can add, edit and delete these collections.
+
+The [backend plugin README](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno-backend/README.md#permissions) shows how to use them in a policy.
+
+## Customize the plugin
+
+This section is for the new frontend system. Every page, card and tab is an extension you can turn off:
 
 ```yaml
 # app-config.yaml
 app:
   extensions:
     - entity-card:bruno/collections: false
+```
+
+| Extension                                             | What it adds                                           |
+| ----------------------------------------------------- | ------------------------------------------------------ |
+| `page:bruno`                                          | Bruno dashboard at `/bruno`                            |
+| `page:bruno/add`                                      | Add Bruno Collection page at `/bruno/add`              |
+| `entity-card:bruno/collections`                       | Bruno Collections card on API pages                    |
+| `entity-content:bruno/api-collection`                 | Collection tab on API pages                            |
+| `entity-card:bruno/collection-info`                   | Bruno card on collection pages, with Open in Bruno     |
+| `entity-card:bruno/related-apis`                      | Associated APIs card on collection pages               |
+| `entity-content:bruno/collection`                     | Collection tab on collection pages                     |
+| `entity-context-menu-item:bruno/edit-ui-collection`   | Edit in the menu, for collections added in Backstage   |
+| `entity-context-menu-item:bruno/delete-ui-collection` | Delete in the menu, for collections added in Backstage |
+
+Collections don't have TechDocs. To hide the empty TechDocs tab and link on their pages:
+
+```yaml
+# app-config.yaml
+app:
+  extensions:
     - entity-content:techdocs:
         config:
           filter:
@@ -179,303 +412,31 @@ app:
               kind: bruno
 ```
 
-### External routes
+## Peer dependencies
 
-After a UI-created collection is deleted, the plugin redirects to `bruno.catalogIndex`. It defaults
-to `catalog.catalogIndex`. You can bind it to another route. If no catalog index route exists, the
-plugin redirects to `/`. See
-[Binding external route refs](https://backstage.io/docs/frontend-system/architecture/routes#binding-external-route-refs).
+The plugin uses the Backstage packages your app already has, so your app needs these installed:
 
-```yaml
-# app-config.yaml
-app:
-  routes:
-    bindings:
-      bruno.catalogIndex: <pluginId>.<routeName>
-```
+- `@backstage/core-components`
+- `@backstage/core-plugin-api`
+- `@backstage/frontend-plugin-api`
+- `@backstage/integration-react`
+- `@backstage/plugin-app-react` (optional)
+- `@backstage/plugin-auth-react`
+- `@backstage/plugin-catalog`
+- `@backstage/plugin-catalog-import`
+- `@backstage/plugin-catalog-react`
+- `@backstage/plugin-permission-react`
+- `@backstage/ui`
+- `react`
+- `react-router-dom`
 
-## Old Frontend System
+Most apps already have nearly all of them. If Yarn warns that one is missing, add it at the version that matches your Backstage release. You can find that version at `https://versions.backstage.io/v1/releases/<version>/manifest.json`.
 
-If your Backstage app uses the old frontend system, you need to wire the plugin into your app
-manually as outlined in this section. If you are on the new frontend system, you can skip this.
-The `packages/app-legacy` app in the [bruno-backstage-plugin](https://github.com/usebruno/bruno-backstage-plugin) repository is a complete
-working example.
+## Support
 
-Requirements:
-
-- `@backstage/app-defaults` 1.7.9 or later. The edit and delete dialogs post toasts through
-  `toastApiRef`, which this version forwards to the alert API. Render `<AlertDisplay />` so the
-  toasts show up. The alert API shows only the toast title, not its description.
-- The catalog import plugin is mounted (`CatalogImportPage`). It registers `catalogImportApiRef`,
-  which the add page uses to open pull requests.
-- `scmIntegrationsApiRef` is provided in `apis.ts`, as in the default app template.
-
-1. Mount both pages and register the kind icon in `packages/app/src/App.tsx`. You must mount both
-   routes, because each page links to the other.
-
-   Bind `brunoPlugin.externalRoutes.catalogIndex` to the catalog index, where the plugin redirects
-   after a UI-created collection is deleted. The old frontend system ignores the route's default
-   target, so without the binding the plugin redirects to `/`. See
-   [Binding external routes in the app](https://backstage.io/docs/plugins/composability#binding-external-routes-in-the-app).
-
-   ```tsx
-   import { createApp } from '@backstage/app-defaults';
-   import { AlertDisplay } from '@backstage/core-components';
-   import { FlatRoutes } from '@backstage/core-app-api';
-   import { Route } from 'react-router-dom';
-   import { catalogPlugin } from '@backstage/plugin-catalog';
-   import { CatalogImportPage } from '@backstage/plugin-catalog-import';
-   import {
-     AddBrunoEntityPage,
-     BrunoDashboardPage,
-     BrunoKindIcon,
-     brunoPlugin,
-   } from '@usebruno/backstage-plugin';
-
-   const app = createApp({
-     apis,
-     bindRoutes({ bind }) {
-       bind(brunoPlugin.externalRoutes, {
-         catalogIndex: catalogPlugin.routes.catalogIndex,
-       });
-     },
-     icons: {
-       'kind:bruno': BrunoKindIcon,
-     },
-     // ...
-   });
-
-   const routes = (
-     <FlatRoutes>
-       {/* ... */}
-       <Route path="/catalog-import" element={<CatalogImportPage />} />
-       <Route path="/bruno" element={<BrunoDashboardPage />} />
-       <Route path="/bruno/add" element={<AddBrunoEntityPage />} />
-     </FlatRoutes>
-   );
-
-   export default app.createRoot(
-     <>
-       <AlertDisplay />
-       {/* ... */}
-     </>,
-   );
-   ```
-
-2. Give `Bruno` entities the Bruno icon in `packages/app/src/apis.ts`:
-
-   ```ts
-   import {
-     AnyApiFactory,
-     configApiRef,
-     createApiFactory,
-   } from '@backstage/core-plugin-api';
-   import {
-     ScmIntegrationsApi,
-     scmIntegrationsApiRef,
-   } from '@backstage/integration-react';
-   import {
-     catalogApiRef,
-     entityPresentationApiRef,
-   } from '@backstage/plugin-catalog-react';
-   import { DefaultEntityPresentationApi } from '@backstage/plugin-catalog';
-   import { BrunoKindIcon } from '@usebruno/backstage-plugin';
-
-   export const apis: AnyApiFactory[] = [
-     createApiFactory({
-       api: scmIntegrationsApiRef,
-       deps: { configApi: configApiRef },
-       factory: ({ configApi }) => ScmIntegrationsApi.fromConfig(configApi),
-     }),
-     createApiFactory({
-       api: entityPresentationApiRef,
-       deps: { catalogApi: catalogApiRef },
-       factory: ({ catalogApi }) =>
-         DefaultEntityPresentationApi.create({
-           catalogApi,
-           kindIcons: { bruno: BrunoKindIcon },
-         }),
-     }),
-   ];
-   ```
-
-3. Add the cards and tabs in `packages/app/src/components/catalog/EntityPage.tsx`. Mount the Bruno
-   entity tab at `/collection`, because the collections card links to the Bruno entity's `/collection`.
-
-   ```tsx
-   import { ReactNode, useMemo, useState } from 'react';
-   import DeleteIcon from '@material-ui/icons/Delete';
-   import EditIcon from '@material-ui/icons/Edit';
-   import { useAsyncEntity } from '@backstage/plugin-catalog-react';
-   import {
-     EntityBrunoApiCollectionsContent,
-     EntityBrunoCollectionContent,
-     EntityBrunoCollectionInfoCard,
-     EntityBrunoCollectionsCard,
-     EntityBrunoDeleteCollectionDialog,
-     EntityBrunoEditCollectionDialog,
-     EntityBrunoRelatedApisCard,
-     isBrunoEntity,
-     isUiBrunoEntity,
-     useUiCollectionPermissions,
-   } from '@usebruno/backstage-plugin';
-
-   const apiPage = (
-     <EntityLayout>
-       <EntityLayout.Route path="/" title="Overview">
-         <Grid container spacing={3}>
-           {/* ... */}
-           <Grid item md={6} xs={12}>
-             <EntityBrunoCollectionsCard />
-           </Grid>
-         </Grid>
-       </EntityLayout.Route>
-       {/* ... */}
-       <EntityLayout.Route path="/collection" title="Collection">
-         <EntityBrunoApiCollectionsContent />
-       </EntityLayout.Route>
-     </EntityLayout>
-   );
-
-   const BrunoEntityLayout = ({ children }: { children?: ReactNode }) => {
-     const { entity } = useAsyncEntity();
-     const { canEdit, canDelete } = useUiCollectionPermissions(entity);
-     const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null);
-     const extraMenuItems = useMemo(() => {
-       if (!entity || !isUiBrunoEntity(entity)) {
-         return [];
-       }
-       return [
-         ...(canEdit
-           ? [
-               {
-                 title: 'Edit entity',
-                 Icon: EditIcon,
-                 onClick: () => setDialog('edit'),
-               },
-             ]
-           : []),
-         ...(canDelete
-           ? [
-               {
-                 title: 'Delete entity',
-                 Icon: DeleteIcon,
-                 onClick: () => setDialog('delete'),
-               },
-             ]
-           : []),
-       ];
-     }, [entity, canEdit, canDelete]);
-     const close = () => setDialog(null);
-
-     return (
-       <>
-         <EntityLayout
-           UNSTABLE_extraContextMenuItems={extraMenuItems}
-           UNSTABLE_contextMenuOptions={{
-             disableUnregister: entity ? isUiBrunoEntity(entity) : false,
-           }}
-         >
-           {children}
-         </EntityLayout>
-         <EntityBrunoEditCollectionDialog
-           open={dialog === 'edit'}
-           onClose={close}
-         />
-         <EntityBrunoDeleteCollectionDialog
-           open={dialog === 'delete'}
-           onClose={close}
-         />
-       </>
-     );
-   };
-
-   const brunoPage = (
-     <BrunoEntityLayout>
-       <EntityLayout.Route path="/" title="Overview">
-         <Grid container spacing={3}>
-           <Grid item md={8} xs={12}>
-             <Grid container spacing={3} direction="column">
-               <Grid item>
-                 <EntityBrunoCollectionInfoCard />
-               </Grid>
-               <Grid item>
-                 <EntityBrunoRelatedApisCard />
-               </Grid>
-             </Grid>
-           </Grid>
-           <Grid item md={4} xs={12}>
-             <Grid container spacing={3} direction="column">
-               <Grid item>
-                 <EntityAboutCard />
-               </Grid>
-               <Grid item>
-                 <EntityLinksCard />
-               </Grid>
-             </Grid>
-           </Grid>
-         </Grid>
-       </EntityLayout.Route>
-       <EntityLayout.Route path="/collection" title="Collection">
-         <EntityBrunoCollectionContent />
-       </EntityLayout.Route>
-     </BrunoEntityLayout>
-   );
-
-   export const entityPage = (
-     <EntitySwitch>
-       <EntitySwitch.Case if={isKind('api')} children={apiPage} />
-       <EntitySwitch.Case if={isBrunoEntity} children={brunoPage} />
-       {/* ... */}
-     </EntitySwitch>
-   );
-   ```
-
-   The old frontend system has no entity context-menu extension slot. Edit and Delete
-   for collections created in the UI go into the entity ⋮ menu through `EntityLayout`'s
-   `UNSTABLE_extraContextMenuItems`, with `EntityBrunoEditCollectionDialog` and
-   `EntityBrunoDeleteCollectionDialog` rendered next to the layout. This is the pattern the
-   [playlist](https://github.com/backstage/community-plugins/tree/main/workspaces/playlist/plugins/playlist#entity-pages)
-   and [badges](https://github.com/backstage/community-plugins/tree/main/workspaces/badges/plugins/badges#usage)
-   plugins document. `isUiBrunoEntity` matches those UI-created collections
-   (`usebruno.com/origin: ui`). `useUiCollectionPermissions` returns `canEdit` and `canDelete`,
-   which are true only when `bruno.allowRuntimeWrites` is on and the signed-in user holds
-   `bruno.collection.update` or `bruno.collection.delete` for the entity; leave out the
-   items it denies.
-
-4. Add a sidebar item in `packages/app/src/components/Root/Root.tsx`:
-
-   ```tsx
-   import { BrunoKindIcon } from '@usebruno/backstage-plugin';
-
-   <SidebarItem icon={BrunoKindIcon} to="bruno" text="Bruno" />;
-   ```
-
-## Configuration
-
-| Key                             | Default             | Description                                                                                                      |
-| ------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `bruno.allowRuntimeWrites`      | `false`             | Lets users create, edit and delete collections from the UI. When `false`, the add page only opens pull requests. |
-| `catalog.import.entityFilename` | `catalog-info.yaml` | File name used for the descriptor in pull requests opened by the add page.                                       |
-
-The backend reads the rest of the `bruno` config (`collections`, `cacheTtlSeconds`,
-`failureTtlSeconds`). See the [backend README](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno-backend/README.md), which also covers the
-[permissions](https://github.com/usebruno/bruno-backstage-plugin/blob/main/plugins/bruno-backend/README.md#permissions).
-
-## Exports
-
-| Entry point                        | Exports                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@usebruno/backstage-plugin`       | `brunoPlugin`, `BrunoDashboardPage`, `AddBrunoEntityPage`, `EntityBrunoCollectionsCard`, `EntityBrunoCollectionInfoCard`, `EntityBrunoRelatedApisCard`, `EntityBrunoCollectionContent`, `EntityBrunoApiCollectionsContent`, `EntityBrunoEditCollectionDialog`, `EntityBrunoDeleteCollectionDialog`, `EntityBrunoCollectionDialogProps` (type), `isBrunoEntity`, `isUiBrunoEntity`, `useUiCollectionPermissions`, `BrunoKindIcon`, `BrunoIconColor`, `brunoApiRef`, `BrunoApi` (type), `BrunoClient` |
-| `@usebruno/backstage-plugin/alpha` | default (new frontend system plugin), `brunoAppModule`, `brunoCatalogModule`, `brunoTranslationRef`                                                                                                                                                                                                                                                                                                                                                                                                 |
-
-## Development
-
-Run `yarn start` in this directory to serve the plugin on its own through
-`dev/index.tsx`. This uses the new frontend system and still needs the backend
-running. To run the whole demo, run `yarn start` from the root of the
-[bruno-backstage-plugin](https://github.com/usebruno/bruno-backstage-plugin) repository for the new frontend
-system, or `yarn start:legacy` for the legacy app.
+- [Report a bug or request a feature](https://github.com/usebruno/bruno-backstage-plugin/issues)
+- [Ask a question on Bruno's GitHub Discussions](https://github.com/usebruno/bruno/discussions)
+- [Contribute to the plugin](https://github.com/usebruno/bruno-backstage-plugin/blob/main/CONTRIBUTING.md)
 
 ## License
 

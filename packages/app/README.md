@@ -9,7 +9,7 @@ can be demonstrated in a running Backstage app. The published plugin lives in
 ## Requirements
 
 Inherited from the repository root — Node.js 22 or 24, Yarn 4.13.0, Backstage 1.54.0. See the
-[root README](../../README.md#requirements). There are no additional requirements for the frontend.
+[contributing guide](../../CONTRIBUTING.md#run-the-demo). There are no additional requirements for the frontend.
 
 ## Running
 

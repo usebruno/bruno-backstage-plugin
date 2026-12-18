@@ -9,7 +9,7 @@ serve the demo catalog. The published plugin lives in
 ## Requirements
 
 Inherited from the repository root — Node.js 22 or 24, Yarn 4.13.0, Backstage 1.54.0. See the
-[root README](../../README.md#requirements). Beyond that:
+[contributing guide](../../CONTRIBUTING.md#run-the-demo). Beyond that:
 
 | Requirement    | When needed                                                                             |
 | -------------- | --------------------------------------------------------------------------------------- |
@@ -50,8 +50,9 @@ backend.add(import('@usebruno/backstage-plugin-backend'));
 backend.add(catalogModuleBruno);
 ```
 
-That resolves through Yarn workspaces (`"workspace:^"`), so the backend always runs the local plugin
-source rather than a published version. It is served under `/api/bruno`.
+This uses the published version from npm, not the local plugin source. See the
+[contributing guide](../../CONTRIBUTING.md#work-on-the-plugins) to run your local changes. The plugin is
+served under `/api/bruno`.
 
 ## Configuration
 
@@ -64,7 +65,7 @@ source rather than a published version. It is served under `/api/bruno`.
 
 The staging file is loaded on top of the other two: `yarn start:staging` from the repository root
 locally, or `docker-compose.staging.yaml` in Docker. See the
-[root README](../../README.md#instances) for the two instances.
+[contributing guide](../../CONTRIBUTING.md#sign-in-and-permissions) to set it up.
 
 `src/githubAuthModule.ts` registers the GitHub provider with the custom `usernameWithGuestsGroup`
 sign-in resolver, passed in code as described in
@@ -95,7 +96,7 @@ curl -s "http://localhost:7007/api/catalog/entities?limit=5" -H "Authorization: 
 Entity locations are configured under `catalog.locations` in the root `app-config.yaml`. The demo
 catalog and its Bruno collections come from the
 [bruno-backstage-plugin-demo-data](https://github.com/usebruno/bruno-backstage-plugin-demo-data)
-repository on GitHub. See the [root README](../../README.md#the-demo-catalog) for how they are
+repository on GitHub. See the [contributing guide](../../CONTRIBUTING.md#the-demo-catalog) for how they are
 loaded and for how to force a catalog refresh without restarting.
 
 To add an entity, add it to the demo data repository and list it in one of its Location files. Its
@@ -128,4 +129,4 @@ yarn lint     # lint this package
 in addition to `type`, `lifecycle`, and `owner`. Check the backend logs for the processing error.
 
 **A catalog edit is not reflected** — the entity was processed before the edit landed. Force a
-refresh (see the [root README](../../README.md#the-demo-catalog)) or restart.
+refresh (see the [contributing guide](../../CONTRIBUTING.md#the-demo-catalog)) or restart.
